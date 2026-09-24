@@ -78,7 +78,7 @@ php artisan serve
 
    Visit `http://127.0.0.1:8000`
 
-> Note: `.env` is per-person and never committed — each teammate configures their own local database credentials.
+> Note: `.env` is per-person and never committed - each individual configures the own local database credentials.
 
 ## Branching Strategy
 
