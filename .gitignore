@@ -165,3 +165,4 @@ storage/framework/testing/*
 .vscode/
 .DS_Store
 Thumbs.db
+storage/debugbar/
