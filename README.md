@@ -43,6 +43,7 @@ A campus-exclusive e-commerce platform for Gordon College students - a unified m
 > `.env` is per-person and never committed. Local emails are written to `storage/logs/laravel.log`
 > (`MAIL_MAILER=log`), so the verification link is found there.
 > Having problems? See [docs/setup.md](docs/setup.md).
+> Working on the frontend? Start with [docs/frontend-guide.md](docs/frontend-guide.md).
 
 Registration only accepts `@gordoncollege.edu.ph` addresses.
 
