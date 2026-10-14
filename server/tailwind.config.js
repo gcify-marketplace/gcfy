@@ -11,6 +11,10 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                // Gordon College green
+                brand: '#0B5D34',
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

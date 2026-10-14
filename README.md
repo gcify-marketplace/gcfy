@@ -9,95 +9,106 @@ A campus-exclusive e-commerce platform for Gordon College students - a unified m
 - **Database:** MySQL
 - **Version Control:** Git / GitHub
 
-## Project Structure
-
-gcfy/
-├── server/ # Laravel application (backend + frontend, unified)
-│ ├── app/ # Controllers, models, business logic
-│ ├── database/ # Migrations, seeders
-│ ├── resources/
-│ │ ├── views/ # Blade templates
-│ │ ├── css/ # Tailwind source
-│ │ └── js/ # Alpine.js and other JS
-│ └── routes/ # Web routes
-├── database/ # ERD docs and schema planning (not application code)
-└── README.md
-
-
 ## Getting Started (Local Setup)
 
 ### Prerequisites
-- PHP 8.1+
-- Composer
-- Node.js + npm
-- MySQL (XAMPP recommended for local dev)
+
+| Tool | Version used |
+|---|---|
+| PHP | 8.4 or newer (8.4.26 tested). Extensions: mbstring, openssl, pdo_mysql, pdo_sqlite, curl, fileinfo, zip |
+| Composer | 2.x (2.10.3 tested) |
+| Node.js / npm | Node 22 LTS, npm 10 (22.21.0 / 10.9.4 tested) |
+| MySQL | 8.x, or MariaDB 10.4+ via XAMPP (10.4.32 tested) |
 
 ### Setup Steps
 
-1. Clone the repo:
+1. Clone the repo and enter the app folder:
+   ```
+   git clone https://github.com/gcify-marketplace/gcfy.git
+   cd gcfy/server
+   ```
+2. `composer install`
+3. `npm install`
+4. Copy the environment file: `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`)
+5. `php artisan key:generate`
+6. Create the database (MySQL / phpMyAdmin):
+   ```sql
+   CREATE DATABASE gcfy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   The `.env.example` defaults already match a local root user with no password.
+7. `php artisan migrate`
+8. `npm run dev` (keep it running)
+9. In a second terminal: `php artisan serve`, then visit `http://127.0.0.1:8000`
 
-git clone https://github.com/gcify-marketplace/gcfy.git
-cd gcfy/server
+> `.env` is per-person and never committed. Local emails are written to `storage/logs/laravel.log`
+> (`MAIL_MAILER=log`), so the verification link is found there.
+> Having problems? See [docs/setup.md](docs/setup.md).
 
+Registration only accepts `@gordoncollege.edu.ph` addresses.
 
-2. Install PHP dependencies:
+## Project Structure
 
-composer install
+```
+gcfy/
+├── server/                    Laravel app (backend + frontend in one)
+│   ├── app/
+│   │   ├── Http/
+│   │   │   ├── Controllers/   Auth (Breeze), Buyer, Seller, Admin
+│   │   │   ├── Middleware/
+│   │   │   └── Requests/      Auth, Buyer, Seller (form validation)
+│   │   ├── Models/
+│   │   ├── Policies/
+│   │   ├── Services/
+│   │   └── View/Components/   Layout components
+│   ├── database/              Laravel migrations, factories, seeders
+│   ├── resources/
+│   │   ├── css/app.css        Tailwind
+│   │   ├── js/app.js          Alpine start-up
+│   │   ├── js/alpine/         Reusable Alpine.data components
+│   │   └── views/             layouts, components (ui, listing, order), partials,
+│   │                          auth, profile, catalog, seller, orders, messages, admin
+│   ├── routes/                web.php (public), auth.php, buyer.php, seller.php, admin.php
+│   └── tests/                 Feature and Unit tests
+├── database/                  ERD docs and schema planning (NOT application code)
+│   ├── erd/
+│   └── schema/
+├── docs/                      setup.md, deployment.md, decisions.md
+├── .github/                   CI workflow and pull request template
+└── README.md
+```
 
+Two folders are named `database`. `gcfy/database` holds documents only.
+`gcfy/server/database` holds the Laravel migrations and seeders.
 
-3. Install JS dependencies and build frontend assets:
+## Git Workflow
 
-npm install
-npm run dev
+- Branch names: `feature/<name>`, `fix/<name>`, `chore/<name>`
+- Commit style: `feat:`, `fix:`, `docs:`, `chore:`, `ci:` (for example `feat: add listing form`)
+- `main` is protected and always deployable. Never commit straight to `main`.
+- Open a pull request when ready (the template asks: what changed, how to test, screenshots).
+- CI runs the build, code style check (Pint) and tests on every pull request.
 
+Useful commands (from `server/`):
 
-4. Copy the environment file and generate an app key:
-
-cp .env.example .env
-php artisan key:generate
-
-
-5. Set up your local MySQL database (via XAMPP/phpMyAdmin), then update `.env`:
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=gcfy
-DB_USERNAME=root
-DB_PASSWORD=
-
-
-6. Run migrations:
-
-php artisan migrate
-
-
-7. Start the dev server:
-
-php artisan serve
-
-   Visit `http://127.0.0.1:8000`
-
-> Note: `.env` is per-person and never committed - each individual configures the own local database credentials.
-
-## Branching Strategy
-
-main → protected, always deployable
-└── dev → shared integration branch
-└── feature/<name>-<task> → individual work
-
-
-- Branch off `dev` for any new work: `feature/<yourname>-<task>`
-- Open a pull request into `dev` when ready, not into `main`
-- `dev` gets merged into `main` periodically once stable
-- Keep feature branches small and short-lived to avoid merge conflicts
+```
+php artisan test          # run the tests
+vendor/bin/pint           # fix code style
+vendor/bin/pint --test    # check style only (what CI runs)
+```
 
 ## Team Structure
 
-- **Frontend:** Blade templates, Tailwind styling, Alpine.js interactivity
-- **Backend:** Laravel controllers, routes, business logic
-- **Database:** Schema design, migrations, ERD
+- **Database team:** writes migrations (from the ERD in `gcfy/database`)
+- **Backend lead:** writes routes and controllers
+- **Frontend team:** writes Blade views, Tailwind styling, Alpine.js interactivity
+
+## Hosting Plan
+
+Railway.app for the app and TiDB Cloud for the production database (subject to change, so all
+host details are environment variables). Preparation notes and checklists are in
+[docs/deployment.md](docs/deployment.md). Open choices are in [docs/decisions.md](docs/decisions.md).
 
 ## Status
 
-In active development - base Laravel + Breeze (Blade/Tailwind/Alpine) scaffolding is set up. Feature development in progress.
+In active development - Laravel + Breeze (Blade/Tailwind/Alpine) is set up with the school email
+rule, folder structure, route groups and CI. Domain features (listings, orders, messages) come next.
