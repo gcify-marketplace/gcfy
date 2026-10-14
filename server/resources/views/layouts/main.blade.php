@@ -16,6 +16,7 @@
             <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
                 <a href="{{ route('home') }}" class="text-xl font-semibold">GCfy</a>
                 <nav class="space-x-4 text-sm">
+                    <a href="{{ route('catalog.index') }}" class="hover:underline">Catalog</a>
                     @auth
                         <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
                     @else
