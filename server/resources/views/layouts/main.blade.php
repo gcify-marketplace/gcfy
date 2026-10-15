@@ -10,25 +10,13 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-gray-50 text-gray-900">
-        {{-- Top bar uses the Gordon College green --}}
-        <header class="bg-brand text-white">
-            <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-                <a href="{{ route('home') }}" class="text-xl font-semibold">GCfy</a>
-                <nav class="space-x-4 text-sm">
-                    <a href="{{ route('catalog.index') }}" class="hover:underline">Catalog</a>
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="hover:underline">Log in</a>
-                        <a href="{{ route('register') }}" class="hover:underline">Register</a>
-                    @endauth
-                </nav>
-            </div>
-        </header>
+    <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col">
+        <x-site.navbar />
 
-        <main>
+        <main class="flex-1">
             {{ $slot }}
         </main>
+
+        <x-site.footer />
     </body>
 </html>
