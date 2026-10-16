@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'home')->name('home');
 Route::view('/catalog', 'catalog.index')->name('catalog.index');
-Route::view('/password-instructions', 'auth.instructions.index')->name('password.instructions');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
