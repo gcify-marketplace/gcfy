@@ -14,6 +14,7 @@ export default {
             colors: {
                 // Gordon College green
                 brand: '#0B5D34',
+                'brand-light': '#A0FFAC',
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
