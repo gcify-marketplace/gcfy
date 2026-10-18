@@ -27,3 +27,19 @@ here and keep a `{{-- TODO(manual): ... --}}` comment next to it in the Blade fi
 
 Not placeholders (working data): "Products" → `route('catalog.index')`; Profile / Dashboard /
 Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')`.
+
+## Landing (navbar + hero) — placeholders
+
+| File | Variable | Placeholder text | What goes here |
+|---|---|---|---|
+| components/site/navbar.blade.php | $navItems | [Products], [Organizations], [Vendors], [About Us] | Main navigation labels |
+| components/site/navbar.blade.php | $navItems children | [Category 1], [Org 1], etc. | Dropdown item labels |
+| components/site/navbar.blade.php | $searchPlaceholder | [Search products, services...] | Search input ghost text |
+| components/site/navbar.blade.php | aria-label | [Main navigation], [Search placeholder] | Accessibility labels |
+| components/site/navbar.blade.php | buttons | Log in, Register | Auth action labels |
+| components/site/navbar.blade.php | auth icons | [Notifications], [Cart] | Icon labels |
+| components/site/navbar.blade.php | auth dropdown | [Profile], [Dashboard], [Logout] | User menu labels |
+| components/landing/hero.blade.php | $headline | [Word 1]...[Word 6] | Main H1 copy |
+| components/landing/hero.blade.php | $paragraphLines | [Paragraph line 1...3] | Hero description text |
+| components/landing/hero.blade.php | $primaryCta | [Primary CTA] | Main button label |
+| components/landing/hero.blade.php | $secondaryCta | [Secondary CTA] | Secondary button label |
