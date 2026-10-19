@@ -1,9 +1,9 @@
 @php
     $categories = [
-        ['name' => '[Category 1]', 'image' => '[Category 1 Image]'],
-        ['name' => '[Category 2]', 'image' => '[Category 2 Image]'],
-        ['name' => '[Category 3]', 'image' => '[Category 3 Image]'],
-        ['name' => '[Category 4]', 'image' => '[Category 4 Image]'],
+        ['name' => 'Tech Items', 'image' => asset('images/productList/Category Card/Tech_Items.jpg')],
+        ['name' => 'School Supplies', 'image' => asset('images/productList/Category Card/School_Supplies.jpg')],
+        ['name' => 'School Uniform', 'image' => asset('images/productList/Category Card/School_Uniform.jpg')],
+        ['name' => 'School Books', 'image' => asset('images/productList/Category Card/School_Books.jpg')],
     ];
 @endphp
 <section class="py-8">
@@ -16,9 +16,8 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             @foreach($categories as $cat)
                 <a href="#" class="group bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
-                    <div class="aspect-square bg-gray-200 flex items-center justify-center relative">
-                        {{-- TODO(manual): image --}}
-                        <span class="text-gray-400 text-xs">{{ $cat['image'] }}</span>
+                    <div class="aspect-square bg-gray-200 flex items-center justify-center relative overflow-hidden">
+                        <img src="{{ $cat['image'] }}" alt="{{ $cat['name'] }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-300">
                     </div>
                     <div class="p-3">
                         <h3 class="font-semibold text-gray-900 group-hover:text-brand transition">{{ $cat['name'] }}</h3>

@@ -2,11 +2,7 @@
 
 @php
     $navItems = [
-        ['label' => 'Products', 'href' => '#', 'children' => [
-            ['label' => '[Category 1]', 'href' => '#'],
-            ['label' => '[Category 2]', 'href' => '#'],
-            ['label' => '[Category 3]', 'href' => '#'],
-        ]],
+        ['label' => 'Products', 'href' => route('products.index'), 'children' => []],
         ['label' => 'Organizations', 'href' => '#', 'children' => [
             ['label' => '[Org 1]', 'href' => '#'],
             ['label' => '[Org 2]', 'href' => '#'],
@@ -36,7 +32,8 @@
     aria-label="[Main navigation]"
     class="{{ $isOverlay ? 'absolute inset-x-0 top-0 z-30' : 'relative' }} w-full transition-colors duration-300 {{ $isOverlay ? 'bg-brand/80 backdrop-blur' : 'bg-brand' }} text-white"
 >
-    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 h-20 flex items-center gap-4 {{-- TODO(manual): full-width per Figma; other sections keep max-w-7xl --}}">
+    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 h-20 flex items-center gap-4">
+
 
         {{-- Logo Block --}}
         <a href="{{ route('home') }}" class="shrink-0 group">
@@ -46,30 +43,36 @@
         {{-- Desktop Navigation --}}
         <nav class="hidden lg:flex items-center gap-8 ml-8">
             @foreach($navItems as $item)
-                <x-dropdown align="left">
-                    <x-slot name="trigger">
-                        <button class="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-white/10 transition-colors font-medium text-sm lg:text-base focus-visible:ring-2 focus-visible:ring-white {{-- TODO(manual): size --}}">
-                            {{ $item['label'] }}
-                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-                    </x-slot>
-                    <x-slot name="content">
-                        <div class="w-48 py-2 text-gray-800">
-                            @foreach($item['children'] as $child)
-                                <a href="{{ $child['href'] }}" class="block px-4 py-2 text-sm hover:bg-gray-100 transition-colors">
-                                    {{ $child['label'] }}
-                                </a>
-                            @endforeach
-                        </div>
-                    </x-slot>
-                </x-dropdown>
+                @if(empty($item['children']))
+                    <a href="{{ $item['href'] }}" class="px-3 py-2 rounded-md hover:bg-white/10 transition-colors font-medium text-sm lg:text-base focus-visible:ring-2 focus-visible:ring-white">
+                        {{ $item['label'] }}
+                    </a>
+                @else
+                    <x-dropdown align="left">
+                        <x-slot name="trigger">
+                            <button class="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-white/10 transition-colors font-medium text-sm lg:text-base focus-visible:ring-2 focus-visible:ring-white">
+                                {{ $item['label'] }}
+                                <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                        </x-slot>
+                        <x-slot name="content">
+                            <div class="w-48 py-2 text-gray-800">
+                                @foreach($item['children'] as $child)
+                                    <a href="{{ $child['href'] }}" class="block px-4 py-2 text-sm hover:bg-gray-100 transition-colors">
+                                        {{ $child['label'] }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </x-slot>
+                    </x-dropdown>
+                @endif
             @endforeach
         </nav>
 
         {{-- Search Field --}}
-        <form method="GET" action="{{ route('catalog.index') }}" class="hidden md:flex flex-1 max-w-xl mx-6 items-center relative group">
+        <form method="GET" action="{{ route('products.index') }}" class="hidden md:flex flex-1 max-w-xl mx-6 items-center relative group">
             <input
                 type="search"
                 name="q"
@@ -161,7 +164,7 @@
     >
         <div class="px-4 py-6 space-y-6">
             {{-- Mobile Search --}}
-            <form method="GET" action="{{ route('catalog.index') }}" class="relative">
+            <form method="GET" action="{{ route('products.index') }}" class="relative">
                 <input
                     type="search"
                     name="q"
@@ -178,22 +181,28 @@
             {{-- Mobile Nav Links --}}
             <div class="grid grid-cols-1 gap-4">
                 @foreach($navItems as $item)
-                    <div x-data="{ open: false }">
-                        <button
-                            @click="open = !open"
-                            class="flex items-center justify-between w-full py-2 text-lg font-medium"
-                        >
+                    @if(empty($item['children']))
+                        <a href="{{ $item['href'] }}" class="block py-2 text-lg font-medium text-white hover:text-white/80 transition-colors">
                             {{ $item['label'] }}
-                            <svg :class="open ? 'rotate-180' : ''" class="w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-                        <div x-show="open" x-cloak class="pl-4 mt-2 space-y-2 border-l-2 border-white/20">
-                            @foreach($item['children'] as $child)
-                                <a href="{{ $child['href'] }}" class="block py-2 text-white/70 hover:text-white transition-colors">{{ $child['label'] }}</a>
-                            @endforeach
+                        </a>
+                    @else
+                        <div x-data="{ open: false }">
+                            <button
+                                @click="open = !open"
+                                class="flex items-center justify-between w-full py-2 text-lg font-medium"
+                            >
+                                {{ $item['label'] }}
+                                <svg :class="open ? 'rotate-180' : ''" class="w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div x-show="open" x-cloak class="pl-4 mt-2 space-y-2 border-l-2 border-white/20">
+                                @foreach($item['children'] as $child)
+                                    <a href="{{ $child['href'] }}" class="block py-2 text-white/70 hover:text-white transition-colors">{{ $child['label'] }}</a>
+                                @endforeach
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 @endforeach
             </div>
 
