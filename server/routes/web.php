@@ -16,6 +16,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::view('/products', 'products.index')->name('products.index');
+Route::view('/products/{id}', 'products.show')->name('products.show');
+
 require __DIR__.'/auth.php';
 
 // Role based route files
