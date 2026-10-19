@@ -1,5 +1,5 @@
 {{-- x-data="toggle" = reusable open/close state from resources/js/alpine/toggle.js --}}
-<header class="bg-brand text-white" x-data="toggle">
+<header class="bg-[#008F4C] text-white" x-data="toggle">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
 
         {{-- TODO(manual): replace the text with the GCfy logo image --}}
@@ -7,7 +7,7 @@
 
         {{-- Desktop links (hidden on mobile via "hidden md:flex") --}}
         <nav class="hidden md:flex items-center gap-6 text-sm">
-            <a href="{{ route('catalog.index') }}" class="hover:underline">Products</a>
+            <a href="{{ route('products.index') }}" class="hover:underline">Products</a>
             <a href="#" class="hover:underline">Organizations</a>
             <a href="#" class="hover:underline">Vendors</a>
             <a href="#" class="hover:underline">About Us</a>

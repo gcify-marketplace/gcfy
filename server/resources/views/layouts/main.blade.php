@@ -11,7 +11,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col">
-        <x-site.navbar />
+        <div class="sticky top-0 z-50">
+            <x-site.navbar />
+        </div>
 
         <main class="flex-1">
             {{ $slot }}
