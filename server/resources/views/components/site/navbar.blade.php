@@ -2,7 +2,12 @@
 
 @php
     $navItems = [
-        ['label' => 'Products', 'href' => route('products.index'), 'children' => []],
+        ['label' => 'Products', 'href' => route('products.index'), 'children' => [
+            ['label' => 'Tech Items', 'href' => route('products.index')],
+            ['label' => 'School Supplies', 'href' => route('products.index')],
+            ['label' => 'School Uniform', 'href' => route('products.index')],
+            ['label' => 'School Books', 'href' => route('products.index')],
+        ]],
         ['label' => 'Organizations', 'href' => '#', 'children' => [
             ['label' => '[Org 1]', 'href' => '#'],
             ['label' => '[Org 2]', 'href' => '#'],
@@ -37,11 +42,11 @@
 
         {{-- Logo Block --}}
         <a href="{{ route('home') }}" class="shrink-0 group">
-            <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="[Logo alt]" class="h-12 lg:h-16 w-auto shrink-0">
+            <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="[Logo alt]" class="h-12 lg:h-14 w-auto shrink-0">
         </a>
 
         {{-- Desktop Navigation --}}
-        <nav class="hidden lg:flex items-center gap-8 ml-8">
+        <nav class="hidden lg:flex items-center gap-8 ml-4">
             @foreach($navItems as $item)
                 @if(empty($item['children']))
                     <a href="{{ $item['href'] }}" class="px-3 py-2 rounded-md hover:bg-white/10 transition-colors font-medium text-sm lg:text-base focus-visible:ring-2 focus-visible:ring-white">
