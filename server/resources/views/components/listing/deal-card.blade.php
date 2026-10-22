@@ -7,7 +7,7 @@
    :class="ended({{ $deal['ends_ms'] }}) && 'opacity-50'">
     {{-- group = children can react to hover with group-hover: --}}
 
-    <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-800 group-focus-visible:ring-2 group-focus-visible:ring-amber-400">
+    <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-800 shadow-md transition-all duration-300 group-hover:shadow-xl group-focus-visible:ring-2 group-focus-visible:ring-amber-400">
       @if (file_exists(public_path($deal['image'])))
         <img src="{{ asset($deal['image']) }}" alt="{{ $deal['title'] }}" loading="lazy"
              decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform

@@ -14,6 +14,7 @@ here and keep a `{{-- TODO(manual): ... --}}` comment next to it in the Blade fi
 | 6 | Seller / Vendor Dashboard links in user dropdown | navbar (inside `@auth` dropdown) | `ROLE-CONDITIONAL (later)` comment | A `role` field on `User` (backend) |
 | 7 | "Contact Support" footer link | `server/resources/views/components/site/footer.blade.php` | `TODO(manual): real URLs once these pages exist` | Support page/e-mail address |
 | 8 | "Terms and Agreement" footer link | `server/resources/views/components/site/footer.blade.php` | same `TODO(manual)` comment | Terms page URL |
+| 19 | Footer social links (TikTok, GitHub, LinkedIn, Instagram, Facebook, Google) | `server/resources/views/components/site/footer.blade.php` | `href="#"` placeholders with aria-labels | Real profile URLs for each platform |
 | 9 | Reset Password modal content (intro, contact e-mail, steps list, closing paragraph) | `server/resources/views/components/auth-reset-modal.blade.php` | `TODO(manual): real password-reset instructions copy` | Final text from the mockup, entered in the `@php` block at the top of the file. Currently bracketed placeholders |
 | 10 | Login heading wording | `server/resources/views/auth/login.blade.php` | `TODO(manual): confirm the exact heading wording shown in the mockup` | Placeholder "Welcome Back" - replace with the mockup's exact heading |
 | 11 | Social provider icons ("or continue with") | `server/resources/views/auth/login.blade.php` | `TODO(manual): replace the three placeholder icons with the real provider icons from the mockup` | Real provider icons; currently three neutral inline SVGs, visual only (no OAuth, not links) |
@@ -85,3 +86,22 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 | Countdown | Relative to page load (dummy) | needs a real ends_at from the backend |
 | Card links and "List a Discounted Flash Deal" link | catalog.index / "#" placeholders | need listing and seller-create routes (backend lead) |
 | Dropped from the Figma frame on purpose | Window frame, top gradient line, 3 header pills, boxed CTA, footer strip, line-icon product art | design decision: simpler Shopify-style layout; confirm with the designer |
+
+## Landing (sell-cta) — placeholders
+| What | Status | Where |
+|---|---|---|
+| Background image (olongapoSection.jpg) | Wired (untracked asset) | public/images/landingPage/olongapoSection.jpg |
+| "Start Selling" link target | @auth -> "#" else register | needs seller listing-create route |
+
+## Landing (how-it-works) — placeholders
+| What | Status | Where |
+|---|---|---|
+| Step screenshots (3) | TODO(manual): image | public/images/landingPage/how-step-1.jpg, how-step-2.jpg, how-step-3.jpg |
+| Step copy (titles/descriptions) | Dummy data in @php | swap for final Figma copy |
+| Bottom CTA button targets | register / catalog.index | backend routes for listing creation |
+
+## Landing (stats) — placeholders
+| What | Status | Where |
+|---|---|---|
+| Counts (500+, 1,200, 10) | Dummy data in @php | replace with real counts from backend |
+| Section heading "Update Status" | TODO(manual): confirm wording | component file |

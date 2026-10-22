@@ -25,7 +25,7 @@
                 <p class="text-xs uppercase tracking-[0.25em] text-white/60 mb-4"> {{-- TODO(manual): color --}}
                     {{ $eyebrow }}
                 </p>
-                <h2 class="mt-5 text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+                <h2 class="mt-5 text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                     {{ $heading }}
                 </h2>
                 <p class="mt-7 text-base lg:text-lg text-white/70 leading-relaxed"> {{-- TODO(manual): color --}}
