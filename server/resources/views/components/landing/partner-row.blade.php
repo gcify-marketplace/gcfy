@@ -15,7 +15,7 @@
 
         {{-- Header Row --}}
         <div x-data="reveal" data-reveal-delay="80" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="flex flex-col md:flex-row md:items-start md:justify-between mb-8 lg:mb-12 gap-4 transition-all duration-700 ease-out">
-            <h2 class="max-w-3xl text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+            <h2 class="max-w-3xl text-xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
                 {{ $heading }}
             </h2>
             <a href="{{ $linkHref }}" class="inline-flex items-center font-medium text-white hover:text-green-300 transition-colors no-underline whitespace-nowrap shrink-0 text-xl lg:text-2xl font-bold underline underline-offset-4">

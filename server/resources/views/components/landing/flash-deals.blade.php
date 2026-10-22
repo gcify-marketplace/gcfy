@@ -28,7 +28,7 @@ Role-conditional part: the seller call-to-action below. --}}
 @endphp
 
 <section class="w-full">
-  <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-16 lg:py-24 transition-all duration-700 ease-out">
+  <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-16 lg:py-20 transition-all duration-700 ease-out">
     <p class="text-sm uppercase tracking-widest text-white/80">Flash Deals</p>
     <h2 class="mt-3 text-3xl lg:text-4xl font-bold text-white">Student-priced, gone when the timer ends.</h2>
     <p class="mt-4 max-w-xl text-base text-white/80">Campus sellers mark items as Flash Deals with before and after prices. Grab them while they last.</p>
