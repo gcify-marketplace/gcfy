@@ -72,9 +72,9 @@
         <div id="product-grid" class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6">
             <template x-for="product in paginatedProducts" :key="product.id">
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition">
-                            <div class="relative aspect-square bg-gray-200 flex items-center justify-center overflow-hidden">
+                            <a :href="'/products/' + product.id" class="block aspect-square bg-gray-200 flex items-center justify-center overflow-hidden group hover:opacity-90 transition">
                                 <span class="text-gray-400 text-sm">[Product Image]</span>
-                            </div>
+                            </a>
                             <div class="p-4 flex flex-col flex-1">
                                 <div class="flex items-center gap-1 mb-2">
                                     <template x-for="i in 5">
