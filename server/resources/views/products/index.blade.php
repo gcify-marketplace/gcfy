@@ -57,9 +57,6 @@
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition">
                             <div class="relative aspect-square bg-gray-200 flex items-center justify-center overflow-hidden">
                                 <span class="text-gray-400 text-sm">[Product Image]</span>
-                                <button class="absolute bottom-3 right-3 w-10 h-10 bg-brand text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition transform">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                </button>
                             </div>
                             <div class="p-4 flex flex-col flex-1">
                                 <div class="flex items-center gap-1 mb-2">
