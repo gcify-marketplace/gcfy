@@ -14,7 +14,7 @@ $headline = [
     $secondaryCta = ['label' => 'Why use GCMarketPlace?', 'href' => '#'];
 @endphp
 
-<section class="relative isolate min-h-[36rem] lg:min-h-[48rem] flex items-end overflow-hidden">
+<section class="relative isolate min-h-[36rem] lg:min-h-[48rem] flex items-end overflow-hidden w-full max-w-full">
     {{-- Background Media Layer --}}
     <div class="absolute inset-0 -z-10">
         @if($heroImage)
@@ -28,13 +28,13 @@ $headline = [
     </div>
 
     {{-- Dark Overlay --}}
-    <div class="absolute inset-0 bg-black/50 -z-10"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-black/30 -z-10"></div>
 
     {{-- Content --}}
-    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 pb-24 pt-28 lg:pt-32 {{-- TODO(manual): full-width per Figma; other sections keep max-w-7xl --}}">
+    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="w-full max-w-full px-6 pb-24 pt-28 lg:pt-32 transition-all duration-700 ease-out">
         <div>
             {{-- Headline --}}
-            <h1 class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-[clamp(2.5rem,7vw,8.5rem)] text-white drop-shadow-lg {{-- TODO(manual): fluid size tuned to match the Figma headline width (about 49% of the page width); second allowed arbitrary value besides text-stroke --}}">
+            <h1 class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">
                 @foreach($headline as $line)
                     @php
                         // Skip a line that has no non-blank words.
@@ -65,13 +65,13 @@ $headline = [
             <div class="mt-10 flex flex-col sm:flex-row gap-4">
                 {{-- Solid Green Button --}}
                 <a href="{{ $primaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-6 py-3 bg-brand hover:bg-brand/90 text-white text-base font-semibold rounded-md shadow-lg transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex items-center justify-center px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-lg shadow-lg transition-colors text-center {{-- TODO(manual): size --}}">
                     {{ $primaryCta['label'] }}
                 </a>
 
                 {{-- Outline White Button --}}
                 <a href="{{ $secondaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-6 py-3 border-2 border-white text-white text-base font-semibold rounded-md hover:bg-white/10 transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white text-base font-semibold rounded-lg hover:bg-white/10 transition-colors text-center {{-- TODO(manual): size --}}">
                     {{ $secondaryCta['label'] }}
                 </a>
             </div>

@@ -1,0 +1,4 @@
+<buttons>
+    <button type="submit">Submit</button>
+    <button type="reset">Reset</button>
+</buttons>
