@@ -201,8 +201,14 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
-                            <x-ui.button class="w-full py-3 rounded-xl">Buy Now</x-ui.button>
-                            <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Add to Cart</a>
+                            @auth
+                                <x-ui.button class="w-full py-3 rounded-xl">Buy Now</x-ui.button>
+                                <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Add to Cart</a>
+                            @endauth
+                            @guest
+                                <a href="{{ route('login') }}" class="w-full py-3 rounded-xl text-center bg-brand text-white font-semibold hover:opacity-90 transition">Login to Buy</a>
+                                <a href="{{ route('login') }}" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Login to Cart</a>
+                            @endguest
                             <x-ui.button variant="outline" class="w-full py-3 rounded-xl">Reviews</x-ui.button>
                             <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">View Seller</a>
                         </div>

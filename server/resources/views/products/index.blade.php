@@ -3,7 +3,6 @@
     <div class="max-w-7xl mx-auto px-4 py-8"
          x-data="{
             filtersOpen: false,
-            showScrollTop: false,
             sortOption: 'Most Recent',
             selectedCategory: 'All',
             currentPage: 1,
@@ -22,12 +21,6 @@
                 { id: 12, name: 'Architectural Drafting Set', description: 'Complete set including T-square, triangles, and compass.', tag: 'School Supplies', rating: 4.6, price: 1800.00, seller: 'EduStore Hub', date: '2026-10-10' },
             ],
             init() {
-                window.addEventListener('scroll', () => {
-                    this.showScrollTop = window.pageYOffset > 400;
-                });
-            },
-            scrollToTop() {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             },
             get filteredProducts() {
                 let list = this.products.filter(p => this.selectedCategory === 'All' || p.tag === this.selectedCategory);
@@ -46,25 +39,10 @@
             }
          }">
 
+
         {{-- Elevated Scroll to Top Button --}}
-        <button @click="scrollToTop()"
-                x-show="showScrollTop"
-                x-cloak
-                x-transition:enter="transition ease-out duration-300"
-                x-transition:enter-start="opacity-0 scale-50 translate-y-10"
-                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                x-transition:leave="transition ease-in duration-300"
-                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                x-transition:leave-end="opacity-0 scale-50 translate-y-10"
-                class="fixed bottom-10 right-10 z-50 w-14 h-14 bg-[#008F4C] text-white rounded-full shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)] flex items-center justify-center hover:bg-[#00B2B2] hover:shadow-[#00B2B2]/40 hover:-translate-y-1 transition-all duration-300 active:scale-90 group"
-                aria-label="Scroll to top">
-            <div class="flex items-center justify-center transition-transform group-hover:-translate-y-1">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
-                </svg>
-            </div>
-            <div class="absolute inset-0 rounded-full bg-brand opacity-0 group-hover:opacity-20 animate-ping pointer-events-none"></div>
-        </button>
+        {{-- Removed duplicated scroll-to-top button as it's already provided by x-main-layout --}}
+
 
         <x-shop.category-cards />
         <div class="flex flex-col lg:flex-row gap-8 mt-12">
