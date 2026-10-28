@@ -4,7 +4,7 @@
          x-data="{
             filtersOpen: false,
             sortOption: 'Most Recent',
-            selectedCategory: 'All',
+            selectedCategory: '{{ request('category', 'All') }}',
             currentPage: 1,
             products: [
                 { id: 1, name: 'Buds 2 Pro TWS Bluetooth 5.4', description: 'Wireless Smart Earphone Touch Control Noise Reduction Wireless', tag: 'Tech Items', rating: 4.3, price: 120.00, seller: 'Daniel Nacionales', date: '2026-10-01' },
@@ -21,6 +21,21 @@
                 { id: 12, name: 'Architectural Drafting Set', description: 'Complete set including T-square, triangles, and compass.', tag: 'School Supplies', rating: 4.6, price: 1800.00, seller: 'EduStore Hub', date: '2026-10-10' },
             ],
             init() {
+                if (this.selectedCategory !== 'All') {
+                    this.$nextTick(() => {
+                        const element = document.getElementById('product-grid');
+                        if (element) {
+                            const offset = 160;
+                            const elementPosition = element.getBoundingClientRect().top;
+                            const offsetPosition = elementPosition - offset;
+
+                            window.scrollTo({
+                                top: offsetPosition,
+                                behavior: 'smooth'
+                            });
+                        }
+                    });
+                }
             },
             get filteredProducts() {
                 let list = this.products.filter(p => this.selectedCategory === 'All' || p.tag === this.selectedCategory);
@@ -44,7 +59,9 @@
         {{-- Removed duplicated scroll-to-top button as it's already provided by x-main-layout --}}
 
 
-        <x-shop.category-cards />
+        <div id="categories-section">
+            <x-shop.category-cards />
+        </div>
         <div class="flex flex-col lg:flex-row gap-8 mt-12">
             <aside class="w-full lg:w-64 flex-shrink-0">
                 {{-- Static filters --}}
@@ -52,8 +69,8 @@
             </aside>
             <main class="flex-1">
                 <x-shop.product-toolbar />
-                <div class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <template x-for="product in paginatedProducts" :key="product.id">
+        <div id="product-grid" class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="product in paginatedProducts" :key="product.id">
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition">
                             <div class="relative aspect-square bg-gray-200 flex items-center justify-center overflow-hidden">
                                 <span class="text-gray-400 text-sm">[Product Image]</span>
