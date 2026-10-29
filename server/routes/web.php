@@ -3,6 +3,9 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/about', 'about.index')->name('about');
+Route::view('/academic-integrity', 'about.academic-integrity')->name('academic-integrity');
+Route::view('/blog', 'about.blog')->name('blog');
 Route::view('/', 'home')->name('home');
 Route::view('/catalog', 'catalog.index')->name('catalog.index');
 
