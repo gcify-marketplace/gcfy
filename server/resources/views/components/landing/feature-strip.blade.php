@@ -14,13 +14,8 @@
 
 {{-- Decorative scrolling feature strip (marquee). No headings: rule 7. --}}
 <section
-    x-data="{ anim: null }"
-    @mouseenter="if (anim) anim.pause()"
-    @mouseleave="if (anim) anim.play()"
-    @focusin="if (anim) anim.pause()"
-    @focusout="if (anim) anim.play()"
     aria-label="{{ $ariaLabel }}"
-    class="relative overflow-hidden bg-gradient-to-r from-green-950 to-green-800 py-6 lg:py-8 min-h-[4rem] border-y border-white/10" {{-- TODO(manual): color --}}
+    class="group relative overflow-hidden bg-gradient-to-r from-green-950 to-green-800 py-6 lg:py-8 min-h-[4rem] border-y border-white/10" {{-- TODO(manual): color --}}
 >
     {{-- Decorative thin line pairs near the top and bottom edges. --}}
     <div class="absolute inset-x-0 top-2 h-px bg-white/20" aria-hidden="true"></div> {{-- TODO(manual): color --}}
@@ -31,16 +26,8 @@
     {{-- Moving track. It holds the item list twice (two halves); each half repeats the items twice
          so the half is wider than any screen. A -50% shift then loops with no seam. --}}
     <div
-        class="flex w-max items-center"
-        x-init="
-             // Respect the user's reduced-motion preference: leave the strip static.
-             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-             // Web Animations API: slide the whole track left by half its width, forever.
-             this.anim = $el.animate(
-                 [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }],
-                 { duration: {{ $durationMs }}, iterations: Infinity, easing: 'linear' }
-             );
-        "
+        class="flex w-max items-center animate-marquee motion-reduce:animate-none group-hover:[animation-play-state:paused]"
+        style="animation-duration: {{ $durationMs }}ms;"
     >
         @for ($half = 0; $half < 2; $half++)
             {{-- The second half is a duplicate, so hide it from assistive tech. --}}
