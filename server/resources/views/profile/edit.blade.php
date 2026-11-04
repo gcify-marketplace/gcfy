@@ -3,20 +3,60 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- Header Profile Card --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 mb-8 overflow-hidden">
-                <div class="relative h-24 sm:h-32 lg:h-40 bg-gray-200 overflow-hidden">
-                    @if(file_exists(public_path('images/products/placeholder.jpg')))
-                        <img src="{{ asset('images/products/placeholder.jpg') }}" alt="" class="w-full h-full object-cover grayscale opacity-60">
-                    @endif
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 mb-8" x-data="{ avatarUrl: null, avatarError: '', bannerClass: 'bg-gray-200', bannerColor: null, pickerOpen: false, pickAvatar(e) { const f = e.target.files[0]; if (!f) return; if (!['image/png','image/jpeg','image/webp'].includes(f.type)) { this.avatarError = 'Please choose a PNG, JPG or WebP image.'; return; } if (f.size > 2 * 1024 * 1024) { this.avatarError = 'Image must be 2 MB or smaller.'; return; } this.avatarError = ''; if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl); this.avatarUrl = URL.createObjectURL(f); } }">
+                <div class="relative">
+                    <div class="relative h-24 sm:h-32 lg:h-40 overflow-hidden rounded-t-3xl" :class="bannerClass" :style="bannerColor ? { backgroundColor: bannerColor } : {}">
+                        @if(file_exists(public_path('images/products/placeholder.jpg')))
+                            <img src="{{ asset('images/products/placeholder.jpg') }}" alt="" class="w-full h-full object-cover grayscale opacity-60">
+                        @endif
+                    </div>
+                    <div class="absolute top-3 right-3 z-20">
+                        <button type="button" @click="pickerOpen = !pickerOpen" class="inline-flex items-center gap-2 bg-white/90 text-gray-700 rounded-full px-3 py-1.5 text-sm shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0" aria-label="Change banner color">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                            <span class="hidden sm:inline">Banner color</span>
+                        </button>
+                        <div x-show="pickerOpen" x-cloak x-transition.opacity.duration.200ms @click.outside="pickerOpen = false" @keydown.escape.window="pickerOpen = false" class="absolute right-0 top-full mt-2 z-30 w-64 max-sm:left-3 max-sm:right-3 max-sm:w-auto rounded-2xl bg-white p-4 shadow-lg border border-gray-100">
+                            <p class="text-sm font-semibold text-gray-900 mb-3">Banner color</p>
+                            <div class="grid grid-cols-4 gap-2 mb-3">
+                                @php
+                                    $swatches = [
+                                        ['class' => 'bg-gray-200', 'label' => 'Default'],
+                                        ['class' => 'bg-gray-800', 'label' => 'Charcoal'],
+                                        ['class' => 'bg-brand', 'label' => 'Brand green'],
+                                        ['class' => 'bg-emerald-600', 'label' => 'Emerald'],
+                                        ['class' => 'bg-sky-600', 'label' => 'Sky'],
+                                        ['class' => 'bg-indigo-600', 'label' => 'Indigo'],
+                                        ['class' => 'bg-rose-500', 'label' => 'Rose'],
+                                        ['class' => 'bg-amber-500', 'label' => 'Amber'],
+                                    ];
+                                @endphp
+                                @foreach($swatches as $swatch)
+                                    <button type="button" @click="bannerClass = '{{ $swatch['class'] }}'; bannerColor = null" :class="bannerClass === '{{ $swatch['class'] }}' && bannerColor === null ? 'ring-2 ring-brand ring-offset-2' : ''" class="h-10 w-10 rounded-full {{ $swatch['class'] }}" aria-label="{{ $swatch['label'] }}"></button>
+                                @endforeach
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Custom</label>
+                                <input type="color" x-model="bannerColor" @input="bannerClass = ''" class="h-10 w-full rounded-lg cursor-pointer border border-gray-200">
+                            </div>
+                            <button type="button" @click="bannerClass = 'bg-gray-200'; bannerColor = null" class="text-sm text-brand underline-offset-2 hover:underline">Reset</button>
+                            <p class="text-xs text-gray-400 mt-2">{{-- TODO(manual): persist banner color with the user profile --}}</p>
+                        </div>
+                    </div>
                 </div>
                 <div class="p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                     <div class="relative -mt-12 sm:-mt-16 shrink-0">
-                        <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-4 border-white shadow">
-                            <svg class="h-12 w-12 sm:h-14 sm:w-14 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                        </div>
-                        <button class="absolute bottom-1 right-1 bg-brand text-white p-1.5 rounded-full shadow hover:bg-brand/90 hover:scale-110 transition motion-reduce:transform-none" aria-label="Change profile picture" title="Change profile picture">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0113.07 4h5.86a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <button type="button" @click="$refs.avatarFile.click()" class="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full overflow-hidden border-4 border-white shadow bg-gray-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label="Change profile picture" title="Change profile picture">
+                            <svg x-show="!avatarUrl" class="h-full w-full text-gray-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <img x-show="avatarUrl" :src="avatarUrl" alt="Profile photo of {{ $user->name ?? 'Monching Rivera' }}" class="h-full w-full rounded-full object-cover">
+                            <span class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 motion-reduce:transition-none flex items-center justify-center">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            </span>
                         </button>
+                        <button type="button" @click="$refs.avatarFile.click()" class="absolute bottom-1 right-1 bg-brand text-white p-1.5 rounded-full shadow hover:bg-brand/90 hover:scale-110 transition motion-reduce:transform-none" aria-label="Change profile picture" title="Change profile picture">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0113.07 4h5.86a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </button>
+                        <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" x-ref="avatarFile" @change="pickAvatar($event)" tabindex="-1">
+                        {{-- TODO(manual): upload the selected file to the backend (ProfileController) and replace avatarUrl with the saved URL --}}
                     </div>
                     <div class="flex-1 pt-2 min-w-0">
                         <h1 class="text-3xl font-bold text-gray-900 break-words">{{ $user->name ?? 'Monching Rivera' }}</h1>
@@ -27,6 +67,7 @@
                                 {{ $user->bio ?? 'ako si kapenimon. Welcome to my GCfy profile!' }}
                             </p>
                         </div>
+                        <p x-show="avatarError" x-text="avatarError" role="alert" class="text-sm text-gray-700 mt-2"></p>
                     </div>
                 </div>
             </div>

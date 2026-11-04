@@ -13,7 +13,12 @@ export default {
         extend: {
             colors: {
                 // Gordon College green
-                brand: '#0B5D34',
+                brand: {
+                    DEFAULT: '#0B5D34',
+                    50: '#EEF7F1',
+                    100: '#D9EDE1',
+                    200: '#B4DBC3',
+                },
                 'brand-light': '#A0FFAC',
             },
             fontFamily: {

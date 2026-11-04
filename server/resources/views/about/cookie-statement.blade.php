@@ -1,0 +1,9 @@
+<x-about.layout active="cookie-statement" eyebrow="COOKIE STATEMENT" title="How We Use Cookies." subtitle="A detailed breakdown of the cookies used on GCfy and how they support the platform." meta="Last updated: October 2026">
+    <x-about.section heading="What Are Cookies?">Cookies are small text files stored on your device when you visit a website. They help the platform remember your actions and preferences (such as login, language, font size, and other display preferences) over a period of time, so you don't have to keep re-entering them whenever you come back to the site or browse from one page to another.</x-about.section>
+    <x-about.section heading="Essential Cookies">These cookies are strictly necessary for the operation of GCfy. They allow you to log into your secure account, verify your Gordon College email, and maintain your shopping cart. Without these cookies, the marketplace cannot function properly.</x-about.section>
+    <x-about.section heading="Analytics and Performance Cookies">We use these cookies to collect information about how visitors use our platform, such as which pages are visited most often. This data is aggregated and anonymous, and it helps us improve the platform's performance and user experience.</x-about.section>
+    <x-about.section heading="Managing Your Cookie Preferences">You have the right to decide whether to accept or reject non-essential cookies. You can exercise your cookie preferences by clicking on the <a href="{{ route('about.cookie-settings') }}" class="text-brand underline hover:underline">Cookie Settings</a> link in the sidebar to toggle your preferences at any time.</x-about.section>
+    <div class="mt-8">
+        <x-about.callout title="Want to change your settings?">Visit the Cookie Settings page to update your preferences or disable non-essential cookies.</x-about.callout>
+    </div>
+</x-about.layout>
