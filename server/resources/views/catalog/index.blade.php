@@ -37,7 +37,7 @@
         <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($listings as $listing)
                 <div x-show="category === 'All' || category === '{{ $listing['category'] }}'">
-                    <x-listing.listing-card :listing="$listing" />
+                    <x-product-listing.listing-card :listing="$listing" />
                 </div>
             @endforeach
         </div>
