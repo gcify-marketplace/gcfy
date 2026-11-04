@@ -1,6 +1,6 @@
 {{--
     One product card for the catalog grid.
-    Usage:  <x-listing.listing-card :listing="$listing" />
+    Usage:  <x-product-listing.listing-card :listing="$listing" />
     $listing is a plain array for now: title, price, condition, seller, category.
     Later the backend passes a model instead, and the field names stay the same.
 --}}
