@@ -15,6 +15,7 @@
             'qty_sold' => '500 Sold',
             'rating_qty' => '145 Ratings',
             'posted_date' => 'October 18, 2026',
+            'image' => '/images/productList/product-card/buds.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         2 => [
@@ -30,6 +31,7 @@
             'qty_sold' => '1.2k Sold',
             'rating_qty' => '320 Ratings',
             'posted_date' => 'October 10, 2026',
+            'image' => '/images/productList/product-card/notebook.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         3 => [
@@ -45,6 +47,7 @@
             'qty_sold' => '300 Sold',
             'rating_qty' => '90 Ratings',
             'posted_date' => 'September 20, 2026',
+            'image' => '/images/productList/product-card/blazer.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         4 => [
@@ -60,6 +63,7 @@
             'qty_sold' => '150 Sold',
             'rating_qty' => '60 Ratings',
             'posted_date' => 'October 1, 2026',
+            'image' => '/images/productList/product-card/chemistry.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         5 => [
@@ -75,6 +79,7 @@
             'qty_sold' => '2k Sold',
             'rating_qty' => '410 Ratings',
             'posted_date' => 'October 12, 2026',
+            'image' => '/images/productList/product-card/pencil.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         6 => [
@@ -90,6 +95,7 @@
             'qty_sold' => '800 Sold',
             'rating_qty' => '120 Ratings',
             'posted_date' => 'September 15, 2026',
+            'image' => '/images/productList/product-card/mouse.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         7 => [
@@ -105,6 +111,7 @@
             'qty_sold' => '400 Sold',
             'rating_qty' => '110 Ratings',
             'posted_date' => 'October 15, 2026',
+            'image' => '/images/productList/product-card/gown.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         8 => [
@@ -120,6 +127,7 @@
             'qty_sold' => '100 Sold',
             'rating_qty' => '40 Ratings',
             'posted_date' => 'August 1, 2026',
+            'image' => '/images/productList/product-card/calculus.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
         9 => [
@@ -135,6 +143,55 @@
             'qty_sold' => '600 Sold',
             'rating_qty' => '180 Ratings',
             'posted_date' => 'October 18, 2026',
+            'image' => '/images/productList/product-card/powerbank.jpg',
+            'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
+        ],
+        10 => [
+            'name' => 'Scientific Calculator FX-991',
+            'description' => 'Advanced functions for engineering and science students.',
+            'tag' => 'School Supplies',
+            'rating' => 4.9,
+            'price' => 1100.00,
+            'seller' => 'EduStore Hub',
+            'seller_title' => 'Business Administration',
+            'seller_reviews' => 85,
+            'availability' => 'In Stock',
+            'qty_sold' => '1.2k Sold',
+            'rating_qty' => '410 Ratings',
+            'posted_date' => 'October 19, 2026',
+            'image' => '/images/productList/product-card/calculator.jpg',
+            'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
+        ],
+        11 => [
+            'name' => 'Ergonomic Laptop Stand',
+            'description' => 'Adjustable aluminum stand to prevent neck strain.',
+            'tag' => 'Tech Items',
+            'rating' => 4.4,
+            'price' => 750.00,
+            'seller' => 'Gadget World',
+            'seller_title' => 'Electronics Expert',
+            'seller_reviews' => 200,
+            'availability' => 'In Stock',
+            'qty_sold' => '800 Sold',
+            'rating_qty' => '120 Ratings',
+            'posted_date' => 'October 15, 2026',
+            'image' => '/images/productList/product-card/stand.jpg',
+            'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
+        ],
+        12 => [
+            'name' => 'Architectural Drafting Set',
+            'description' => 'Complete set including T-square, triangles, and compass.',
+            'tag' => 'School Supplies',
+            'rating' => 4.6,
+            'price' => 1800.00,
+            'seller' => 'EduStore Hub',
+            'seller_title' => 'Business Administration',
+            'seller_reviews' => 85,
+            'availability' => 'In Stock',
+            'qty_sold' => '2k Sold',
+            'rating_qty' => '410 Ratings',
+            'posted_date' => 'October 10, 2026',
+            'image' => '/images/productList/product-card/drafting.jpg',
             'thumbnails' => ['Thumb 1', 'Thumb 2', 'Thumb 3', 'Thumb 4', 'Thumb 5'],
         ],
     ];
@@ -160,7 +217,7 @@
             <div class="flex flex-col md:flex-row gap-8">
                 <div class="w-full md:w-1/2 space-y-4">
                     <div class="aspect-square bg-gray-200 rounded-xl flex items-center justify-center relative overflow-hidden">
-                        <span class="text-gray-400 font-medium">[Main Product Image]</span>
+                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" class="w-full h-full object-cover">
                     </div>
                     <div class="flex gap-2 overflow-x-auto pb-2">
                         @foreach($product['thumbnails'] as $index => $thumb)
@@ -201,8 +258,14 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
-                            <x-ui.button class="w-full py-3 rounded-xl">Buy Now</x-ui.button>
-                            <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Add to Cart</a>
+                            @auth
+                                <x-ui.button class="w-full py-3 rounded-xl">Buy Now</x-ui.button>
+                                <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Add to Cart</a>
+                            @endauth
+                            @guest
+                                <a href="{{ route('login') }}" class="w-full py-3 rounded-xl text-center bg-brand text-white font-semibold hover:opacity-90 transition">Login to Buy</a>
+                                <a href="{{ route('login') }}" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Login to Cart</a>
+                            @endguest
                             <x-ui.button variant="outline" class="w-full py-3 rounded-xl">Reviews</x-ui.button>
                             <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">View Seller</a>
                         </div>

@@ -3,10 +3,11 @@
 @php
     $navItems = [
         ['label' => 'Products', 'href' => route('products.index'), 'children' => [
-            ['label' => 'Tech Items', 'href' => route('products.index')],
-            ['label' => 'School Supplies', 'href' => route('products.index')],
-            ['label' => 'School Uniform', 'href' => route('products.index')],
-            ['label' => 'School Books', 'href' => route('products.index')],
+            ['label' => 'Tech Items', 'href' => route('products.index', ['category' => 'Tech Items'])],
+            ['label' => 'School Supplies', 'href' => route('products.index', ['category' => 'School Supplies'])],
+            ['label' => 'School Uniform', 'href' => route('products.index', ['category' => 'School Uniform'])],
+            ['label' => 'School Books', 'href' => route('products.index', ['category' => 'School Books'])],
+            ['label' => 'Digital Services', 'href' => route('products.index', ['category' => 'Digital Services'])],
         ]],
         ['label' => 'Organizations', 'href' => '#', 'children' => [
             ['label' => '[Org 1]', 'href' => '#'],
