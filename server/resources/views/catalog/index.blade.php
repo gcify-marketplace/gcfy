@@ -1,7 +1,7 @@
 {{--
     SAMPLE PAGE: use this as the template for new pages.
     1. Wrap everything in the layout:  <x-main-layout> ... </x-main-layout>
-    2. Build the page from small components (<x-ui.button>, <x-listing.listing-card>)
+    2. Build the page from small components (<x-ui.button>, <x-product-listing.listing-card>)
     3. Use Tailwind classes for style and Alpine (x-data) for small interactions
 --}}
 <x-main-layout>
