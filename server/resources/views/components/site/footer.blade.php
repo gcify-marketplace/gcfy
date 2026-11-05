@@ -1,6 +1,6 @@
 {{-- Modern, professional footer following the mockup design.
      Layout: 4-column grid (About, GCfy, Categories, Support) with social links and copyright. --}}
-<footer class="w-full bg-[#04120C] text-white pt-20 pb-10 px-4 border-t border-white/5">
+<footer class="mt-auto w-full shrink-0 bg-[#04120C] text-white pt-20 pb-10 px-4 border-t border-white/5">
     <div class="max-w-7xl mx-auto">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
 

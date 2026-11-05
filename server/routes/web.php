@@ -12,7 +12,7 @@ Route::view('/privacy', 'about.privacy')->name('about.privacy');
 Route::view('/cookie-settings', 'about.cookie-settings')->name('about.cookie-settings');
 Route::view('/cookie-statement', 'about.cookie-statement')->name('about.cookie-statement');
 Route::view('/copyright', 'about.copyright')->name('about.copyright');
-Route::view('/', 'home')->name('home');
+Route::view('/', 'landing.index')->name('home');
 Route::view('/catalog', 'catalog.index')->name('catalog.index');
 
 Route::get('/dashboard', function () {

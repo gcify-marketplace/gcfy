@@ -1,5 +1,5 @@
 <x-main-layout>
-    <div class="py-12 bg-gray-50 min-h-screen">
+    <div class="py-12 bg-gray-50 min-h-screen relative overflow-hidden" style="background-image: url('{{ asset('images/auth/bg-pattern.png') }}'); background-size: cover; background-position: center;">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- Header Profile Card --}}
@@ -404,38 +404,92 @@
                             </div>
                         </div>
                     @elseif(request('tab') == 'messages')
-                        <div x-data="{ shown: false }" x-init="$nextTick(() => shown = true)" x-show="shown" x-cloak x-transition.opacity.duration.300ms class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
+                        @php
+                            $conversations = [
+                                [
+                                    'id' => 1,
+                                    'name' => 'ZeroHours',
+                                    'avatar' => null,
+                                    'unread' => false,
+                                    'last_at' => '11:00 PM',
+                                    'expires_in_days' => 30,
+                                    'messages' => [
+                                        ['id' => 1, 'from' => 'them', 'body' => 'Where na po kayo? Nakapagtime na po kayo?', 'at' => '10:55 PM'],
+                                        ['id' => 2, 'from' => 'me', 'body' => 'Nasa canteen pa po, 5 mins.', 'at' => '10:56 PM'],
+                                        ['id' => 3, 'from' => 'them', 'body' => 'Sige po, hintay lang.', 'at' => '10:57 PM'],
+                                        ['id' => 4, 'from' => 'me', 'body' => 'On my way na po.', 'at' => '11:00 PM'],
+                                    ],
+                                ],
+                                [
+                                    'id' => 2,
+                                    'name' => 'KuyaStore',
+                                    'avatar' => null,
+                                    'unread' => true,
+                                    'last_at' => '10:45 PM',
+                                    'expires_in_days' => 12,
+                                    'messages' => [
+                                        ['id' => 1, 'from' => 'them', 'body' => 'Where na po kayo? Nakapagtime na po kayo?', 'at' => '10:30 PM'],
+                                        ['id' => 2, 'from' => 'me', 'body' => 'Oo, nakapagtime na po.', 'at' => '10:35 PM'],
+                                        ['id' => 3, 'from' => 'them', 'body' => 'Saan tayo magme-meet?', 'at' => '10:40 PM'],
+                                        ['id' => 4, 'from' => 'me', 'body' => 'Sa GC lobby po.', 'at' => '10:42 PM'],
+                                        ['id' => 5, 'from' => 'them', 'body' => 'Sige, 10 mins.', 'at' => '10:45 PM'],
+                                    ],
+                                ],
+                                [
+                                    'id' => 3,
+                                    'name' => 'Bookish Corner',
+                                    'avatar' => null,
+                                    'unread' => false,
+                                    'last_at' => '9:30 PM',
+                                    'expires_in_days' => 3,
+                                    'messages' => [
+                                        ['id' => 1, 'from' => 'them', 'body' => 'Where na po kayo? Nakapagtime na po kayo?', 'at' => '9:10 PM'],
+                                        ['id' => 2, 'from' => 'me', 'body' => 'Nasa library po.', 'at' => '9:12 PM'],
+                                        ['id' => 3, 'from' => 'them', 'body' => 'Pwede po ba bukas na lang?', 'at' => '9:15 PM'],
+                                        ['id' => 4, 'from' => 'me', 'body' => 'Sige po.', 'at' => '9:18 PM'],
+                                        ['id' => 5, 'from' => 'them', 'body' => 'Thank you po!', 'at' => '9:25 PM'],
+                                        ['id' => 6, 'from' => 'me', 'body' => 'Walang anuman.', 'at' => '9:30 PM'],
+                                    ],
+                                ],
+                            ];
+                        @endphp
+                        {{-- TODO(manual): replace with $conversations from the controller --}}
+                        {{-- TODO(manual): backend scheduled job deletes messages older than 30 days (and their attached images). Frontend only displays this rule. --}}
+                        <div x-data="{ shown: false, chats: @js($conversations), activeId: null, minimized: false, draft: '', opener: null, get active() { return this.chats.find(c => c.id === this.activeId) ?? null; }, open(c, el = null) { this.activeId = c.id; this.minimized = false; c.unread = false; this.opener = el; this.$nextTick(() => { this.scrollDown(); if (window.matchMedia('(min-width: 640px)').matches && this.$refs.draftInput) this.$refs.draftInput.focus(); }); }, close() { const opener = this.opener; this.activeId = null; this.draft = ''; this.minimized = false; this.opener = null; this.$nextTick(() => { if (opener) opener.focus(); }); }, scrollDown() { const el = this.$refs.thread; if (el) el.scrollTop = el.scrollHeight; }, send() { const t = this.draft.trim(); if (!t || !this.active) return; this.active.messages.push({ id: Date.now(), from: 'me', body: t, at: 'Just now' }); this.draft = ''; this.$nextTick(() => this.scrollDown()); } }" x-init="$nextTick(() => shown = true)" x-show="shown" x-cloak x-transition.opacity.duration.300ms class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
                             <div class="mb-8">
                                 <h2 class="text-2xl font-bold text-gray-900">Messages</h2>
                                 <p class="text-gray-500">Compilation of Messages</p>
+                                <div class="mt-3 flex items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-sm text-gray-500">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Messages are automatically deleted after 30 days to save storage.</span>
+                                </div>
                             </div>
 
                             <div class="space-y-4">
-                            @php
-                                $messages = [
-                                    ['sender' => 'ZeroHours', 'preview' => 'Where na po kayo? Nakapagtime na po kayo?', 'time' => '11:00 PM', 'seen' => true, 'unread' => false],
-                                    ['sender' => 'ZeroHours', 'preview' => 'Where na po kayo? Nakapagtime na po kayo?', 'time' => '10:45 PM', 'seen' => false, 'unread' => true],
-                                    ['sender' => 'ZeroHours', 'preview' => 'Where na po kayo? Nakapagtime na po kayo?', 'time' => '9:30 PM', 'seen' => true, 'unread' => false],
-                                ];
-                            @endphp
-                            <div class="space-y-4">
-                                @foreach($messages as $msg)
-                                    <a href="#" @click.prevent class="flex items-center gap-4 p-4 rounded-2xl border border-gray-100 hover:bg-gray-50 transition duration-200 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transform-none" {{-- TODO(manual): link to conversation --}}>
-                                        <div class="w-12 h-12 bg-gray-200 rounded-full shrink-0"></div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex justify-between items-center">
-                                                <h4 class="text-gray-900 {{ $msg['unread'] ? 'font-semibold' : 'font-bold' }}">ZeroHours</h4>
-                                                <span class="text-xs text-gray-400">{{ $msg['time'] }} &bull; {{ $msg['seen'] ? 'Seen' : 'Unread' }}</span>
+                                @forelse ($conversations as $c)
+                                @empty
+                                    <p class="text-sm text-gray-500">No messages yet.</p>
+                                @endforelse
+
+                                <template x-for="c in chats" :key="c.id">
+                                    <button type="button" @click="open(c, $event.currentTarget)" :class="activeId === c.id ? 'bg-gray-50 ring-1 ring-brand/30' : ''" class="flex w-full items-center gap-4 rounded-2xl border border-gray-100 p-4 text-left transition duration-200 hover:bg-gray-50 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 min-h-[44px] sm:min-h-0 motion-reduce:transform-none" :aria-label="'Open conversation with ' + c.name">
+                                        <div class="h-12 w-12 shrink-0 rounded-full bg-gray-200"></div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <h4 class="truncate text-gray-900" :class="c.unread ? 'font-semibold' : 'font-bold'" x-text="c.name"></h4>
+                                                <div class="flex shrink-0 flex-col items-end gap-1">
+                                                    <span class="text-xs text-gray-400" x-text="c.last_at + ' • ' + (c.unread ? 'Unread' : 'Seen')"></span>
+                                                    <span class="text-xs text-gray-400" :class="c.expires_in_days <= 7 ? 'text-brand font-medium' : ''" x-text="'Deletes in ' + c.expires_in_days + ' days'"></span>
+                                                </div>
                                             </div>
-                                            <p class="text-sm text-gray-600 truncate max-w-md">{{ $msg['preview'] }}</p>
+                                            <p class="truncate text-sm text-gray-600" x-text="(c.messages.length ? c.messages[c.messages.length - 1].body : '')"></p>
                                         </div>
-                                        @if($msg['unread'])
-                                            <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
-                                        @endif
-                                    </a>
-                                @endforeach
+                                        <span x-show="c.unread" class="h-2.5 w-2.5 shrink-0 rounded-full bg-brand"></span>
+                                    </button>
+                                </template>
                             </div>
-                            </div>
+
+                            <x-profile.chat-window />
                         </div>
                     @endif
 
