@@ -213,18 +213,25 @@
         </nav>
 
         {{-- Product Overview --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, qty: 1 }">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, qty: 1, images: @js(array_fill(0, count($product['thumbnails']), $product['image'])) }">
             <div class="flex flex-col md:flex-row gap-8">
                 <div class="w-full md:w-1/2 space-y-4">
-                    <div class="aspect-square bg-gray-200 rounded-xl flex items-center justify-center relative overflow-hidden">
-                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" class="w-full h-full object-cover">
+                    <div class="aspect-square bg-gray-100 rounded-2xl relative overflow-hidden group">
+                        <img :src="images[activeThumb]"
+                             alt="{{ $product['name'] }}"
+                             class="w-full h-full object-cover transition-opacity duration-300">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors pointer-events-none"></div>
                     </div>
-                    <div class="flex gap-2 overflow-x-auto pb-2">
+                    <div class="flex gap-3 overflow-x-auto pb-2 min-w-0 scrollbar-hide">
                         @foreach($product['thumbnails'] as $index => $thumb)
                             <button @click="activeThumb = {{ $index }}"
-                                    :class="activeThumb === {{ $index }} ? 'ring-2 ring-brand border-transparent' : 'border-gray-200'"
-                                    class="w-16 h-16 rounded-lg bg-gray-200 border flex-shrink-0 overflow-hidden transition">
-                                <span class="text-[8px] text-gray-400 flex items-center justify-center h-full">{{ $thumb }}</span>
+                                    :class="activeThumb === {{ $index }} ? 'border-brand border-2 shadow-sm' : 'border-gray-200 border hover:border-gray-300'"
+                                    class="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden transition-all duration-200 relative">
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <span class="text-[8px] font-medium text-gray-400 uppercase">{{ $thumb }}</span>
+                                </div>
+                                <div x-show="activeThumb === {{ $index }}"
+                                     class="absolute bottom-1 right-1 w-1 h-1 bg-brand rounded-full"></div>
                             </button>
                         @endforeach
                     </div>
@@ -234,13 +241,7 @@
                     <h1 class="text-2xl font-bold text-gray-900 leading-tight mb-2">{{ $product['name'] }}</h1>
                     <div class="flex items-center gap-2 mb-4">
                         <span class="text-sm text-gray-500">Ratings: {{ $product['rating'] }}</span>
-                        <div class="flex items-center gap-0.5">
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-3 h-3 {{ $i <= floor($product['rating']) ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z"/>
-                                </svg>
-                            @endfor
-                        </div>
+                        <x-ui.rating :value="$product['rating']" size="sm" />
                     </div>
                     <p class="text-gray-600 text-sm mb-6 leading-relaxed">{{ $product['description'] }}</p>
                     <div class="flex flex-wrap gap-2 mb-6">
@@ -258,16 +259,17 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
-                            @auth
-                                <x-ui.button class="w-full py-3 rounded-xl">Buy Now</x-ui.button>
-                                <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Add to Cart</a>
-                            @endauth
-                            @guest
-                                <a href="{{ route('login') }}" class="w-full py-3 rounded-xl text-center bg-brand text-white font-semibold hover:opacity-90 transition">Login to Buy</a>
-                                <a href="{{ route('login') }}" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">Login to Cart</a>
-                            @endguest
+                            {{-- ROLE: guest | verified buyer --}}
+                            <a href="{{ route('checkout.index') }}"
+                               class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95">
+                                Buy Now
+                            </a>
+                            <a href="{{ route('cart.index') }}"
+                               class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95">
+                                Add to Cart
+                            </a>
                             <x-ui.button variant="outline" class="w-full py-3 rounded-xl">Reviews</x-ui.button>
-                            <a href="#" class="w-full py-3 px-4 bg-teal-500 text-white rounded-xl text-sm font-semibold text-center hover:opacity-90 transition">View Seller</a>
+                            <a href="about:blank" target="_blank" rel="noopener" class="w-full py-3 px-4 bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold text-center hover:bg-gray-200 transition">View Seller</a>
                         </div>
                     </div>
                 </div>
@@ -289,14 +291,7 @@
                     </div>
                     <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
                         <span class="text-sm text-gray-500">Product Rating</span>
-                        <div class="flex items-center gap-1">
-                            <span class="text-sm font-semibold text-gray-900 mr-1">{{ $product['rating'] }}</span>
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-3 h-3 {{ $i <= floor($product['rating']) ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z"/>
-                                </svg>
-                            @endfor
-                        </div>
+                        <x-ui.rating :value="$product['rating']" size="sm" />
                     </div>
                     <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
                         <span class="text-sm text-gray-500">Rating Quantity</span>
@@ -345,13 +340,7 @@
                         <p class="text-sm text-gray-500">{{ $product['seller_title'] }}</p>
                         <div class="flex items-center gap-1 mt-1">
                             <span class="text-xs font-semibold text-gray-700">{{ $product['rating'] }}</span>
-                            <div class="flex items-center gap-0.5">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <svg class="w-2 h-2 {{ $i <= 4 ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.462a1 1 0 00.95-.69l1.07-3.292z"/>
-                                    </svg>
-                                @endfor
-                            </div>
+                            <x-ui.rating :value="$product['rating']" size="sm" />
                             <span class="text-xs text-gray-400 ml-1">({{ $product['seller_reviews'] }} Ratings)</span>
                         </div>
                     </div>

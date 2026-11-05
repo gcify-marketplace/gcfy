@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::view('/products', 'products.index')->name('products.index');
+Route::view('/products/buy', 'products.buy')->name('products.buy');
+Route::view('/products/cart', 'products.cart')->name('products.cart');
 Route::view('/products/{id}', 'products.show')->name('products.show');
 
 require __DIR__.'/auth.php';

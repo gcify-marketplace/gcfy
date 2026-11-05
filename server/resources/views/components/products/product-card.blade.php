@@ -1,12 +1,16 @@
 @props(['product'])
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition">
-    {{-- Image Placeholder --}}
-    <div class="relative aspect-square bg-gray-200 flex items-center justify-center overflow-hidden">
-        {{-- TODO(manual): image --}}
-        <span class="text-gray-400 text-sm">[Product Image]</span>
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+    {{-- Image --}}
+    <div class="relative aspect-square bg-gray-100 flex items-center justify-center overflow-hidden">
+        @if(!empty($product['image']))
+            <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+        @else
+            {{-- TODO(manual): image --}}
+            <span class="text-gray-400 text-sm">[Product Image]</span>
+        @endif
 
         {{-- Circular Action Button --}}
-        <button class="absolute bottom-3 right-3 w-10 h-10 bg-brand text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition transform">
+        <button class="absolute bottom-3 right-3 w-10 h-10 bg-brand text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition transform">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         </button>
     </div>

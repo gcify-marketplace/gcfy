@@ -18,9 +18,15 @@
             ['label' => '[Vendor 2]', 'href' => '#'],
         ]],
         ['label' => 'About Us', 'href' => route('about'), 'children' => [
-            ['label' => 'Our Story', 'href' => route('about')],
+            ['label' => 'About Us', 'href' => route('about')],
             ['label' => 'Academic Integrity', 'href' => route('academic-integrity')],
-            ['label' => 'Campus Blog', 'href' => route('blog')],
+            ['label' => 'Blog', 'href' => route('blog')],
+            ['label' => 'Legal', 'href' => route('about.legal')],
+            ['label' => 'Terms', 'href' => route('about.terms')],
+            ['label' => 'Privacy Policy', 'href' => route('about.privacy')],
+            ['label' => 'Cookie Settings', 'href' => route('about.cookie-settings')],
+            ['label' => 'Cookie Statement', 'href' => route('about.cookie-statement')],
+            ['label' => 'Copyright & DSA', 'href' => route('about.copyright')],
         ]],
     ];
     $searchPlaceholder = '[Search products, services...]';

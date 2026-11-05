@@ -3,12 +3,13 @@
 @props(['active' => null, 'eyebrow' => null, 'title' => null, 'subtitle' => null, 'meta' => null])
 
 <x-main-layout>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-        <div class="grid lg:grid-cols-[220px_1fr] gap-10 lg:gap-16">
-            <div class="lg:sticky lg:top-24 self-start">
-                <x-about.sidebar :active="$active" />
-            </div>
-            <div>
+    <div class="w-full bg-fixed bg-cover bg-center bg-no-repeat relative z-10" style="background-image: url('{{ asset('images/auth/bg-pattern.png') }}');">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 bg-gray-100/90 rounded-2xl shadow-lg backdrop-blur-sm min-h-screen">
+            <div class="grid lg:grid-cols-[220px_1fr] gap-10 lg:gap-16">
+                <aside class="self-start">
+                    <x-about.sidebar :active="$active" />
+                </aside>
+                <div>
                 <header class="mb-8">
                     @if($eyebrow)
                         <p class="text-xs font-semibold tracking-widest uppercase text-brand">{{ $eyebrow }}</p>
@@ -17,16 +18,17 @@
                         <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-gray-950 leading-tight mt-2">{!! $title !!}</h1>
                     @endif
                     @if($subtitle)
-                        <p class="mt-4 text-base sm:text-lg text-gray-500 max-w-2xl leading-relaxed">{{ $subtitle }}</p>
+                        <p class="mt-4 text-base sm:text-lg text-gray-800 max-w-2xl leading-relaxed font-medium">{{ $subtitle }}</p>
                     @endif
                     @if($meta)
-                        <p class="mt-4 flex items-center gap-2 text-xs text-gray-500">
+                        <p class="mt-4 flex items-center gap-2 text-xs text-gray-700 font-medium">
                             <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
                             {{ $meta }}
                         </p>
                     @endif
                 </header>
                 {{ $slot }}
+                </div>
             </div>
         </div>
     </div>

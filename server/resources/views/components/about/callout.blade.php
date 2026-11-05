@@ -9,6 +9,6 @@
         @if($title)
             <p class="text-sm font-semibold text-gray-900">{{ $title }}</p>
         @endif
-        <p class="text-sm text-gray-600 mt-1">{{ $slot }}</p>
+        <p class="text-sm text-gray-700 mt-1 font-medium">{{ $slot }}</p>
     </div>
 </div>
