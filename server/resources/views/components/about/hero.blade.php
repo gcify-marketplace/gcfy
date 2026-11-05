@@ -1,6 +1,6 @@
 {{-- Hero image for About pages.
      Props: src (path under public/), caption (optional). --}}
-@props(['src' => 'images/about/about-hero.jpg', 'caption' => null])
+@props(['src' => 'images/aboutPage/gordon-college-campus.png', 'caption' => null])
 
 @php
     $fullPath = public_path($src);
@@ -27,4 +27,4 @@
         </div>
     @endif
 </div>
-{{-- TODO: drop campus photos into public/images/about/: about-hero.jpg, integrity-hero.jpg, blog-hero.jpg --}}
+{{-- Campus photos now sourced from public/images/aboutPage/. --}}

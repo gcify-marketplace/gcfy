@@ -7,7 +7,7 @@
     ];
     $shieldImage = null;
     $shieldVideoWebm = asset('images/landingPage/vid%26gift/GCfyLogo_transparent_final.webm');
-    $shieldVideoMp4 = asset('images/landingPage/vid%26gift/GCfyLogoLogVId.mp4');
+    $shieldVideoMp4 = null;
     $shieldAlt = '[Shield graphic alt]';
     $heading = [
         'Your brand has entered the campus.',
@@ -61,7 +61,6 @@
                     @elseif($shieldVideoWebm)
                         <video autoplay loop muted playsinline class="object-contain w-full max-w-[380px] h-auto bg-transparent mix-blend-screen">
                             <source src="{{ $shieldVideoWebm }}" type="video/webm">
-                            <source src="{{ $shieldVideoMp4 }}" type="video/mp4">
                         </video>
                     @else
                         <div class="w-full max-w-[380px] h-64 bg-gray-700 rounded-xl flex items-center justify-center text-gray-500">
