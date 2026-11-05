@@ -6,7 +6,7 @@
     ];
 @endphp
 <x-about.layout active="blog" eyebrow="CAMPUS STORIES & TIPS" title="The GCfy Community Hub." subtitle="Discover success stories from student sellers, guides on how to stay safe on campus, and tips for finding the best deals." meta="A community guideline for Gordon College">
-    <x-about.hero src="images/about/blog-hero.jpg" caption="How to do a Safe Meetup at the GC Annex" />
+    <x-about.hero src="images/aboutPage/olongapo-community.jpg" caption="How to do a Safe Meetup at the GC Annex" />
     <h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Latest Articles</h2>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         @foreach($articles as $article)
