@@ -51,7 +51,7 @@ Role-conditional part: the seller call-to-action below. --}}
       {{-- x-data = small state for this block; `now` ticks every second so the timers update --}}
       {{-- loops over the array, one card per deal --}}
       @foreach ($deals as $deal)
-        <x-product-listing.deal-card :deal="$deal" />
+        <x-products.deal-card :deal="$deal" />
       @endforeach
     </div>
 

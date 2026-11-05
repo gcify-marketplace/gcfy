@@ -125,5 +125,5 @@
     </div>
 
     {{-- Reset Password instructions modal (self-contained Alpine component; content is placeholder) --}}
-    <x-auth-reset-modal />
+    <x-auth.reset-modal />
 </x-guest-layout>

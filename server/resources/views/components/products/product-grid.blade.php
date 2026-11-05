@@ -85,6 +85,6 @@
 @endphp
 <div class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6">
     @foreach($products as $product)
-        <x-shop.product-card :product="$product" />
+        <x-products.product-card :product="$product" />
     @endforeach
 </div>

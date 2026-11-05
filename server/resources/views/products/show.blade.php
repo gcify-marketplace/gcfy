@@ -201,7 +201,7 @@
     $product = $products[$id] ?? $products[1];
 @endphp
 <x-main-layout>
-    <x-shop.page-banner />
+    <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8">
         {{-- Breadcrumb with Home and Product List links --}}
         <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
@@ -333,7 +333,7 @@
             </div>
         </div>
 
-        <x-shop.meetup-location />
+        <x-products.meetup-location />
 
         {{-- Custom Seller Account Component to avoid external component issues --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-8">
@@ -360,6 +360,6 @@
             </div>
         </div>
 
-        <x-shop.reviews />
+        <x-products.reviews />
     </div>
 </x-main-layout>

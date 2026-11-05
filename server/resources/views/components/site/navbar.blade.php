@@ -17,9 +17,10 @@
             ['label' => '[Vendor 1]', 'href' => '#'],
             ['label' => '[Vendor 2]', 'href' => '#'],
         ]],
-        ['label' => 'About Us', 'href' => '#', 'children' => [
-            ['label' => '[Our Story]', 'href' => '#'],
-            ['label' => '[Contact]', 'href' => '#'],
+        ['label' => 'About Us', 'href' => route('about'), 'children' => [
+            ['label' => 'Our Story', 'href' => route('about')],
+            ['label' => 'Academic Integrity', 'href' => route('academic-integrity')],
+            ['label' => 'Campus Blog', 'href' => route('blog')],
         ]],
     ];
     $searchPlaceholder = '[Search products, services...]';

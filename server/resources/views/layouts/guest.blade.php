@@ -35,7 +35,7 @@
                 <div class="flex md:grid md:grid-cols-2 w-full" :style="trackStyle">
 
                     <div class="w-full shrink-0 md:w-auto flex">
-                        <x-auth-branding />
+                        <x-auth.branding />
                     </div>
 
                     {{-- Form (desktop right column; shown first on mobile) --}}

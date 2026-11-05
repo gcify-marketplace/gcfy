@@ -1,5 +1,5 @@
 <x-main-layout>
-    <x-shop.page-banner />
+    <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8"
          x-data="{
             filtersOpen: false,
@@ -55,15 +55,15 @@
          }">
 
         <div id="categories-section">
-            <x-shop.category-cards />
+            <x-products.category-cards />
         </div>
 
         <div class="flex flex-col lg:flex-row gap-8 mt-12">
             <aside class="w-full lg:w-64 flex-shrink-0">
-                <x-shop.product-filters />
+                <x-products.product-filters />
             </aside>
             <main class="flex-1">
-                <x-shop.product-toolbar />
+                <x-products.product-toolbar />
                 <div id="product-grid" class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6">
                     <template x-for="product in paginatedProducts" :key="product.id">
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-md transition">
