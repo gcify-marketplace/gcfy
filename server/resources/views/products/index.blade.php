@@ -6,20 +6,7 @@
             sortOption: 'Most Recent',
             selectedCategory: '{{ request('category', 'All') }}',
             currentPage: 1,
-            products: [
-                { id: 1, name: 'Buds 2 Pro TWS Bluetooth 5.4', image: '/images/productList/product-card/buds.jpg', description: 'Wireless Smart Earphone Touch Control Noise Reduction Wireless', tag: 'Tech Items', rating: 4.3, price: 120.00, seller: 'Daniel Nacionales', date: '2026-10-01' },
-                { id: 2, name: 'Premium Hardbound Notebook', image: '/images/productList/product-card/notebook.jpg', description: 'A5 size, 160gsm ivory paper, perfect for journaling and sketching.', tag: 'School Supplies', rating: 4.8, price: 45.00, seller: 'EduStore Hub', date: '2026-10-05' },
-                { id: 3, name: 'Official School Blazer', image: '/images/productList/product-card/blazer.jpg', description: 'Tailored fit, breathable fabric, available in all standard sizes.', tag: 'School Uniform', rating: 4.0, price: 850.00, seller: 'Uniform Center', date: '2026-09-20' },
-                { id: 4, name: 'Advanced Organic Chemistry', image: '/images/productList/product-card/chemistry.jpg', description: 'Comprehensive textbook for undergraduate studies, 2024 edition.', tag: 'School Books', rating: 4.5, price: 1200.00, seller: 'Bookish Corner', date: '2026-10-10' },
-                { id: 5, name: 'Mechanical Pencil Set', image: '/images/productList/product-card/pencil.jpg', description: 'Set of 3 professional pencils with replacement lead refills.', tag: 'School Supplies', rating: 4.2, price: 25.00, seller: 'EduStore Hub', date: '2026-10-12' },
-                { id: 6, name: 'Wireless Optical Mouse', image: '/images/productList/product-card/mouse.jpg', description: 'Ergonomic design, 1600 DPI, compatible with Windows and MacOS.', tag: 'Tech Items', rating: 3.9, price: 350.00, seller: 'Gadget World', date: '2026-09-15' },
-                { id: 7, name: 'White Laboratory Gown', image: '/images/productList/product-card/gown.jpg', description: 'High-quality cotton blend, knee-length, with two front pockets.', tag: 'School Uniform', rating: 4.7, price: 450.00, seller: 'Uniform Center', date: '2026-10-15' },
-                { id: 8, name: 'Calculus Early Transcendentals', image: '/images/productList/product-card/calculus.jpg', description: 'Standard engineering textbook, includes online access code.', tag: 'School Books', rating: 4.6, price: 1500.00, seller: 'Bookish Corner', date: '2026-08-01' },
-                { id: 9, name: 'Portable Power Bank 10k', image: '/images/productList/product-card/powerbank.jpg', description: 'Fast charging, dual USB ports, slim design for portability.', tag: 'Tech Items', rating: 4.1, price: 600.00, seller: 'Gadget World', date: '2026-10-18' },
-                { id: 10, name: 'Scientific Calculator FX-991', image: '/images/productList/product-card/calculator.jpg', description: 'Advanced functions for engineering and science students.', tag: 'School Supplies', rating: 4.9, price: 1100.00, seller: 'EduStore Hub', date: '2026-10-19' },
-                { id: 11, name: 'Ergonomic Laptop Stand', image: '/images/productList/product-card/stand.jpg', description: 'Adjustable aluminum stand to prevent neck strain.', tag: 'Tech Items', rating: 4.4, price: 750.00, seller: 'Gadget World', date: '2026-10-15' },
-                { id: 12, name: 'Architectural Drafting Set', image: '/images/productList/product-card/drafting.jpg', description: 'Complete set including T-square, triangles, and compass.', tag: 'School Supplies', rating: 4.6, price: 1800.00, seller: 'EduStore Hub', date: '2026-10-10' },
-            ],
+            products: @js($products),
             init() {
                 if (this.selectedCategory !== 'All') {
                     this.$nextTick(() => {
@@ -63,7 +50,10 @@
                 <x-products.product-filters />
             </aside>
             <main class="flex-1">
-                <x-products.product-toolbar />
+                @if (empty($products))
+                    <x-ui.empty-state title="No listings yet" message="Check back later for new items." />
+                @else
+                    <x-products.product-toolbar />
                 <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <template x-for="product in paginatedProducts" :key="product.id">
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
@@ -117,6 +107,7 @@
                         Grid <span class="text-brand font-bold" x-text="currentPage"></span> of <span x-text="totalPages"></span>
                     </div>
                 </div>
+                @endif
             </main>
         </div>
     </div>

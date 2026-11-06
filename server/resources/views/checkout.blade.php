@@ -1,25 +1,3 @@
-@php
-    // Dummy Order Data - Data Contract
-    $order = [
-        'items' => [
-            ['id' => 1, 'name' => 'Buds 2 Pro TWS', 'variation' => 'Black', 'price' => 120.00, 'qty' => 1, 'image' => '/images/productList/product-card/buds.jpg'],
-            ['id' => 2, 'name' => 'Premium Notebook', 'variation' => 'Ivory', 'price' => 45.00, 'qty' => 2, 'image' => '/images/productList/product-card/notebook.jpg'],
-        ],
-        'shipping_fee_pickup' => 0.00,
-        'shipping_fee_courier' => 20.00,
-        'gc_discount' => 10.00,
-        'free_shipping_threshold' => 500.00,
-    ];
-
-    $meetup = [
-        'name' => 'Gordon College-Annex Building Entrance',
-        'address_text' => 'Annex Bldg, GC Campus, Olongapo City',
-        'maps_query' => 'Gordon College Annex Building Entrance Olongapo City',
-    ];
-
-    $courierEnabled = true; // Toggle to disable courier option globally
-@endphp
-
 <x-main-layout>
     <div class="min-h-screen bg-gray-50 pb-24"
          x-data="{

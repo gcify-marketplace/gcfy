@@ -1,14 +1,9 @@
-@php
-    // Dummy Cart Data - Data Contract
-    $cartItems = [
-        ['id' => 1, 'name' => 'Buds 2 Pro TWS', 'variation' => 'Black', 'shop' => 'Daniel Nacionales', 'price' => 120.00, 'qty' => 1, 'stock' => 5, 'image' => '/images/productList/product-card/buds.jpg', 'url' => '#'],
-        ['id' => 2, 'name' => 'Premium Notebook', 'variation' => 'Ivory Paper', 'shop' => 'EduStore Hub', 'price' => 45.00, 'qty' => 2, 'stock' => 10, 'image' => '/images/productList/product-card/notebook.jpg', 'url' => '#'],
-        ['id' => 3, 'name' => 'School Blazer', 'variation' => 'Medium', 'shop' => 'Uniform Center', 'price' => 850.00, 'qty' => 1, 'stock' => 3, 'image' => '/images/productList/product-card/blazer.jpg', 'url' => '#'],
-    ];
-    $freeShippingThreshold = 500.00;
-@endphp
-
 <x-main-layout>
+    @if (empty($cartItems))
+        <div class="max-w-3xl mx-auto px-4 py-12">
+            <x-ui.empty-state title="Your cart is empty" message="Add some items to get started." actionLabel="Browse products" actionUrl="{{ route('products.index') }}" />
+        </div>
+    @else
     <div class="min-h-screen bg-gray-50 pb-24"
          x-data="{
             items: {{ json_encode($cartItems) }},
@@ -151,4 +146,5 @@
             </x-ui.sticky-action-bar>
         </div>
     </div>
+    @endif
 </x-main-layout>

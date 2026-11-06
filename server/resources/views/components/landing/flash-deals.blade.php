@@ -1,32 +1,18 @@
-{{-- Public section (guests and users see the same listings).
-Role-conditional part: the seller call-to-action below. --}}
-@php
-  // a controller will pass $deals later
-  $dealsRaw = [
-    ['slug' => 'anatomy-textbook',  'title' => 'Anatomy Textbook',     'price' => 250,   'original_price' => 380,   'seller' => 'Aira S.',  'secs' => 2*3600 + 14*60 + 36, 'image' => 'images/landingPage/deal-textbook.jpg'],
-    ['slug' => 'desk-lamp-dorm',    'title' => 'Desk Lamp for Dorm',   'price' => 300,   'original_price' => 450,   'seller' => 'Jomar D.', 'secs' => 5*3600 + 40*60 + 12, 'image' => 'images/landingPage/deal-lamp.jpg'],
-    ['slug' => 'used-laptop-8gb',   'title' => 'Used Laptop, 8GB RAM', 'price' => 11900, 'original_price' => 14500, 'seller' => 'Paolo C.', 'secs' => 11*3600 + 5*60 + 48, 'image' => 'images/landingPage/deal-laptop.jpg'],
-    ['slug' => 'casio-fx-991',      'title' => 'Casio FX-991 Calculator','price' => 480, 'original_price' => 650,   'seller' => 'Kyla M.',  'secs' => 52*60 + 9,           'image' => 'images/landingPage/deal-calculator.jpg'],
-  ];
+@props(['deals' => []])
 
-  $deals = collect($dealsRaw)->map(function($deal) {
+@php
+  $hasDeals = ! empty($deals);
+  $deals = $hasDeals ? collect($deals)->map(function ($deal) {
     $discount = (int) round((1 - $deal['price'] / $deal['original_price']) * 100);
     $ends_ms = (now()->timestamp + $deal['secs']) * 1000;
-
-    // Server-rendered starting text HH:MM:SS
     $h = floor($deal['secs'] / 3600);
     $m = floor(($deal['secs'] % 3600) / 60);
     $s = $deal['secs'] % 60;
     $initial = sprintf('%02d:%02d:%02d', $h, $m, $s);
-
-    return array_merge($deal, [
-      'discount' => $discount,
-      'ends_ms'  => $ends_ms,
-      'initial'  => $initial,
-    ]);
-  })->toArray();
+    return array_merge($deal, ['discount' => $discount, 'ends_ms' => $ends_ms, 'initial' => $initial]);
+  })->toArray() : [];
 @endphp
-
+@if (! empty($deals))
 <section class="w-full">
   <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-16 lg:py-20 transition-all duration-700 ease-out">
     <p class="text-sm uppercase tracking-widest text-white/80">Flash Deals</p>
@@ -79,3 +65,4 @@ Role-conditional part: the seller call-to-action below. --}}
     </div>
   </div>
 </section>
+@endif

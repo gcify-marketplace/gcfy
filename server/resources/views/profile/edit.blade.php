@@ -6,9 +6,9 @@
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 mb-8" x-data="{ avatarUrl: null, avatarError: '', bannerClass: 'bg-gray-200', bannerColor: null, pickerOpen: false, pickAvatar(e) { const f = e.target.files[0]; if (!f) return; if (!['image/png','image/jpeg','image/webp'].includes(f.type)) { this.avatarError = 'Please choose a PNG, JPG or WebP image.'; return; } if (f.size > 2 * 1024 * 1024) { this.avatarError = 'Image must be 2 MB or smaller.'; return; } this.avatarError = ''; if (this.avatarUrl) URL.revokeObjectURL(this.avatarUrl); this.avatarUrl = URL.createObjectURL(f); } }">
                 <div class="relative">
                     <div class="relative h-24 sm:h-32 lg:h-40 overflow-hidden rounded-t-3xl" :class="bannerClass" :style="bannerColor ? { backgroundColor: bannerColor } : {}">
-                        @if(file_exists(public_path('images/products/placeholder.jpg')))
-                            <img src="{{ asset('images/products/placeholder.jpg') }}" alt="" class="w-full h-full object-cover grayscale opacity-60">
-                        @endif
+                            @if(file_exists(public_path('images/products/placeholder.jpg')))
+                                <x-ui.img src="{{ asset('images/products/placeholder.jpg') }}" alt="" class="w-full h-full object-cover grayscale opacity-60" />
+                            @endif
                     </div>
                     <div class="absolute top-3 right-3 z-20">
                         <button type="button" @click="pickerOpen = !pickerOpen" class="inline-flex items-center gap-2 bg-white/90 text-gray-700 rounded-full px-3 py-1.5 text-sm shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0" aria-label="Change banner color">
@@ -47,7 +47,7 @@
                     <div class="relative -mt-12 sm:-mt-16 shrink-0">
                         <button type="button" @click="$refs.avatarFile.click()" class="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full overflow-hidden border-4 border-white shadow bg-gray-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 min-h-[44px] min-w-[44px]" aria-label="Change profile picture" title="Change profile picture">
                             <svg x-show="!avatarUrl" class="h-full w-full text-gray-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                            <img x-show="avatarUrl" :src="avatarUrl" alt="Profile photo of {{ $user->name ?? 'Monching Rivera' }}" class="h-full w-full rounded-full object-cover">
+                            <img x-show="avatarUrl" :src="avatarUrl" alt="Profile photo of {{ $user->name ?? '' }}" class="h-full w-full rounded-full object-cover">
                             <span class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 motion-reduce:transition-none flex items-center justify-center">
                                 <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                             </span>
@@ -59,17 +59,36 @@
                         {{-- TODO(manual): upload the selected file to the backend (ProfileController) and replace avatarUrl with the saved URL --}}
                     </div>
                     <div class="flex-1 pt-2 min-w-0">
-                        <h1 class="text-3xl font-bold text-gray-900 break-words">{{ $user->name ?? 'Monching Rivera' }}</h1>
-                        <p class="text-gray-500 font-medium mt-1">19 Years Old &bull; <span class="text-brand font-semibold">Student</span></p>
+                        <h1 class="text-3xl font-bold text-gray-900 break-words">{{ $user->name ?? '' }}</h1>
+                        <p class="text-gray-500 font-medium mt-1">{{ $user->age ?? '' }}{{ !empty($user->age) ? ' Years Old' : '' }} &bull; <span class="text-brand font-semibold">{{ $user->status ?? 'Student' }}</span></p>
                         <div class="mt-4">
                             <p class="font-bold text-gray-900">Biography:</p>
                             <p class="text-gray-600 leading-relaxed mt-1 line-clamp-3 sm:line-clamp-none break-words">
-                                {{ $user->bio ?? 'ako si kapenimon. Welcome to my GCfy profile!' }}
+                                {{ $user->bio ?? '' }}
                             </p>
                         </div>
                         <p x-show="avatarError" x-text="avatarError" role="alert" class="text-sm text-gray-700 mt-2"></p>
                     </div>
                 </div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">My listings</h2>
+                @if (empty($myListings))
+                    <x-ui.empty-state title="No listings yet" message="You have not posted any items yet." />
+                @else
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach ($myListings as $listing)
+                            <x-products.product-card :product="$listing" />
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">My purchases</h2>
+                {{-- TODO: backend orders for the purchases section --}}
+                <x-ui.empty-state title="No purchases yet" message="Items you buy will appear here." />
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">

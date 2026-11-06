@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Models\User;
+use App\Support\Mock\MockProducts;
+use App\Support\Mock\MockSellers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,16 +20,24 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        // Allow unauthenticated access for frontend building (dummy user fallback).
-        if ($user === null) {
-            $user = new User([
-                'name' => 'Monching Rivera',
-                'email' => 'monching@gordoncollege.edu.ph',
-            ]);
-        }
-
         return view('profile.edit', [
             'user' => $user,
+            'myListings' => MockProducts::bySeller($user->id),
+            'myPurchases' => [],
+        ]);
+    }
+
+    public function show($id): View
+    {
+        $seller = MockSellers::find((int) $id);
+
+        if ($seller === null) {
+            abort(404);
+        }
+
+        return view('profile.show', [
+            'seller' => $seller,
+            'listings' => MockProducts::bySeller((int) $id),
         ]);
     }
 
