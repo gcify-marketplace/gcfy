@@ -37,9 +37,9 @@
       role="region"
       aria-label="Verified local vendors"
     >
-      @if($hasBg)
-        <img src="{{ asset($bg) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
-      @else
+        @if($hasBg)
+            <x-ui.img src="{{ asset($bg) }}" alt="Aerial view of Olongapo City vendors" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+        @else
         {{-- TODO(manual): image {{ $bg }} (aerial photo of Olongapo, landscape) --}}
         <div class="absolute inset-0 bg-gray-800"></div>
       @endif
