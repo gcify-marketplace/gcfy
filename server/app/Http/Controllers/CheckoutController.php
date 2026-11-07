@@ -10,7 +10,7 @@ class CheckoutController extends Controller
     {
         $order = MockOrder::current();
 
-        return view('checkout', [
+        return view('checkout.index', [
             'order' => $order,
             'meetup' => MockOrder::meetup(),
             'courierEnabled' => MockOrder::courierEnabled(),
