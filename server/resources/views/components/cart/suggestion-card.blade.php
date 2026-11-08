@@ -1,8 +1,9 @@
 {{--
     Cart Suggestion Card
-    Usage: <x-cart.suggestion-card :image="$item['image']" :name="$item['name']" :price="$item['price']" />
+    Usage: <x-cart.suggestion-card id="9" :image="$p['image']" :name="$p['name']" :price="$p['price']" :href="'/products/'.$p['id']" cta="add" />
+    cta: 'add' (dispatch the cart-added stub event) | 'view' (link to the product page)
 --}}
-@props(['image' => null, 'name' => null, 'price' => null])
+@props(['image' => null, 'name' => null, 'price' => null, 'cta' => 'add', 'href' => null, 'id' => null])
 
 <div class="bg-white rounded-xl border border-gray-100 p-3 shadow-sm hover:shadow-md transition-all duration-200 group">
     <div class="aspect-square rounded-lg bg-gray-100 overflow-hidden mb-3 relative">
@@ -20,11 +21,22 @@
             {{ $name }}
         </p>
         <p class="text-xs font-bold text-brand">
-            ₱{{ number_format($price, 2) }}
+            &#8369;{{ number_format($price, 2) }}
         </p>
     </div>
 
-    <button class="mt-3 w-full py-2 bg-brand/10 text-brand rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-brand hover:text-white transition-colors duration-200">
-        Add to Cart
-    </button>
+    @if ($cta === 'view')
+        <a href="{{ $href ?? '#' }}" class="mt-3 block w-full py-2 text-center border border-brand text-brand rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-brand hover:text-white transition-colors duration-200">
+            View
+        </a>
+    @else
+        {{-- TODO(backend): send a real add-to-cart request; currently a local stub. --}}
+        <button
+            type="button"
+            @click="$dispatch('cart-added', { id: {{ $id ?? 'null' }} })"
+            class="mt-3 w-full py-2 bg-brand/10 text-brand rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-brand hover:text-white transition-colors duration-200"
+        >
+            Add to Cart
+        </button>
+    @endif
 </div>

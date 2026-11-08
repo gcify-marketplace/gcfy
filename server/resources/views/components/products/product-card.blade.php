@@ -3,7 +3,7 @@
     {{-- Image --}}
     <div class="relative aspect-square bg-gray-100 flex items-center justify-center overflow-hidden">
         @if(!empty($product['image']))
-            <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
         @else
             {{-- TODO(manual): image --}}
             <span class="text-gray-400 text-sm">[Product Image]</span>

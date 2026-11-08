@@ -20,6 +20,14 @@ export default {
                     200: '#B4DBC3',
                 },
                 'brand-light': '#A0FFAC',
+                // Account role icon colors (single source of truth).
+                role: {
+                    buyer: '#7DD3FC', // sky-300
+                    seller: '#FCD34D', // amber-300
+                    vendor: '#C4B5FD', // violet-300
+                    admin: '#FDA4AF', // rose-300
+                    developer: '#67E8F9', // cyan-300
+                },
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],

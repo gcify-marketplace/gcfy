@@ -31,7 +31,7 @@
                         @foreach($seals as $seal)
                             <div class="rounded-full overflow-hidden h-12 w-12 sm:h-14 sm:w-14 lg:h-16 lg:w-16 bg-gray-700">
                                 @if($seal['image'])
-                                    <img src="{{ $seal['image'] }}" alt="{{ $seal['alt'] }}" class="w-full h-full object-cover">
+                                    <img src="{{ $seal['image'] }}" alt="{{ $seal['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-gray-500 text-[10px] text-center">
                                         {{-- TODO(manual): image --}}
@@ -57,7 +57,7 @@
                 {{-- Right Column --}}
                 <div class="flex justify-end items-center w-full lg:flex-1">
                     @if($shieldImage)
-                        <img src="{{ $shieldImage }}" alt="{{ $shieldAlt }}" class="object-contain w-full max-w-[380px] h-auto mix-blend-screen">
+                        <img src="{{ $shieldImage }}" alt="{{ $shieldAlt }}" loading="lazy" decoding="async" class="object-contain w-full max-w-[380px] h-auto mix-blend-screen">
                     @elseif($shieldVideoWebm)
                         <video autoplay loop muted playsinline class="object-contain w-full max-w-[380px] h-auto bg-transparent mix-blend-screen">
                             <source src="{{ $shieldVideoWebm }}" type="video/webm">

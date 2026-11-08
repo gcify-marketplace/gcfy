@@ -1,3 +1,13 @@
+@php
+    // Seller-only management controls on the listing owner's own product.
+    // TODO(security): this is render-only. The server must enforce role + ownership
+    // on every edit, mark-as-sold, and delete request.
+    $isLocal = app()->environment('local');
+    $sellerMode = auth()->check() && (session('mode') === 'seller' || ($isLocal && request()->query('as') === 'seller'));
+    $ownsListing = $viewerState === 'owner' || ($isLocal && request()->query('as') === 'seller' && (int) $product['id'] === 1);
+    $canManageListing = $sellerMode && $ownsListing;
+@endphp
+
 <x-main-layout>
     <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8">
@@ -22,6 +32,7 @@
                         <div class="aspect-square bg-gray-100 rounded-2xl relative overflow-hidden group">
                             <img :src="images[activeThumb]"
                                  alt="{{ $product['name'] }}"
+                                 loading="eager" decoding="async" fetchpriority="high"
                                  class="w-full h-full object-cover transition-opacity duration-300">
                             <div class="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors pointer-events-none"></div>
                         </div>
@@ -63,10 +74,10 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
-                            @if ($viewerState === 'guest')
-                                @include('components.products.cta-guest')
-                            @elseif ($viewerState === 'owner')
+                            @if ($canManageListing)
                                 @include('components.products.cta-owner')
+                            @elseif ($viewerState === 'guest')
+                                @include('components.products.cta-guest')
                             @else
                                 @include('components.products.cta-buyer')
                             @endif
@@ -164,4 +175,21 @@
             @endif
         </div>
     </div>
+
+    @if ($canManageListing)
+        <x-ui.confirm-dialog
+            event="open-mark-sold"
+            title="Mark this listing as sold?"
+            message="Buyers will no longer be able to purchase it."
+            confirm-label="Mark as sold"
+        />
+        <x-ui.confirm-dialog
+            event="open-delete-listing"
+            title="Delete this listing?"
+            message="This can't be undone."
+            confirm-label="Delete listing"
+            :danger="true"
+        />
+        <x-products.listing-form-modal mode="edit" :listing="$product" :can-manage-listing="$canManageListing" />
+    @endif
 </x-main-layout>

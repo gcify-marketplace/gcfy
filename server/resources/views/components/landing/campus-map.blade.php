@@ -5,8 +5,8 @@
         : 'images/landingPage/mapElement.png';
     $hasDiagram = file_exists(public_path($routeDiagram));
 
-    $satelliteMapFile = 'images/landingPage/vid&gift/olongapoGift.gif';   // animated GIF (filesystem path)
-    $satelliteMap = 'images/landingPage/vid%26gift/olongapoGift.gif';     // URL-encoded path for asset()
+    $satelliteMapFile = 'images/landingPage/vid&gift/olongapoGift.webp';   // animated WebP (filesystem path)
+    $satelliteMap = 'images/landingPage/vid%26gift/olongapoGift.webp';     // URL-encoded path for asset()
     $hasSatellite = file_exists(public_path($satelliteMapFile));
 
     $eyebrow = 'WHERE GCFY OPERATES';

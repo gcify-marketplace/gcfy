@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Support\Mock\MockProducts;
 use App\Support\Mock\MockSellers;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -38,6 +40,47 @@ class ProfileController extends Controller
         return view('profile.show', [
             'seller' => $seller,
             'listings' => MockProducts::bySeller((int) $id),
+        ]);
+    }
+
+    /**
+     * Update the user's banner color (placeholder - not persisted to DB yet).
+     * TODO(backend): persist $request->input('banner_color') to users.banner_color
+     * (requires migration adding banner_color column + User fillable).
+     */
+    public function updateBanner(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'banner_color' => ['required', 'string', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
+        ]);
+
+        $user = $request->user();
+
+        // TODO(backend): $user->banner_color = $validated['banner_color']; $user->save();
+
+        return response()->json([
+            'success' => true,
+            'banner_color' => $validated['banner_color'],
+        ]);
+    }
+
+    /**
+     * Update the user's avatar (placeholder - file stored, path not persisted to DB yet).
+     * TODO(backend): persist stored path to users.avatar (requires migration + User fillable).
+     */
+    public function updateAvatar(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'avatar' => ['required', 'image', 'max:2048'],
+        ]);
+
+        $path = $validated['avatar']->store('avatars', 'public');
+
+        // TODO(backend): $request->user()->avatar = $path; $request->user()->save();
+
+        return response()->json([
+            'success' => true,
+            'url' => Storage::disk('public')->url($path),
         ]);
     }
 

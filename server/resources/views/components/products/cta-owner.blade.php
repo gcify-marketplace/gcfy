@@ -1,13 +1,22 @@
-{{-- TODO: backend routes for edit/mark-sold/delete --}}
-<a href="#"
-   class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95">
+{{-- TODO(backend): edit/mark-as-sold/delete still need routes, controller logic, and server-side role + ownership authorization. --}}
+<button
+    type="button"
+    @click="$dispatch('open-listing-modal', { mode: 'edit' })"
+    class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+>
     Edit listing
-</a>
-<a href="#"
-   class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95">
+</button>
+<button
+    type="button"
+    @click="$dispatch('open-mark-sold')"
+    class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95"
+>
     Mark as sold
-</a>
-<a href="#"
-   class="w-full py-3 px-4 bg-red-100 text-red-700 rounded-xl text-sm font-semibold text-center hover:bg-red-200 transition">
+</button>
+<button
+    type="button"
+    @click="$dispatch('open-delete-listing')"
+    class="w-full py-3 px-4 bg-red-100 text-red-700 rounded-xl text-sm font-semibold text-center hover:bg-red-200 transition"
+>
     Delete
-</a>
+</button>

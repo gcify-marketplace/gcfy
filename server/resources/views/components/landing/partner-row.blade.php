@@ -20,7 +20,7 @@
             {{-- First card --}}
             <div x-data="reveal" data-reveal-delay="0" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-2 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[0]['image'])
-                    <img src="{{ $cards[0]['image'] }}" alt="{{ $cards[0]['alt'] }}" class="w-full h-full object-cover">
+                    <img src="{{ $cards[0]['image'] }}" alt="{{ $cards[0]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else
                     <div class="w-full h-full bg-gray-700 flex items-center justify-center text-gray-500">{{-- TODO(manual): image --}}</div>
                 @endif
@@ -29,7 +29,7 @@
             {{-- Second card: narrow --}}
             <div x-data="reveal" data-reveal-delay="120" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-1 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[1]['image'])
-                    <img src="{{ $cards[1]['image'] }}" alt="{{ $cards[1]['alt'] }}" class="w-full h-full object-cover">
+                    <img src="{{ $cards[1]['image'] }}" alt="{{ $cards[1]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else
                     <div class="w-full h-full bg-gray-700 flex items-center justify-center text-gray-500">{{-- TODO(manual): image --}}</div>
                 @endif
@@ -38,7 +38,7 @@
             {{-- Third card: wide --}}
             <div x-data="reveal" data-reveal-delay="240" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-2 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[2]['image'])
-                    <img src="{{ $cards[2]['image'] }}" alt="{{ $cards[2]['alt'] }}" class="w-full h-full object-cover">
+                    <img src="{{ $cards[2]['image'] }}" alt="{{ $cards[2]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else
                     <div class="w-full h-full bg-gray-700 flex items-center justify-center text-gray-500">{{-- TODO(manual): image --}}</div>
                 @endif

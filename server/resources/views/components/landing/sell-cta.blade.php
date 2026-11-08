@@ -9,6 +9,7 @@
                 <img
                     src="{{ asset('images/landingPage/olongapoSection.jpg') }}"
                     alt="Campus Life Background"
+                    loading="lazy" decoding="async"
                     class="w-full h-full object-cover opacity-50"
                 >
                 <div class="absolute inset-0 bg-gradient-to-r from-brand/60 via-brand/70 to-brand/60"></div>
