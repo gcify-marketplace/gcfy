@@ -106,7 +106,7 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" x-data="{ tab: '{{ request('tab', 'settings') }}' }">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" x-data="{ tab: @js(request('tab', 'settings')) }">
                 {{-- Left Sidebar Navigation --}}
                 <aside class="lg:col-span-3">
                     <x-ui.card class="p-6 sticky top-24">
