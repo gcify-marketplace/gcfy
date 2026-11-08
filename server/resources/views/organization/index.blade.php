@@ -16,6 +16,7 @@
                 'banner' => 'bg-gradient-to-r from-[#FF8FBE] via-[#FF4D97] to-[#E6007E]',
                 'accent' => 'border-[#FF62A1]/40',
                 'link' => 'text-[#B00062] hover:text-[#800047]',
+                'watermark' => 'images/organization/CHTMDEPT.svg',
                 'organizations' => [
                     ['name' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES', 'logo' => 'images/organization/CTHM/jahms_logo.jpg'],
                     ['name' => 'LEAGUE OF TOURISM STUDENTS OF THE PHILIPPINES', 'logo' => 'images/organization/CTHM/ltsp_logo.jpg'],
@@ -27,6 +28,7 @@
                 'banner' => 'bg-[#FFE414]',
                 'accent' => 'border-[#E5B800]/50',
                 'link' => 'text-[#8A6A00] hover:text-[#5C4600]',
+                'watermark' => 'images/organization/CBADEPT.svg',
                 'organizations' => [
                     ['name' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL', 'logo' => 'images/organization/CBA/cbasc_logo.jpg'],
                     ['name' => 'Junior Finance Executives - Gordon College Chapter', 'logo' => 'images/organization/CBA/jfinex_logo.jpg'],
@@ -41,6 +43,7 @@
                 'banner' => 'bg-[#FF4501]',
                 'accent' => 'border-[#FF4501]/40',
                 'link' => 'text-[#C23300] hover:text-[#8A2400]',
+                'watermark' => 'images/organization/CCSDEPT.svg',
                 'organizations' => [
                     ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg', 'href' => route('organizations.show')],
                     ['name' => 'GCCCS Empowered League of Information Technology Education Students', 'logo' => 'images/organization/CCS/elites_logo.jpg'],
@@ -53,6 +56,7 @@
                 'banner' => 'bg-[#B80104]',
                 'accent' => 'border-[#B80104]/40',
                 'link' => 'text-[#A00003] hover:text-[#6E0002]',
+                'watermark' => 'images/organization/CAHSDEPT.svg',
                 'organizations' => [
                     ['name' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CAHS/cahssc_logo.jpg'],
                     ['name' => 'CAHS NURSING STUDENT ORGANIZATION', 'logo' => 'images/organization/CAHS/nso_lofo.jpg'],
@@ -64,6 +68,7 @@
                 'banner' => 'bg-[#060AFF]',
                 'accent' => 'border-[#1B2BFF]/35',
                 'link' => 'text-[#1B2BFF] hover:text-[#0208A0]',
+                'watermark' => 'images/organization/CEASDEPT.svg',
                 'organizations' => [
                     ['name' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL', 'logo' => 'images/organization/CEAS/ceassc_logo.jpg'],
                     ['name' => 'GORDON COLLEGE COMMUNICATION SOCIETY', 'logo' => 'images/organization/CEAS/commsoc_logo.jpg'],
@@ -82,6 +87,7 @@
                 'banner' => 'bg-[#168600]',
                 'accent' => 'border-[#0B5D34]/35',
                 'link' => 'text-[#0B5D34] hover:text-[#083F24]',
+                'watermark' => 'images/organization/GORDCO.svg',
                 'organizations' => [
                     ['name' => 'GORDON COLLEGE THE FOREFRONT', 'logo' => 'images/organization/OTHER GC/forefront_logo.jpeg'],
                     ['name' => 'GORDON COLLEGE National Service Training Corps', 'logo' => 'images/organization/OTHER GC/nsrc_logo.jpg'],
@@ -106,6 +112,7 @@
                         :banner="$section['banner']"
                         :accent="$section['accent']"
                         :link="$section['link']"
+                        :watermark="$section['watermark'] ?? null"
                         :organizations="$section['organizations']"
                     />
                 @endforeach
