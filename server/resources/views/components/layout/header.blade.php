@@ -13,6 +13,30 @@
         elseif ($as === 'buyer') { $role = 'buyer'; $mode = 'buyer'; }
     }
 
+    // Departments listed under "Organizations" in the navbar.
+    // 'dept' matches the section keys in organization/index.blade.php, so the
+    // link opens that section when the directory page loads.
+    $organizationDepartments = [
+        ['label' => 'Hospitality and Tourism (CTHM)', 'dept' => 'cthm'],
+        ['label' => 'Business and Accounting (CBA)', 'dept' => 'cba'],
+        ['label' => 'Computer Studies (CCS)', 'dept' => 'ccs'],
+        ['label' => 'Allied Health Studies (CAHS)', 'dept' => 'cahs'],
+        ['label' => 'Education, Arts and Sciences (CEAS)', 'dept' => 'ceas'],
+        ['label' => 'Other Organizations', 'dept' => 'other'],
+    ];
+
+    $organizationLinks = [['label' => 'All Organizations', 'href' => route('organizations.index')]];
+    foreach ($organizationDepartments as $department) {
+        $organizationLinks[] = [
+            'label' => $department['label'],
+            'href' => route('organizations.index', ['dept' => $department['dept']]).'#dept-'.$department['dept'],
+            'dept' => $department['dept'],
+        ];
+    }
+
+    // Highlights the matching item while the directory is showing that department.
+    $activeDept = request()->routeIs('organizations.*') ? request('dept') : null;
+
     $navItems = [
         ['label' => 'Products', 'href' => route('products.index'), 'children' => [
             ['label' => 'All Products', 'href' => route('products.index')],
@@ -26,10 +50,7 @@
             ['label' => '[Vendor 1]', 'href' => '#'],
             ['label' => '[Vendor 2]', 'href' => '#'],
         ]],
-        ['label' => 'Organizations', 'href' => '#', 'children' => [
-            ['label' => '[Org 1]', 'href' => '#'],
-            ['label' => '[Org 2]', 'href' => '#'],
-        ]],
+        ['label' => 'Organizations', 'href' => route('organizations.index'), 'wide' => true, 'children' => $organizationLinks],
         ['label' => 'About Us', 'href' => route('about'), 'children' => [
             ['label' => 'About Us', 'href' => route('about')],
             ['label' => 'Academic Integrity', 'href' => route('academic-integrity')],
@@ -83,7 +104,7 @@
                         {{ $item['label'] }}
                     </a>
                 @else
-                    <x-dropdown align="left">
+                    <x-dropdown align="left" :width="!empty($item['wide']) ? 'w-64' : '48'">
                         <x-slot name="trigger">
                             <button class="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-white/10 transition-colors font-medium text-sm lg:text-base focus-visible:ring-2 focus-visible:ring-white">
                                 {{ $item['label'] }}
@@ -93,9 +114,11 @@
                             </button>
                         </x-slot>
                         <x-slot name="content">
-                            <div class="w-48 py-2 text-gray-800">
+                            <div class="py-2 text-gray-800">
                                 @foreach($item['children'] as $child)
-                                    <a href="{{ $child['href'] }}" class="block px-4 py-2 text-sm hover:bg-gray-100 transition-colors">
+                                    <a href="{{ $child['href'] }}"
+                                       @if(!empty($child['dept']) && $child['dept'] === $activeDept) aria-current="true" @endif
+                                       class="block px-4 py-2 text-sm transition-colors {{ !empty($child['dept']) && $child['dept'] === $activeDept ? 'bg-brand/10 font-semibold text-brand' : 'hover:bg-gray-100' }}">
                                         {{ $child['label'] }}
                                     </a>
                                 @endforeach
@@ -260,7 +283,8 @@
                             </button>
                             <div x-show="submenu" x-cloak class="pl-4 mt-2 space-y-2 border-l-2 border-white/20">
                                 @foreach($item['children'] as $child)
-                                    <a href="{{ $child['href'] }}" @click="open = false" class="block py-2 text-white/70 hover:text-white transition-colors">{{ $child['label'] }}</a>
+                                    <a href="{{ $child['href'] }}" @click="open = false"
+                                       class="block py-2 transition-colors {{ !empty($child['dept']) && $child['dept'] === $activeDept ? 'font-semibold text-white' : 'text-white/70 hover:text-white' }}">{{ $child['label'] }}</a>
                                 @endforeach
                             </div>
                         </div>

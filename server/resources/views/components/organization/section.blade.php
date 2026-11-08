@@ -32,6 +32,7 @@
     'organizations' => [],
     'open' => false,
     'watermark' => null,
+    'anchor' => null,
 ])
 
 @php
@@ -39,7 +40,10 @@
     $panelId = 'organization-panel-'.substr(md5($title), 0, 8);
 @endphp
 
-<section aria-label="{{ $title }}" x-data="{ open: @js((bool) $open) }">
+<section @if ($anchor) id="{{ $anchor }}" @endif
+         aria-label="{{ $title }}"
+         x-data="{ open: @js((bool) $open) }"
+         class="scroll-mt-24">
     {{-- Section banner: clicking it opens/closes the card grid --}}
     <button type="button"
             @click="open = !open"

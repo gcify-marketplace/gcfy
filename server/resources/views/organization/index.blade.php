@@ -12,6 +12,7 @@
         // $banner / $accent / $link are full Tailwind classes so the Tailwind build can see them.
         $sections = [
             [
+                'key' => 'cthm',
                 'title' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT',
                 'banner' => 'bg-gradient-to-r from-[#FF8FBE] via-[#FF4D97] to-[#E6007E]',
                 'accent' => 'border-[#FF62A1]/40',
@@ -24,6 +25,7 @@
                 ],
             ],
             [
+                'key' => 'cba',
                 'title' => 'COLLEGE OF BUSINESS AND ACCOUNTING',
                 'banner' => 'bg-[#FFE414]',
                 'accent' => 'border-[#E5B800]/50',
@@ -39,6 +41,7 @@
                 ],
             ],
             [
+                'key' => 'ccs',
                 'title' => 'COLLEGE OF COMPUTER STUDIES',
                 'banner' => 'bg-[#FF4501]',
                 'accent' => 'border-[#FF4501]/40',
@@ -52,6 +55,7 @@
                 ],
             ],
             [
+                'key' => 'cahs',
                 'title' => 'COLLEGE OF ALLIED HEALTH STUDIES',
                 'banner' => 'bg-[#B80104]',
                 'accent' => 'border-[#B80104]/40',
@@ -64,6 +68,7 @@
                 ],
             ],
             [
+                'key' => 'ceas',
                 'title' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES',
                 'banner' => 'bg-[#060AFF]',
                 'accent' => 'border-[#1B2BFF]/35',
@@ -83,6 +88,7 @@
                 ],
             ],
             [
+                'key' => 'other',
                 'title' => 'GORDON COLLEGE OTHER ORGANIZATIONS',
                 'banner' => 'bg-[#168600]',
                 'accent' => 'border-[#0B5D34]/35',
@@ -114,10 +120,29 @@
                         :link="$section['link']"
                         :watermark="$section['watermark'] ?? null"
                         :organizations="$section['organizations']"
+                        :anchor="'dept-'.$section['key']"
+                        :open="request('dept') === $section['key']"
                     />
                 @endforeach
             </div>
 
         </div>
     </div>
+
+    @push('scripts')
+        @if (request()->filled('dept'))
+            <script>
+                // The link from the navbar passes ?dept=... and a #dept-... hash.
+                // Repeating the scroll after load keeps the section clear of the
+                // sticky header even when the browser restores a previous scroll.
+                window.addEventListener('load', function () {
+                    var section = document.getElementById(@json('dept-'.request('dept')));
+
+                    if (section) {
+                        section.scrollIntoView({ block: 'start' });
+                    }
+                });
+            </script>
+        @endif
+    @endpush
 </x-main-layout>
