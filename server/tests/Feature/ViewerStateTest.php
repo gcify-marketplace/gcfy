@@ -30,15 +30,30 @@ class ViewerStateTest extends TestCase
         $response->assertDontSee('Mark as sold');
     }
 
-    public function test_owner_sees_owner_cta(): void
+    public function test_owner_in_seller_mode_sees_owner_cta(): void
     {
         $ownerId = MockProducts::find(1)['seller_id'];
         $owner = User::factory()->create(['id' => $ownerId]);
 
-        $response = $this->actingAs($owner)->get('/products/1');
+        $response = $this->actingAs($owner)
+            ->withSession(['mode' => 'seller'])
+            ->get('/products/1');
 
         $response->assertOk();
         $response->assertSee('Mark as sold');
+    }
+
+    public function test_owner_in_buyer_mode_does_not_see_owner_cta(): void
+    {
+        $ownerId = MockProducts::find(1)['seller_id'];
+        $owner = User::factory()->create(['id' => $ownerId]);
+
+        $response = $this->actingAs($owner)
+            ->withSession(['mode' => 'buyer'])
+            ->get('/products/1');
+
+        $response->assertOk();
+        $response->assertDontSee('Mark as sold');
     }
 
     public function test_production_guard_ignores_as_override(): void

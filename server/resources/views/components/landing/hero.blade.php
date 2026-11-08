@@ -18,7 +18,7 @@ $headline = [
     {{-- Background Media Layer --}}
     <div class="absolute inset-0 -z-10">
         @if($heroImage)
-            <img src="{{ $heroImage }}" alt="" aria-hidden="true" class="w-full h-full object-cover">
+            <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
             {{-- TODO(manual): replace with <video autoplay muted loop playsinline poster="..."> when the video exists --}}
         @else
             <div class="w-full h-full bg-gray-300 flex items-center justify-center text-gray-500">

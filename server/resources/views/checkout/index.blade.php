@@ -3,6 +3,7 @@
          x-data="{
             delivery: 'pickup',
             payment: 'cod',
+            meetupOutside: false,
             isSummaryOpen: true,
             items: {{ json_encode($order['items']) }},
             shippingPickup: {{ $order['shipping_fee_pickup'] }},
@@ -180,7 +181,7 @@
                             @foreach($order['items'] as $item)
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
-                                        <img src="{{ $item['image'] }}" class="w-full h-full object-cover">
+                                        <img src="{{ $item['image'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <p class="text-xs font-bold text-gray-900 truncate">{{ $item['name'] }}</p>

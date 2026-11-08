@@ -30,6 +30,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Profile header (banner color + avatar) - placeholder endpoints for frontend AJAX.
+    // TODO(backend): persist values to users.banner_color / users.avatar (needs migrations).
+    Route::post('/profile/update-banner', [ProfileController::class, 'updateBanner'])->name('profile.update-banner');
+    Route::post('/profile/update-avatar', [ProfileController::class, 'updateAvatar'])->name('profile.update-avatar');
 });
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');

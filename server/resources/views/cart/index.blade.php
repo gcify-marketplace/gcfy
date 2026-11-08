@@ -1,50 +1,92 @@
 <x-main-layout>
-    @if (empty($cartItems))
-        <div class="max-w-3xl mx-auto px-4 py-12">
-            <x-ui.empty-state title="Your cart is empty" message="Add some items to get started." actionLabel="Browse products" actionUrl="{{ route('products.index') }}" />
-        </div>
-    @else
-    <div class="min-h-screen bg-gray-50 pb-24"
-         x-data="{
-            items: {{ json_encode($cartItems) }},
-            qty: {{ json_encode(collect($cartItems)->pluck('qty', 'id')) }},
-            selected: {{ json_encode(collect($cartItems)->mapWithKeys(fn($i) => [$i['id'] => false])) }},
-            removed: {{ json_encode(collect($cartItems)->mapWithKeys(fn($i) => [$i['id'] => false])) }},
-            liked: {{ json_encode(collect($cartItems)->mapWithKeys(fn($i) => [$i['id'] => false])) }},
+    @php
+        $cartItems = \App\Support\Mock\MockCart::items();
+        $preview = app()->environment('local') ? request()->query('preview') : null;
+        $isEmpty = count($cartItems) === 0 || $preview === 'empty';
+        $initialError = $preview === 'error';
+        $sellerGroups = collect($cartItems)->groupBy('seller_id');
+        $sellerIdList = $sellerGroups->map(fn ($group) => $group->pluck('id')->values()->all())->all();
+        $suggestions = [
+            ['id' => 9, 'name' => 'Portable Power Bank 10k', 'price' => 600, 'image' => '/images/productList/product-card/powerbank.jpg', 'cta' => 'add'],
+            ['id' => 10, 'name' => 'Scientific Calculator FX-991', 'price' => 1100, 'image' => '/images/productList/product-card/calculator.jpg', 'cta' => 'add'],
+            ['id' => 11, 'name' => 'Ergonomic Laptop Stand', 'price' => 750, 'image' => '/images/productList/product-card/stand.jpg', 'cta' => 'view'],
+            ['id' => 12, 'name' => 'Architectural Drafting Set', 'price' => 1800, 'image' => '/images/productList/product-card/drafting.jpg', 'cta' => 'view'],
+        ];
+    @endphp
+
+    <div
+        x-data="{
             editing: false,
-            threshold: {{ $freeShippingThreshold }},
-
-            get subtotal() {
-                return Object.keys(this.qty)
-                    .filter(id => !this.removed[id] && this.selected[id])
-                    .reduce((sum, id) => sum + (this.qty[id] * this.getItemPrice(id)), 0);
+            updating: false,
+            loadError: {{ $initialError ? 'true' : 'false' }},
+            items: {{ json_encode($cartItems, JSON_HEX_TAG | JSON_HEX_AMP) }},
+            sellerGroups: {{ json_encode($sellerIdList) }},
+            qty: {{ json_encode(collect($cartItems)->pluck('qty', 'id')->map(fn ($v) => (int) $v)) }},
+            selected: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => ($i['availability'] ?? 'available') === 'available'])) }},
+            removed: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
+            liked: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
+            discountCode: '',
+            discountRate: 0,
+            discountMessage: '',
+            discountMessageClass: 'text-red-600',
+            format(value) { return '&#8369;' + Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2 }); },
+            getItemStatus(id) { const item = this.items.find((i) => String(i.id) === String(id)); return item ? (item.availability || 'available') : 'unavailable'; },
+            getItemPrice(id) { const item = this.items.find((i) => String(i.id) === String(id)); return item ? Number(item.price) : 0; },
+            get activeIds() {
+                return Object.keys(this.qty).filter((id) => !this.removed[id] && this.getItemStatus(id) === 'available');
             },
-
-            get selectedCount() {
-                return Object.values(this.selected).filter(v => v && !this.removed[Object.keys(this.selected).find(k => this.selected[k] === v)]).length; // simplified for example
+            get selectedIds() {
+                return Object.keys(this.qty).filter((id) => this.selected[id] && !this.removed[id] && this.getItemStatus(id) === 'available');
             },
-
-            get allSelected() {
-                return Object.keys(this.selected).every(id => this.selected[id] || this.removed[id]);
-            },
-
+            get selectedCount() { return this.selectedIds.length; },
+            get subtotal() { return this.selectedIds.reduce((sum, id) => sum + (Number(this.qty[id]) || 0) * this.getItemPrice(id), 0); },
+            get discountAmount() { return Math.round(this.subtotal * this.discountRate * 100) / 100; },
+            get total() { return Math.max(0, this.subtotal - this.discountAmount); },
+            get allSelected() { return this.activeIds.length > 0 && this.activeIds.every((id) => this.selected[id]); },
+            get lineTotal() { return this.activeIds.length; },
             toggleAll() {
                 const state = !this.allSelected;
-                Object.keys(this.selected).forEach(id => {
-                    if(!this.removed[id]) this.selected[id] = state;
-                });
+                this.activeIds.forEach((id) => { this.selected[id] = state; });
             },
-
-            getItemPrice(id) {
-                const item = this.items.find(i => i.id == id);
-                return item ? item.price : 0;
+            sellerSubtotal(sellerId) {
+                return (this.sellerGroups[sellerId] || []).reduce((sum, id) => sum + (this.removed[id] || !this.selected[id] || this.getItemStatus(id) !== 'available' ? 0 : (Number(this.qty[id]) || 0) * this.getItemPrice(id)), 0);
+            },
+            increaseQty(id, max) {
+                const current = Number(this.qty[id]) || 1;
+                this.qty[id] = Math.min(max, current + 1);
+                this.saveStub();
+            },
+            decreaseQty(id) {
+                const current = Number(this.qty[id]) || 1;
+                this.qty[id] = Math.max(1, current - 1);
+                this.saveStub();
+            },
+            saveStub() {
+                // TODO(backend): PUT the new quantity per line; server validates stock + ownership.
+                this.updating = true;
+                setTimeout(() => { this.updating = false; }, 600);
+            },
+            applyDiscount() {
+                const code = this.discountCode.trim().toUpperCase();
+                if (code === 'GCFY10') {
+                    this.discountRate = 0.10;
+                    this.discountMessage = 'Code applied: 10% off selected items.';
+                    this.discountMessageClass = 'text-brand';
+                } else {
+                    this.discountRate = 0;
+                    this.discountMessage = 'That code is not valid.';
+                    this.discountMessageClass = 'text-red-600';
+                }
+                // TODO(backend): validate codes server-side; never trust the client rate.
             }
-         }">
+        }"
+        class="min-h-screen bg-gray-50 pb-28 lg:pb-12"
+    >
+        <div class="max-w-7xl mx-auto px-4 py-8">
 
-        <div class="max-w-3xl mx-auto px-4 py-8">
             {{-- Header --}}
-            <div class="flex items-center gap-4 mb-8">
-                <a href="{{ route('products.index') }}" class="p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-600">
+            <div class="flex items-center gap-4 mb-6">
+                <a href="{{ route('products.index') }}" class="p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-600" aria-label="Back to products">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
                 <div>
@@ -53,98 +95,181 @@
                 </div>
             </div>
 
-            {{-- Cart State Check --}}
-            <template x-if="Object.values(removed).filter(v => !v).length === 0">
-                <div class="flex flex-col items-center justify-center py-20 text-center space-y-6">
-                    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center text-gray-300">
-                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-bold text-gray-900">Your cart is empty</h2>
-                        <p class="text-gray-500 max-w-xs mx-auto mt-2">Looks like you haven't added anything to your cart yet.</p>
-                    </div>
-                    <a href="{{ route('products.index') }}" class="px-6 py-3 bg-brand text-white rounded-xl font-bold hover:opacity-90 transition">Browse Products</a>
+            {{-- Error banner (preview/example of the failed-update state) --}}
+            <div x-show="loadError" x-cloak role="alert" class="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <span>Something went wrong while updating your cart.</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="loadError = false" class="rounded-lg bg-red-600 px-3 py-1 text-xs font-bold text-white hover:bg-red-700">Retry</button>
+                    <button type="button" @click="loadError = false" aria-label="Dismiss" class="p-1 text-red-400 hover:text-red-600"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
-            </template>
+            </div>
 
-            <template x-if="Object.values(removed).filter(v => !v).length > 0">
-                <div class="space-y-6">
-                    {{-- Item List Card --}}
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        {{-- Top Bar --}}
-                        <div class="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" x-model="allSelected" @change="toggleAll()" class="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand">
+            @if ($isEmpty)
+                <x-ui.empty-state
+                    title="Your cart is empty"
+                    message="Add some items to get started."
+                    actionLabel="Browse Products"
+                    :actionUrl="route('products.index')"
+                />
+            @else
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    {{-- Main list card --}}
+                    <section class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" aria-label="Cart items">
+                        {{-- Toolbar --}}
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" :checked="allSelected" @change="toggleAll()" class="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand cursor-pointer" aria-label="Select all items">
                                 <span class="text-sm font-medium text-gray-700">Select All</span>
                             </label>
-                            <button @click="editing = !editing" class="flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-dark transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.538 3.538M9 11l3 3m-3-3l3-3m-6-6l12 12"/></svg>
-                                <span x-text="editing ? 'Done' : 'Edit'"></span>
+                            <div class="flex items-center gap-3">
+                                <span x-show="updating" x-cloak class="text-[11px] font-medium text-gray-400">Updating...</span>
+                                <button type="button" @click="editing = !editing" :aria-pressed="editing" class="flex items-center gap-1 text-sm font-medium text-brand hover:opacity-80 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.538 3.538M9 11l3 3m-3-3l3-3m-6-6l12 12"/></svg>
+                                    <span x-text="editing ? 'Done' : 'Edit'"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Runtime empty state (everything removed) --}}
+                        <div x-show="lineTotal === 0" x-cloak class="flex flex-col items-center py-12 text-center">
+                            <svg class="h-10 w-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <p class="mt-3 text-sm font-semibold text-gray-900">Your cart is empty</p>
+                            <a href="{{ route('products.index') }}" class="mt-2 text-sm font-bold text-brand hover:underline">Browse Products</a>
+                        </div>
+
+                        {{-- Items grouped by seller --}}
+                        @foreach($sellerGroups as $sellerId => $groupItems)
+                            @php $first = $groupItems->first(); @endphp
+                            <div class="border-b border-gray-100 last:border-0" x-show="lineTotal > 0">
+                                {{-- Seller header --}}
+                                <div class="flex items-center justify-between gap-3 px-4 py-3 bg-gray-50/60 border-b border-gray-100">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand" aria-hidden="true">
+                                            {{ mb_strtoupper(mb_substr($first['shop'], 0, 1)) }}
+                                        </div>
+                                        <span class="truncate text-sm font-semibold text-gray-900">{{ $first['shop'] }}</span>
+                                    </div>
+                                    <span class="shrink-0 text-xs font-medium text-gray-500">
+                                        Subtotal: <span class="font-bold text-gray-900" x-text="format(sellerSubtotal('{{ $sellerId }}'))"></span>
+                                    </span>
+                                </div>
+                                @foreach($groupItems as $item)
+                                    <x-cart.cart-item :item="$item" />
+                                @endforeach
+                            </div>
+                        @endforeach
+
+                        {{-- Bulk remove (Edit mode) --}}
+                        <div x-show="editing && selectedCount > 0" x-cloak class="flex items-center justify-between gap-3 border-t border-brand/10 bg-brand/5 px-4 py-3">
+                            <span class="text-xs font-medium text-gray-600"><span x-text="selectedCount"></span> selected</span>
+                            <button
+                                type="button"
+                                @click="activeIds.filter((id) => selected[id]).forEach((id) => { removed[id] = true; selected[id] = false; })"
+                                class="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700"
+                            >
+                                Remove Selected
                             </button>
                         </div>
+                    </section>
 
-                        {{-- Items --}}
-                        <div class="divide-y divide-gray-50">
-                            @foreach($cartItems as $item)
-                                <x-cart.cart-item :item="$item" />
-                            @endforeach
-                        </div>
+                    {{-- Order summary (desktop) --}}
+                    <aside class="hidden lg:block">
+                        <div class="sticky top-24 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+                            <h2 class="text-lg font-bold text-gray-900">Order Summary</h2>
 
-                        {{-- Edit Mode Footer --}}
-                        <div x-show="editing" x-cloak class="p-4 bg-brand/5 border-t border-brand/10 flex justify-end">
-                            <button @click="Object.keys(selected).forEach(id => { if(selected[id]) removed[id] = true })" class="px-4 py-2 bg-red-500 text-white text-xs font-bold rounded-lg hover:bg-red-600 transition">
-                                Delete Selected
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- Free Shipping Banner --}}
-                    <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5V13.5H4v-3h4V5.5L10 9l4-3.5V10.5h4v3h-4v3l-4-3-4 3z"/></svg>
+                            <div class="flex items-center justify-between text-sm text-gray-600">
+                                <span>Selected items</span>
+                                <span class="font-semibold text-gray-900" x-text="selectedCount"></span>
                             </div>
-                            <p class="text-sm text-gray-600">
-                                <span x-show="subtotal < threshold">Add ₱<span x-text="(threshold - subtotal).toLocaleString('en-PH', {minimumFractionDigits: 2})"></span> more for free shipping!</span>
-                                <span x-show="subtotal >= threshold" class="text-brand font-bold">You've got free shipping! 🚚</span>
-                            </p>
-                        </div>
-                        <a href="{{ route('products.index') }}" class="text-xs font-bold text-brand hover:underline">View more details</a>
-                    </div>
-
-                    {{-- Suggestions --}}
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 a4 4 0 013.172-4h10.5a4 4 0 013.172 4v10a4 4 0 01-4 4h-10a4 4 0 01-4-4V4z" clip-rule="evenodd"/></svg>
-                                <h2 class="text-lg font-bold text-gray-900">You May Also Like</h2>
+                            <div class="flex items-center justify-between text-sm text-gray-600">
+                                <span>Subtotal</span>
+                                <span class="font-semibold text-gray-900" x-text="format(subtotal)"></span>
                             </div>
-                            <a href="{{ route('products.index') }}" class="text-sm font-medium text-brand hover:underline">View More →</a>
-                        </div>
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            @foreach([1,2,3,4] as $i)
-                                <x-cart.suggestion-card :image="'/images/productList/product-card/buds.jpg'" :name="'Suggested Item '.$i" :price="150.00" />
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </template>
 
-            {{-- Sticky Bottom Bar --}}
-            <x-ui.sticky-action-bar>
-                <div class="flex items-center justify-between w-full">
-                    <div class="text-sm font-medium">
-                        Selected (<span x-text="selectedCount"></span>) · Total <span class="font-bold text-lg">₱<span x-text="subtotal.toLocaleString('en-PH', {minimumFractionDigits: 2})"></span></span>
-                    </div>
-                    <a href="{{ route('checkout.index') }}"
-                       :class="selectedCount === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-white/10'"
-                       :aria-disabled="selectedCount === 0"
-                       class="px-8 py-3 bg-white text-brand rounded-xl font-bold transition-all duration-200">
-                        Check Out
-                    </a>
+                            {{-- Discount code --}}
+                            <div>
+                                <label for="cart-discount-code" class="block text-xs font-bold uppercase tracking-wider text-gray-400">Discount code</label>
+                                <div class="mt-2 flex gap-2">
+                                    <input
+                                        id="cart-discount-code"
+                                        type="text"
+                                        x-model="discountCode"
+                                        @keydown.enter.prevent="applyDiscount()"
+                                        placeholder="e.g. GCFY10"
+                                        class="w-full rounded-xl border border-gray-300 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-brand"
+                                    >
+                                    <button type="button" @click="applyDiscount()" class="rounded-xl border border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-white">Apply</button>
+                                </div>
+                                <p x-show="discountMessage" x-text="discountMessage" :class="discountMessageClass" class="mt-1 text-xs font-medium" role="status"></p>
+                            </div>
+
+                            <div class="flex items-center justify-between text-sm text-gray-600">
+                                <span>Discount</span>
+                                <span class="font-semibold text-green-700" x-text="'-' + format(discountAmount)"></span>
+                            </div>
+
+                            <div class="border-t border-gray-100 pt-4 flex items-center justify-between">
+                                <span class="text-base font-bold text-gray-900">Total</span>
+                                <span class="text-xl font-extrabold text-gray-900" x-text="format(total)"></span>
+                            </div>
+
+                            {{-- Checkout (stub) --}}
+                            {{-- TODO(backend): checkout flow is undecided. Link is a stub; server must count only selected lines and reject owned items. --}}
+                            <a
+                                href="{{ route('checkout.index') }}"
+                                :aria-disabled="selectedCount === 0"
+                                :class="selectedCount === 0 ? 'pointer-events-none opacity-50' : 'hover:opacity-90'"
+                                class="block w-full rounded-xl bg-brand px-4 py-3 text-center text-sm font-bold text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                            >
+                                Check Out (<span x-text="selectedCount"></span>)
+                            </a>
+                            <p class="text-[10px] text-gray-400">Checkout counts only the selected items.</p>
+                        </div>
+                    </aside>
                 </div>
-            </x-ui.sticky-action-bar>
+
+                {{-- You May Also Like --}}
+                <section class="mt-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-gray-900">You May Also Like</h2>
+                        <a href="{{ route('products.index') }}" class="text-sm font-medium text-brand hover:underline">View More &rarr;</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        @foreach($suggestions as $suggestion)
+                            <x-cart.suggestion-card
+                                :id="$suggestion['id']"
+                                :image="$suggestion['image']"
+                                :name="$suggestion['name']"
+                                :price="$suggestion['price']"
+                                :cta="$suggestion['cta']"
+                                :href="route('products.show', ['id' => $suggestion['id']])"
+                            />
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
+
+        {{-- Order summary (pinned at the bottom on mobile) --}}
+        @unless($isEmpty)
+        <x-ui.sticky-action-bar class="lg:hidden">
+            <div class="flex w-full items-center justify-between gap-4">
+                <div class="text-sm font-medium text-white">
+                    Selected (<span x-text="selectedCount"></span>)<br>
+                    <span class="font-bold text-base" x-text="format(total)"></span>
+                </div>
+                {{-- TODO(backend): checkout flow undecided; this is a stub link. --}}
+                <a
+                    href="{{ route('checkout.index') }}"
+                    :aria-disabled="selectedCount === 0"
+                    :class="selectedCount === 0 ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100'"
+                    class="shrink-0 px-6 py-3 bg-white text-brand rounded-xl font-bold transition-colors"
+                >
+                    Check Out
+                </a>
+            </div>
+        </x-ui.sticky-action-bar>
+        @endunless
     </div>
-    @endif
 </x-main-layout>

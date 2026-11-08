@@ -45,3 +45,7 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+## Project conventions (hand-added, preserve these)
+
+- Retired scaffolds: do **not** add "Catalog" (`/catalog`) or "What's New" links to the navbar. Catalog is superseded by Products (`/products`); "What's New" is superseded by About Us (`/about`). Guarded by `tests/Feature/NavbarTest.php`.

@@ -1,8 +1,6 @@
 @php
     $articles = [
         ['title' => 'The Ultimate Thrift Guide', 'excerpt' => 'Learn how to spot hidden gems in the School Uniform and Books categories for the lowest prices.', 'url' => '#'],
-        ['title' => 'Safe Meetup Spots on Campus', 'excerpt' => 'A breakdown of the best, well-lit places to meet buyers and sellers around Gordon College.', 'url' => '#'],
-        ['title' => 'Student Seller Spotlight', 'excerpt' => 'Read how a fellow CCS student turned their digital art skills into a thriving side hustle on GCfy.', 'url' => '#'],
     ];
 @endphp
 <x-about.layout active="blog" eyebrow="CAMPUS STORIES & TIPS" title="The GCfy Community Hub." subtitle="Discover success stories from student sellers, guides on how to stay safe on campus, and tips for finding the best deals." meta="A community guideline for Gordon College">

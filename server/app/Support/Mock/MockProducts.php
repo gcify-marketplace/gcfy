@@ -294,7 +294,7 @@ class MockProducts
                 'rating' => 4.6,
                 'rating_qty' => '50 Ratings',
                 'price' => 1800,
-                'availability' => 'Limited Stock',
+                'availability' => 'Sold',
                 'qty_sold' => '30 Sold',
                 'posted_date' => 'October 10, 2026',
                 'date' => '2026-10-10',

@@ -3,7 +3,7 @@
         {{-- Logo (top-left, left-aligned). Wrapper crops the PNG's transparent padding
              (artwork occupies only rows 419-657 of the 1080px square canvas). --}}
         <div class="shrink-0 w-96 max-w-full overflow-hidden" style="aspect-ratio: 1080 / 239;">
-            <img src="{{ asset('images/auth/LogInTag.png') }}" alt="GCfy" class="w-full h-auto" style="margin-top: -38.8%;">
+            <img src="{{ asset('images/auth/LogInTag.png') }}" alt="GCfy" decoding="async" fetchpriority="high" class="w-full h-auto" style="margin-top: -38.8%;">
         </div>
 
         {{-- Heading + intro --}}
