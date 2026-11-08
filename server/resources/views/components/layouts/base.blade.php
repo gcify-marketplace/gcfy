@@ -7,6 +7,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title ?? config('app.name', 'GCfy') }}</title>
 
+        {{-- Page-transition cover guard: if the previous page actually showed the loading buffer,
+             start this page covered (white overlay + dots) from first paint, then page-transition.js fades it out. --}}
+        <script id="gcfy-cover-guard">
+            try {
+                var t = sessionStorage.getItem('gcfy-leaving');
+                if (t && (Date.now() - Number(t)) < 10000) {
+                    document.documentElement.classList.add('gcfy-covered');
+                }
+                sessionStorage.removeItem('gcfy-leaving');
+            } catch (e) { /* storage blocked: page renders normally, no cover */ }
+        </script>
+
+        <link rel="preload" as="image" href="{{ asset('images/auth/bg-pattern.webp') }}" fetchpriority="high">
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
@@ -25,10 +38,13 @@
     </head>
     <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col overflow-x-hidden">
         {{-- Fixed full-screen background layer (defined once for the entire app) --}}
-        <div class="fixed inset-0 -z-10 pointer-events-none"
-             style="background-image: url('{{ asset('images/auth/bg-pattern.png') }}'); background-repeat: no-repeat; background-size: cover; background-position: center;"></div>
+        <div class="fixed inset-0 -z-10 pointer-events-none [transform:translateZ(0)] will-change-transform"
+             style="background-image: url('{{ asset('images/auth/bg-pattern.webp') }}'); background-repeat: no-repeat; background-size: cover; background-position: center;"></div>
 
         {{ $slot }}
+
+        {{-- Global page-transition overlay (see resources/js/page-transition.js) --}}
+        <x-ui.page-loader />
 
         {{-- Global Back-to-top button --}}
         @if($showBackToTop)

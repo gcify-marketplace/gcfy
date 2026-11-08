@@ -51,7 +51,8 @@ Route::get('/products/{id}', [ProductController::class, 'show'])->name('products
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->middleware('verified')->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('verified')->name('checkout.store');
 });
 
 require __DIR__.'/auth.php';

@@ -80,7 +80,7 @@
                 // TODO(backend): validate codes server-side; never trust the client rate.
             }
         }"
-        class="min-h-screen bg-gray-50 pb-28 lg:pb-12"
+        class="min-h-screen pb-28 lg:pb-12"
     >
         <div class="max-w-7xl mx-auto px-4 py-8">
 
