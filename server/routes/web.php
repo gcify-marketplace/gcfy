@@ -14,6 +14,7 @@ Route::view('/cookie-statement', 'about.cookie-statement')->name('about.cookie-s
 Route::view('/copyright', 'about.copyright')->name('about.copyright');
 Route::view('/', 'landing.index')->name('home');
 Route::view('/catalog', 'catalog.index')->name('catalog.index');
+Route::view('/organizations', 'organization.index')->name('organizations.index');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
