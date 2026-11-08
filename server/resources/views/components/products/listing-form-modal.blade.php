@@ -12,7 +12,7 @@
         open-listing-modal  { mode: 'create' | 'edit' }
     - Self-contained Alpine state; no Livewire.
 --}}
-@props(['mode' => 'create', 'listing' => null, 'canManageListing' => false])
+@props(['mode' => 'create', 'listing' => null, 'canManageListing' => false, 'listingsById' => []])
 
 @php
     $startMode = $mode === 'edit' ? 'edit' : 'create';
@@ -47,6 +47,7 @@
             initial: JSON.parse(document.getElementById('{{ $payloadId }}').textContent || '{}'),
             _payload: null,
             form: {},
+            listingsById: @js($listingsById),
             images: [],
             activeImage: null,
             errors: {},
@@ -156,7 +157,9 @@
             open(detail) {
                 detail = detail || {};
                 if (detail.mode === 'edit' || detail.mode === 'create') this.mode = detail.mode;
-                const listing = detail.listing || null;
+                const listing = detail.id != null
+                    ? (this.listingsById && this.listingsById[detail.id] ? { ...this.listingsById[detail.id], id: detail.id } : null)
+                    : (detail.listing || null);
                 const base = this._payload || this.initial;
                 this.initial = listing ? Object.assign({}, base, listing) : base;
                 this.errors = {};

@@ -5,9 +5,13 @@
         $sellerListings = \App\Support\Mock\MockSellerListings::all();
         $tags = collect($sellerListings)->pluck('tag')->unique()->values();
         $initialStocks = collect($sellerListings)->mapWithKeys(fn ($l) => [$l['id'] => (int) $l['stock']])->all();
+        $listingsById = [];
+        foreach ($sellerListings as $listing) {
+            $listingsById[$listing['id']] = \App\Support\Mock\MockSellerListings::listingPayload($listing);
+        }
     @endphp
 
-    <x-products.listing-form-modal mode="create" :can-manage-listing="true" />
+    <x-products.listing-form-modal mode="create" :can-manage-listing="true" :listings-by-id="$listingsById" />
 
     <div
         x-data="{
@@ -91,7 +95,6 @@
                         @foreach($sellerListings as $listing)
                             @php
                                 $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
-                                $payload = \App\Support\Mock\MockSellerListings::listingPayload($listing);
                                 $rowPayload = ['id' => $listing['id'], 'name' => $listing['name'], 'tag' => $listing['tag']];
                             @endphp
                             <tr
@@ -121,8 +124,8 @@
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-4">
                                         {{-- Both jobs open the editor for now; the full listing form owns stock and status. --}}
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', listing: @js($payload) })" class="text-sm font-bold text-brand hover:underline">Edit Stock Count</button>
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', listing: @js($payload) })" class="text-sm font-bold text-brand hover:underline">Edit Status</button>
+                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Stock Count</button>
+                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Status</button>
                                     </div>
                                 </td>
                             </tr>

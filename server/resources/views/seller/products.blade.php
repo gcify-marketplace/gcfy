@@ -6,9 +6,13 @@
         $activeCount = count(array_filter($sellerListings, fn ($l) => $l['status'] === 'Active'));
         $totalCount = count($sellerListings);
         $archivedMap = array_fill_keys(collect($sellerListings)->pluck('id')->all(), false);
+        $listingsById = [];
+        foreach ($sellerListings as $listing) {
+            $listingsById[$listing['id']] = \App\Support\Mock\MockSellerListings::listingPayload($listing);
+        }
     @endphp
 
-    <x-products.listing-form-modal mode="create" :can-manage-listing="true" />
+    <x-products.listing-form-modal mode="create" :can-manage-listing="true" :listings-by-id="$listingsById" />
     <x-ui.confirm-dialog
         event="open-archive-listing"
         title="Archive this listing?"
@@ -107,7 +111,6 @@
                         @foreach($sellerListings as $listing)
                             @php
                                 $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
-                                $payload = \App\Support\Mock\MockSellerListings::listingPayload($listing);
                             @endphp
                             <tr
                                 x-show='matches({{ json_encode(['id' => $listing['id'], 'name' => $listing['name'], 'category' => $listing['category'], 'status' => $listing['status']]) }})'
@@ -127,7 +130,7 @@
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-4">
                                         {{-- TODO(backend): wire edit to the real update endpoint; archive is a stub confirmed via dialog. --}}
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', listing: @js($payload) })" class="text-sm font-bold text-brand hover:underline">Edit</button>
+                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit</button>
                                         <button type="button" @click="$dispatch('open-archive-listing', { id: {{ $listing['id'] }} })" data-archive="{{ $listing['id'] }}" class="text-sm font-bold text-red-600 hover:underline">Archive</button>
                                     </div>
                                 </td>
