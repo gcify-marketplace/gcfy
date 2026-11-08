@@ -130,7 +130,7 @@
                             class="flex items-center gap-3 px-4 py-3 transition-shadow"
                             :class="lastAdded === item.id ? 'bg-brand/5 ring-2 ring-inset ring-brand/40' : ''"
                         >
-                            <img :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-lg border border-gray-100 object-cover">
+                            <img :src="item.image" :alt="item.name" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 shrink-0 rounded-lg border border-gray-100 object-cover">
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-xs font-bold text-gray-900" x-text="item.name"></p>
                                 <p class="truncate text-[10px] text-gray-500" x-text="item.shop"></p>

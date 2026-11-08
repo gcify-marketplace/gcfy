@@ -4,7 +4,7 @@
             {{-- Column 1: Brand + Socials --}}
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-block">
-                    <img src="{{ asset('images/auth/gclogoWtagline.png') }}" alt="GCfy" class="h-12 w-auto">
+                    <img src="{{ asset('images/auth/gclogoWtagline.png') }}" alt="GCfy" width="48" height="48" loading="lazy" decoding="async" class="h-12 w-auto">
                 </a>
                 <p class="text-sm text-white/70 leading-relaxed max-w-xs">
                     {{-- TODO(manual): replace with real tagline from config --}}
