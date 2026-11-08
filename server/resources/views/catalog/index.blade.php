@@ -5,19 +5,6 @@
     3. Use Tailwind classes for style and Alpine (x-data) for small interactions
 --}}
 <x-main-layout>
-    {{-- Sample data. Later the controller will send real listings in $listings. --}}
-    @php
-        $listings = [
-            ['title' => 'Casio FX-991ES Calculator', 'price' => 450, 'condition' => 'Good', 'seller' => 'Maria', 'category' => 'Electronics'],
-            ['title' => 'Nursing Textbook Bundle', 'price' => 1200, 'condition' => 'Like new', 'seller' => 'Jose', 'category' => 'Secondhand'],
-            ['title' => 'Poster Design (digital)', 'price' => 150, 'condition' => 'Digital', 'seller' => 'Ana', 'category' => 'Services'],
-            ['title' => 'Arduino Starter Kit', 'price' => 900, 'condition' => 'Good', 'seller' => 'Paolo', 'category' => 'Electronics'],
-            ['title' => 'GC Org Shirt', 'price' => 350, 'condition' => 'New', 'seller' => 'GC Store', 'category' => 'Partner vendor'],
-            ['title' => 'Thesis Formatting Help', 'price' => 300, 'condition' => 'Service', 'seller' => 'Liza', 'category' => 'Services'],
-        ];
-        $categories = ['All', 'Secondhand', 'Electronics', 'Services', 'Partner vendor'];
-    @endphp
-
     {{-- x-data keeps the selected category. This is plain Alpine, no backend needed. --}}
     <section class="max-w-7xl mx-auto px-4 py-8" x-data="{ category: 'All' }">
         <h1 class="text-2xl font-bold text-gray-900">Catalog</h1>
@@ -33,13 +20,19 @@
             @endforeach
         </div>
 
-        {{-- Responsive grid: 1 column on phones, 2 on tablets, 3 on laptops --}}
-        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($listings as $listing)
-                <div x-show="category === 'All' || category === '{{ $listing['category'] }}'">
-                    <x-products.listing-card :listing="$listing" />
-                </div>
-            @endforeach
-        </div>
+        @if (empty($listings))
+            <div class="mt-6">
+                <x-ui.empty-state title="No listings yet" message="Check back later for new items." />
+            </div>
+        @else
+            {{-- Responsive grid: 1 column on phones, 2 on tablets, 3 on laptops --}}
+            <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($listings as $listing)
+                    <div x-show="category === 'All' || category === '{{ $listing['category'] }}'">
+                        <x-products.listing-card :listing="$listing" />
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </section>
 </x-main-layout>

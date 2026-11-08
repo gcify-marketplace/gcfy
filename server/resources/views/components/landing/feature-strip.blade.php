@@ -1,18 +1,7 @@
-@php
-    // Hardcoded placeholder data (Rule 4): 5 strip items; real labels are typed by hand.
-    $items = [
-        ['icon' => 'shield', 'label' => 'GC Domain Only'],
-        ['icon' => 'pin', 'label' => 'Safe Campus Meetups'],
-        ['icon' => 'headset', 'label' => 'Admin Support'],
-        ['icon' => 'flag', 'label' => 'Starting Local'],
-    ];
-    // Tunable marquee speed: milliseconds for one full loop.
-    $durationMs = 40000;
-    // Placeholder aria-label; final copy from the team.
-    $ariaLabel = '[Strip aria-label]';
-@endphp
+@props(['items' => [], 'ariaLabel' => '[Strip aria-label]', 'durationMs' => 40000])
 
 {{-- Decorative scrolling feature strip (marquee). No headings: rule 7. --}}
+@if (! empty($items))
 <section
     aria-label="{{ $ariaLabel }}"
     class="group relative overflow-hidden bg-gradient-to-r from-green-950 to-green-800 py-6 lg:py-8 min-h-[4rem] border-y border-white/10" {{-- TODO(manual): color --}}
@@ -72,3 +61,4 @@
         @endfor
     </div>
 </section>
+@endif

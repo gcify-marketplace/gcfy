@@ -1,34 +1,11 @@
-{{-- ROLE: public (all users see the same showcase) --}}
+@props(['categories' => [], 'vendors' => []])
+
 @php
-  // Dummy data; a controller can pass $vendors later
-  $categories = [
-    'print'      => 'Print shops',
-    'alteration' => 'Alterations',
-    'repair'     => 'Repair shops',
-    'tailoring'  => 'Tailoring',
-    'binding'    => 'Bookbinding',
-  ];
-
-  $vendorsRaw = [
-    ['name' => 'Rizal Print and Copy',   'type' => 'Print shop',  'category' => 'print'],
-    ['name' => 'Tiny Stitch Alterations','type' => 'Seamstress',  'category' => 'alteration'],
-    ['name' => 'FixIt Phone Lab',        'type' => 'Repair shop', 'category' => 'repair'],
-    ['name' => 'Pag Asa Tailoring',      'type' => 'Tailor',      'category' => 'tailoring'],
-    ['name' => 'Bind and Bound',         'type' => 'Bookbinding', 'category' => 'binding'],
-    ['name' => 'Annex Copy Center',      'type' => 'Copy center', 'category' => 'print'],
-  ];
-
-  $vendors = collect($vendorsRaw)->map(function($v) {
-    $words = explode(' ', $v['name']);
-    $initials = collect($words)->take(2)->map(fn($w) => mb_substr($w, 0, 1))->join('');
-    return array_merge($v, ['initials' => mb_strtoupper($initials)]);
-  })->toArray();
-
   $meetups = ['#GC2050', '#GC2049', '#GC2048', '#GC2047', '#GC2046'];
   $bg = 'images/landingPage/vendors-aerial.jpg';
   $hasBg = file_exists(public_path($bg));
 @endphp
-
+@if (! empty($vendors))
 <section class="w-full">
   <div class="max-w-7xl mx-auto px-4 py-16 lg:py-24">
     <h2 x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="text-3xl lg:text-4xl font-bold text-white transition-all duration-700 ease-out">Shop around Olongapo City</h2>
@@ -60,9 +37,9 @@
       role="region"
       aria-label="Verified local vendors"
     >
-      @if($hasBg)
-        <img src="{{ asset($bg) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
-      @else
+        @if($hasBg)
+            <x-ui.img src="{{ asset($bg) }}" alt="Aerial view of Olongapo City vendors" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+        @else
         {{-- TODO(manual): image {{ $bg }} (aerial photo of Olongapo, landscape) --}}
         <div class="absolute inset-0 bg-gray-800"></div>
       @endif
@@ -185,3 +162,4 @@
     </div>
   </div>
 </section>
+@endif
