@@ -22,7 +22,7 @@
     {{-- Organization logo panel (full-height left side) --}}
     <div class="w-32 shrink-0 self-stretch overflow-hidden border-r-2 sm:w-36 {{ $logo ? 'bg-white' : 'bg-[#F1F0E9]' }} {{ $accent }}">
         @if ($logo)
-            <img src="{{ asset($logo) }}" alt="{{ $name }} logo" class="h-full w-full object-contain">
+            <img src="{{ asset($logo) }}" alt="{{ $name }} logo" width="144" height="144" loading="lazy" decoding="async" class="h-full w-full object-contain">
         @endif
     </div>
 

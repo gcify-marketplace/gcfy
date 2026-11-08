@@ -61,7 +61,8 @@
                 {{-- Grayscale + multiply turns the emblem into a monochrome shade of the banner color.
                      The 700% height crops to the emblem's centre, so the seal's own disc/background
                      never appears - only its artwork reads through as texture. --}}
-                <img src="{{ asset($watermark) }}" alt=""
+                <img src="{{ asset($watermark) }}" alt="" aria-hidden="true"
+                     width="400" height="400" loading="lazy" decoding="async"
                      class="absolute left-1/2 top-1/2 h-[700%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-55 mix-blend-multiply grayscale contrast-150">
             @endif
         </span>
@@ -90,24 +91,22 @@
         </span>
     </button>
 
-    {{-- Organization cards (shown only while the section is open) --}}
-    <div id="{{ $panelId }}"
-         x-show="open"
-         x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-1"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 -translate-y-1"
-         class="mt-6 grid gap-6 md:grid-cols-2 md:gap-7">
-        @foreach ($organizations as $organization)
-            @php
-                $name = is_array($organization) ? $organization['name'] : $organization;
-                $logo = is_array($organization) ? ($organization['logo'] ?? null) : null;
-                $href = is_array($organization) ? ($organization['href'] ?? null) : null;
-            @endphp
-            <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" :href="$href" />
-        @endforeach
-    </div>
+    {{-- Organization cards (rendered only once a section is first opened, so
+         collapsed sections don't fetch their logo images) --}}
+    <template x-if="open">
+        <div id="{{ $panelId }}"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="mt-6 grid gap-6 md:grid-cols-2 md:gap-7">
+            @foreach ($organizations as $organization)
+                @php
+                    $name = is_array($organization) ? $organization['name'] : $organization;
+                    $logo = is_array($organization) ? ($organization['logo'] ?? null) : null;
+                    $href = is_array($organization) ? ($organization['href'] ?? null) : null;
+                @endphp
+                <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" :href="$href" />
+            @endforeach
+        </div>
+    </template>
 </section>
