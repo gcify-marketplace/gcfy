@@ -17,50 +17,7 @@
 @endphp
 
 <div
-    x-data="{
-        open: false,
-        lastAdded: null,
-        items: @js($miniCartPayload),
-        get count() { return this.items.reduce((total, item) => total + (Number(item.qty) || 0), 0); },
-        get subtotal() {
-            return this.items
-                .filter(function (item) { return (item.availability || 'available') === 'available'; })
-                .reduce(function (total, item) { return total + (Number(item.price) || 0) * (Number(item.qty) || 0); }, 0);
-        },
-        get recentItems() {
-            return [...this.items].sort(function (a, b) { return (b.added || 0) - (a.added || 0); }).slice(0, 5);
-        },
-        get extraCount() { return Math.max(0, this.items.length - 5); },
-        get badgeLabel() { return this.count > 9 ? '9+' : String(this.count); },
-        toggle() {
-            if (this.open) {
-                this.close();
-                return;
-            }
-            this.openPanel();
-        },
-        openPanel() {
-            this.lastAdded = null;
-            this.open = true;
-            this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
-            this.$dispatch('mini-cart-opened');
-        },
-        close() {
-            if (!this.open) return;
-            this.open = false;
-            this.$nextTick(() => this.$refs.cartBtn && this.$refs.cartBtn.focus());
-        },
-        removeItem(id) {
-            // TODO(backend): POST to remove the line; server must authorize the owner.
-            this.items = this.items.filter(function (item) { return item.id !== id; });
-        },
-        highlight($event) {
-            const detail = $event.detail || {};
-            this.lastAdded = detail.id ?? null;
-            this.openPanel();
-            setTimeout(() => { this.lastAdded = null; }, 2000);
-        }
-    }"
+    x-data="miniCart(@js($miniCartPayload))"
     x-on:cart-added.window="highlight($event)"
     x-on:notifications-opened.window="open && close()"
     class="relative"

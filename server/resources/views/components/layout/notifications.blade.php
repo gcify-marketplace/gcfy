@@ -18,42 +18,7 @@
 @endphp
 
 <div
-    x-data="{
-        open: false,
-        items: @js($notificationsPayload),
-        get unreadCount() { return this.items.filter(function (item) { return !item.read; }).length; },
-        get badgeLabel() { return this.unreadCount > 9 ? '9+' : String(this.unreadCount); },
-        toggle() {
-            if (this.open) {
-                this.close();
-                return;
-            }
-            this.openPanel();
-        },
-        openPanel() {
-            this.open = true;
-            this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
-            this.$dispatch('notifications-opened');
-        },
-        close() {
-            if (!this.open) return;
-            this.open = false;
-            this.$nextTick(() => this.$refs.bellBtn && this.$refs.bellBtn.focus());
-        },
-        markRead(id) {
-            // TODO(backend): POST mark-as-read; the server must authorize the owner of the inbox.
-            const item = this.items.find(function (i) { return i.id === id; });
-            if (item) item.read = true;
-        },
-        markAllRead() {
-            // TODO(backend): POST mark-all-as-read for auth()->user().
-            this.items = this.items.map(function (item) { return Object.assign({}, item, { read: true }); });
-        },
-        dismiss(id) {
-            // TODO(backend): DELETE the notification; only the owner may dismiss it.
-            this.items = this.items.filter(function (item) { return item.id !== id; });
-        }
-    }"
+    x-data="notificationsDropdown(@js($notificationsPayload))"
     x-on:mini-cart-opened.window="open && close()"
     class="relative"
 >
