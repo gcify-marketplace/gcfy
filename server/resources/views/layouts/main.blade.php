@@ -32,6 +32,9 @@
 
     <x-layout.footer />
 
+    {{-- Global messenger dock (shared) --}}
+    <x-messaging.messenger />
+
     @if (app()->environment('local'))
         <x-layout.role-switcher />
     @endif

@@ -46,9 +46,9 @@
             ['label' => 'School Books', 'href' => route('products.index', ['category' => 'School Books'])],
             ['label' => 'Digital Services', 'href' => route('products.index', ['category' => 'Digital Services'])],
         ]],
-        ['label' => 'Vendors', 'href' => '#', 'children' => [
-            ['label' => '[Vendor 1]', 'href' => '#'],
-            ['label' => '[Vendor 2]', 'href' => '#'],
+        ['label' => 'Vendors', 'href' => route('vendor.show', 1), 'children' => [
+            ['label' => '[Vendor 1]', 'href' => route('vendor.show', 1)],
+            ['label' => '[Vendor 2]', 'href' => route('vendor.show', 2)],
         ]],
         ['label' => 'Organizations', 'href' => route('organizations.index'), 'wide' => true, 'children' => $organizationLinks],
         ['label' => 'About Us', 'href' => route('about'), 'children' => [

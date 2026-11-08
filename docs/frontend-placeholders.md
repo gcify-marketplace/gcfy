@@ -269,3 +269,34 @@ php artisan test
 vendor/bin/pint --test
 npm run build
 ```
+
+## Vendor profile page (/vendor/{1|2}) - dummy data and placeholders
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Vendor 1 identity: "GC MarketPlace" (2nd Hand Items), rating 4.5 | `server/app/Http/Controllers/VendorController.php` (dummyVendors) | inline DUMMY array | Real vendor records from backend |
+| Vendor 2 identity: "Gordon College Bookstore" (School Books), rating 4.2 | same | same | same |
+| Banner images (productListBanner.jpg) + local logos (LOGO/gc.png, LOGO/ccs.png, gcBuilding.png, gcSchool.jpg) | same + view | none | Real per-vendor banner/logo files |
+| Showcase gallery images (vendor 1: gc.png, gcBuilding.png, gcSchool.jpg; vendor 2: gcBuilding.png, gcSchool.jpg) | same | none | Real facility/storefront photos |
+| Meet-up address text + Google Maps embed/links | controller + view | none | Real address per vendor; embed allowed? |
+| Seller contacts: Samantha Manalac (Morong, Bataan, +63903944856, email), secondary same person second number, vendor 2 contact Mia Santos (+63917111111) | controller | inline DUMMY | Real seller contact info (consent) |
+| Product inventory rows (ids 1,2,5 and 8,10,6, prices, sold counts, 4.5/4.2 ratings) | controller | inline DUMMY | Real active inventory |
+| "VIEW VENDOR OTHER PRODUCTS" link points to products.index?vendor=N (no vendor listing route yet) | view | `TODO(backend): vendor listing route` | Vendor's product listing route |
+| Role actions (Message/Report/Rate/Suspend) are demo-only modals/toasts; nothing persists | `resources/views/vendor/show.blade.php` | `TODO(backend)` per modal | Message thread, report record, vendor rating storage (one per buyer per vendor) |
+| "Edit Profile" / "Edit Contact" buttons (owner view) | view | placeholder link `href="#"` | Owner profile edit flow |
+| "Suspend Vendor" (admin) panel and others | view | demo toast text | Admin moderation tooling |
+| "Your listing" label + disabled actions on own page | view | inline | Owner listing management |
+| Ownership rule: role `vendor` + id===1 = own store; vendor 2 = another vendor | controller | inline comment | Real vendor-user association |
+| Unknown ids 404; only 1 and 2 exist | controller | `abort(404)` | Real 404 for deleted vendors |
+
+## Global messenger dock (components/messaging/messenger.blade.php) — dummy data
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Dummy conversations: samantha (GC MarketPlace, 3 msgs), mia (Bookstore, 3 msgs), daniel (product seller 1, 3 msgs), edustore (seller 2, 2 msgs) | `resources/views/components/messaging/messenger.blade.php` | `Dummy conversation — not saved.` in the dock | Real thread data from backend; one thread per buyer/vendor |
+| Outgoing messages are local-only (append to Alpine state) | same | same | Persist + sync; notification/unread badge on navbar later |
+| Contact subtitle/initials ("GC MarketPlace — primary seller", "SM/MS/DN/EH") | same | inline DUMMY | Real display names, presence, avatars |
+| Attach / image / emoji buttons are demos (emoji inserts from a tiny set; attach/image show a "demo only" note) | same | `notice` text "demo only." | Real file upload endpoint when backend exists |
+| Message Vendor ID mapping: product seller_id 1 -> daniel, 2 -> edustore, fallback daniel (all other sellers land in daniel) | `resources/views/products/show.blade.php`, `components/products/cta-buyer.blade.php` | `$chatContact` map | Real vendor enrollment per seller, direct-chat lookup |
+| Vendor page cards + header open the vendor chatKey (samantha for vendor 1, mia for vendor 2); secondary contact opens the same thread as primary (same person in dummy data) | `resources/views/vendor/show.blade.php` | `chatKey` on the dummy vendor array | Real per-seller threads (secondary seller = separate thread) |
+| Like button / Send button toggle by input emptiness | same | inline | Icons/UX per final design |

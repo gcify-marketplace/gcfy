@@ -8,6 +8,12 @@
     $canManageListing = $sellerMode && $ownsListing;
     // Real thumbnail sources for the gallery: repeat the product image once per thumbnail slot (fallback: placeholder).
     $thumbImages = empty($product['images']) ? [] : array_fill(0, count($product['thumbnails']), $product['image']);
+    // Sellers 1 and 2 have vendor storefronts; everyone else has a personal profile.
+    // TODO(backend): decide via the real vendor role flag on the seller, not a hard-coded id list.
+    $sellerId = $seller['id'] ?? $product['seller_id'];
+    $sellerProfileUrl = in_array((int) $sellerId, [1, 2], true) ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
+    // Chat key for the global messenger dock (dummy data; see docs/frontend-placeholders.md).
+    $chatContact = [1 => 'daniel', 2 => 'edustore'][(int) $sellerId] ?? 'daniel';
 @endphp
 
 <x-main-layout>
@@ -143,7 +149,7 @@
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('profile.show', $seller['id'] ?? $product['seller_id']) }}" class="inline-flex items-center min-h-[44px] px-5 border border-brand text-brand rounded-lg text-xs font-bold hover:bg-brand hover:text-white transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">View Seller Profile</a>
+                <a href="{{ $sellerProfileUrl }}" class="inline-flex items-center min-h-[44px] px-5 border border-brand text-brand rounded-lg text-xs font-bold hover:bg-brand hover:text-white transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">View Seller Profile</a>
             </div>
         </div>
 
