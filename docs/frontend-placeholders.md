@@ -105,3 +105,85 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 |---|---|---|
 | Counts (500+, 1,200, 10) | Dummy data in @php | replace with real counts from backend |
 | Section heading "Update Status" | TODO(manual): confirm wording | component file |
+---
+
+## Mock layer removal plan (Step 9)
+
+### 1. View/Page -> Controller -> Mock -> Real replacement
+
+| View/Page | Controller | Mock class used | Real replacement (Eloquent) | Status |
+|---|---|---|---|---|
+| `/` (landing) | `LandingController@index` | `MockLanding` | Eloquent queries for categories/vendors/deals/stats/steps | mock |
+| `/products` | `ProductController@index` | `MockProducts` | `Product::all()` / paginated query | mock |
+| `/products/{id}` | `ProductController@show` | `MockProducts`, `MockSellers` | `Product::findOrFail($id)` + seller relation | mock |
+| `/cart` | `CartController@index` | `MockCart` | Session/cart persistence | mock |
+| `/checkout` | `CheckoutController@index` | `MockOrder` | `Order` + `MeetupLocation` | mock |
+| `/catalog` | `CatalogController@index` | `MockCatalog` | `Listing::all()` / filtered query | mock |
+| `/profile` (own) | `ProfileController@edit` | `MockProducts` (my listings) | `auth()->user()->listings` | mock |
+| `/u/{id}` (public) | `ProfileController@show` | `MockSellers`, `MockProducts` | `User::findOrFail($id)` + listings | mock |
+
+### 2. How to remove the mock layer
+
+1. Replace each `Mock*` call in controllers with the real query returning the same shape from `docs/data-contract.md`.
+2. Delete `app/Support/Mock/`.
+3. Delete the DEV ONLY override block in `app/Support/ViewerState.php`.
+4. Delete `/dev` routes and `resources/views/dev/`.
+5. Run final checks.
+
+### 3. Viewer states
+
+Product pages support three states:
+- `guest`: not authenticated.
+- `buyer`: authenticated, viewer id != seller id.
+- `owner`: authenticated, viewer id == seller id (ownership, not a role column).
+
+Dev switcher (local only): append `?as=guest|buyer|owner` to `/products/{id}`.
+
+### 4. TODO checklist (from grep TODO/MOCK in app, resources, routes)
+
+- [ ] `app/Support/Mock/*` - all classes carry `// MOCK: remove when backend provides real data`
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): persist banner color
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): upload selected file to backend
+- [ ] `resources/views/profile/edit.blade.php` - TODO: backend orders for the purchases section
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): replace with conversations from controller
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): backend scheduled job deletes messages older than 30 days
+- [ ] `resources/views/about/cookie-settings.blade.php` - TODO: persist server-side
+- [ ] `resources/views/about/copyright.blade.php` - TODO(manual): confirm placeholder email
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): heading wording
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): provider icons
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): Privacy/Terms URLs
+- [ ] `resources/views/components/site/navbar.blade.php` - TODO(manual): size (x3)
+- [ ] `resources/views/components/site/footer.blade.php` - TODO(manual): logo missing
+- [ ] `resources/views/components/site/footer.blade.php` - TODO(manual): footer tagline copy
+- [ ] `resources/views/components/landing/campus-map.blade.php` - TODO(manual): color (x2), images (x2)
+- [ ] `resources/views/components/landing/brand-banner.blade.php` - TODO(manual): image (x2)
+- [ ] `resources/views/components/landing/category-grid.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/feature-strip.blade.php` - TODO(manual): color (x12)
+- [ ] `resources/views/components/landing/flash-deals.blade.php` - TODO(backend): seller listing-create route
+- [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): steps copy/images
+- [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/hero.blade.php` - TODO(manual): size (x3), video
+- [ ] `resources/views/components/landing/partner-row.blade.php` - TODO(manual): image (x3)
+- [ ] `resources/views/components/landing/stats.blade.php` - TODO(manual): replace dummy counts
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(backend): vendor profile route
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(backend): partner link target
+- [ ] `resources/views/components/products/cta-buyer.blade.php` - TODO(backend): wire endpoints
+- [ ] `resources/views/components/products/cta-guest.blade.php` - TODO(backend): routes
+- [ ] `resources/views/components/products/cta-owner.blade.php` - TODO: backend routes
+- [ ] `resources/views/components/products/deal-card.blade.php` - TODO(backend): link to listing page
+- [ ] `resources/views/components/products/deal-card.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/products/product-card.blade.php` - TODO(manual): image (x2), star rating color
+- [ ] `resources/views/components/products/product-overview.blade.php` - TODO(manual): image (x2)
+- [ ] `resources/views/components/products/product-summary.blade.php` - TODO(manual): star rating color
+- [ ] `resources/views/components/products/reviews.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/products/seller-account.blade.php` - TODO(manual): image
+- [ ] `resources/views/landing/index.blade.php` - TODO(manual): confirm gradient hex
+
+### 5. Final check commands
+
+```bash
+php artisan test
+vendor/bin/pint --test
+npm run build
+```

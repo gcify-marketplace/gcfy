@@ -5,7 +5,7 @@
     @if($title)
         <h3 class="text-sm font-semibold text-brand">{{ $title }}</h3>
     @endif
-    <div class="mt-2 text-sm leading-relaxed text-gray-500">
+    <div class="mt-2 text-sm leading-relaxed text-gray-700 font-medium">
         {{ $slot }}
     </div>
 </div>

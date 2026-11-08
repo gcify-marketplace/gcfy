@@ -1,3 +1,6 @@
+@props(['steps' => []])
+
+@if (! empty($steps))
 {{-- "How Campus Commerce Works on GCfy"
      Three-step guide to using the platform. --}}
 <section class="w-full py-8 lg:py-12 px-4 overflow-x-hidden">
@@ -13,28 +16,6 @@
         {{-- Steps Grid --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {{-- TODO(manual): replace dummy steps copy/images with final Figma content. --}}
-@php
-                $steps = [
-                    [
-                        'id' => '01',
-                        'title' => 'Browse or Post',
-                        'desc' => 'Find uniforms, books, and electronics from fellow GC students, or list your own good gear with your verified GC email in under a minute.',
-                        'img' => 'images/landingPage/how-step-1.jpg' // Placeholder for the UI screenshot
-                    ],
-                    [
-                        'id' => '02',
-                        'title' => 'Chat and Pick a Spot',
-                        'desc' => 'Message the seller in the app. Agree on a time at the GC Atrium, Gordon College Main Campus, or Pag Asa Market at Olongapo City.',
-                        'img' => 'images/landingPage/how-step-2.jpg' // Placeholder for the map screenshot
-                    ],
-                    [
-                        'id' => '03',
-                        'title' => 'Inspect and Hand-Off',
-                        'desc' => 'Meet face-to-face, check the item, and settle up with the seller. Prefer not to meet? Arrange delivery instead.',
-                        'img' => 'images/landingPage/how-step-3.jpg' // Placeholder for the handshake screenshot
-                    ],
-                ];
-            @endphp
 
             @foreach($steps as $step)
                 <div x-data="reveal" data-reveal-delay="{{ $loop->index * 100 }}" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="bg-white rounded-2xl md:rounded-3xl p-5 md:p-8 flex flex-col text-left shadow-2xl transition-all duration-300 ease-out hover:-translate-y-2">
@@ -84,3 +65,4 @@
         </div>
     </div>
 </section>
+@endif

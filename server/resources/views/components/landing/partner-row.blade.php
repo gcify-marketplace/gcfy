@@ -1,14 +1,6 @@
-@php
-    $heading = 'Sell everywhere people shop. Online and in person. Across campus and on social.';
-    $linkLabel = 'Explore Now >';
-    $linkHref = '#';
-    $cards = [
-        ['image' => asset('images/landingPage/gcSchool.jpg'), 'alt' => '[School building alt]'],
-        ['image' => asset('images/landingPage/online-shopping-1.jpg'), 'alt' => '[Phone shopping alt]'],
-        ['image' => asset('images/landingPage/image3.png'), 'alt' => '[Website screenshot alt]'],
-    ];
-@endphp
+@props(['heading' => '', 'linkLabel' => '', 'linkHref' => '#', 'cards' => []])
 
+@if (! empty($cards))
 {{-- Relative z-index and negative margin to create the overlap with the hero section --}}
 <section x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative z-10 -mt-10 lg:-mt-16 rounded-t-[2.5rem] lg:rounded-t-[5rem] bg-neutral-950 pt-12 lg:pt-20 pb-8 lg:pb-12 overflow-x-hidden transition-all duration-700 ease-out">
     <div class="w-full max-w-7xl mx-auto px-6 lg:px-10 box-border">
@@ -54,3 +46,4 @@
         </div>
     </div>
 </section>
+@endif

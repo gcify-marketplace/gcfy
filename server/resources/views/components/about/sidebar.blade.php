@@ -18,13 +18,13 @@
 {{-- Desktop: vertical list with thin track --}}
 <nav aria-label="Information" class="hidden lg:block">
     <p class="text-xs font-semibold tracking-widest uppercase text-gray-500 mb-4">Information</p>
-    <ul class="border-l border-gray-200 pl-0">
+    <ul class="border-l border-gray-300 pl-0">
         @foreach($links as $link)
             @php $isActive = $current === $link['route'] || request()->routeIs($link['route']); @endphp
-            <li>
+            <li class="group">
                 <a href="{{ route($link['route']) }}"
                    aria-current="{{ $isActive ? 'page' : 'false' }}"
-                   class="block -ml-px border-l-2 pl-4 py-2 text-sm transition-colors {{ $isActive ? 'border-brand text-gray-900 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900' }}">
+                   class="block -ml-px border-l-2 pl-4 py-2 text-sm font-medium transition-colors {{ $isActive ? 'border-brand text-gray-900 font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}">
                     {{ $link['label'] }}
                 </a>
             </li>
