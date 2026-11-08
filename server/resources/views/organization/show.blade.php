@@ -196,7 +196,7 @@
                                placeholder="Search Product"
                                class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" />
                         <button type="submit"
-                                class="shrink-0 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
+                                class="shrink-0 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90">
                             Search
                         </button>
                     </form>
