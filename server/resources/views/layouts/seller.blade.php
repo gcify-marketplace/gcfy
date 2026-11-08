@@ -22,7 +22,11 @@
         ['label' => 'Inventory', 'route' => 'seller.inventory', 'match' => 'seller.inventory', 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>'],
     ];
     // TODO(backend): real per-user notification inbox; dot count swaps with the mock layer.
-    $unreadCount = count(array_filter(\App\Support\Mock\MockNotifications::items(), fn ($n) => ! $n['read']));
+    // Only computed when the Seller Hub shell is authorized; the "Sellers only"
+    // interstitial never needs the inbox.
+    $unreadCount = $canAccessSellerHub
+        ? count(array_filter(\App\Support\Mock\MockNotifications::items(), fn ($n) => ! $n['read']))
+        : 0;
 @endphp
 
 <x-layouts.base :show-back-to-top="false" :title="(isset($title) && $title ? $title.' — ' : '').config('app.name', 'GCfy')">
