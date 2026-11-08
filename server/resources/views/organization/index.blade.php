@@ -8,6 +8,7 @@
         // Sample data. Later a controller can pass $sections with the same shape:
         // [['title' => '...', 'banner' => '...', 'accent' => '...', 'link' => '...', 'organizations' => [...]]]
         // Each organization is either a name string or ['name' => '...', 'logo' => 'images/...'].
+        // Add 'href' => '...' to make its "View Products and Services" link point somewhere.
         // $banner / $accent / $link are full Tailwind classes so the Tailwind build can see them.
         $sections = [
             [
@@ -41,7 +42,7 @@
                 'accent' => 'border-[#FF4501]/40',
                 'link' => 'text-[#C23300] hover:text-[#8A2400]',
                 'organizations' => [
-                    ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg'],
+                    ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg', 'href' => route('organizations.show')],
                     ['name' => 'GCCCS Empowered League of Information Technology Education Students', 'logo' => 'images/organization/CCS/elites_logo.jpg'],
                     ['name' => 'GCCCS Society of Programming Enthusiasts in Computer Science', 'logo' => 'images/organization/CCS/specs_logo.png'],
                     ['name' => 'GCCCS Innovative Multimedia Artists Guild of Empowered Students', 'logo' => 'images/organization/CCS/images_logo.jpg'],

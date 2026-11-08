@@ -20,6 +20,7 @@ Route::view('/copyright', 'about.copyright')->name('about.copyright');
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::view('/organizations', 'organization.index')->name('organizations.index');
+Route::view('/organizations/ccssc', 'organization.show')->name('organizations.show');
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

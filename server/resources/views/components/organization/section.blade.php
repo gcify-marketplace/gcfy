@@ -12,6 +12,9 @@
 
     The section starts collapsed. Pass :open="true" to show one expanded by default.
 
+    Each organization may also carry 'href' => '...'; the card then renders its
+    "View Products and Services" link instead of a button.
+
     $banner, $accent and $link are complete Tailwind class strings supplied from
     organization/index.blade.php so the Tailwind build can find every class.
     $banner can be a gradient (bg-gradient-to-r from-... to-...) or a solid bg-[#...].
@@ -71,8 +74,9 @@
             @php
                 $name = is_array($organization) ? $organization['name'] : $organization;
                 $logo = is_array($organization) ? ($organization['logo'] ?? null) : null;
+                $href = is_array($organization) ? ($organization['href'] ?? null) : null;
             @endphp
-            <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" />
+            <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" :href="$href" />
         @endforeach
     </div>
 </section>
