@@ -58,7 +58,7 @@
                 <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-6 py-3 bg-amber-400 text-black font-bold rounded-full hover:bg-amber-300 hover:scale-105 active:scale-95 transition-all duration-200 shadow-lg">
                     Post a Listing Now
                 </a>
-                <a href="{{ route('catalog.index') }}" class="inline-flex items-center justify-center px-6 py-3 bg-white/10 text-white font-bold rounded-full border border-white/20 hover:bg-white/20 hover:scale-105 active:scale-95 transition-all duration-200">
+                <a href="{{ route('products.index') }}" class="inline-flex items-center justify-center px-6 py-3 bg-white/10 text-white font-bold rounded-full border border-white/20 hover:bg-white/20 hover:scale-105 active:scale-95 transition-all duration-200">
                     Explore All Items &rarr;
                 </a>
             </div>

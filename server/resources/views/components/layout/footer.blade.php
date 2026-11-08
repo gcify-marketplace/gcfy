@@ -35,7 +35,6 @@
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Quick Links</h3>
                 <ul class="space-y-2 text-sm text-white/70">
                     <li><a href="{{ route('products.index') }}" class="hover:text-white transition-colors">Products</a></li>
-                    <li><a href="{{ route('catalog.index') }}" class="hover:text-white transition-colors">Catalog</a></li>
                     <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">About Us</a></li>
                     <li><a href="{{ route('academic-integrity') }}" class="hover:text-white transition-colors">Academic Integrity</a></li>
                 </ul>

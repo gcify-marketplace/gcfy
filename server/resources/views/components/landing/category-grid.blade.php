@@ -8,7 +8,7 @@
                 <h2 class="text-2xl lg:text-4xl font-bold text-white">Shop by what’s available</h2>
                 <p class="mt-3 max-w-xl text-base text-white/90">Browse student essentials, academic resources, and campus listings curated directly for the Gordon College community</p>
             </div>
-            <a href="{{ route('catalog.index') }}" class="text-lg text-white underline underline-offset-4 hover:text-white/80">Explore Category &gt;</a>
+            <a href="{{ route('products.index') }}" class="text-lg text-white underline underline-offset-4 hover:text-white/80">Explore Category &gt;</a>
         </div>
 
         @if (empty($categories))
@@ -20,7 +20,7 @@
             <div class="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
                 @foreach ($categories as $category)
                     {{-- group = children can react to hover with group-hover: --}}
-                    <a href="{{ route('catalog.index', ['category' => $category['slug']]) }}"
+                    <a href="{{ route('products.index', ['category' => $category['slug']]) }}"
                        x-data="reveal" data-reveal-delay="{{ $loop->index * 100 }}"
                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'"
                         class="group relative block aspect-[2/3] overflow-hidden rounded-2xl bg-gray-800 shadow-lg transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl motion-reduce:transition-none">

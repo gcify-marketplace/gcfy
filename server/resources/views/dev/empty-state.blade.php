@@ -5,8 +5,8 @@
         <x-ui.empty-state
             title="No listings yet"
             message="When sellers add items, they will appear here."
-            actionLabel="Browse catalog"
-            actionUrl="{{ route('catalog.index') }}"
+            actionLabel="Browse products"
+            actionUrl="{{ route('products.index') }}"
         />
 
         <x-ui.empty-state

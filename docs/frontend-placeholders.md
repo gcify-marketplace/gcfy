@@ -26,7 +26,7 @@ here and keep a `{{-- TODO(manual): ... --}}` comment next to it in the Blade fi
 | 17 | Terms notice sentence + checkbox | `server/resources/views/auth/login.blade.php` | none yet | Decision: is the checkbox required? It has no `name`, so it submits nothing today |
 | 18 | Left-panel carousel dots | `server/resources/views/components/auth-branding.blade.php` | none | Decorative or a real Mission/Vision slider? Undecided |
 
-Not placeholders (working data): "Products" → `route('catalog.index')`; Profile / Dashboard /
+Not placeholders (working data): "Products" → `route('products.index')`; Profile / Dashboard /
 Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')`.
 
 ## Landing (navbar + hero) — placeholders
@@ -68,7 +68,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 |---|---|---|
 | 4 category photos (portrait 2:3) | TODO(manual): image | public/images/landingPage/category-uniform.jpg, category-electronics.jpg, category-books.jpg, category-supplies.jpg |
 | Category array (title, description, cta, slug, image) | Dummy data in @php | swap for controller-provided $categories |
-| Card links go to catalog.index with ?category=<slug> | Placeholder, backend not wired | backend decides real slugs/filters |
+| Card links go to products.index with ?category=<slug> | Placeholder, backend not wired | backend decides real slugs/filters |
 | Copy check: "College Unif", "Browse Book", "Browse Supply" | Pending team confirmation | same component |
 ## Vendor showcase (components/landing/vendor-showcase.blade.php, vendor-icon.blade.php)
 | What | Status | Where |
@@ -84,7 +84,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 | 4 product photos (square) | TODO(manual): image | public/images/landingPage/deal-textbook.jpg, deal-lamp.jpg, deal-laptop.jpg, deal-calculator.jpg |
 | Deals array (title, price, original price, seller, timer) | Dummy data in @php | swap for controller-provided $deals with a real ends_at |
 | Countdown | Relative to page load (dummy) | needs a real ends_at from the backend |
-| Card links and "List a Discounted Flash Deal" link | catalog.index / "#" placeholders | need listing and seller-create routes (backend lead) |
+| Card links and "List a Discounted Flash Deal" link | products.index / "#" placeholders | need listing and seller-create routes (backend lead) |
 | Dropped from the Figma frame on purpose | Window frame, top gradient line, 3 header pills, boxed CTA, footer strip, line-icon product art | design decision: simpler Shopify-style layout; confirm with the designer |
 
 ## Landing (sell-cta) — placeholders
@@ -98,7 +98,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 |---|---|---|
 | Step screenshots (3) | TODO(manual): image | public/images/landingPage/how-step-1.jpg, how-step-2.jpg, how-step-3.jpg |
 | Step copy (titles/descriptions) | Dummy data in @php | swap for final Figma copy |
-| Bottom CTA button targets | register / catalog.index | backend routes for listing creation |
+| Bottom CTA button targets | register / products.index | backend routes for listing creation |
 
 ## Landing (stats) — placeholders
 | What | Status | Where |

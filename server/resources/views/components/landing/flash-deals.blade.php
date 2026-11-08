@@ -56,7 +56,7 @@
           List a Discounted Flash Deal
         </a>
         <a
-          href="{{ route('catalog.index') }}"
+          href="{{ route('products.index') }}"
           class="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
         >
           Browse All Campus Listings &rarr;

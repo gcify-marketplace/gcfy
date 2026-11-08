@@ -1,7 +1,7 @@
 {{-- @props = the data this component receives --}}
 @props(['deal'])
 
-<a href="{{ route('catalog.index') }}"
+<a href="{{ route('products.index') }}"
    {{-- TODO(backend): link to the listing page --}}
    class="group block focus-visible:outline-none"
    :class="ended({{ $deal['ends_ms'] }}) && 'opacity-50'">

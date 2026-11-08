@@ -1,7 +1,7 @@
 {{--
     Reusable button.
     Usage:  <x-ui.button>Buy now</x-ui.button>
-            <x-ui.button variant="outline" href="/catalog">Browse</x-ui.button>
+            <x-ui.button variant="outline" href="/products">Browse</x-ui.button>
     variant: primary (default) | outline
     If you give an href it becomes a link, otherwise a real <button>.
 --}}

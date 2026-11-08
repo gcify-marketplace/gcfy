@@ -89,7 +89,8 @@
                 base.name = p.name || '';
                 base.description = p.description || '';
                 base.price = (p.price === null || p.price === undefined) ? '' : String(p.price);
-                base.stock = Number(p.stock) > 0 ? Number(p.stock) : 1;
+                const parsedStock = Number(p.stock);
+                base.stock = Number.isFinite(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 1;
                 base.category = p.category || '';
                 const presets = ['GC Main Campus', 'GC Annex Campus', 'Olongapo City'];
                 if (p.location && presets.indexOf(p.location) === -1) {
@@ -282,6 +283,8 @@
                 if (!String(this.form.description).trim()) errors.description = 'Product description is required.';
                 else if (this.form.description.length > 500) errors.description = 'Keep the description under 500 characters.';
                 if (this.form.price === '' || this.form.price === null || !(Number(this.form.price) > 0)) errors.price = 'Enter a price greater than zero.';
+                const stockNum = Number(this.form.stock);
+                if (!Number.isFinite(stockNum) || stockNum < 0) errors.stock = 'Enter a stock of zero or more.';
                 if (!this.form.category) errors.category = 'Select a product category.';
                 if (!this.form.location) errors.location = 'Select or enter a meet-up location.';
                 if (this.form.location === 'custom' && !String(this.form.locationCustom).trim()) errors.locationCustom = 'Enter the address for your meet-up location.';
@@ -549,8 +552,9 @@
                                 </div>
                                 <div>
                                     <span class="mb-1 block text-sm font-bold text-gray-900">Stocks</span>
-                                    <x-ui.quantity-stepper model="form.stock" :min="1" />
-                                    <p class="mt-1 text-[10px] text-gray-400">Available quantity</p>
+                                     <x-ui.quantity-stepper model="form.stock" :min="0" />
+                                    <p x-show="errors.stock" id="listing-stock-error" x-text="errors.stock" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
+                                    <p class="mt-1 text-[10px] text-gray-400">Available quantity (0 = sold out)</p>
                                 </div>
                             </div>
 
