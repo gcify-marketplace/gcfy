@@ -20,7 +20,12 @@ Route::view('/copyright', 'about.copyright')->name('about.copyright');
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::view('/organizations', 'organization.index')->name('organizations.index');
-Route::view('/organizations/ccssc', 'organization.show')->name('organizations.show');
+
+// One profile page per CCS organization. {slug} must match a key in the
+// $organizations array inside organization/show.blade.php (unknown slugs 404).
+Route::get('/organizations/{slug}', function (string $slug) {
+    return view('organization.show', ['slug' => $slug]);
+})->name('organizations.show');
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

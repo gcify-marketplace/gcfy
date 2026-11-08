@@ -1,14 +1,87 @@
 {{--
-    Organization profile + storefront (CCS Student Council).
+    Organization profile + storefront (College of Computer Studies).
+
+    One view serves every CCS organization. The route passes {slug}
+    (/organizations/ccssc, /organizations/gcccs-elites, /organizations/gcccs-specs,
+    /organizations/gcccs-images) and the $organizations array below supplies that
+    page's content.
+
+    Layout is identical for every organization: the only difference is the data.
+    To add another organization, add an entry to $organizations and link to
+    route('organizations.show', 'your-slug') from the directory page.
 
     Asset containers are intentionally empty <div>s. To use real artwork:
       - Banner/event/product: put <img src="..." class="h-full w-full object-cover"> inside,
         or add a background-image inline style to the div.
       - Each container is marked with an IMAGE comment.
 
-    Route suggestion: GET /organizations/ccssc -> organization.show
+    Route: GET /organizations/{slug} -> organization.show
 --}}
-<x-main-layout title="GCCCS Student Council | GCfy">
+@php
+    // Sample content only -- replace with the organizations' real details.
+    $organizations = [
+        'ccssc' => [
+            'tab' => 'GCCCS Student Council',
+            'heading' => 'GORDON COLLEGE - COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL',
+            'description' => 'Founded in 2013, Gordon College CCS Student Council is a recognized Student Society on Information Technology, Computer Science and Entertainment and Multimedia Computing.',
+            'adviser' => "Organization Adviser: Ma'am Marielle",
+            'members' => 'Members : 9 Officers & 50 Committee Member',
+            'events' => ['Apertura 2026', 'Siklab 2026', 'Phoenix Olympiad'],
+            'products' => [
+                ['name' => 'CCS Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
+                ['name' => 'CCS SC Sticker Set', 'date' => 'September 13, 2026', 'price' => '10.00'],
+            ],
+            'services' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
+        ],
+        'gcccs-elites' => [
+            'tab' => 'GCCCS Elites',
+            'heading' => 'GORDON COLLEGE - GCCCS EMPOWERED LEAGUE OF INFORMATION TECHNOLOGY EDUCATION STUDENTS',
+            'description' => 'The GCCCS Empowered League of Information Technology Education Students supports BS Information Technology students through skills training, technology seminars, and student competitions.',
+            'adviser' => 'Organization Adviser: To be announced',
+            'members' => 'Members : To be updated',
+            'events' => ['IT Week 2026', 'Elites Tech Bootcamp', 'Hackfest 2026'],
+            'products' => [
+                ['name' => 'Elites Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
+                ['name' => 'Elites Lanyard and Sticker Set', 'date' => 'September 13, 2026', 'price' => '120.00'],
+            ],
+            'services' => ['Tech Literacy', 'Seminars and Workshops', 'Programming Basics', 'Competitive Events', 'Community Outreach'],
+        ],
+        'gcccs-specs' => [
+            'tab' => 'GCCCS Specs',
+            'heading' => 'GORDON COLLEGE - GCCCS SOCIETY OF PROGRAMMING ENTHUSIASTS IN COMPUTER SCIENCE',
+            'description' => 'The GCCCS Society of Programming Enthusiasts in Computer Science brings together Computer Science students through coding workshops, algorithm practice, and programming competitions.',
+            'adviser' => 'Organization Adviser: To be announced',
+            'members' => 'Members : To be updated',
+            'events' => ['Code Sprint 2026', 'Specs Programming Workshop', 'Algorithm Challenge 2026'],
+            'products' => [
+                ['name' => 'Specs Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
+                ['name' => 'Specs Sticker Pack', 'date' => 'September 13, 2026', 'price' => '60.00'],
+            ],
+            'services' => ['Programming', 'Algorithms and Data Structures', 'Competitive Programming', 'Software Development', 'Peer Coding Sessions'],
+        ],
+        'gcccs-images' => [
+            'tab' => 'GCCCS Images',
+            'heading' => 'GORDON COLLEGE - GCCCS INNOVATIVE MULTIMEDIA ARTISTS GUILD OF EMPOWERED STUDENTS',
+            'description' => 'The GCCCS Innovative Multimedia Artists Guild of Empowered Students supports Entertainment and Multimedia Computing students in graphic design, video production, animation, and digital art.',
+            'adviser' => 'Organization Adviser: To be announced',
+            'members' => 'Members : To be updated',
+            'events' => ['Pixel Exhibit 2026', 'Multimedia Workshop', 'Creative Jam 2026'],
+            'products' => [
+                ['name' => 'Images Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
+                ['name' => 'Images Art Print Set', 'date' => 'September 13, 2026', 'price' => '250.00'],
+            ],
+            'services' => ['Graphic Design', 'Video Editing', 'Animation', 'Photography', 'Digital Illustration'],
+        ],
+    ];
+
+    // 404 for any slug that has no entry above.
+    $org = $organizations[$slug] ?? abort(404);
+
+    // Tab labels for the sub-navigation, keyed by the same slugs.
+    $tabs = array_map(fn ($item) => $item['tab'], $organizations);
+@endphp
+
+<x-main-layout :title="$org['tab'].' | GCfy'">
     <div class="bg-[#F6F7F1] pb-16">
 
         {{-- 1. SUB-NAVIGATION / FILTER BAR --}}
@@ -36,7 +109,7 @@
                          x-transition:enter-end="opacity-100 translate-y-0"
                          class="absolute left-0 z-30 mt-2 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
                         @foreach (['CCS', 'CTHM', 'CBA', 'CAHS', 'CEAS'] as $college)
-                            <a href="#"
+                            <a href="{{ route('organizations.index') }}"
                                class="block px-4 py-2 text-sm {{ $college === 'CCS' ? 'bg-brand/10 font-semibold text-brand' : 'text-gray-700 hover:bg-gray-50' }}">
                                 {{ $college }}
                             </a>
@@ -46,22 +119,13 @@
 
                 {{-- Organization tabs --}}
                 <nav aria-label="Organizations in CCS" class="flex flex-1 items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-                    <a href="#" aria-current="page"
-                       class="whitespace-nowrap rounded-full bg-[#22302A] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
-                        GCCCS Student Council
-                    </a>
-                    <a href="#"
-                       class="whitespace-nowrap rounded-full border border-gray-300 bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-gray-600 transition hover:border-gray-400 hover:text-gray-900">
-                        GCCCS Elites
-                    </a>
-                    <a href="#"
-                       class="whitespace-nowrap rounded-full border border-gray-300 bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-gray-600 transition hover:border-gray-400 hover:text-gray-900">
-                        GCCCS Specs
-                    </a>
-                    <a href="#"
-                       class="whitespace-nowrap rounded-full border border-gray-300 bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-gray-600 transition hover:border-gray-400 hover:text-gray-900">
-                        GCCCS Images
-                    </a>
+                    @foreach ($tabs as $tabSlug => $tabLabel)
+                        <a href="{{ route('organizations.show', $tabSlug) }}"
+                           @if ($tabSlug === $slug) aria-current="page" @endif
+                           class="whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition {{ $tabSlug === $slug ? 'bg-[#22302A] text-white shadow-sm' : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900' }}">
+                            {{ $tabLabel }}
+                        </a>
+                    @endforeach
                 </nav>
             </div>
         </div>
@@ -78,17 +142,16 @@
             <div class="relative z-10 -mt-10 sm:-mt-14">
                 <div class="rounded-2xl bg-white p-5 shadow-[0_10px_16px_-12px_rgba(0,0,0,0.45)] sm:p-7">
                     <h1 class="max-w-4xl text-[17px] font-extrabold uppercase leading-snug tracking-wide text-gray-900 sm:text-[22px]">
-                        GORDON COLLEGE - COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL
+                        {{ $org['heading'] }}
                     </h1>
 
                     <p class="mt-3 max-w-4xl text-sm leading-relaxed text-gray-600">
-                        Founded in 2013, Gordon College CCS Student Council is a recognized Student Society on
-                        Information Technology, Computer Science and Entertainment and Multimedia Computing.
+                        {{ $org['description'] }}
                     </p>
 
                     <div class="mt-5 flex flex-col gap-2 border-t border-gray-100 pt-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-gray-600 sm:flex-row sm:items-center sm:justify-between sm:text-[11px]">
-                        <span>Organization Adviser: Ma'am Marielle</span>
-                        <span>Members : 9 Officers &amp; 50 Committee Member</span>
+                        <span>{{ $org['adviser'] }}</span>
+                        <span>{{ $org['members'] }}</span>
                     </div>
                 </div>
             </div>
@@ -100,7 +163,7 @@
                 </h2>
 
                 <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach (['Apertura 2026', 'Siklab 2026', 'Phoenix Olympiad'] as $event)
+                    @foreach ($org['events'] as $event)
                         <article class="overflow-hidden rounded-xl bg-white shadow-[0_5px_4px_-3px_rgba(0,0,0,0.35)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_9px_6px_-4px_rgba(0,0,0,0.42)]">
                             {{-- IMAGE: event thumbnail. --}}
                             <div class="aspect-[16/10] w-full overflow-hidden bg-[#E7E2D5]"></div>
@@ -156,10 +219,7 @@
 
                 {{-- Product grid --}}
                 <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ([
-                        ['name' => 'CCS Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                        ['name' => 'CCS SC Sticker Set', 'date' => 'September 13, 2026', 'price' => '10.00'],
-                    ] as $product)
+                    @foreach ($org['products'] as $product)
                         <article class="overflow-hidden rounded-xl bg-white shadow-[0_5px_4px_-3px_rgba(0,0,0,0.35)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_9px_6px_-4px_rgba(0,0,0,0.42)]">
                             {{-- IMAGE: product photo. --}}
                             <div class="aspect-square w-full overflow-hidden bg-[#E7E2D5]"></div>
@@ -190,11 +250,9 @@
                         </h2>
 
                         <ul class="mt-4 space-y-1.5 text-sm text-gray-700">
-                            <li>Tech Support</li>
-                            <li>Multimedia</li>
-                            <li>Web Development</li>
-                            <li>Graphic Design</li>
-                            <li>Programming</li>
+                            @foreach ($org['services'] as $service)
+                                <li>{{ $service }}</li>
+                            @endforeach
                         </ul>
                     </div>
 

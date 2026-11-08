@@ -45,10 +45,10 @@
                 'link' => 'text-[#C23300] hover:text-[#8A2400]',
                 'watermark' => 'images/organization/CCSDEPT.svg',
                 'organizations' => [
-                    ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg', 'href' => route('organizations.show')],
-                    ['name' => 'GCCCS Empowered League of Information Technology Education Students', 'logo' => 'images/organization/CCS/elites_logo.jpg'],
-                    ['name' => 'GCCCS Society of Programming Enthusiasts in Computer Science', 'logo' => 'images/organization/CCS/specs_logo.png'],
-                    ['name' => 'GCCCS Innovative Multimedia Artists Guild of Empowered Students', 'logo' => 'images/organization/CCS/images_logo.jpg'],
+                    ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg', 'href' => route('organizations.show', 'ccssc')],
+                    ['name' => 'GCCCS Empowered League of Information Technology Education Students', 'logo' => 'images/organization/CCS/elites_logo.jpg', 'href' => route('organizations.show', 'gcccs-elites')],
+                    ['name' => 'GCCCS Society of Programming Enthusiasts in Computer Science', 'logo' => 'images/organization/CCS/specs_logo.png', 'href' => route('organizations.show', 'gcccs-specs')],
+                    ['name' => 'GCCCS Innovative Multimedia Artists Guild of Empowered Students', 'logo' => 'images/organization/CCS/images_logo.jpg', 'href' => route('organizations.show', 'gcccs-images')],
                 ],
             ],
             [
