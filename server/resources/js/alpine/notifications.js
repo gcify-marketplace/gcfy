@@ -1,10 +1,10 @@
-import createDropdown from './dropdown';
+import createMenuToggle from './menuToggle';
 
 // Notifications bell + panel (logged-in users only).
 // Blade passes the inbox as a JSON argument: x-data="notificationsDropdown(@js($items))".
 export default function notificationsDropdown(items) {
     return {
-        ...createDropdown({ buttonRef: 'bellBtn', closeRef: 'closeBtn', openEvent: 'notifications-opened' }),
+        ...createMenuToggle({ buttonRef: 'bellBtn', closeRef: 'closeBtn', openEvent: 'notifications-opened' }),
         items,
 
         get unreadCount() {

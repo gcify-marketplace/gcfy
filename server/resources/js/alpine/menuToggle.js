@@ -1,7 +1,7 @@
 // Shared open/close behaviour for the navbar dropdown panels
 // (notifications + mini-cart). Keeps the two dropdowns in sync:
 // toggle -> open -> focus close button; close -> focus trigger button.
-export default function createDropdown(config) {
+export default function createMenuToggle(config) {
     return {
         open: false,
         _buttonRef: config.buttonRef,

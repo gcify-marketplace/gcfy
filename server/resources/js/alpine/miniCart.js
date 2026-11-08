@@ -1,9 +1,9 @@
-import createDropdown from './dropdown';
+import createMenuToggle from './menuToggle';
 
 // Navbar cart icon + mini-cart dropdown (logged-in users only).
 // Blade passes the cart snapshot: x-data="miniCart(@js($items))".
 export default function miniCart(items) {
-    const base = createDropdown({ buttonRef: 'cartBtn', closeRef: 'closeBtn', openEvent: 'mini-cart-opened' });
+    const base = createMenuToggle({ buttonRef: 'cartBtn', closeRef: 'closeBtn', openEvent: 'mini-cart-opened' });
 
     return {
         ...base,
