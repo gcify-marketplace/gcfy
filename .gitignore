@@ -144,7 +144,7 @@ vite.config.ts.timestamp-*
 
 # --- GCfy additions ---
 # Laravel
-vendor/
+server/vendor/
 public/build
 public/hot
 storage/*.key

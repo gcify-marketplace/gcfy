@@ -1,40 +1,38 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ $title ?? config('app.name', 'GCfy') }}</title>
+<x-layouts.base>
+    <style>
+        /* Only the named content card animates */
+        ::view-transition-old(about-card),
+        ::view-transition-new(about-card) {
+            animation-duration: 0.35s;
+            animation-timing-function: ease-out;
+        }
+        ::view-transition-old(about-card) {
+            animation-name: aboutCardOut;
+        }
+        ::view-transition-new(about-card) {
+            animation-name: aboutCardIn;
+        }
+        @keyframes aboutCardOut {
+            from { opacity: 1; transform: translateY(0); }
+            to   { opacity: 0; transform: translateY(-12px); }
+        }
+        @keyframes aboutCardIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <div class="sticky top-0 z-50">
+        <x-layout.header />
+    </div>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col overflow-x-hidden">
-        <div class="sticky top-0 z-50">
-            <x-site.navbar />
-        </div>
+    <main class="flex-1">
+        {{ $slot }}
+    </main>
 
-        <main class="flex-1">
-            {{ $slot }}
-        </main>
+    <x-layout.footer />
 
-        <x-site.footer />
-
-        {{-- Back-to-top button --}}
-        <div x-data="{ show: false }" @scroll.window="show = window.scrollY > 500"
-             class="fixed bottom-6 right-6 z-50">
-            <button x-show="show" x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 translate-y-2"
-                    x-transition:enter-end="opacity-100 translate-y-0"
-                    x-transition:leave="transition ease-in duration-150"
-                    x-transition:leave-start="opacity-100 translate-y-0"
-                    x-transition:leave-end="opacity-0 translate-y-2"
-                    @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-                    aria-label="Back to top"
-                    class="w-11 h-11 rounded-full bg-brand text-white shadow-lg hover:bg-brand/90 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
-            </button>
-        </div>
-    </body>
-</html>
+    @if (app()->environment('local'))
+        <x-layout.role-switcher />
+    @endif
+</x-layouts.base>

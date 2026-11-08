@@ -105,3 +105,165 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 |---|---|---|
 | Counts (500+, 1,200, 10) | Dummy data in @php | replace with real counts from backend |
 | Section heading "Update Status" | TODO(manual): confirm wording | component file |
+---
+
+## Mock layer removal plan (Step 9)
+
+### 1. View/Page -> Controller -> Mock -> Real replacement
+
+| View/Page | Controller | Mock class used | Real replacement (Eloquent) | Status |
+|---|---|---|---|---|
+| `/` (landing) | `LandingController@index` | `MockLanding` | Eloquent queries for categories/vendors/deals/stats/steps | mock |
+| `/products` | `ProductController@index` | `MockProducts` | `Product::all()` / paginated query | mock |
+| `/products/{id}` | `ProductController@show` | `MockProducts`, `MockSellers` | `Product::findOrFail($id)` + seller relation | mock |
+| `/cart` | `CartController@index` | `MockCart` | Session/cart persistence | mock |
+| `/checkout` | `CheckoutController@index` | `MockOrder` | `Order` + `MeetupLocation` | mock |
+| `/catalog` | `CatalogController@index` | `MockCatalog` | `Listing::all()` / filtered query | mock |
+| `/profile` (own) | `ProfileController@edit` | `MockProducts` (my listings) | `auth()->user()->listings` | mock |
+| `/u/{id}` (public) | `ProfileController@show` | `MockSellers`, `MockProducts` | `User::findOrFail($id)` + listings | mock |
+
+### 2. How to remove the mock layer
+
+1. Replace each `Mock*` call in controllers with the real query returning the same shape from `docs/data-contract.md`.
+2. Delete `app/Support/Mock/`.
+3. Delete the DEV ONLY override block in `app/Support/ViewerState.php`.
+4. Delete `/dev` routes and `resources/views/dev/`.
+5. Run final checks.
+
+### 3. Viewer states
+
+Product pages support three states:
+- `guest`: not authenticated.
+- `buyer`: authenticated, viewer id != seller id.
+- `owner`: authenticated, viewer id == seller id (ownership, not a role column).
+
+Dev switcher (local only): append `?as=guest|buyer|owner` to `/products/{id}`.
+
+### 4. TODO checklist (from grep TODO/MOCK in app, resources, routes)
+
+- [ ] `app/Support/Mock/*` - all classes carry `// MOCK: remove when backend provides real data`
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): persist banner color
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): upload selected file to backend
+- [ ] `resources/views/profile/edit.blade.php` - TODO: backend orders for the purchases section
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): replace with conversations from controller
+- [ ] `resources/views/profile/edit.blade.php` - TODO(manual): backend scheduled job deletes messages older than 30 days
+- [ ] `resources/views/about/cookie-settings.blade.php` - TODO: persist server-side
+- [ ] `resources/views/about/copyright.blade.php` - TODO(manual): confirm placeholder email
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): heading wording
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): provider icons
+- [ ] `resources/views/auth/login.blade.php` - TODO(manual): Privacy/Terms URLs
+- [ ] `resources/views/components/site/navbar.blade.php` - TODO(manual): size (x3)
+- [ ] `resources/views/components/site/footer.blade.php` - TODO(manual): logo missing
+- [ ] `resources/views/components/site/footer.blade.php` - TODO(manual): footer tagline copy
+- [ ] `resources/views/components/landing/campus-map.blade.php` - TODO(manual): color (x2), images (x2)
+- [ ] `resources/views/components/landing/brand-banner.blade.php` - TODO(manual): image (x2)
+- [ ] `resources/views/components/landing/category-grid.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/feature-strip.blade.php` - TODO(manual): color (x12)
+- [ ] `resources/views/components/landing/flash-deals.blade.php` - TODO(backend): seller listing-create route
+- [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): steps copy/images
+- [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/hero.blade.php` - TODO(manual): size (x3), video
+- [ ] `resources/views/components/landing/partner-row.blade.php` - TODO(manual): image (x3)
+- [ ] `resources/views/components/landing/stats.blade.php` - TODO(manual): replace dummy counts
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(backend): vendor profile route
+- [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(backend): partner link target
+- [ ] `resources/views/components/products/cta-buyer.blade.php` - TODO(backend): wire endpoints
+- [ ] `resources/views/components/products/cta-guest.blade.php` - TODO(backend): routes
+- [ ] `resources/views/components/products/cta-owner.blade.php` - TODO: backend routes
+- [ ] `resources/views/components/products/deal-card.blade.php` - TODO(backend): link to listing page
+- [ ] `resources/views/components/products/deal-card.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/products/product-card.blade.php` - TODO(manual): image (x2), star rating color
+- [ ] `resources/views/components/products/product-overview.blade.php` - TODO(manual): image (x2)
+- [ ] `resources/views/components/products/product-summary.blade.php` - TODO(manual): star rating color
+- [ ] `resources/views/components/products/reviews.blade.php` - TODO(manual): image
+- [ ] `resources/views/components/products/seller-account.blade.php` - TODO(manual): image
+- [ ] `resources/views/landing/index.blade.php` - TODO(manual): confirm gradient hex
+
+### 4b. Profile (`resources/views/profile/edit.blade.php`)
+
+- [ ] Account Status rows (Account Contributor / Affiliation / Status) — TODO(manual): populate from backend User fields.
+- [ ] Account Overview rows (Member Since / Total Purchases / Total Product Rated) — TODO(manual): populate from backend.
+- [ ] General Information inputs (username, birthday, year level, age, phone, program) — TODO(manual): bind to User fields.
+- [ ] My Purchases `$orders` array — TODO(manual): replace with `$orders` from controller.
+- [ ] Notification pills counts (All/Promotion/Updates/Orders) — TODO(manual): replace with real counts.
+- [ ] Notification cards (Promotion/Updates/Orders) — TODO(manual): replace with real notification data.
+- [ ] Messages `$conversations` array — TODO(manual): replace with `$conversations` from controller.
+- [ ] Avatar upload / banner color persistence — TODO(manual): wire to backend (ProfileController).
+
+### 4c. Listing form modal (`resources/views/components/products/listing-form-modal.blade.php`)
+
+- [ ] Create / update listing — TODO(backend): real POST endpoints plus server-side role + ownership
+      authorization. Submit currently validates then shows a demo-only notice.
+- [ ] Image uploads — TODO(backend): persist files. Currently local object URLs only; max size is
+      hardcoded to 5MB per image (confirm), accepted types JPG/PNG/WEBP.
+- [ ] Meet-up map — DONE (frontend): Google Maps embed (no API key) that pans to the chosen preset
+      or a debounced custom address, plus a "Meet-up location (noted)" summary card. TODO(backend):
+      persist the address with the listing.
+- [ ] Payment methods — TODO(manual): confirm the supported set. "Load" is shown but disabled.
+- [ ] Mark as sold / Delete — TODO(backend): confirm dialogs dispatch `open-mark-sold-confirmed`
+      and `open-delete-listing-confirmed`, but no handler listens yet.
+- [ ] Hardcoded seller test data — product 1 has `seller_id` 1. In local, while logged in, open
+      `/products/1?as=seller` to preview the seller controls and edit modal. Remove with the mock layer.
+
+### 4d. Cart + mini-cart (`resources/views/cart/index.blade.php`, `.../components/cart/*`)
+
+- [ ] Add / remove / qty / select — TODO(backend): real cart endpoints; server must reject guests and
+      reject a seller adding their **own** listing; hiding buttons is not security.
+- [ ] Discount codes — TODO(backend): `GCFY10` (10%) is a demo stub; codes are never validated server-side.
+- [ ] Checkout — TODO(backend): flow undecided; "Check Out" is a stub link to `checkout.index` and counts
+      only selected lines once wired.
+- [ ] Free shipping banner — removed intentionally (campus meet-up focus). Delivery note shows only for
+      lines the seller offers delivery for; TODO(manual): campus delivery rules.
+- [ ] Login return — guests see `login?redirect=<current page>` links (Add to Cart, Buy Now, cart icon);
+      TODO(backend): honor the redirect (or Breeze `intended`) so login returns to the originating page.
+- [ ] Error / empty previews — the cart page accepts `?preview=error` and `?preview=empty` (local only)
+      to render the failed-update banner and the full-page empty state.
+- [ ] Live cart — every page currently renders the static `MockCart::items()` snapshot in the navbar and
+      on the cart page (newest-first mini-cart, 7 lines, mixed sellers, one sold line). Remove with the mock layer.
+
+### 4e. Notifications (`resources/views/components/layout/notifications.blade.php`)
+
+- [ ] Live inbox — TODO(backend): replace the static `MockNotifications::items()` snapshot with the real
+      per-user inbox; server must authorize read/dismiss per user. "Mark all as read", row dismiss, and
+      row-click-mark-read are local-only stubs.
+- [ ] Mark-as-read on click — the row click marks the item read *before* navigating via a full page load,
+      so the unread state resets to the mock data on the next page (frontend-only limitation).
+- [ ] Delivery channel — this scaffold only covers the in-app bell panel. No e-mail/push hooks exist.
+- [ ] Items are text-only by design (page copy: do not add thumbnails without a product decision).
+- [ ] Cross-panel rule — opening the notifications panel closes the mini-cart (and vice versa) via the
+      `notifications-opened` / `mini-cart-opened` window events.
+
+### 4f. Seller Hub pages (`resources/views/seller/*.blade.php`, `resources/views/layouts/seller.blade.php`)
+
+- [ ] Seller-mode flag — session flag `session('mode') === 'seller'`, toggled in the profile dropdown via
+      `POST /seller/mode/{mode}` (`/seller/*` are `auth` + `verified` only; local-only `?as=seller` remains
+      a separate dev override). The denial screen ("Sellers only") now has a **"Turn on seller mode" POST
+      button** for verified students in buyer mode. TODO(backend): add a real `seller_mode` column + enforce
+      it in middleware. Any verified user can flip into seller mode as of today — the account type must
+      restrict this later.
+- [ ] Static store KPIs — Total Sales / Orders / Customers / recent orders / sales chart are placeholder
+      literals; TODO(manual): controller-provided data once order/payment backend lands.
+- [ ] Listings/stock — `MockSellerListings::all()` returns static placeholder listings (single source for the
+      three pages). `MockSellerListings::AVATARS` + `avatar()` give every product the same initials/color on
+      Dashboard, Products, and Inventory; swap `avatar()` for real image lookup when images exist. Stepper/stock
+      edits and "archive" are Alpine-local stubs with TODO.
+- [ ] Date range — Dashboard chart, recent orders/activity are **static, spanning Oct 25 – Nov 7, 2026**
+      (14 days, totals reconcile to ₱40,000 across KPIs, chart, donut). Swap point for real sales data is the
+      `@php $sellerListings = ...` block at the top of each seller view; TODO(manual).
+- [ ] Sidebar extras — Orders, Customers, Messages, Reviews, Analytics, Settings are **disabled "Soon"
+      items** (not routable yet); they must not receive routes until those pages exist.
+- [ ] Profile dropdown — "Seller Dashboard" appears in seller mode and links to `seller.dashboard`;
+      "Switch to Seller/Buyer Mode" toggles `?as=seller|buyer` (local-only stub). TODO(backend): persist
+      the mode server-side in middleware and replace the query param with a real toggle.
+- [ ] Pagination — static "1 / Next disabled" markup (TODO(manual): wire real pagination).
+- [ ] Chart / donut — hand-authored inline SVG conic-gradient and polyline; replace with a real chart when
+      sales data exists.
+
+### 5. Final check commands
+
+```bash
+php artisan test
+vendor/bin/pint --test
+npm run build
+```

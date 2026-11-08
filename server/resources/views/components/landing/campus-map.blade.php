@@ -5,8 +5,8 @@
         : 'images/landingPage/mapElement.png';
     $hasDiagram = file_exists(public_path($routeDiagram));
 
-    $satelliteMapFile = 'images/landingPage/vid&gift/olongapoGift.gif';   // animated GIF (filesystem path)
-    $satelliteMap = 'images/landingPage/vid%26gift/olongapoGift.gif';     // URL-encoded path for asset()
+    $satelliteMapFile = 'images/landingPage/vid&gift/olongapoGift.webp';   // animated WebP (filesystem path)
+    $satelliteMap = 'images/landingPage/vid%26gift/olongapoGift.webp';     // URL-encoded path for asset()
     $hasSatellite = file_exists(public_path($satelliteMapFile));
 
     $eyebrow = 'WHERE GCFY OPERATES';
@@ -45,10 +45,10 @@
                             md:hover:!flex-[2] md:hover:!opacity-100
                             bg-gray-950">
                     @if ($hasDiagram)
-                        <img src="{{ asset($routeDiagram) }}"
+                        <x-ui.img src="{{ asset($routeDiagram) }}"
                              alt="Route diagram showing GC Annex, Gordon College Main Campus and Pag Asa Market"
                              width="600" height="800"
-                             class="absolute inset-0 h-full w-full object-cover object-center">
+                             class="absolute inset-0 h-full w-full object-cover object-center" />
                     @else
                         {{-- TODO(manual): image {{ $routeDiagram }} (route diagram, portrait 3:4) --}}
                         <div class="absolute inset-0 bg-gray-300"></div>
@@ -63,11 +63,11 @@
                             md:hover:!flex-[2] md:hover:!opacity-100
                             bg-gray-800">
                     @if ($hasSatellite)
-                        <img src="{{ asset($satelliteMap) }}"
+                        <x-ui.img src="{{ asset($satelliteMap) }}"
                              alt="Animated satellite map of the Gordon College area"
                              width="600" height="800"
                              loading="lazy" decoding="async"
-                             class="absolute inset-0 h-full w-full object-cover">
+                             class="absolute inset-0 h-full w-full object-cover" />
                     @else
                         {{-- TODO(manual): image {{ $satelliteMap }} (satellite photo, portrait 3:4) --}}
                         <div class="absolute inset-0 bg-gray-300"></div>
