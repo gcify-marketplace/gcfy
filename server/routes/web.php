@@ -17,15 +17,9 @@ Route::view('/privacy', 'about.privacy')->name('about.privacy');
 Route::view('/cookie-settings', 'about.cookie-settings')->name('about.cookie-settings');
 Route::view('/cookie-statement', 'about.cookie-statement')->name('about.cookie-statement');
 Route::view('/copyright', 'about.copyright')->name('about.copyright');
-<<<<<<< HEAD
-Route::view('/', 'landing.index')->name('home');
-Route::view('/catalog', 'catalog.index')->name('catalog.index');
-Route::view('/organizations', 'organization.index')->name('organizations.index');
-=======
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
->>>>>>> main
-
+Route::view('/organizations', 'organization.index')->name('organizations.index');
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
