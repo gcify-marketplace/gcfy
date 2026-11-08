@@ -24,6 +24,8 @@
         $everyThirdDayIndexes = [0, 3, 6, 9, 12];          // Oct 25, Oct 28, Oct 31, Nov 3, Nov 6
         $axisLabels = [0 => 'Oct 25', 2 => 'Oct 27', 4 => 'Oct 29', 6 => 'Oct 31', 8 => 'Nov 2', 10 => 'Nov 4', 12 => 'Nov 6'];
         $axisLabelsCompact = [0 => 'Oct 25', 3 => 'Oct 28', 6 => 'Oct 31', 9 => 'Nov 3', 12 => 'Nov 6'];
+        $pointsAttr = collect($chartPoints)->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ');
+        $byId = collect($sellerListings)->keyBy('id');
     @endphp
 
     <x-products.listing-form-modal mode="create" :can-manage-listing="true" />
@@ -101,9 +103,6 @@
                             <line x1="44" y1="134" x2="560" y2="134"/>
                             <line x1="44" y1="172" x2="560" y2="172"/>
                         </g>
-                        @php
-                            $pointsAttr = collect($chartPoints)->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ');
-                        @endphp
                         <polygon points="{{ $pointsAttr }} 520,172 56,172" fill="url(#salesFill)"/>
                         <polyline points="{{ $pointsAttr }}" fill="none" stroke="#0B5D34" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                         <text x="38" y="20" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">8k</text>
@@ -258,7 +257,6 @@
                     <span aria-disabled="true" class="rounded-full border border-gray-200 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-400" title="Orders page not built yet">View All</span>
                 </div>
                 @php
-                    $byId = collect($sellerListings)->keyBy('id');
                     $recentOrders = [
                         ['id' => '#ORD-10048', 'customer' => 'Juan Dela Cruz', 'listing_id' => 1, 'amount' => 450, 'status' => 'Delivered', 'date' => 'Nov 7, 2026'],
                         ['id' => '#ORD-10047', 'customer' => 'Maria Santos', 'listing_id' => 9, 'amount' => 600, 'status' => 'Processing', 'date' => 'Nov 7, 2026'],
