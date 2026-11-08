@@ -26,6 +26,8 @@ here and keep a `{{-- TODO(manual): ... --}}` comment next to it in the Blade fi
 | 17 | Terms notice sentence + checkbox | `server/resources/views/auth/login.blade.php` | none yet | Decision: is the checkbox required? It has no `name`, so it submits nothing today |
 | 18 | Left-panel carousel dots | `server/resources/views/components/auth-branding.blade.php` | none | Decorative or a real Mission/Vision slider? Undecided |
 
+| 19 | Event card recap copy | `server/resources/views/organization/show.blade.php` | `TODO(manual): per-event recap copy` | Per-event recap text from each organization; currently reads "Recap pending for this event." |
+
 Not placeholders (working data): "Products" → `route('products.index')`; Profile / Dashboard /
 Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')`.
 

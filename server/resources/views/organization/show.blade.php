@@ -170,8 +170,9 @@
 
                             <div class="p-4">
                                 <h3 class="text-sm font-bold uppercase text-gray-900">{{ $event }}</h3>
+                                {{-- TODO(manual): per-event recap copy from the organization --}}
                                 <p class="mt-1 text-xs leading-relaxed text-gray-500">
-                                    Short recap of the event, its activities, and the participants involved.
+                                    Recap pending for this event.
                                 </p>
                             </div>
                         </article>
@@ -201,7 +202,7 @@
                     </form>
 
                     <div class="self-start rounded-lg border border-gray-300 bg-white px-3 py-2 text-[11px] font-medium text-gray-600 lg:self-auto">
-                        Total Products : 12 available items / services
+                        Total Products : {{ count($org['products']) }} items / services
                     </div>
                 </div>
 
