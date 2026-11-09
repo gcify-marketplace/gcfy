@@ -26,16 +26,18 @@
         $axisLabelsCompact = [0 => 'Oct 25', 3 => 'Oct 28', 6 => 'Oct 31', 9 => 'Nov 3', 12 => 'Nov 6'];
         $pointsAttr = collect($chartPoints)->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ');
         $byId = collect($sellerListings)->keyBy('id');
+        $sellerName = trim((string) (auth()->user()->name ?? 'Seller'));
+        $sellerName = $sellerName !== '' ? $sellerName : 'Seller';
     @endphp
 
     <x-products.listing-form-modal mode="create" :can-manage-listing="true" />
 
     <div class="space-y-6 lg:space-y-8">
         {{-- Welcome header --}}
-        <div class="flex flex-col gap-1">
-            <h2 class="text-2xl font-black tracking-tight text-gray-900 sm:text-3xl">Welcome back, Seller!</h2>
-            <p class="text-sm text-gray-500">Here's what's happening in your store today.</p>
-        </div>
+        <x-seller.page-header
+            :title="'Welcome back, '.$sellerName.'!'"
+            subtitle="Here's what's happening in your store today."
+        />
 
         {{-- Stats row --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
@@ -60,7 +62,7 @@
                 tone="green"
                 icon='<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 11-6 0"/></svg>'
             />
-            <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4">
+            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-sm font-medium text-gray-500 whitespace-nowrap">Low Stock Items</span>
                     <div class="shrink-0 p-2 rounded-xl bg-yellow-50 text-yellow-600">
@@ -80,14 +82,15 @@
         {{-- Overview: chart + categories --}}
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
             {{-- Sales Overview --}}
-            <section class="xl:col-span-2 bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6" aria-label="Sales overview">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="font-bold text-gray-900">Sales Overview</h3>
-                    <button type="button" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-gray-600">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        Oct 25 &ndash; Nov 7, 2026
-                    </button>
-                </div>
+            <section class="xl:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6" x-data>
+                <x-seller.section-heading title="Sales Overview">
+                    <x-slot name="actions">
+                        <button type="button" @click="$dispatch('toast', { message: 'Date range is fixed in this demo.' })" aria-label="Date range October 25 to November 7, 2026 (fixed in this demo)" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-gray-300 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Oct 25 &ndash; Nov 7, 2026
+                        </button>
+                    </x-slot>
+                </x-seller.section-heading>
                 <div class="relative mt-6 h-48 sm:h-56" role="img" aria-label="Area chart of sales from October 25 to November 7, 2026; daily sales total ₱40,000">
                     <svg class="h-full w-full" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                         <defs>
@@ -114,7 +117,7 @@
                             @php
                                 $tx = max(4, min($p['x'] - 66, 600 - 132 - 4));
                             @endphp
-                            <g class="group/point outline-none" tabindex="0" role="button" aria-label="{{ $p['date'] }} sales ₱{{ number_format($p['sales']) }}">
+                            <g class="group/point">
                                 <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" fill="#0B5D34"/>
                                 <title>{{ $p['date'] }} — ₱{{ number_format($p['sales']) }}</title>
                                 <g class="pointer-events-none opacity-0 transition-opacity duration-150 group-hover/point:opacity-100 group-focus/point:opacity-100">
@@ -139,11 +142,12 @@
             </section>
 
             {{-- Top Selling Categories --}}
-            <section class="bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6 flex flex-col" aria-label="Top selling categories">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="font-bold text-gray-900">Top Selling Categories</h3>
-                    <a href="{{ route('seller.products') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
-                </div>
+            <section class="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <x-seller.section-heading title="Top Selling Categories">
+                    <x-slot name="actions">
+                        <a href="{{ route('seller.products') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
+                    </x-slot>
+                </x-seller.section-heading>
                 <div class="flex flex-1 flex-col items-center justify-center gap-6 py-4">
                     <div class="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32" role="img" aria-label="Donut chart: Textbooks 30%, School Supplies 25%, Apparel 20%, Electronics 15%, Others 10%">
                         <div class="absolute inset-0 rounded-full" style="background: conic-gradient(#0B5D34 0 30%, #3F8A5E 30% 55%, #6CA984 55% 75%, #9CC8B2 75% 90%, #D2E7DB 90% 100%)"></div>
@@ -178,11 +182,12 @@
                     ['listing' => $byId->get(5), 'sold' => 76],
                 ];
             @endphp
-            <section class="bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6" aria-label="Top selling products">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="font-bold text-gray-900">Top Selling Products</h3>
-                    <a href="{{ route('seller.products') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
-                </div>
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <x-seller.section-heading title="Top Selling Products">
+                    <x-slot name="actions">
+                        <a href="{{ route('seller.products') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
+                    </x-slot>
+                </x-seller.section-heading>
                 <ul class="mt-4 divide-y divide-gray-100">
                     @foreach ($topSelling as $row)
                         @php
@@ -203,11 +208,12 @@
             </section>
 
             {{-- Recent Activity --}}
-            <section class="bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6" aria-label="Recent activity">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="font-bold text-gray-900">Recent Activity</h3>
-                    <a href="{{ route('profile.edit', ['tab' => 'notifications']) }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
-                </div>
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <x-seller.section-heading title="Recent Activity">
+                    <x-slot name="actions">
+                        <a href="{{ route('profile.edit', ['tab' => 'notifications']) }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
+                    </x-slot>
+                </x-seller.section-heading>
                 <ul class="mt-4 divide-y divide-gray-100">
                     @foreach ([
                         ['text' => 'New order received', 'sub' => 'Order #ORD-10048 from Juan Dela Cruz', 'time' => '10:24 AM', 'icon' => 'cart'],
@@ -251,11 +257,12 @@
         {{-- Recent Orders + Quick Actions --}}
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {{-- Recent Orders --}}
-            <section class="lg:col-span-2 bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6" aria-label="Recent orders">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="font-bold text-gray-900">Recent Orders</h3>
-                    <span aria-disabled="true" class="rounded-full border border-gray-200 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-400" title="Orders page not built yet">View All</span>
-                </div>
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+                <x-seller.section-heading title="Recent Orders">
+                    <x-slot name="actions">
+                        <a href="{{ route('seller.orders') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
+                    </x-slot>
+                </x-seller.section-heading>
                 @php
                     $recentOrders = [
                         ['id' => '#ORD-10048', 'customer' => 'Juan Dela Cruz', 'listing_id' => 1, 'amount' => 450, 'status' => 'Delivered', 'date' => 'Nov 7, 2026'],
@@ -289,12 +296,12 @@
                         </li>
                     @endforeach
                 </ul>
-                {{-- TODO(manual): swap for controller-provided $recentOrders; wire View All when the Orders page exists. --}}
+                {{-- TODO(manual): swap for controller-provided $recentOrders once the Orders endpoint exists. --}}
             </section>
 
             {{-- Quick Actions --}}
-            <section class="bg-white rounded-3xl border border-gray-200 shadow-sm p-5 sm:p-6" aria-label="Quick actions">
-                <h3 class="font-bold text-gray-900">Quick Actions</h3>
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <x-seller.section-heading title="Quick Actions" />
                 <div class="mt-4 grid grid-cols-2 gap-3">
                     {{-- Active: Add Product opens the listing form modal --}}
                     <div x-data class="contents">
