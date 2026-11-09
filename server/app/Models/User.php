@@ -18,6 +18,12 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable;
 
     /**
+     * Our primary key is user_id (course rule), not Laravel's default id.
+     * Eloquent, login sessions and route model binding all read this property.
+     */
+    protected $primaryKey = 'user_id';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

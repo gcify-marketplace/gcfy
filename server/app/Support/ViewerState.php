@@ -21,7 +21,7 @@ class ViewerState
             return 'guest';
         }
 
-        if ($request->user()->id === $ownerId) {
+        if ($request->user()->user_id === $ownerId) {
             return 'owner';
         }
 

@@ -47,7 +47,7 @@ class ProfileController extends Controller
 
         return view('profile.edit', [
             'user' => $user,
-            'myListings' => MockProducts::bySeller($user->id),
+            'myListings' => MockProducts::bySeller($user->user_id),
             'myPurchases' => [],
         ]);
     }
