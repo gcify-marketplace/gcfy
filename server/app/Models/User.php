@@ -6,11 +6,15 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+// Only these columns can be filled from form input. is_admin and status are left out on
+// purpose, so nobody can make themselves an admin by adding a field to a form.
+#[Fillable(['first_name', 'last_name', 'email', 'password', 'user_type'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -33,13 +37,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'integer',
+            'year_level' => 'integer',
         ];
     }
 
     /**
-     * Demo role assignment (no role column exists yet).
-     * Maps the seeded demo accounts to their role; everyone else is a buyer.
-     * TODO(backend): replace with a real users.role column.
+     * Demo accounts used by the frontend team's dev tools and tests.
+     * These keep their fixed role; every other account gets its role from the database.
+     * TODO(backend): remove once the dev role switcher no longer needs demo accounts.
      */
     private const DEMO_ROLES = [
         'buyer@test.com' => 'buyer',
@@ -50,16 +56,57 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * Dummy vendor ownership: which storefront the demo vendor account owns.
-     * TODO(backend): replace with a real vendor -> user ownership column.
+     * Demo vendor ownership for vendor@test.com (storefront id in the mock vendor list).
+     * TODO(backend): use stores.owner_user_id once the stores table exists.
      */
     private const VENDOR_OWNERSHIP = [
         'vendor@test.com' => 1,
     ];
 
+    /** Each user may belong to one campus (campus_id is nullable). */
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class, 'campus_id', 'campus_id');
+    }
+
+    /** Each user may belong to one department (vendors have none). */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id', 'department_id');
+    }
+
+    /**
+     * Read-only "name" = first_name + last_name. The database stores the two columns
+     * (core draft); the existing views keep using $user->name for display.
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn () => trim($this->first_name.' '.$this->last_name));
+    }
+
+    /**
+     * The role the header and controllers read ($user->role).
+     * Demo accounts keep their fixed role. Everyone else, from the core-draft columns:
+     * is_admin = 1 -> admin, user_type vendor -> vendor, otherwise buyer.
+     * (RoleResolver checks that this method exists, so keep its name.)
+     */
     public function getRoleAttribute(): string
     {
-        return self::DEMO_ROLES[$this->email] ?? 'buyer';
+        if (isset(self::DEMO_ROLES[$this->email])) {
+            return self::DEMO_ROLES[$this->email];
+        }
+
+        if ((int) $this->is_admin === 1) {
+            return 'admin';
+        }
+
+        return $this->user_type === 'vendor' ? 'vendor' : 'buyer';
+    }
+
+    /** True for is_admin = 1 (and the admin demo account). */
+    public function isAdmin(): bool
+    {
+        return (int) $this->is_admin === 1 || (self::DEMO_ROLES[$this->email] ?? null) === 'admin';
     }
 
     public function ownedVendorId(): ?int

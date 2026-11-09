@@ -25,7 +25,10 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
+            'user_type' => 'student',
+            'status' => 'active',
             // Only school emails can register, so fake users get one too.
             'email' => fake()->unique()->userName().'@gordoncollege.edu.ph',
             'email_verified_at' => now(),
