@@ -1,5 +1,5 @@
 {{-- Seller KPI tile. tone: default | brand | warning | danger --}}
-@props(['label', 'value', 'unit' => null, 'subtext' => null, 'tone' => 'default'])
+@props(['label', 'value', 'unit' => null, 'subtext' => null, 'tone' => 'default', 'valueTone' => null])
 
 @php
     $tones = [
@@ -9,11 +9,17 @@
         'danger' => ['card' => 'border-red-200 bg-red-50', 'label' => 'text-red-700', 'value' => 'text-red-700', 'unit' => 'text-red-700', 'subtext' => 'text-red-700'],
     ];
     $toneClass = $tones[$tone] ?? $tones['default'];
+    $valueTones = [
+        'danger' => 'text-red-600',
+        'warning' => 'text-orange-600',
+        'brand' => 'text-brand',
+    ];
+    $valueClass = $valueTone ? ($valueTones[$valueTone] ?? $toneClass['value']) : $toneClass['value'];
 @endphp
 
 <div class="rounded-2xl border p-5 shadow-sm {{ $toneClass['card'] }}">
     <p class="text-xs font-bold uppercase tracking-wider {{ $toneClass['label'] }}">{{ $label }}</p>
-    <p class="mt-1 text-3xl font-black tracking-tight {{ $toneClass['value'] }}">
+    <p class="mt-1 text-3xl font-black tracking-tight {{ $valueClass }}">
         {{ $value }}@if ($unit)<span class="ml-1 text-base font-bold {{ $toneClass['unit'] }}">{{ $unit }}</span>@endif
     </p>
     @if ($subtext)
