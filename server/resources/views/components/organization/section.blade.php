@@ -46,14 +46,14 @@
 <section @if ($anchor) id="{{ $anchor }}" @endif
          aria-label="{{ $title }}"
          x-data="{ open: @js((bool) $open) }"
-         class="scroll-mt-24">
+         class="gc-accordion scroll-mt-24">
     {{-- Section banner: clicking it opens/closes the card grid --}}
     <button type="button"
             @click="open = !open"
             aria-expanded="{{ $open ? 'true' : 'false' }}"
             :aria-expanded="open.toString()"
             aria-controls="{{ $panelId }}"
-            class="relative block w-full overflow-hidden rounded-xl text-left shadow-[0_8px_5px_-5px_rgba(0,0,0,0.50)] transition duration-200 hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-black/25 {{ $banner }}">
+            class="relative block w-full overflow-hidden rounded-xl text-left shadow-[0_8px_5px_-5px_rgba(0,0,0,0.50)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_8px_-6px_rgba(0,0,0,0.45)] hover:brightness-105 active:scale-[0.99] active:brightness-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-black/25 {{ $banner }}">
         {{-- Watermark panel: its left edge is a circular arc, flush to the right edge.
              rx = 58px and ry = half the banner height, so the curve stays round at
              every breakpoint and grows with the banner when titles wrap. --}}
@@ -86,7 +86,7 @@
             {{-- Right-hand spacer over the watermark; chevron pinned to the far right edge.
                  White disc + chevron and outline tinted with the department's own hue. --}}
             <span aria-hidden="true" class="flex flex-1 items-center justify-end pr-3 sm:pr-5">
-                <svg class="h-9 w-9 rounded-full bg-white p-1.5 ring-2 {{ $icon }} transition-transform duration-300" :class="open && 'rotate-180'"
+                <svg class="gc-chevron h-9 w-9 rounded-full bg-white p-1.5 ring-2 {{ $icon }} transition-transform duration-200 ease-out" :class="open && 'rotate-180'"
                      fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -94,22 +94,28 @@
         </span>
     </button>
 
-    {{-- Organization cards (rendered only once a section is first opened, so
-         collapsed sections don't fetch their logo images) --}}
-    <template x-if="open">
-        <div id="{{ $panelId }}"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-1"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="mt-6 grid gap-6 md:grid-cols-2 md:gap-7">
-            @foreach ($organizations as $organization)
-                @php
-                    $name = is_array($organization) ? $organization['name'] : $organization;
-                    $logo = is_array($organization) ? ($organization['logo'] ?? null) : null;
-                    $href = is_array($organization) ? ($organization['href'] ?? null) : null;
-                @endphp
-                <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" :href="$href" />
-            @endforeach
+    {{-- Organization cards. The panel animates its height via an animated grid row
+         (0fr <-> 1fr) so the cards below move smoothly with no layout jump.
+         inert + aria-hidden keep a collapsed panel out of the tab order and AT.
+         Animation is disabled entirely under prefers-reduced-motion (see app.css). --}}
+    <div id="{{ $panelId }}"
+         class="gc-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out"
+         :class="open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+         :aria-hidden="(!open).toString()"
+         :inert="!open"
+         role="region"
+         aria-label="{{ $title }} organizations">
+        <div class="min-h-0 overflow-hidden">
+            <div class="mt-6 grid gap-6 md:grid-cols-2 md:gap-7">
+                @foreach ($organizations as $organization)
+                    @php
+                        $name = is_array($organization) ? $organization['name'] : $organization;
+                        $logo = is_array($organization) ? ($organization['logo'] ?? null) : null;
+                        $href = is_array($organization) ? ($organization['href'] ?? null) : null;
+                    @endphp
+                    <x-organization.card :name="$name" :logo="$logo" :accent="$accent" :link="$link" :href="$href" />
+                @endforeach
+            </div>
         </div>
-    </template>
+    </div>
 </section>

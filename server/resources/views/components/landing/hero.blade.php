@@ -15,20 +15,21 @@ $headline = [
 @endphp
 
 <section class="relative isolate min-h-[36rem] lg:min-h-[48rem] flex items-end overflow-hidden w-full max-w-full">
-    {{-- Background Media Layer --}}
-    <div class="absolute inset-0 -z-10">
-        @if($heroImage)
-            <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
-            {{-- TODO(manual): replace with <video autoplay muted loop playsinline poster="..."> when the video exists --}}
-        @else
-            <div class="w-full h-full bg-gray-300 flex items-center justify-center text-gray-500">
-                TODO(manual): Hero image missing
-            </div>
-        @endif
+    {{-- Background Media Layer: fallback JPG under the video; poster under prefers-reduced-motion --}}
+    <div class="absolute inset-0 -z-10 overflow-hidden">
+        <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover">
+        <video autoplay muted loop playsinline preload="auto" poster="{{ asset('images/landingPage/enhanceBanner-poster.jpg') }}"
+               class="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+               aria-hidden="true" tabindex="-1">
+            <source src="{{ asset('images/landingPage/enhanceBanner.mp4') }}" type="video/mp4">
+        </video>
+        <img src="{{ asset('images/landingPage/enhanceBanner-poster.jpg') }}" alt="" aria-hidden="true"
+             loading="lazy" decoding="async"
+             class="absolute inset-0 hidden h-full w-full object-cover motion-reduce:block">
     </div>
 
-    {{-- Dark Overlay --}}
-    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-black/30 -z-10"></div>
+    {{-- Dark Overlay: kept and slightly strengthened for the (brighter) CGI frames --}}
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-black/40 -z-10"></div>
 
     {{-- Content --}}
     <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="w-full max-w-full px-6 pb-24 pt-28 lg:pt-32 transition-all duration-700 ease-out">

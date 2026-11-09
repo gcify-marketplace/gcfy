@@ -110,7 +110,7 @@
         ];
     @endphp
 
-    <div class="bg-[#F6F7F1]">
+    <div>
         <div class="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 sm:py-8">
 
             {{-- Single full-width hero image --}}

@@ -20,12 +20,13 @@
 <div
     x-data="notificationsDropdown(@js($notificationsPayload))"
     x-on:mini-cart-opened.window="open && close()"
+    x-on:navbar-dropdown-opened.window="open && $event.detail !== $el && close()"
     class="relative"
 >
     <button
         x-ref="bellBtn"
         type="button"
-        aria-label="Notifications"
+        :aria-label="unreadCount > 0 ? unreadCount + ' unread notifications' : 'Notifications'"
         aria-controls="notification-panel"
         :aria-expanded="open"
         @click="toggle()"

@@ -56,7 +56,7 @@ class SellerDashboardTest extends TestCase
             ->get('/seller/dashboard');
 
         // Routes carry the 'verified' middleware, so the controller redirects
-        // before the layout renders — the layout branch is belt and braces.
+        // before the layout renders - the layout branch is belt and braces.
         $response->assertRedirect(route('verification.notice'));
     }
 
@@ -130,7 +130,6 @@ class SellerDashboardTest extends TestCase
 
         $this->actingAs($user)->post('/seller/mode/buyer');
         $this->assertSame('buyer', session('mode'));
-
         $this->actingAs($user)->get('/seller/dashboard')->assertOk()->assertSee('Sellers only');
     }
 
@@ -151,14 +150,54 @@ class SellerDashboardTest extends TestCase
         $this->actingAs($user)->post('/seller/mode/admin')->assertNotFound();
     }
 
-    public function test_local_seller_override_grants_access(): void
+    public function test_developer_override_grants_access(): void
     {
-        $this->app['env'] = 'local';
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'developer@test.com']);
 
         $response = $this->actingAs($user)->get('/seller/dashboard?as=seller');
 
         $response->assertOk();
         $response->assertSee('Welcome back');
+    }
+
+    public function test_seller_account_logs_in_straight_into_seller_mode(): void
+    {
+        $seller = User::factory()->create(['email' => 'seller@test.com']);
+
+        $response = $this->post('/login', [
+            'email' => 'seller@test.com',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('seller.dashboard', absolute: false));
+        $this->assertSame('seller', session('mode'));
+
+        $this->actingAs($seller)->get('/seller/dashboard')->assertOk()->assertSee('Welcome back');
+    }
+
+    public function test_buyer_account_logs_in_as_buyer(): void
+    {
+        User::factory()->create(['email' => 'buyer@test.com']);
+
+        $response = $this->post('/login', [
+            'email' => 'buyer@test.com',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('home', absolute: false));
+        $this->assertSame('buyer', session('mode'));
+    }
+
+    public function test_vendor_account_logs_in_as_vendor(): void
+    {
+        User::factory()->create(['email' => 'vendor@test.com']);
+
+        $response = $this->post('/login', [
+            'email' => 'vendor@test.com',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('home', absolute: false));
+        $this->assertSame('buyer', session('mode'));
     }
 }

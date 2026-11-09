@@ -12,6 +12,6 @@ class HomePageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('text-brand', false);
-        $response->assertSee('x-data="toggle"', false);
+        $response->assertSee('aria-label="Main navigation"', false);
     }
 }

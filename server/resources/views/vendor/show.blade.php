@@ -1,4 +1,4 @@
-﻿{{-- Vendor profile (public store page). Role-aware actions. \$viewerRole: guest|buyer|seller|vendor|admin|developer. \$isOwner: true when role=vendor and \$id===1 (dummy ownership). --}}
+{{-- Vendor profile (public store page). Role-aware actions. $viewerRole: guest|buyer|seller|vendor|admin|developer. $isOwner: real vendor accounts derive it from their account->storefront map; the developer preview (?as=vendor) gets the owner view of vendor 1 (demo-only). --}}
 <x-main-layout>
     <div class="max-w-7xl mx-auto px-4 py-8"
          x-data="{ loginPrompt: false, modal: '', lightbox: false, showcaseIndex: 0, notice: '' }">
@@ -102,12 +102,14 @@
 
                     <div>
                         <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Meet Up Location</h4>
-                        <div class="rounded-xl overflow-hidden border border-gray-100 h-64 mb-3 bg-gray-100">
+                        {{-- Google-embed "Open in Maps" control: masked locally (the embed offers no opt-out without an API key). --}}
+                        <div class="relative rounded-xl overflow-hidden border border-gray-100 h-64 mb-3 bg-gray-100">
                             <iframe src="https://www.google.com/maps?q={{ urlencode($vendor['meetup_location']) }}&amp;output=embed"
                                     title="Meet-up location map"
                                     class="w-full h-full border-0"
                                     loading="lazy"
                                     referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            <div aria-hidden="true" class="absolute bottom-0 right-0 h-7 w-36 rounded-tl-xl border-t border-l border-gray-200 bg-white"></div>
                         </div>
                         <div class="bg-brand/5 border border-brand/10 p-4 rounded-xl">
                             <p class="font-bold text-gray-900">{{ $vendor['meetup_location'] }}</p>

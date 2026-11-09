@@ -1,3 +1,18 @@
+{{-- Dev Role Switcher. Renders ONLY for the developer demo account (demo tool). --}}
+@if (\App\Models\User::devOverrideAllowed(auth()->user()))
+@php
+    // Mirror the header's effective-role resolution so the label matches the navbar.
+    $switcherRoles = ['guest' => 1, 'buyer' => 1, 'seller' => 1, 'vendor' => 1, 'admin' => 1, 'developer' => 1];
+    $canUseDevOverride = true;
+    $role = auth()->user()->role ?? 'buyer';
+    $mode = session('mode', 'buyer');
+    $as = $canUseDevOverride && request()->has('as') && array_key_exists(request('as'), $switcherRoles) ? request('as') : null;
+    if ($as !== null) {
+        $role = $as;
+        $mode = $as === 'seller' ? 'seller' : ($as === 'guest' ? 'guest' : 'buyer');
+    }
+    $activeRole = ($mode === 'seller' || $role === 'seller') ? 'Seller' : ucfirst($role);
+@endphp
 <div
     x-data="{ open: false }"
     class="fixed bottom-6 left-6 z-[100] flex flex-col items-start gap-2"
@@ -25,8 +40,10 @@
         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
         class="bg-white rounded-2xl shadow-2xl border border-gray-200 p-3 w-56"
     >
-        <div class="px-3 py-2 border-b border-gray-100 mb-2">
+        <div class="px-3 py-2 border-b border-gray-100 mb-2 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Dev Role Switcher</span>
+            {{-- Current active role (developer preview) --}}
+            <span class="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand">Current: {{ $activeRole }}</span>
         </div>
 
         <div class="flex flex-col gap-1">
@@ -59,3 +76,4 @@
         </div>
     </div>
 </div>
+@endif

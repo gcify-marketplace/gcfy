@@ -35,7 +35,7 @@
     {{-- Global messenger dock (shared) --}}
     <x-messaging.messenger />
 
-    @if (app()->environment('local'))
+    @if (\App\Models\User::devOverrideAllowed(auth()->user()))
         <x-layout.role-switcher />
     @endif
 </x-layouts.base>

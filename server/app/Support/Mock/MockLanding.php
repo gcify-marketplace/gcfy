@@ -9,10 +9,10 @@ class MockLanding
     public static function categories(): array
     {
         return [
-            ['slug' => 'uniforms', 'title' => 'School Uniform', 'description' => 'Official College Unif, PE uniforms, and department orgs shirts.', 'cta' => 'Browse Uniform', 'image' => 'images/landingPage/category-uniform.jpg'],
-            ['slug' => 'electronics', 'title' => 'Electronics', 'description' => 'Laptops, peripherals, calculators, and study gadgets.', 'cta' => 'Browse Tech', 'image' => 'images/landingPage/category-electronics.jpg'],
-            ['slug' => 'books', 'title' => 'Books', 'description' => 'Course textbooks, reference guides, and reading materials.', 'cta' => 'Browse Book', 'image' => 'images/landingPage/category-books.jpg'],
-            ['slug' => 'supplies', 'title' => 'School Supplies', 'description' => 'Notebooks, drafting tools, art sets, and everyday stationery.', 'cta' => 'Browse Supply', 'image' => 'images/landingPage/category-supplies.jpg'],
+            ['slug' => 'uniforms', 'title' => 'School Uniform', 'description' => 'Official College Unif, PE uniforms, and department orgs shirts.', 'cta' => 'Browse Uniform', 'image' => 'images/landingPage/shops-whats-avail/Gc_UNIF.png'],
+            ['slug' => 'electronics', 'title' => 'Electronics', 'description' => 'Laptops, peripherals, calculators, and study gadgets.', 'cta' => 'Browse Tech', 'image' => 'images/landingPage/shops-whats-avail/Tech_Items.png'],
+            ['slug' => 'books', 'title' => 'Books', 'description' => 'Course textbooks, reference guides, and reading materials.', 'cta' => 'Browse Book', 'image' => 'images/landingPage/shops-whats-avail/NursingBook.png'],
+            ['slug' => 'supplies', 'title' => 'School Supplies', 'description' => 'Notebooks, drafting tools, art sets, and everyday stationery.', 'cta' => 'Browse Supply', 'image' => 'images/landingPage/shops-whats-avail/SchoolSupplies.png'],
         ];
     }
 

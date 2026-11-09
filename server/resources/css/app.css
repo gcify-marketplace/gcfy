@@ -36,3 +36,24 @@
         animation: marquee 40s linear infinite;
     }
 }
+
+/* Organizations accordion + entrance motion: instant under reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .gc-panel,
+    .gc-chevron {
+        transition: none !important;
+    }
+    .animate-fade-in-up,
+    .animate-marquee {
+        animation: none !important;
+    }
+}
+
+/* Navbar dropdowns: instant show/hide under reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .navbar-dropdown,
+    .navbar-dropdown * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

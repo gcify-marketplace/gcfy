@@ -31,6 +31,8 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
+Route::get('/vendors/products', [VendorController::class, 'products'])->name('vendors.products');
 Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
 Route::get('/vendor/{id}', [VendorController::class, 'show'])->name('vendor.show');
 

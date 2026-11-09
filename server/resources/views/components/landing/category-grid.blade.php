@@ -16,20 +16,21 @@
                 <x-ui.empty-state title="No categories" message="Categories will appear here." />
             </div>
         @else
-            {{-- Loops over the array, one card per item. --}}
-            <div class="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+            {{-- Loops over the array, one card per item. Responsive: 1 per row on mobile, 2 on tablet, 4 on desktop. --}}
+            <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
                 @foreach ($categories as $category)
-                    {{-- group = children can react to hover with group-hover: --}}
+                    {{-- group = children can react to hover/focus with group-hover:/group-focus-visible: --}}
                     <a href="{{ route('products.index', ['category' => $category['slug']]) }}"
                        x-data="reveal" data-reveal-delay="{{ $loop->index * 100 }}"
                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'"
-                        class="group relative block aspect-[2/3] overflow-hidden rounded-2xl bg-gray-800 shadow-lg transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl motion-reduce:transition-none">
+                        class="group relative block aspect-[2/3] overflow-hidden rounded-2xl bg-gray-800 shadow-lg transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:-translate-y-1 focus-visible:shadow-2xl focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none">
                         @if (file_exists(public_path($category['image'])))
                             <img src="{{ asset($category['image']) }}" alt="" loading="lazy" decoding="async"
-                                 class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none">
+                                 class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">
                         @else
+                            {{-- Neutral fallback gradient; renders if the image is missing --}}
                             {{-- TODO(manual): image {{ $category['image'] }} (portrait 2:3, category photo) --}}
-                            <div class="absolute inset-0 bg-gray-300"></div>
+                            <div class="absolute inset-0 bg-gradient-to-br from-gray-200 via-gray-300 to-gray-400"></div>
                         @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                         <div class="absolute inset-x-0 bottom-0 p-4 text-white">

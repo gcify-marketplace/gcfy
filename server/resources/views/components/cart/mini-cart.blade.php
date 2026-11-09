@@ -20,12 +20,13 @@
     x-data="miniCart(@js($miniCartPayload))"
     x-on:cart-added.window="highlight($event)"
     x-on:notifications-opened.window="open && close()"
+    x-on:navbar-dropdown-opened.window="open && $event.detail !== $el && close()"
     class="relative"
 >
     <button
         x-ref="cartBtn"
         type="button"
-        aria-label="Cart"
+        :aria-label="count > 0 ? count + ' items in cart' : 'Cart'"
         aria-controls="mini-cart-panel"
         :aria-expanded="open"
         @click="toggle()"

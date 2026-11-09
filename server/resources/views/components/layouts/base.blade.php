@@ -6,6 +6,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title ?? config('app.name', 'GCfy') }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/GCfyLogoEMBLEM.svg') }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/favicon-180.png') }}">
 
         {{-- Page-transition cover guard: if the previous page actually showed the loading buffer,
              start this page covered (white overlay + dots) from first paint, then page-transition.js fades it out. --}}

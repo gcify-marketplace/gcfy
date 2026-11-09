@@ -6,6 +6,9 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/GCfyLogoEMBLEM.svg') }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/favicon-180.png') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
@@ -18,7 +21,7 @@
         <div class="min-h-screen bg-gray-100">
             <x-layout.header />
 
-            @if (app()->environment('local'))
+            @if (\App\Models\User::devOverrideAllowed(auth()->user()))
                 <x-layout.role-switcher />
             @endif
 

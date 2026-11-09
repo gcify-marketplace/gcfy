@@ -20,7 +20,19 @@ class ProductController extends Controller
     {
         $product = MockProducts::find((int) $id);
 
+        // Vendor-directory products (ids 101+) are rendered by a minimal detail page.
         if ($product === null) {
+            $vendorProduct = collect(\App\Support\Mock\MockVendors::products())->firstWhere('id', (int) $id);
+
+            if ($vendorProduct !== null) {
+                $vendor = collect(\App\Support\Mock\MockVendors::all())->firstWhere('id', $vendorProduct['vendor_id']);
+
+                return view('products.vendor-show', [
+                    'product' => $vendorProduct,
+                    'vendor' => $vendor,
+                ]);
+            }
+
             abort(404);
         }
 

@@ -1,7 +1,7 @@
 @php
     // TODO(security): seller mode and listing ownership must be enforced server-side.
-    $isLocal = app()->environment('local');
-    $isSellerMode = auth()->check() && (session('mode') === 'seller' || ($isLocal && request()->query('as') === 'seller'));
+    $canUseDevOverride = \App\Models\User::devOverrideAllowed(auth()->user());
+    $isSellerMode = auth()->check() && (session('mode') === 'seller' || ($canUseDevOverride && request()->query('as') === 'seller'));
 @endphp
 
 <x-main-layout>

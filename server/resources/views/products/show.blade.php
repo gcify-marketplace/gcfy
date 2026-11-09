@@ -2,9 +2,10 @@
     // Seller-only management controls on the listing owner's own product.
     // TODO(security): this is render-only. The server must enforce role + ownership
     // on every edit, mark-as-sold, and delete request.
-    $isLocal = app()->environment('local');
-    $sellerMode = auth()->check() && (session('mode') === 'seller' || ($isLocal && request()->query('as') === 'seller'));
-    $ownsListing = $viewerState === 'owner' || ($isLocal && request()->query('as') === 'seller' && (int) $product['id'] === 1);
+    $canUseDevOverride = \App\Models\User::devOverrideAllowed(auth()->user());
+    $asSeller = $canUseDevOverride && request()->query('as') === 'seller';
+    $sellerMode = auth()->check() && (session('mode') === 'seller' || $asSeller);
+    $ownsListing = $viewerState === 'owner' || ($asSeller && (int) $product['id'] === 1);
     $canManageListing = $sellerMode && $ownsListing;
     // Real thumbnail sources for the gallery: repeat the product image once per thumbnail slot (fallback: placeholder).
     $thumbImages = empty($product['images']) ? [] : array_fill(0, count($product['thumbnails']), $product['image']);

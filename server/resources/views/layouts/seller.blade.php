@@ -8,8 +8,8 @@
     is not security.
 --}}
 @php
-    $isLocal = app()->environment('local');
-    $asSeller = $isLocal && request()->query('as') === 'seller';
+    $canUseDevOverride = \App\Models\User::devOverrideAllowed(auth()->user());
+    $asSeller = $canUseDevOverride && request()->query('as') === 'seller';
     $canAccessSellerHub = auth()->check()
         && auth()->user()->hasVerifiedEmail()
         && ($asSeller || session('mode') === 'seller');
