@@ -1,12 +1,12 @@
 # Backend progress and to-do list
 
-The shared tracker for the GCIFY backend (John Paul + Claude, with Jarell).
+The shared tracker for the GCIFY backend (John Paul with Jarell).
 Update it after every step: tick the box, add the commit, move the "Next up" pointer.
 
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
 **Branch in progress:** `feature/users-table-pk` (not pushed yet)
-**Next up:** Phase 1, run the migrations on local MySQL (needs John's OK), then Phase 2 (admin slice)
+**Next up:** decide what `status = 'pending'` means, then Phase 2 (admin slice)
 **Last updated:** 2026-11-09
 
 ---
@@ -27,6 +27,17 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Order status flow | Not started |
 | Reviews | Not started |
 | store_transactions ledger | Not started |
+
+---
+
+## Running it locally (from `server/`)
+
+1. Start XAMPP → MySQL.
+2. Terminal 1: `npm run dev` (CSS/JS, auto-refreshes the browser)
+3. Terminal 2: `php artisan serve`, then open `http://127.0.0.1:8000`
+4. Test login: `test.user@gordoncollege.edu.ph` / `password` (local seed account only)
+5. After pulling schema changes: `php artisan migrate:fresh --seed` (rebuilds tables; deletes local data)
+6. Verification emails go to `storage/logs/laravel.log` (`MAIL_MAILER=log`)
 
 ---
 
@@ -63,7 +74,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Register and profile forms use first/last name; register asks for `user_type` (`8aaffe8`)
 - [x] `LookupSeeder` with the draft's sample rows (`8aaffe8`)
 - [x] Tests: `UserSchemaTest` (relationships, FK check, accessors, admin can't be set from a form)
-- [ ] Run `php artisan migrate:fresh --seed` on local XAMPP MySQL **(needs John's OK; wipes local test data)**
+- [x] Run `php artisan migrate:fresh --seed` on local XAMPP MySQL (MariaDB 10.4.32): all 7 migrations OK, first real MySQL run of our schema — 2026-11-09
+- [x] Local dev setup running: Laravel on `http://127.0.0.1:8000`, Vite on `5173`; all main pages return 200 — 2026-11-09
 - [?] Make `status` mean something (depends on the Phase 0 decision), then block `suspended` users at login
 
 ## Phase 2: Platform Administration, part 1 (John's module)
@@ -126,4 +138,5 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-09 | — | Full status review written (`STATUS_REVIEW.md`) |
 | 2026-11-09 | `1a95cf5` | `users.user_id` PK; school email enforced on profile update |
 | 2026-11-09 | `8aaffe8` | Lookup tables, core-draft users columns, first/last name forms, seeder, tests (85 passing) |
-| 2026-11-09 | — | This tracker added |
+| 2026-11-09 | `6b18b5a` | This tracker added |
+| 2026-11-09 | — | Local setup: `migrate:fresh --seed` on MariaDB 10.4.32 (all OK), dev servers running |
