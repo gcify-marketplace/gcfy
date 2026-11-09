@@ -6,7 +6,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
 **Branch in progress:** `feature/users-table-pk` (not pushed yet)
-**Next up:** decide what `status = 'pending'` means, then Phase 2 (admin slice)
+**Next up:** Phase 2 part 2 (admin dashboard home + log out suspended users who are already logged in), or start Phase 3 tables
 **Last updated:** 2026-11-09
 
 ---
@@ -19,8 +19,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 | Module | Status |
 | --- | --- |
-| Accounts and auth | Partial: school email on register + profile, core-draft users columns. Missing: status check on login |
-| Platform Administration (John) | Not started: next phase |
+| Accounts and auth | Mostly done: school email (register + profile), core-draft users columns, status rules. Missing: kick out already-logged-in suspended users |
+| Platform Administration (John) | Started: admin gate + user account management (list, search, filter, suspend/activate) |
 | Stores and vendors | Not started |
 | Catalog | Not started (UI on mock data) |
 | Cart and checkout | Not started (UI on mock data) |
@@ -35,7 +35,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 1. Start XAMPP → MySQL.
 2. Terminal 1: `npm run dev` (CSS/JS, auto-refreshes the browser)
 3. Terminal 2: `php artisan serve`, then open `http://127.0.0.1:8000`
-4. Test login: `test.user@gordoncollege.edu.ph` / `password` (local seed account only)
+4. Test logins (password `password` for all, local only): `admin@gordoncollege.edu.ph` (admin), `ana.reyes@gordoncollege.edu.ph` (student), `carla.cruz@...` (vendor), `rico.tan@...` (suspended, cannot log in)
 5. After pulling schema changes: `php artisan migrate:fresh --seed` (rebuilds tables; deletes local data)
 6. Verification emails go to `storage/logs/laravel.log` (`MAIL_MAILER=log`)
 
@@ -55,7 +55,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 - [x] PK naming: table-named (`user_id`) — 2026-11-09
 - [x] Name columns: `first_name` + `last_name` (core draft) — 2026-11-09
-- [?] What `users.status = 'pending'` means: waiting for email verification, or waiting for admin approval?
+- [x] `users.status`: pending = school email not verified yet; becomes active on verification; admin can suspend/activate — 2026-11-09
 - [?] Payment options: the UI shows Cash / GCash / Card; the draft has `f2f | online`
 - [?] Real money or only a recorded payment status
 - [?] Platform fee % (placeholder 0.00, after a store's first 10 completed orders) and where the setting is stored
@@ -67,25 +67,27 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 ## Phase 1: Foundation and users
 
-- [x] `users` PK is `user_id` (`1a95cf5`)
-- [x] School-email rule on profile update, not just register (`1a95cf5`)
-- [x] Lookup tables `campuses`, `colleges`, `departments` + models + relationships (`8aaffe8`)
-- [x] Core-draft `users` columns: `first_name`, `last_name`, `user_type`, `status`, `is_admin`, `campus_id`, `department_id`, ... (`8aaffe8`)
-- [x] Register and profile forms use first/last name; register asks for `user_type` (`8aaffe8`)
-- [x] `LookupSeeder` with the draft's sample rows (`8aaffe8`)
+- [x] `users` PK is `user_id` (`4e22a66`)
+- [x] School-email rule on profile update, not just register (`4e22a66`)
+- [x] Lookup tables `campuses`, `colleges`, `departments` + models + relationships (`00b9c25`)
+- [x] Core-draft `users` columns: `first_name`, `last_name`, `user_type`, `status`, `is_admin`, `campus_id`, `department_id`, ... (`00b9c25`)
+- [x] Register and profile forms use first/last name; register asks for `user_type` (`00b9c25`)
+- [x] `LookupSeeder` with the draft's sample rows (`00b9c25`)
 - [x] Tests: `UserSchemaTest` (relationships, FK check, accessors, admin can't be set from a form)
 - [x] Run `php artisan migrate:fresh --seed` on local XAMPP MySQL (MariaDB 10.4.32): all 7 migrations OK, first real MySQL run of our schema — 2026-11-09
 - [x] Local dev setup running: Laravel on `http://127.0.0.1:8000`, Vite on `5173`; all main pages return 200 — 2026-11-09
-- [?] Make `status` mean something (depends on the Phase 0 decision), then block `suspended` users at login
+- [x] Pending → active on email verification; suspended users blocked at login
 
 ## Phase 2: Platform Administration, part 1 (John's module)
 
-- [ ] `admin` middleware: only `is_admin = 1` can open `/admin/*`
-- [ ] Seed one admin account for testing
-- [ ] Admin users page: list and search users (`routes/admin.php`, `Admin/UserController`, `resources/views/admin/`)
-- [ ] Suspend / activate a user (`users.status`)
-- [ ] Wire the navbar "Admin Dashboard" link (`header.blade.php`, currently `href="#"`); tell Elijah
-- [ ] Tests for all of the above
+- [x] `admin` middleware: only `is_admin = 1` can open `/admin/*` (`EnsureUserIsAdmin`)
+- [x] Seed an admin account + the draft's sample users (Ana, Ben, Carla, Dan) + one pending, one suspended
+- [x] Admin users page `/admin/users`: list, search by name/email, filter by status, totals per status (GROUP BY)
+- [x] Suspend / activate a user (`users.status`); can't change yourself or another admin
+- [x] Navbar "Admin Dashboard" link now goes to `/admin/users` (`header.blade.php`)
+- [x] Tests: `AdminUsersTest` (12 tests)
+- [ ] Log out a user who is suspended while already logged in (middleware on every request)
+- [ ] Admin dashboard home page (summary cards; later the R1–R7 reports)
 
 ## Phase 3: Stores and catalog (possibly Jarell)
 
@@ -124,7 +126,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 ## Team coordination
 
-- [ ] Tell Elijah: the register page now has First Name, Last Name and an account type dropdown (may need restyling)
+- [ ] Tell Elijah: the navbar "Admin Dashboard" link is now wired, and the register page now has First Name, Last Name and an account type dropdown (may need restyling)
 - [ ] Ask Elijah/Raccooncon about the 23 unmerged commits on `feature/seller-dashboard-optimization` (checkout `store()` stub, `VendorController`) before we touch those controllers
 - [ ] Confirm with Jarell how we split Phases 3–5
 - [ ] Export the current Lucidchart as JSON for comparison
@@ -136,7 +138,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Date | Commit | What changed |
 | --- | --- | --- |
 | 2026-11-09 | — | Full status review written (`STATUS_REVIEW.md`) |
-| 2026-11-09 | `1a95cf5` | `users.user_id` PK; school email enforced on profile update |
-| 2026-11-09 | `8aaffe8` | Lookup tables, core-draft users columns, first/last name forms, seeder, tests (85 passing) |
-| 2026-11-09 | `6b18b5a` | This tracker added |
-| 2026-11-09 | — | Local setup: `migrate:fresh --seed` on MariaDB 10.4.32 (all OK), dev servers running |
+| 2026-11-09 | `4e22a66` | `users.user_id` PK; school email enforced on profile update |
+| 2026-11-09 | `00b9c25` | Lookup tables, core-draft users columns, first/last name forms, seeder, tests (85 passing) |
+| 2026-11-09 | `d887705` | This tracker added |
+| 2026-11-09 | `987390f` | Local setup: `migrate:fresh --seed` on MariaDB 10.4.32 (all OK), dev servers running |
+| 2026-11-09 | see `git log` | Phase 2 part 1: status rules, admin gate, admin users page, sample accounts (97 tests passing) |

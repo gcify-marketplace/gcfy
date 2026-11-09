@@ -175,7 +175,7 @@
                                     <a href="#" class="block px-4 py-2 text-sm hover:bg-gray-100 font-semibold">Vendor Dashboard</a>
                                 @elseif ($role === 'admin')
                                     {{-- ROLE: admin only --}}
-                                    <a href="#" class="block px-4 py-2 text-sm hover:bg-gray-100 font-semibold">Admin Dashboard</a>
+                                    <a href="{{ route('admin.users.index') }}" class="block px-4 py-2 text-sm hover:bg-gray-100 font-semibold">Admin Dashboard</a>
                                 @else
                                     {{-- ROLE: buyer only --}}
                                     <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">Dashboard</a>
