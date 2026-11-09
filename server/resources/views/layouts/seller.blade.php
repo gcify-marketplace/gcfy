@@ -35,7 +35,7 @@
         : 0;
 @endphp
 
-<x-layouts.base :show-back-to-top="false" :title="(isset($title) && $title ? $title.' — ' : '').config('app.name', 'GCfy')">
+<x-layouts.base :show-back-to-top="false" :title="(isset($title) && $title ? $title.' · Seller Hub · ' : 'Seller Hub · ').config('app.name', 'GCfy')">
 @if (! $canAccessSellerHub)
     {{-- Access denied (stub; routes also require auth + verified email). --}}
     <div class="min-h-screen flex flex-col items-center justify-center px-6 py-20 text-center">
@@ -111,7 +111,7 @@
                     >
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <h1 class="truncate text-lg font-bold text-gray-900 sm:text-xl">{{ $title ?? 'Seller Hub' }}</h1>
+                    <p class="truncate text-lg font-bold text-gray-900 sm:text-xl">{{ $title ?? 'Seller Hub' }}</p>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -129,13 +129,56 @@
                         @endif
                     </a>
 
-                    <a href="{{ route('profile.edit') }}" aria-label="Your profile" class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-brand text-xs font-bold text-white">
-                        @if($user && $user->avatar)
-                            <img src="{{ \Illuminate\Support\Str::startsWith($user->avatar, ['http://', 'https://']) ? $user->avatar : asset('storage/'.$user->avatar) }}" alt="{{ $user->name }}" class="h-full w-full object-cover">
-                        @else
-                            <span aria-hidden="true">{{ $userInitial }}</span>
-                        @endif
-                    </a>
+                    {{-- Account menu: real links (Profile, Switch to Buyer Mode, Log Out) --}}
+                    <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
+                        <button
+                            type="button"
+                            @click="open = !open"
+                            :aria-expanded="open"
+                            aria-haspopup="true"
+                            aria-label="Account menu"
+                            class="flex h-9 items-center gap-1.5 rounded-full border border-gray-200 bg-white transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        >
+                            <span class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-brand text-xs font-bold text-white">
+                                @if($user && $user->avatar)
+                                    <img src="{{ \Illuminate\Support\Str::startsWith($user->avatar, ['http://', 'https://']) ? $user->avatar : asset('storage/'.$user->avatar) }}" alt="{{ $user->name }}" class="h-full w-full object-cover">
+                                @else
+                                    <span aria-hidden="true">{{ $userInitial }}</span>
+                                @endif
+                            </span>
+                            <svg class="mr-2 h-4 w-4 text-gray-400 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-cloak
+                            @click.outside="open = false"
+                            x-transition.opacity.duration.150ms
+                            class="absolute right-0 z-[150] mt-2 w-60 overflow-hidden rounded-2xl border border-gray-200 bg-white py-2 shadow-xl"
+                        >
+                            <div class="border-b border-gray-100 px-4 pb-2 pt-1">
+                                <p class="truncate text-sm font-bold text-gray-900">{{ $user?->name ?? 'Seller' }}</p>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-brand">Seller Mode</p>
+                            </div>
+                            <a href="{{ route('profile.edit') }}" @click="open = false" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                Your Profile
+                            </a>
+                            <form method="POST" action="{{ route('seller.mode', ['mode' => 'buyer']) }}">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                    Switch to Buyer Mode
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                                    <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    Log Out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -158,7 +201,7 @@
                 <nav class="grid grid-cols-3 gap-2" aria-label="Seller navigation">
                     @foreach($navItems as $item)
                         @php $active = request()->routeIs($item['match']); @endphp
-                        <a href="{{ route($item['route']) }}" class="flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-center text-[11px] font-semibold {{ $active ? 'bg-brand text-white' : 'text-gray-600 hover:bg-gray-100' }}">
+                        <a href="{{ route($item['route']) }}" @click="navOpen = false" class="flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-center text-[11px] font-semibold {{ $active ? 'bg-brand text-white' : 'text-gray-600 hover:bg-gray-100' }}">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $item['icon'] !!}</svg>
                             {{ $item['label'] }}
                         </a>
@@ -166,13 +209,20 @@
                 </nav>
             </div>
 
-            {{-- Main content --}}
-            <main class="flex-1">
-                <div class="mx-auto w-full max-w-[92rem] p-4 sm:p-6 lg:p-8">
+            {{-- Main content: recycled bg-pattern.webp sits behind the content area only, under the
+                 white overlay, never under the sidebar or top bar. pointer-events-none + lazy <img>
+                 so it neither blocks clicks nor janks on scroll. --}}
+            <main class="relative flex-1">
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+                    <img src="{{ asset('images/auth/bg-pattern.webp') }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover object-center opacity-60">
+                    <div class="absolute inset-0 bg-white/80"></div>
+                </div>
+                <div class="relative mx-auto w-full max-w-[92rem] p-4 sm:p-6 lg:p-8">
                     {{ $slot }}
                 </div>
             </main>
         </div>
+        <x-seller.toast />
     </div>
 @endif
 </x-layouts.base>
