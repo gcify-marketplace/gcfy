@@ -1,10 +1,10 @@
 {{--
-    Organization profile + storefront (College of Computer Studies).
+    Organization profile + storefront (one view for every department).
 
-    One view serves every CCS organization. The route passes {slug}
-    (/organizations/ccssc, /organizations/gcccs-elites, /organizations/gcccs-specs,
-    /organizations/gcccs-images) and the $organizations array below supplies that
-    page's content.
+    One view serves every organization that has a page. The route passes {slug}
+    (e.g. /organizations/ccssc) and the $organizations array below supplies that
+    page's content. The tab bar shows only the other organizations of the same
+    college, and the college dropdown links to that college's first page.
 
     Layout is identical for every organization: the only difference is the data.
     To add another organization, add an entry to $organizations and link to
@@ -18,9 +18,24 @@
     Route: GET /organizations/{slug} -> organization.show
 --}}
 @php
+    // Placeholder services for organizations that do not define their own.
+    // An organization can override this with its own 'services' array.
+    $collegeServices = [
+        'CTHM' => ['Event Management', 'Hospitality Operations', 'Tourism Promotion', 'Culinary Arts', 'Guest Service'],
+        'CBA' => ['Financial Literacy', 'Business Planning', 'Accounting Review', 'Marketing Campaigns', 'Entrepreneurship'],
+        'CCS' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
+        'CAHS' => ['Community Health Outreach', 'First Aid Training', 'Nursing Skills', 'Maternal Care', 'Health Education'],
+        'CEAS' => ['Communication Skills', 'Literary Arts', 'Sports and Wellness', 'Cultural Performances', 'Tutorial Sessions'],
+        'OTHER' => ['Leadership Training', 'Community Service', 'Civic Engagement', 'Peer Counseling', 'Values Formation'],
+    ];
+
     // Sample content only -- replace with the organizations' real details.
+    // 'college' groups the tab bar and the college dropdown: organizations with
+    // the same college value appear as tabs on each other's page.
     $organizations = [
+        // ── COLLEGE OF COMPUTER STUDIES ──
         'ccssc' => [
+            'college' => 'CCS',
             'tab' => 'GCCCS Student Council',
             'heading' => 'GORDON COLLEGE - COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL',
             'description' => 'Founded in 2013, Gordon College CCS Student Council is a recognized Student Society on Information Technology, Computer Science and Entertainment and Multimedia Computing.',
@@ -34,6 +49,7 @@
             'services' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
         ],
         'gcccs-elites' => [
+            'college' => 'CCS',
             'tab' => 'GCCCS Elites',
             'heading' => 'GORDON COLLEGE - GCCCS EMPOWERED LEAGUE OF INFORMATION TECHNOLOGY EDUCATION STUDENTS',
             'description' => 'The GCCCS Empowered League of Information Technology Education Students supports BS Information Technology students through skills training, technology seminars, and student competitions.',
@@ -47,6 +63,7 @@
             'services' => ['Tech Literacy', 'Seminars and Workshops', 'Programming Basics', 'Competitive Events', 'Community Outreach'],
         ],
         'gcccs-specs' => [
+            'college' => 'CCS',
             'tab' => 'GCCCS Specs',
             'heading' => 'GORDON COLLEGE - GCCCS SOCIETY OF PROGRAMMING ENTHUSIASTS IN COMPUTER SCIENCE',
             'description' => 'The GCCCS Society of Programming Enthusiasts in Computer Science brings together Computer Science students through coding workshops, algorithm practice, and programming competitions.',
@@ -60,6 +77,7 @@
             'services' => ['Programming', 'Algorithms and Data Structures', 'Competitive Programming', 'Software Development', 'Peer Coding Sessions'],
         ],
         'gcccs-images' => [
+            'college' => 'CCS',
             'tab' => 'GCCCS Images',
             'heading' => 'GORDON COLLEGE - GCCCS INNOVATIVE MULTIMEDIA ARTISTS GUILD OF EMPOWERED STUDENTS',
             'description' => 'The GCCCS Innovative Multimedia Artists Guild of Empowered Students supports Entertainment and Multimedia Computing students in graphic design, video production, animation, and digital art.',
@@ -72,13 +90,115 @@
             ],
             'services' => ['Graphic Design', 'Video Editing', 'Animation', 'Photography', 'Digital Illustration'],
         ],
+
+        // ── COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT ──
+        'jahms' => [
+            'college' => 'CTHM',
+            'tab' => 'JAHMS',
+            'heading' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES',
+            'description' => 'The Junior Association of Hospitality Management Studies represents Hospitality Management students through culinary, service, and tourism-related activities.',
+        ],
+        'chtmsc' => [
+            'college' => 'CTHM',
+            'tab' => 'CHTMSC',
+            'heading' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT STUDENT COUNCIL',
+            'description' => 'The College of Hospitality and Tourism Management Student Council is the student government of the college and coordinates its student programs.',
+        ],
+
+        // ── COLLEGE OF BUSINESS AND ACCOUNTING ──
+        'cbasc' => [
+            'college' => 'CBA',
+            'tab' => 'CBASC',
+            'heading' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL',
+            'description' => 'The College of Business and Accountancy Student Council is the student government of the college and leads its student programs and activities.',
+        ],
+        'jpia' => [
+            'college' => 'CBA',
+            'tab' => 'JPIA',
+            'heading' => 'GORDON COLLEGE Junior Philippine Institute of Accountants',
+            'description' => 'The Gordon College Junior Philippine Institute of Accountants supports accountancy students through review sessions and professional development.',
+        ],
+
+        // ── COLLEGE OF ALLIED HEALTH STUDIES ──
+        'cahssc' => [
+            'college' => 'CAHS',
+            'tab' => 'CAHSSC',
+            'heading' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL',
+            'description' => 'The College of Allied Health Studies Student Council is the student government of the college and organizes its health-related student activities.',
+        ],
+        'nso' => [
+            'college' => 'CAHS',
+            'tab' => 'NSO',
+            'heading' => 'CAHS NURSING STUDENT ORGANIZATION',
+            'description' => 'The CAHS Nursing Student Organization supports nursing students through skills training, community health activities, and peer review.',
+        ],
+
+        // ── COLLEGE OF EDUCATION, ARTS AND SCIENCES ──
+        'ceassc' => [
+            'college' => 'CEAS',
+            'tab' => 'CEASSC',
+            'heading' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL',
+            'description' => 'The College of Education, Arts and Sciences Student Council is the student government of the college and leads its student activities.',
+        ],
+        'commsoc' => [
+            'college' => 'CEAS',
+            'tab' => 'COMMSOC',
+            'heading' => 'GORDON COLLEGE COMMUNICATION SOCIETY',
+            'description' => 'The Gordon College Communication Society develops communication students through media production, writing workshops, and public speaking.',
+        ],
+
+        // ── GORDON COLLEGE OTHER ORGANIZATIONS ──
+        'forefront' => [
+            'college' => 'OTHER',
+            'tab' => 'The Forefront',
+            'heading' => 'GORDON COLLEGE THE FOREFRONT',
+            'description' => 'The Gordon College Forefront is the official student publication of Gordon College, delivering news and features to the student body.',
+        ],
+        'rotaract' => [
+            'college' => 'OTHER',
+            'tab' => 'Rotaract',
+            'heading' => 'Rotaract Club of Gordon College',
+            'description' => 'The Rotaract Club of Gordon College is a youth service organization focused on community service and leadership development.',
+        ],
     ];
+
+    // Fill in placeholder details for organizations that do not define their own.
+    // The += operator adds only missing keys, so an organization's own content wins.
+    foreach ($organizations as $orgSlug => $item) {
+        $organizations[$orgSlug] += [
+            'adviser' => 'Organization Adviser: To be announced',
+            'members' => 'Members : To be updated',
+            'events' => [$item['tab'].' General Assembly 2026', $item['tab'].' Week 2026'],
+            'products' => [
+                ['name' => $item['tab'].' Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
+                ['name' => $item['tab'].' Sticker Set', 'date' => 'September 13, 2026', 'price' => '60.00'],
+            ],
+            'services' => $collegeServices[$item['college']] ?? [],
+        ];
+    }
 
     // 404 for any slug that has no entry above.
     $org = $organizations[$slug] ?? abort(404);
 
-    // Tab labels for the sub-navigation, keyed by the same slugs.
-    $tabs = array_map(fn ($item) => $item['tab'], $organizations);
+    // Short labels for the college dropdown.
+    $collegeLabels = [
+        'CTHM' => 'CTHM',
+        'CBA' => 'CBA',
+        'CCS' => 'CCS',
+        'CAHS' => 'CAHS',
+        'CEAS' => 'CEAS',
+        'OTHER' => 'OTHER GC',
+    ];
+
+    // First organization of each college, so each dropdown item opens a real page.
+    $collegeFirstSlug = [];
+    foreach ($organizations as $orgSlug => $item) {
+        $collegeFirstSlug[$item['college']] ??= $orgSlug;
+    }
+
+    // Tab bar shows only the organizations of this page's college.
+    // array_map keeps the slugs as keys.
+    $tabs = array_map(fn ($item) => $item['tab'], array_filter($organizations, fn ($item) => $item['college'] === $org['college']));
 @endphp
 
 <x-main-layout :title="$org['tab'].' | GCfy'">
@@ -94,7 +214,7 @@
                             @click="open = !open"
                             :aria-expanded="open.toString()"
                             class="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-50 sm:w-auto">
-                        <span>CCS</span>
+                        <span>{{ $collegeLabels[$org['college']] }}</span>
                         <svg class="h-4 w-4 text-gray-500 transition-transform duration-200" :class="open && 'rotate-180'"
                              fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -108,17 +228,21 @@
                          x-transition:enter-start="opacity-0 -translate-y-1"
                          x-transition:enter-end="opacity-100 translate-y-0"
                          class="absolute left-0 z-30 mt-2 w-48 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
-                        @foreach (['CCS', 'CTHM', 'CBA', 'CAHS', 'CEAS'] as $college)
-                            <a href="{{ route('organizations.index') }}"
-                               class="block px-4 py-2 text-sm {{ $college === 'CCS' ? 'bg-brand/10 font-semibold text-brand' : 'text-gray-700 hover:bg-gray-50' }}">
-                                {{ $college }}
+                        @foreach ($collegeLabels as $collegeKey => $collegeLabel)
+                            <a href="{{ route('organizations.show', $collegeFirstSlug[$collegeKey]) }}"
+                               class="block px-4 py-2 text-sm {{ $collegeKey === $org['college'] ? 'bg-brand/10 font-semibold text-brand' : 'text-gray-700 hover:bg-gray-50' }}">
+                                {{ $collegeLabel }}
                             </a>
                         @endforeach
+                        <a href="{{ route('organizations.index') }}"
+                           class="mt-1 block border-t border-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                            View all organizations
+                        </a>
                     </div>
                 </div>
 
                 {{-- Organization tabs --}}
-                <nav aria-label="Organizations in CCS" class="flex flex-1 items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                <nav aria-label="Organizations in {{ $collegeLabels[$org['college']] }}" class="flex flex-1 items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                     @foreach ($tabs as $tabSlug => $tabLabel)
                         <a href="{{ route('organizations.show', $tabSlug) }}"
                            @if ($tabSlug === $slug) aria-current="page" @endif

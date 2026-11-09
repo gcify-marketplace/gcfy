@@ -18,10 +18,11 @@
                 'accent' => 'border-[#FF62A1]/40',
                 'link' => 'text-[#B00062] hover:text-[#800047]',
                 'watermark' => 'images/organization/CHTMDEPT.svg',
+                'icon' => 'text-[#B00062] ring-[#B00062]/60',
                 'organizations' => [
-                    ['name' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES', 'logo' => 'images/organization/CTHM/jahms_logo.jpg'],
+                    ['name' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES', 'logo' => 'images/organization/CTHM/jahms_logo.jpg', 'href' => route('organizations.show', 'jahms')],
                     ['name' => 'LEAGUE OF TOURISM STUDENTS OF THE PHILIPPINES', 'logo' => 'images/organization/CTHM/ltsp_logo.jpg'],
-                    ['name' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT STUDENT COUNCIL', 'logo' => 'images/organization/CTHM/chtmsc_logo.jpg'],
+                    ['name' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT STUDENT COUNCIL', 'logo' => 'images/organization/CTHM/chtmsc_logo.jpg', 'href' => route('organizations.show', 'chtmsc')],
                 ],
             ],
             [
@@ -31,12 +32,13 @@
                 'accent' => 'border-[#E5B800]/50',
                 'link' => 'text-[#8A6A00] hover:text-[#5C4600]',
                 'watermark' => 'images/organization/CBADEPT.svg',
+                'icon' => 'text-[#8A6A00] ring-[#8A6A00]/60',
                 'organizations' => [
-                    ['name' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL', 'logo' => 'images/organization/CBA/cbasc_logo.jpg'],
+                    ['name' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL', 'logo' => 'images/organization/CBA/cbasc_logo.jpg', 'href' => route('organizations.show', 'cbasc')],
                     ['name' => 'Junior Finance Executives - Gordon College Chapter', 'logo' => 'images/organization/CBA/jfinex_logo.jpg'],
                     ['name' => 'JUNIOR PEOPLE MANAGEMENT ASSOCIATION OF THE PHILIPPINES', 'logo' => 'images/organization/CBA/jpmap_logo.jpg'],
                     ['name' => 'Gordon College Junior Marketing Association', 'logo' => 'images/organization/CBA/jma_logo.jpg'],
-                    ['name' => 'GORDON COLLEGE Junior Philippine Institute of Accountants', 'logo' => 'images/organization/CBA/jpia_logo.jpg'],
+                    ['name' => 'GORDON COLLEGE Junior Philippine Institute of Accountants', 'logo' => 'images/organization/CBA/jpia_logo.jpg', 'href' => route('organizations.show', 'jpia')],
                     ['name' => 'PHILIPPINE SOCIETY OF CUSTOMS ADMINISTRATION STUDENTS', 'logo' => 'images/organization/CBA/pscas_logo.jpg'],
                 ],
             ],
@@ -47,6 +49,7 @@
                 'accent' => 'border-[#FF4501]/40',
                 'link' => 'text-[#C23300] hover:text-[#8A2400]',
                 'watermark' => 'images/organization/CCSDEPT.svg',
+                'icon' => 'text-[#C23300] ring-[#C23300]/60',
                 'organizations' => [
                     ['name' => 'COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CCS/ccssc_logo.jpg', 'href' => route('organizations.show', 'ccssc')],
                     ['name' => 'GCCCS Empowered League of Information Technology Education Students', 'logo' => 'images/organization/CCS/elites_logo.jpg', 'href' => route('organizations.show', 'gcccs-elites')],
@@ -61,9 +64,10 @@
                 'accent' => 'border-[#B80104]/40',
                 'link' => 'text-[#A00003] hover:text-[#6E0002]',
                 'watermark' => 'images/organization/CAHSDEPT.svg',
+                'icon' => 'text-[#A00003] ring-[#A00003]/60',
                 'organizations' => [
-                    ['name' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CAHS/cahssc_logo.jpg'],
-                    ['name' => 'CAHS NURSING STUDENT ORGANIZATION', 'logo' => 'images/organization/CAHS/nso_lofo.jpg'],
+                    ['name' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL', 'logo' => 'images/organization/CAHS/cahssc_logo.jpg', 'href' => route('organizations.show', 'cahssc')],
+                    ['name' => 'CAHS NURSING STUDENT ORGANIZATION', 'logo' => 'images/organization/CAHS/nso_lofo.jpg', 'href' => route('organizations.show', 'nso')],
                     ['name' => 'CAHS MIDWIFERY STUDENT ORGANIZATION', 'logo' => 'images/organization/CAHS/mso_logo.jpg'],
                 ],
             ],
@@ -74,9 +78,10 @@
                 'accent' => 'border-[#1B2BFF]/35',
                 'link' => 'text-[#1B2BFF] hover:text-[#0208A0]',
                 'watermark' => 'images/organization/CEASDEPT.svg',
+                'icon' => 'text-[#1B2BFF] ring-[#1B2BFF]/60',
                 'organizations' => [
-                    ['name' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL', 'logo' => 'images/organization/CEAS/ceassc_logo.jpg'],
-                    ['name' => 'GORDON COLLEGE COMMUNICATION SOCIETY', 'logo' => 'images/organization/CEAS/commsoc_logo.jpg'],
+                    ['name' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL', 'logo' => 'images/organization/CEAS/ceassc_logo.jpg', 'href' => route('organizations.show', 'ceassc')],
+                    ['name' => 'GORDON COLLEGE COMMUNICATION SOCIETY', 'logo' => 'images/organization/CEAS/commsoc_logo.jpg', 'href' => route('organizations.show', 'commsoc')],
                     ['name' => 'Samahang mga Mag-aaral sa Araling Panlipunan', 'logo' => 'images/organization/CEAS/smap_logo.png'],
                     ['name' => 'GORDON COLLEGE SAMAHANG FILIPINO', 'logo' => 'images/organization/CEAS/samfil_logo.jpg'],
                     ["name" => "GORDON COLLEGE Arts & Culture Educators' Society", 'logo' => 'images/organization/CEAS/aces_logo.jpg'],
@@ -94,11 +99,12 @@
                 'accent' => 'border-[#0B5D34]/35',
                 'link' => 'text-[#0B5D34] hover:text-[#083F24]',
                 'watermark' => 'images/organization/GORDCO.svg',
+                'icon' => 'text-[#0B5D34] ring-[#0B5D34]/60',
                 'organizations' => [
-                    ['name' => 'GORDON COLLEGE THE FOREFRONT', 'logo' => 'images/organization/OTHER GC/forefront_logo.jpeg'],
+                    ['name' => 'GORDON COLLEGE THE FOREFRONT', 'logo' => 'images/organization/OTHER GC/forefront_logo.jpeg', 'href' => route('organizations.show', 'forefront')],
                     ['name' => 'GORDON COLLEGE National Service Training Corps', 'logo' => 'images/organization/OTHER GC/nsrc_logo.jpg'],
                     ['name' => 'GORDON COLLEGE PEER SUPPORT GROUP', 'logo' => 'images/organization/OTHER GC/psg_logo.jpg'],
-                    ['name' => 'Rotaract Club of Gordon College', 'logo' => 'images/organization/OTHER GC/rotaract_logo.jpg'],
+                    ['name' => 'Rotaract Club of Gordon College', 'logo' => 'images/organization/OTHER GC/rotaract_logo.jpg', 'href' => route('organizations.show', 'rotaract')],
                 ],
             ],
         ];
@@ -119,6 +125,7 @@
                         :accent="$section['accent']"
                         :link="$section['link']"
                         :watermark="$section['watermark'] ?? null"
+                        :icon="$section['icon'] ?? 'text-gray-900 ring-gray-900/40'"
                         :organizations="$section['organizations']"
                         :anchor="'dept-'.$section['key']"
                         :open="request('dept') === $section['key']"

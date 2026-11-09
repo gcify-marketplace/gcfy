@@ -33,6 +33,9 @@
     'open' => false,
     'watermark' => null,
     'anchor' => null,
+    // Full Tailwind classes for the chevron: 'text-[#...] ring-[#...]/60'.
+    // Use a dark shade of the banner's own hue so the icon stays legible on white.
+    'icon' => 'text-gray-900 ring-gray-900/40',
 ])
 
 @php
@@ -78,16 +81,16 @@
                 <span class="text-balance text-[15px] font-extrabold uppercase leading-tight tracking-wide text-white sm:text-lg">
                     {{ $title }}
                 </span>
+            </span>
 
-                {{-- Dropdown chevron, kept beside the title so the artwork slot stays free. --}}
-                <svg class="ml-auto h-5 w-5 shrink-0 text-white/90 transition-transform duration-300 sm:h-6 sm:w-6" :class="open && 'rotate-180'"
-                     fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            {{-- Right-hand spacer over the watermark; chevron pinned to the far right edge.
+                 White disc + chevron and outline tinted with the department's own hue. --}}
+            <span aria-hidden="true" class="flex flex-1 items-center justify-end pr-3 sm:pr-5">
+                <svg class="h-9 w-9 rounded-full bg-white p-1.5 ring-2 {{ $icon }} transition-transform duration-300" :class="open && 'rotate-180'"
+                     fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
             </span>
-
-            {{-- Right-hand breathing room under the watermark. --}}
-            <span aria-hidden="true" class="w-[34%] sm:w-[50%] lg:w-[52%]"></span>
         </span>
     </button>
 

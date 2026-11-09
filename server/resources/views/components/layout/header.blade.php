@@ -236,7 +236,6 @@
                 </svg>
             </button>
         </div>
-    </div>
 
     {{-- Mobile Menu Panel --}}
     <div
