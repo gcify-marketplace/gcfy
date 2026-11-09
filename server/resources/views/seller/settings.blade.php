@@ -15,17 +15,15 @@
             methods: [
                 { id: 1, name: 'GCash / E-Cash', detail: '0917 •••• 1234', connected: true },
             ],
-            saved: false,
             save() {
-                // TODO(backend): PATCH the seller profile and payment methods.
-                this.saved = true;
-                clearTimeout(this._savedTimer);
-                this._savedTimer = setTimeout(() => { this.saved = false; }, 3000);
+                // TODO(backend): PATCH the seller profile and payment methods; local-only for the scaffold.
+                this.$dispatch('toast', { message: 'Settings saved (local-only demo).' });
             },
             discard() {
                 this.sellerName = this.initial.sellerName;
                 this.campus = this.initial.campus;
                 this.methods = this.initial.methods.map((method) => ({ ...method }));
+                this.$dispatch('toast', { message: 'Changes discarded.' });
             },
             addMethod(detail) {
                 const digits = String(detail.account).replace(/\D/g, '');
@@ -37,7 +35,7 @@
                 });
             }
         }"
-        x-on:open-remove-payment-confirmed.window="methods = methods.filter((method) => method.id !== $event.detail.id)"
+        x-on:open-remove-payment-confirmed.window="methods = methods.filter((method) => method.id !== $event.detail.id); $dispatch('toast', { message: 'Payment method removed.' })"
         x-on:add-payment-method.window="addMethod($event.detail)"
         class="space-y-6"
     >
@@ -46,21 +44,10 @@
             subtitle="Manage your seller profile, meetup locations, and payment methods."
         />
 
-        <div
-            x-show="saved"
-            x-cloak
-            x-transition
-            class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700"
-            role="status"
-        >
-            Settings saved locally.
-        </div>
-
         {{-- Beginner note: x-model keeps the fields in sync, and Discard restores the values from `initial`. --}}
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby="seller-information-heading">
             <div class="border-b border-gray-100 px-6 py-5">
-                <h3 id="seller-information-heading" class="text-lg font-bold text-gray-900">Seller Information</h3>
-                <p class="text-sm text-gray-500">The name and pickup campus buyers see on your listings.</p>
+                <x-seller.section-heading id="seller-information-heading" title="Seller Information" description="The name and pickup campus buyers see on your listings." />
             </div>
 
             <div class="grid gap-5 p-6 sm:grid-cols-2">
@@ -90,8 +77,7 @@
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby="payment-methods-heading">
             <div class="border-b border-gray-100 px-6 py-5">
-                <h3 id="payment-methods-heading" class="text-lg font-bold text-gray-900">Payment Methods</h3>
-                <p class="text-sm text-gray-500">Connect the e-cash accounts you want to receive payouts with.</p>
+                <x-seller.section-heading id="payment-methods-heading" title="Payment Methods" description="Connect the e-cash accounts you want to receive payouts with." />
             </div>
 
             <div class="space-y-4 p-6">
@@ -181,6 +167,7 @@
                         accountName: this.form.accountName,
                         account: this.form.accountNumber,
                     });
+                    this.$dispatch('toast', { message: 'E-cash account connected (local-only demo).' });
                     this.requestClose();
                 },
                 trapFocus(e) {

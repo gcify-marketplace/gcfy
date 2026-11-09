@@ -18,7 +18,7 @@
         : (str_starts_with(trim((string) $trend), '-') ? 'text-red-600' : 'text-gray-500');
 @endphp
 
-<div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col gap-2">
+<div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col gap-2">
     <div class="flex items-center justify-between gap-3">
         <span class="text-sm font-medium text-gray-500 whitespace-nowrap">{{ $label }}</span>
         @if($icon)

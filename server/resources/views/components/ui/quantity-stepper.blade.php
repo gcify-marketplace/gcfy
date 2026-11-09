@@ -18,6 +18,7 @@
     <input
         type="number"
         x-model.number="{{ $model }}"
+        @change="{{ $model }} = Math.max({{ (int) $min }}, Number.isFinite(Number({{ $model }})) ? Number({{ $model }}) : {{ (int) $min }})"
         min="{{ (int) $min }}"
         @if ($max) max="{{ (int) $max }}" @endif
         inputmode="numeric"

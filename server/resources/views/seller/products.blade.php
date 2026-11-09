@@ -27,6 +27,8 @@
             type: 'all',
             archived: @js($archivedMap),
             get archivedCount() { return Object.values(this.archived).filter(Boolean).length; },
+            rows: @js(collect($sellerListings)->map(fn ($l) => ['id' => $l['id'], 'name' => $l['name'], 'category' => $l['category'], 'status' => $l['status']])->values()->all()),
+            get visibleCount() { return this.rows.filter((row) => this.matches(row)).length; },
             matchesQuery(name, category) {
                 const needle = this.query.trim().toLowerCase();
                 if (!needle) return true;
@@ -39,33 +41,28 @@
                 return this.matchesQuery(row.name, row.category);
             },
             archive(id) { if (id != null) this.archived[id] = true; },
-            restoreAll() { Object.keys(this.archived).forEach((id) => { this.archived[id] = false; }); }
+            restoreAll() { Object.keys(this.archived).forEach((id) => { this.archived[id] = false; }); this.$dispatch('toast', { message: 'Archived listings restored.' }); }
         }"
         class="space-y-6"
-        x-on:open-archive-listing-confirmed.window="archive($event.detail && $event.detail.id)"
+        x-on:open-archive-listing-confirmed.window="archive($event.detail && $event.detail.id); $dispatch('toast', { message: 'Listing archived.' })"
     >
         {{-- Header --}}
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-2xl font-black tracking-tight text-gray-900">View your Product</h2>
-                <p class="text-sm text-gray-500">Welcome back! Here is what's happening with your store today!</p>
-            </div>
-            <button type="button" @click="$dispatch('open-listing-modal', { mode: 'create' })" class="inline-flex w-fit items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add New Product
-            </button>
-        </div>
+        <x-seller.page-header
+            title="Products"
+            subtitle="Manage your listings, track performance, and update product details."
+        >
+            <x-slot name="actions">
+                <button type="button" @click="$dispatch('open-listing-modal', { mode: 'create' })" class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Add New Product
+                </button>
+            </x-slot>
+        </x-seller.page-header>
 
         {{-- KPI tiles --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-            <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Total Products</p>
-                <p class="mt-1 text-4xl font-black tracking-tight text-gray-900">{{ $totalCount }}</p>
-            </div>
-            <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Active Listing</p>
-                <p class="mt-1 text-4xl font-black tracking-tight text-gray-900">{{ $activeCount }}</p>
-            </div>
+            <x-seller.stat-card label="Total Products" :value="$totalCount" />
+            <x-seller.stat-card label="Active Listings" :value="$activeCount" />
         </div>
 
         {{-- Archive notice --}}
@@ -75,25 +72,20 @@
         </p>
 
         {{-- Toolbar --}}
-        <div class="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center">
-            <div class="relative flex-1">
-                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                </span>
-                <input type="search" x-model="query" placeholder="Search products..." aria-label="Search products" class="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-4 text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-brand">
-            </div>
-            <select x-model="status" aria-label="Filter by status" class="h-11 rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none focus:border-brand focus:ring-brand">
+        <x-seller.filter-bar>
+            <x-seller.search-input model="query" placeholder="Search products..." aria-label="Search products" />
+            <x-seller.select model="status" aria-label="Filter by status">
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
                 <option value="sold">Sold</option>
-            </select>
-            <select x-model="type" aria-label="Filter by type" class="h-11 rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none focus:border-brand focus:ring-brand">
+            </x-seller.select>
+            <x-seller.select model="type" aria-label="Filter by type">
                 <option value="all">All product types</option>
                 @foreach(collect($sellerListings)->pluck('category')->unique()->values() as $category)
                     <option value="{{ $category }}">{{ $category }}</option>
                 @endforeach
-            </select>
-        </div>
+            </x-seller.select>
+        </x-seller.filter-bar>
 
         {{-- Listings table --}}
         <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -113,7 +105,7 @@
                                 $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
                             @endphp
                             <tr
-                                x-show='matches({{ json_encode(['id' => $listing['id'], 'name' => $listing['name'], 'category' => $listing['category'], 'status' => $listing['status']]) }})'
+                                x-show="matches(rows[{{ $loop->index }}])"
                                 class="transition hover:bg-gray-50"
                             >
                                 <td class="px-6 py-4">
@@ -139,16 +131,11 @@
                     </tbody>
                 </table>
             </div>
-            {{-- Pagination is static for the scaffold --}}
-            <div class="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row">
-                <p class="text-xs font-medium text-gray-500">Showing {{ $totalCount }} of {{ $totalCount }} products</p>
-                <nav class="flex items-center gap-2" aria-label="Pagination">
-                    <span aria-disabled="true" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-300">Previous</span>
-                    <span class="rounded-lg border border-brand bg-brand px-3 py-1.5 text-xs font-bold text-white" aria-current="page">1</span>
-                    {{-- TODO(manual): wire real pagination when the backend returns paginated listings. --}}
-                    <span aria-disabled="true" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-300">Next</span>
-                </nav>
+            <div x-show="visibleCount === 0" x-cloak class="p-5 text-center">
+                <x-ui.empty-state title="No products match" message="Try a different search or clear the filters." icon="search" />
+                <button type="button" @click="query = ''; status = 'all'; type = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
             </div>
+            <x-seller.pagination summary="Showing {{ $totalCount }} of {{ $totalCount }} products" :pages="[1]" :current="1" />
         </div>
     </div>
 </x-seller-layout>

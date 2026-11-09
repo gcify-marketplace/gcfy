@@ -1,5 +1,5 @@
-{{-- Seller KPI tile. tone: default | brand | warning | danger --}}
-@props(['label', 'value', 'unit' => null, 'subtext' => null, 'tone' => 'default', 'valueTone' => null])
+{{-- Seller KPI tile. tone: default | brand | warning | danger. bind: optional Alpine expression rendered with x-text instead of value. --}}
+@props(['label', 'value' => null, 'unit' => null, 'subtext' => null, 'tone' => 'default', 'valueTone' => null, 'bind' => null])
 
 @php
     $tones = [
@@ -20,7 +20,14 @@
 <div class="rounded-2xl border p-5 shadow-sm {{ $toneClass['card'] }}">
     <p class="text-xs font-bold uppercase tracking-wider {{ $toneClass['label'] }}">{{ $label }}</p>
     <p class="mt-1 text-3xl font-black tracking-tight {{ $valueClass }}">
-        {{ $value }}@if ($unit)<span class="ml-1 text-base font-bold {{ $toneClass['unit'] }}">{{ $unit }}</span>@endif
+        @if ($bind)
+            <span x-text="{{ $bind }}"></span>
+        @else
+            {{ $value }}
+        @endif
+        @if ($unit)
+            <span class="ml-1 text-base font-bold {{ $toneClass['unit'] }}">{{ $unit }}</span>
+        @endif
     </p>
     @if ($subtext)
         <p class="mt-1 text-xs font-medium {{ $toneClass['subtext'] }}">{{ $subtext }}</p>

@@ -21,14 +21,23 @@
             query: '',
             status: 'all',
             payment: 'all',
+            rows: @js($orders),
+            statuses: @js(collect($orders)->pluck('status', 'id')),
+            get visibleCount() { return this.rows.filter((row) => this.matches(row)).length; },
             matches(order) {
                 const needle = this.query.trim().toLowerCase();
                 if (needle && !String(order.id).toLowerCase().includes(needle) && !String(order.customer).toLowerCase().includes(needle) && !String(order.product).toLowerCase().includes(needle)) return false;
-                if (this.status !== 'all' && String(order.status).toLowerCase() !== this.status) return false;
+                if (this.status !== 'all' && String(this.statuses[order.id] ?? order.status).toLowerCase() !== this.status) return false;
                 if (this.payment !== 'all' && String(order.payment).toLowerCase() !== this.payment) return false;
                 return true;
+            },
+            markCompleted(id) {
+                if (id == null) return;
+                this.statuses[id] = 'Completed';
+                this.$dispatch('toast', { message: 'Order marked as completed.' });
             }
         }"
+        x-on:open-mark-completed-confirmed.window="markCompleted($event.detail && $event.detail.id)"
         class="space-y-6"
     >
         <x-seller.page-header
@@ -72,10 +81,7 @@
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse ($orders as $order)
-                    @php
-                        $rowPayload = ['id' => $order['id'], 'customer' => $order['customer'], 'product' => $order['product'], 'payment' => $order['payment'], 'status' => $order['status']];
-                    @endphp
-                    <tr x-show='matches({{ json_encode($rowPayload) }})' class="transition hover:bg-gray-50">
+                    <tr x-show='matches(rows[{{ $loop->index }}])' class="transition hover:bg-gray-50">
                         <td class="px-6 py-4">
                             <p class="text-sm font-bold text-gray-900">{{ $order['id'] }}</p>
                             <p class="text-xs text-gray-500">{{ $order['customer'] }}</p>
@@ -84,23 +90,40 @@
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $order['product'] }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $order['payment'] }}</td>
                         <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱{{ number_format($order['fee'], 2) }}</td>
-                        <td class="px-6 py-4"><x-ui.status-badge :status="$order['status']" /></td>
+                        <td class="px-6 py-4">
+                            <template x-if="statuses['{{ $order['id'] }}'] === 'Completed'">
+                                <x-ui.status-badge status="Completed" />
+                            </template>
+                            <template x-if="statuses['{{ $order['id'] }}'] !== 'Completed'">
+                                <x-ui.status-badge :status="$order['status']" />
+                            </template>
+                        </td>
                         <td class="px-6 py-4 text-right">
-                            <div class="relative inline-block text-left" x-data="{ open: false }" @keydown.escape.window="open = false">
+                            <div class="relative inline-block text-left" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
                                 <button
                                     type="button"
                                     @click="open = !open"
                                     :aria-expanded="open"
-                                    aria-haspopup="true"
+                                    aria-haspopup="menu"
                                     aria-label="Actions for order {{ $order['id'] }}"
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                                 >
                                     <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
                                 </button>
-                                <div x-show="open" x-cloak @click.outside="open = false" x-transition class="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
-                                    {{-- TODO(backend): wire these actions to real order routes. --}}
-                                    <button type="button" @click="open = false" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">View details</button>
-                                    <button type="button" @click="open = false" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Update status</button>
+                                <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
+                                    {{-- TODO(backend): wire these actions to real order routes; local stubs below. --}}
+                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Order details go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">View details</button>
+                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Payment mode changes go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Edit Payment Mode</button>
+                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Status changes go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Edit Status</button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        :disabled="statuses['{{ $order['id'] }}'] === 'Completed'"
+                                        @click="open = false; $dispatch('open-mark-completed', { id: '{{ $order['id'] }}' })"
+                                        class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        Mark as Completed
+                                    </button>
                                 </div>
                             </div>
                         </td>
@@ -112,10 +135,23 @@
                         </td>
                     </tr>
                 @endforelse
+                <tr x-show="visibleCount === 0" x-cloak>
+                    <td colspan="6" class="px-6 py-10 text-center">
+                        <x-ui.empty-state title="No orders match" message="Try a different search or clear the filters." icon="search" />
+                        <button type="button" @click="query = ''; status = 'all'; payment = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
+                    </td>
+                </tr>
             </tbody>
             <x-slot name="footer">
                 <x-seller.pagination summary="Showing 1–6 of 156 orders" :pages="[1, 2, 3]" :current="1" />
             </x-slot>
         </x-seller.data-table>
+
+        <x-ui.confirm-dialog
+            event="open-mark-completed"
+            title="Mark this order as completed?"
+            message="The order badge will change to Completed for this session. It is not persisted yet."
+            confirm-label="Mark completed"
+        />
     </div>
 </x-seller-layout>

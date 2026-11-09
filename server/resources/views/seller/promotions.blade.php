@@ -14,13 +14,6 @@
             ['id' => 8, 'name' => 'Weekend Gadget Drop', 'description' => 'Weekend-only price cuts on student tech.', 'status' => 'Expired', 'discount' => '15 % Off', 'products' => 'Tech Items', 'duration' => 'Sep 20 - Sep 22 2026'],
         ];
         $promotionStats = ['total' => 38, 'active' => 12, 'scheduled' => 4, 'expired' => 29];
-        $statusCounts = collect($promotions)->countBy('status');
-        $tabCounts = [
-            'all' => count($promotions),
-            'active' => $statusCounts->get('Active', 0),
-            'scheduled' => $statusCounts->get('Scheduled', 0),
-            'expired' => $statusCounts->get('Expired', 0),
-        ];
         $initialStatuses = collect($promotions)->pluck('status', 'id')->all();
         $promotionPayloads = collect($promotions)->mapWithKeys(fn ($promotion) => [
             $promotion['id'] => collect($promotion)->only(['name', 'description', 'discount', 'products', 'duration'])->all(),
@@ -32,11 +25,24 @@
             tab: 'all',
             statuses: @js($initialStatuses),
             get visibleCount() { return Object.keys(this.statuses).filter((id) => this.matchesTab(id)).length; },
+            get tabCounts() {
+                const counts = { all: 0, active: 0, scheduled: 0, expired: 0 };
+                Object.values(this.statuses).forEach((status) => {
+                    counts.all += 1;
+                    const key = String(status).toLowerCase();
+                    if (Object.prototype.hasOwnProperty.call(counts, key)) counts[key] += 1;
+                });
+                return counts;
+            },
             matchesTab(id) {
                 const status = String(this.statuses[id] || '').toLowerCase();
                 return this.tab === 'all' || status === this.tab;
             },
-            deactivate(id) { if (id != null) this.statuses[id] = 'Expired'; }
+            deactivate(id) {
+                if (id == null) return;
+                this.statuses[id] = 'Expired';
+                this.$dispatch('toast', { message: 'Promotion deactivated.' });
+            }
         }"
         x-on:open-deactivate-promotion-confirmed.window="deactivate($event.detail && $event.detail.id)"
         class="space-y-6"
@@ -67,7 +73,7 @@
         {{-- Beginner note: the tabs only change Alpine state; the same server-rendered rows are filtered with x-show. --}}
         <section class="rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Your promotions">
             <div class="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 class="text-lg font-bold text-gray-900">Your promotions</h3>
+                <x-seller.section-heading title="Your promotions" />
                 <div class="flex flex-wrap items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
                     @foreach ([['key' => 'all', 'label' => 'All'], ['key' => 'active', 'label' => 'Active'], ['key' => 'scheduled', 'label' => 'Scheduled'], ['key' => 'expired', 'label' => 'Expired']] as $tab)
                         <button
@@ -80,7 +86,8 @@
                             <span
                                 class="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
                                 :class="tab === '{{ $tab['key'] }}' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-600'"
-                            >{{ $tabCounts[$tab['key']] }}</span>
+                                x-text="tabCounts['{{ $tab['key'] }}']"
+                            ></span>
                         </button>
                     @endforeach
                 </div>
@@ -98,7 +105,7 @@
                             <template x-if="statuses[{{ $promotion['id'] }}] === 'Scheduled'"><x-ui.status-badge status="Scheduled" /></template>
                             <template x-if="statuses[{{ $promotion['id'] }}] === 'Expired'"><x-ui.status-badge status="Expired" /></template>
 
-                            <h4 class="mt-2 text-lg font-black text-gray-900">{{ $promotion['name'] }}</h4>
+                            <h3 class="mt-2 text-base font-bold tracking-tight text-gray-900">{{ $promotion['name'] }}</h3>
                             <p class="text-sm text-gray-500">{{ $promotion['description'] }}</p>
 
                             <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -158,11 +165,13 @@
                 editingId: null,
                 promotionsById: @js($promotionPayloads),
                 form: { name: '', description: '', discount: '', products: '', duration: '' },
+                errors: {},
                 open(event) {
                     const id = event && event.detail ? event.detail.id : null;
                     this.editingId = id;
                     const existing = id != null ? this.promotionsById[id] : null;
                     this.form = existing ? { ...existing } : { name: '', description: '', discount: '', products: '', duration: '' };
+                    this.errors = {};
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
                     this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
@@ -172,8 +181,16 @@
                     document.body.style.overflow = '';
                 },
                 save() {
+                    const e = {};
+                    if (!String(this.form.name).trim()) e.name = 'Give the promotion a name.';
+                    if (!String(this.form.discount).trim()) e.discount = 'Add a discount, e.g. 20 % Off.';
+                    if (!this.form.products) e.products = 'Choose which products this applies to.';
+                    if (!String(this.form.duration).trim()) e.duration = 'Add a duration, e.g. Nov 9 - Dec 21 2026.';
+                    this.errors = e;
+                    if (Object.keys(e).length > 0) return;
                     // TODO(backend): POST the promotion to the real endpoint; local-only for the scaffold.
                     this.requestClose();
+                    this.$dispatch('toast', { message: 'Promotion saved (local-only demo).' });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -205,8 +222,9 @@
 
                 <div class="space-y-4 overflow-y-auto p-6">
                     <div>
-                        <label for="promotion-name" class="mb-1 block text-sm font-bold text-gray-900">Promotion name</label>
-                        <input id="promotion-name" type="text" x-model="form.name" placeholder="e.g. Apertura Welcome Deal" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <label for="promotion-name" class="mb-1 block text-sm font-bold text-gray-900">Promotion name <span class="text-red-500" aria-hidden="true">*</span></label>
+                        <input id="promotion-name" type="text" x-model="form.name" placeholder="e.g. Apertura Welcome Deal" :class="errors.name ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <p x-show="errors.name" x-cloak id="promotion-name-error" x-text="errors.name" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                     <div>
                         <label for="promotion-description" class="mb-1 block text-sm font-bold text-gray-900">Description</label>
@@ -214,12 +232,13 @@
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="promotion-discount" class="mb-1 block text-sm font-bold text-gray-900">Discount</label>
-                            <input id="promotion-discount" type="text" x-model="form.discount" placeholder="e.g. 20 % Off" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <label for="promotion-discount" class="mb-1 block text-sm font-bold text-gray-900">Discount <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <input id="promotion-discount" type="text" x-model="form.discount" placeholder="e.g. 20 % Off" :class="errors.discount ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <p x-show="errors.discount" x-cloak x-text="errors.discount" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                         <div>
-                            <label for="promotion-products" class="mb-1 block text-sm font-bold text-gray-900">Applicable products</label>
-                            <select id="promotion-products" x-model="form.products" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <label for="promotion-products" class="mb-1 block text-sm font-bold text-gray-900">Applicable products <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <select id="promotion-products" x-model="form.products" :class="errors.products ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
                                 <option value="">Select a category</option>
                                 <option value="All Categories">All Categories</option>
                                 <option value="All School Supplies">All School Supplies</option>
@@ -228,11 +247,13 @@
                                 <option value="Tech Items">Tech Items</option>
                                 <option value="School Books">School Books</option>
                             </select>
+                            <p x-show="errors.products" x-cloak x-text="errors.products" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                     </div>
                     <div>
-                        <label for="promotion-duration" class="mb-1 block text-sm font-bold text-gray-900">Promotion duration</label>
-                        <input id="promotion-duration" type="text" x-model="form.duration" placeholder="e.g. Nov 9 - Dec 21 2026" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <label for="promotion-duration" class="mb-1 block text-sm font-bold text-gray-900">Promotion duration <span class="text-red-500" aria-hidden="true">*</span></label>
+                        <input id="promotion-duration" type="text" x-model="form.duration" placeholder="e.g. Nov 9 - Dec 21 2026" :class="errors.duration ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <p x-show="errors.duration" x-cloak x-text="errors.duration" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                 </div>
 

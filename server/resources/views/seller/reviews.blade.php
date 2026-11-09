@@ -101,8 +101,9 @@
             </x-slot>
         </x-seller.data-table>
 
-        <div x-show="visibleCount === 0" x-cloak>
+        <div x-show="visibleCount === 0" x-cloak class="text-center">
             <x-ui.empty-state title="No reviews found" message="Try a different search or star rating." icon="search" />
+            <button type="button" @click="query = ''; rating = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
         </div>
 
         {{-- Reply modal. --}}
@@ -125,6 +126,7 @@
                 send() {
                     // TODO(backend): POST the reply to the reviews endpoint; local-only for the scaffold.
                     this.requestClose();
+                    this.$dispatch('toast', { message: 'Reply sent (local-only demo).' });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -159,7 +161,7 @@
                 </div>
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="send()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto">Send reply</button>
+                    <button type="button" @click="send()" :disabled="!message.trim()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Send reply</button>
                 </div>
             </x-ui.modal>
         </div>

@@ -56,10 +56,7 @@
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Transaction history">
             <div class="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h3 class="text-lg font-bold text-gray-900">Transaction History</h3>
-                    <p class="text-sm text-gray-500">A complete record of your store earnings and withdrawals.</p>
-                </div>
+                <x-seller.section-heading title="Transaction History" description="A complete record of your store earnings and withdrawals." />
                 <div class="flex flex-wrap items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
                     @foreach ([['key' => 'all', 'label' => 'All'], ['key' => 'sales', 'label' => 'Sales'], ['key' => 'fee', 'label' => 'Fee'], ['key' => 'payout', 'label' => 'Payout']] as $tab)
                         <button
@@ -119,8 +116,9 @@
                 </table>
             </div>
 
-            <div x-show="visibleCount === 0" x-cloak class="p-5">
+            <div x-show="visibleCount === 0" x-cloak class="p-5 text-center">
                 <x-ui.empty-state title="No transactions in this tab" message="Try another tab to review a different transaction type." icon="inbox" />
+                <button type="button" @click="tab = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">View all transactions</button>
             </div>
 
             <x-seller.pagination summary="Showing 1–6 of 59 transactions" :pages="[1, 2, 3]" :current="1" />
@@ -130,9 +128,12 @@
         <div
             x-data="{
                 isOpen: false,
+                maxAmount: @js($payoutStats['available']),
+                error: '',
                 form: { amount: '', method: 'Maya Bank', note: '' },
                 open() {
                     this.form = { amount: '', method: 'Maya Bank', note: '' };
+                    this.error = '';
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
                     this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
@@ -142,8 +143,19 @@
                     document.body.style.overflow = '';
                 },
                 submit() {
+                    const amount = Number(this.form.amount);
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                        this.error = 'Enter an amount greater than ₱0.00.';
+                        return;
+                    }
+                    if (amount > this.maxAmount) {
+                        this.error = 'Amount cannot exceed your available balance of ₱' + this.maxAmount.toFixed(2) + '.';
+                        return;
+                    }
+                    this.error = '';
                     // TODO(backend): POST the payout request; local-only for the scaffold.
                     this.requestClose();
+                    this.$dispatch('toast', { message: 'Payout request submitted (local-only demo).' });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -180,7 +192,9 @@
                     </div>
                     <div>
                         <label for="payout-amount" class="mb-1 block text-sm font-bold text-gray-900">Amount</label>
-                        <input id="payout-amount" type="number" min="1" step="0.01" x-model="form.amount" placeholder="0.00" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <input id="payout-amount" type="number" min="1" step="0.01" x-model="form.amount" :aria-describedby="error ? 'payout-amount-error' : 'payout-amount-hint'" placeholder="0.00" :class="error ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <p x-show="!error" id="payout-amount-hint" class="mt-1 text-xs text-gray-500">You can withdraw up to <span class="font-semibold">₱{{ number_format($payoutStats['available'], 2) }}</span>.</p>
+                        <p x-show="error" x-cloak id="payout-amount-error" x-text="error" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                     <div>
                         <label for="payout-method" class="mb-1 block text-sm font-bold text-gray-900">Payment method</label>
