@@ -24,12 +24,14 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:80'],
+            'last_name' => ['required', 'string', 'max:80'],
+            'user_type' => ['required', 'in:student,faculty,vendor'],
             'email' => [
                 'required',
                 'string',
                 'email',
-                'max:255',
+                'max:190',
                 'ends_with:@gordoncollege.edu.ph', // school emails only
                 'unique:'.User::class,
             ],
