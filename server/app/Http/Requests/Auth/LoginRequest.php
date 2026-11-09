@@ -50,6 +50,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Password was right, but a suspended account may not log in (users.status).
+        if (Auth::user()->status === 'suspended') {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been suspended. Please contact the GCfy admin.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

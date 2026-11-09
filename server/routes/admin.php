@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Admin routes (moderation and vendor approval).
-// Only logged-in users with a verified school email can reach these.
-Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
-    //
+// Admin routes (Platform Administration module).
+// auth = logged in, verified = school email confirmed, admin = users.is_admin is 1.
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::redirect('/', '/admin/users')->name('home');
+
+    // User account management (users.status)
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
 });

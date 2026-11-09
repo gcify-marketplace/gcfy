@@ -125,6 +125,7 @@
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'admin' => [
+            ['label' => 'Admin Dashboard', 'desc' => 'User accounts and vendor approvals', 'href' => route('admin.users.index'), 'match' => $urlMatch('admin.users.index'), 'icon' => 'chart'],
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'developer' => [
