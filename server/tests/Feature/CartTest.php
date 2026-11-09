@@ -38,7 +38,7 @@ class CartTest extends TestCase
 
     public function test_product_page_hides_add_to_cart_for_the_owner(): void
     {
-        $owner = User::factory()->create(['id' => 1]);
+        $owner = User::factory()->create(['user_id' => 1]);
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])
@@ -51,8 +51,8 @@ class CartTest extends TestCase
 
     public function test_product_page_shows_add_to_cart_for_buyers(): void
     {
-        User::factory()->create(['id' => 1]);
-        $buyer = User::factory()->create(['id' => 2]);
+        User::factory()->create(['user_id' => 1]);
+        $buyer = User::factory()->create(['user_id' => 2]);
 
         $response = $this->actingAs($buyer)->get('/products/1');
 
@@ -72,7 +72,7 @@ class CartTest extends TestCase
 
     public function test_sold_out_product_shows_disabled_add_to_cart(): void
     {
-        $viewer = User::factory()->create(['id' => 999]);
+        $viewer = User::factory()->create(['user_id' => 999]);
 
         $response = $this->actingAs($viewer)->get('/products/12');
 

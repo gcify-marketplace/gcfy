@@ -24,8 +24,17 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                'ends_with:@gordoncollege.edu.ph', // same school-email rule as registration
+                // Passing the model (not ->id) makes Laravel use its primary key, user_id.
+                Rule::unique(User::class)->ignore($this->user()),
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph).',
         ];
     }
 }
