@@ -15,8 +15,6 @@
         </table>
     </div>
     @if (isset($footer))
-        <div class="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row">
-            {{ $footer }}
-        </div>
+        {{ $footer }}
     @endif
 </div>
