@@ -17,13 +17,14 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:80'],
+            'last_name' => ['required', 'string', 'max:80'],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
-                'max:255',
+                'max:190',
                 'ends_with:@gordoncollege.edu.ph', // same school-email rule as registration
                 // Passing the model (not ->id) makes Laravel use its primary key, user_id.
                 Rule::unique(User::class)->ignore($this->user()),

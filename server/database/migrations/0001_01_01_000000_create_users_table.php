@@ -15,8 +15,12 @@ return new class extends Migration
             // Course rule: the primary key is named after its table (user_id, not id).
             // increments() = INT UNSIGNED AUTO_INCREMENT PRIMARY KEY.
             $table->increments('user_id');
-            $table->string('name');
-            $table->string('email')->unique();
+            // Core draft: first_name + last_name (not one "name" column).
+            // The other draft columns (user_type, status, campus_id, ...) are added in
+            // 2026_11_09_000004 because campus_id/department_id need those tables to exist first.
+            $table->string('first_name', 80);
+            $table->string('last_name', 80);
+            $table->string('email', 190)->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
