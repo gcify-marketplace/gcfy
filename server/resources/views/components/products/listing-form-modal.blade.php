@@ -531,7 +531,7 @@
                                     class="min-h-[120px] w-full rounded-xl border border-gray-300 bg-transparent px-4 py-3 outline-none transition focus:border-brand focus:ring-brand"
                                 ></textarea>
                                 <div class="mt-1 flex justify-end">
-                                    <span class="text-[10px] text-gray-400" x-text="form.description.length + '/500'"></span>
+                                    <span class="text-[10px] text-gray-400" x-text="(form.description || '').length + '/500'"></span>
                                 </div>
                                 <p x-show="errors.description" id="listing-description-error" x-text="errors.description" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
                             </div>
