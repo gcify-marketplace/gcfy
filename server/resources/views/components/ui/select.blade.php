@@ -35,17 +35,8 @@
     @endif
 
     {{-- Native select: real submission target. Visually hidden but still usable without JS. --}}
-    <select
-        x-ref="native"
-        id="{{ $id }}"
-        name="{{ $name }}"
-        class="ui-select-native sr-only-focusable border-0 focus:ring-0 focus:outline-none"
-        tabindex="-1"
-        aria-hidden="true"
-        @disabled($disabled)
-        @required($required)
-        aria-labelledby="{{ $label ? $id.'-label' : null }}"
-    >
+    <select x-ref="native" id="{{ $id }}" name="{{ $name }}" aria-hidden="true"
+            {{ $attributes->merge(['class' => 'ui-select-native sr-only-focusable border-0 focus:ring-0 focus:outline-none']) }}>
         @if ($options)
             @foreach ($options as $option)
                 <option value="{{ $option['value'] }}" @disabled($option['disabled'] ?? false) @selected((string)$option['value'] === (string)($value ?? ''))>{{ $option['label'] }}</option>
