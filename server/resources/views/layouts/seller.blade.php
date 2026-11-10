@@ -68,9 +68,9 @@
     <div x-data="{ navOpen: false }" class="min-h-screen bg-gray-50">
         {{-- Sidebar (desktop) --}}
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-gray-200 bg-white lg:flex xl:w-80">
-            <div class="p-6 pb-4">
+            <div class="flex flex-col items-center px-6 pb-4 pt-6 text-center">
                 <a href="{{ route('home') }}" class="block">
-                    <img src="{{ asset('images/auth/gclogoWtagline.png') }}" alt="GC MarketPlace" class="h-auto w-44 xl:w-52">
+                    <img src="{{ asset('images/auth/gclogoWtagline.png') }}" alt="GC MarketPlace" class="mx-auto block h-auto w-44 xl:w-52">
                 </a>
             </div>
 
@@ -153,30 +153,41 @@
                             x-cloak
                             @click.outside="open = false"
                             x-transition.opacity.duration.150ms
-                            class="absolute right-0 z-[150] mt-2 w-60 overflow-hidden rounded-2xl border border-gray-200 bg-white py-2 shadow-xl"
+                            class="absolute right-0 z-[150] mt-2 w-72 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg max-w-[calc(100vw-1rem)]"
                         >
-                            <div class="border-b border-gray-100 px-4 pb-2 pt-1">
+                            <div class="border-b border-gray-100 px-4 py-3">
                                 <p class="truncate text-sm font-bold text-gray-900">{{ $user?->name ?? 'Seller' }}</p>
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-brand">Seller Mode</p>
+                                <p class="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-brand">Seller Mode</p>
                             </div>
-                            <a href="{{ route('profile.edit') }}" @click="open = false" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
-                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                Your Profile
-                            </a>
-                            <form method="POST" action="{{ route('seller.mode', ['mode' => 'buyer']) }}">
-                                @csrf
-                                <button type="submit" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
-                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                                    Switch to Buyer Mode
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50">
-                                    <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                    Log Out
-                                </button>
-                            </form>
+                            <div class="p-1.5">
+                                <a href="{{ route('profile.edit') }}" @click="open = false" class="block w-full rounded-lg px-3 py-2 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                    <span class="flex items-start gap-3">
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                        <span class="block text-sm font-semibold text-gray-900">Your Profile</span>
+                                    </span>
+                                </a>
+                                <form method="POST" action="{{ route('seller.mode', ['mode' => 'buyer']) }}">
+                                    @csrf
+                                    <button type="submit" class="mt-0.5 block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                        <span class="flex items-start gap-3">
+                                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                            <span class="block text-sm font-semibold text-gray-900">Switch to Buyer Mode</span>
+                                        </span>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="border-t border-gray-100"></div>
+                            <div class="p-1.5">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                        <span class="flex items-start gap-3">
+                                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                            <span class="block text-sm font-semibold text-red-600">Log Out</span>
+                                        </span>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
