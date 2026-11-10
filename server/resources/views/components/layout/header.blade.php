@@ -190,7 +190,6 @@
                             >{{ $item['label'] }}</a>
                             <button
                                 type="button"
-                                @click="toggle()"
                                 :aria-expanded="open.toString()"
                                 aria-haspopup="true"
                                 :aria-label="'Toggle ' + @js($item['label']) + ' submenu'"
@@ -265,11 +264,11 @@
                     <span class="text-xs bg-white/20 px-2 py-0.5 rounded font-medium">Seller Mode</span>
                 @endif
 
-                <x-dropdown align="right" width="80">
+                <x-dropdown align="right" width="80" panel-class="absolute right-0 mt-2 w-72 rounded-xl border border-gray-100 bg-white shadow-lg z-50 overflow-hidden max-w-[calc(100vw-1rem)]">
                     <x-slot name="trigger">
                         <button
                             type="button"
-                            aria-expanded="false"
+                            :aria-expanded="open"
                             aria-haspopup="true"
                             aria-label="Account menu"
                             title="{{ $account['label'] }}{{ $userName ? ' - '.$userName : '' }}"
@@ -287,49 +286,60 @@
                         </button>
                     </x-slot>
                     <x-slot name="content">
-                        <div class="w-64 py-2 text-gray-800">
-                            <div class="border-b border-gray-100 px-4 pb-3 pt-1">
+                        <div>
+                            <div class="border-b border-gray-100 px-4 py-3">
                                 <p class="truncate text-sm font-bold text-gray-900">{{ $userName }}</p>
                                 <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-gray-500">{{ $account['label'] }}</p>
                             </div>
 
-                            @foreach($accountMenu as $item)
-                                <a
-                                    href="{{ $item['href'] }}"
-                                    @if($item['match']) aria-current="page" @endif
-                                    class="flex items-start gap-3 px-4 py-2 transition-colors {{ $item['match'] ? 'bg-brand/10 text-brand' : 'hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand' }}"
-                                >
-                                    <svg class="mt-0.5 h-5 w-5 shrink-0 {{ $item['match'] ? 'text-brand' : 'text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons[$item['icon']] }}"/></svg>
-                                    <span class="min-w-0">
-                                        <span class="block text-sm font-semibold {{ $item['match'] ? 'text-brand' : 'text-gray-900' }}">{{ $item['label'] }}</span>
-                                        @if(!empty($item['desc']))
-                                            <span class="mt-0.5 block text-xs text-gray-500">{{ $item['desc'] }}</span>
-                                        @endif
-                                    </span>
-                                </a>
-                            @endforeach
+                            <div class="p-1.5">
+                                @foreach($accountMenu as $item)
+                                    <a
+                                        href="{{ $item['href'] }}"
+                                        @if($item['match']) aria-current="page" @endif
+                                        class="block w-full rounded-lg px-3 py-2 transition-colors {{ $item['match'] ? 'bg-brand/10 text-brand' : 'hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand' }}"
+                                    >
+                                        <span class="flex items-start gap-3">
+                                            <svg class="mt-0.5 h-5 w-5 shrink-0 {{ $item['match'] ? 'text-brand' : 'text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons[$item['icon']] }}"/></svg>
+                                            <span class="min-w-0">
+                                                <span class="block text-sm font-semibold {{ $item['match'] ? 'text-brand' : 'text-gray-900' }}">{{ $item['label'] }}</span>
+                                                @if(!empty($item['desc']))
+                                                    <span class="mt-0.5 block text-xs text-gray-500">{{ $item['desc'] }}</span>
+                                                @endif
+                                            </span>
+                                        </span>
+                                    </a>
+                                @endforeach
 
-                            @if ($role === 'buyer' || $role === 'developer')
-                                <form method="POST" action="{{ route('seller.mode', ['mode' => $mode === 'seller' ? 'buyer' : 'seller']) }}">
+                                @if ($role === 'buyer' || $role === 'developer')
+                                    <form method="POST" action="{{ route('seller.mode', ['mode' => $mode === 'seller' ? 'buyer' : 'seller']) }}">
+                                        @csrf
+                                        <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                            <span class="flex items-start gap-3">
+                                                <svg class="mt-0.5 h-5 w-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons['switch'] }}"/></svg>
+                                                <span class="min-w-0">
+                                                    <span class="block text-sm font-semibold text-gray-900">{{ $mode === 'seller' ? 'Switch to Buyer Mode' : 'Switch to Seller Mode' }}</span>
+                                                    <span class="mt-0.5 block text-xs text-gray-500">{{ $mode === 'seller' ? 'Browse and buy' : 'List and sell on GCfy' }}</span>
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+
+                            <div class="border-t border-gray-100"></div>
+
+                            <div class="p-1.5">
+                                <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="flex w-full items-start gap-3 px-4 py-2 text-left transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
-                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons['switch'] }}"/></svg>
-                                        <span class="min-w-0">
-                                            <span class="block text-sm font-semibold text-gray-900">{{ $mode === 'seller' ? 'Switch to Buyer Mode' : 'Switch to Seller Mode' }}</span>
-                                            <span class="mt-0.5 block text-xs text-gray-500">{{ $mode === 'seller' ? 'Browse and buy' : 'List and sell on GCfy' }}</span>
+                                    <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                        <span class="flex items-start gap-3">
+                                            <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons['logout'] }}"/></svg>
+                                            <span class="text-sm font-semibold text-red-600">Log Out</span>
                                         </span>
                                     </button>
                                 </form>
-                            @endif
-
-                            <hr class="my-1 border-gray-100">
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="flex w-full items-start gap-3 px-4 py-2 text-left transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
-                                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons['logout'] }}"/></svg>
-                                    <span class="text-sm font-semibold text-red-600">Log Out</span>
-                                </button>
-                            </form>
+                            </div>
                         </div>
                     </x-slot>
                 </x-dropdown>

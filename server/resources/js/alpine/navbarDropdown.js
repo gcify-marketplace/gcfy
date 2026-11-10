@@ -17,7 +17,7 @@ export default function navbarDropdown() {
             // Another dropdown opened: close this one. Ignore the event we
             // dispatch ourselves.
             window.addEventListener('navbar-dropdown-opened', (event) => {
-                if (event.detail && event.detail !== this.$el) {
+                if (event.detail && event.detail !== this.$root) {
                     this.open = false;
                 }
             });
@@ -37,7 +37,7 @@ export default function navbarDropdown() {
         openMenu() {
             window.clearTimeout(this._openTimer);
             this.open = true;
-            this.$dispatch('navbar-dropdown-opened', this.$el);
+            this.$dispatch('navbar-dropdown-opened', this.$root);
         },
 
         closeMenu() {
@@ -85,7 +85,7 @@ export default function navbarDropdown() {
         },
 
         onPanelKeydown(event) {
-            const items = Array.from(this.$el.querySelectorAll('[role="menu"] a, [role="menu"] button'));
+            const items = Array.from(this.$root.querySelectorAll('[role="menu"] a, [role="menu"] button'));
             if (! items.length) return;
 
             const current = items.indexOf(document.activeElement);
@@ -124,12 +124,12 @@ export default function navbarDropdown() {
         },
 
         focusItem(index, items = null) {
-            const list = items ?? Array.from(this.$el.querySelectorAll('[role="menu"] a, [role="menu"] button'));
+            const list = items ?? Array.from(this.$root.querySelectorAll('[role="menu"] a, [role="menu"] button'));
             list[index]?.focus();
         },
 
         focusTrigger() {
-            this.$el.querySelector('a, button')?.focus();
+            this.$root.querySelector('a, button')?.focus();
         },
     };
 }

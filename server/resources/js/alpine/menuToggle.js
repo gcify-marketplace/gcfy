@@ -18,7 +18,7 @@ export default function createMenuToggle(config) {
 
         openPanel() {
             this.open = true;
-            this.$dispatch('navbar-dropdown-opened', this.$el);
+            this.$dispatch('navbar-dropdown-opened', this.$root);
             this.$nextTick(() => {
                 const el = this.$refs[this._closeRef];
                 if (el) el.focus();

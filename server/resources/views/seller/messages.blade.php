@@ -2,14 +2,31 @@
     <x-slot name="title">Messages</x-slot>
 
     @php
-        // DUMMY DATA: remove when controller passes $conversations.
+        // DUMMY DATA: remove when controller passes $conversations (each with a 'messages' array).
         $conversations = [
-            ['id' => 1, 'name' => 'Maria Santos', 'preview' => 'Thank you! I received the item today.', 'date' => 'Yesterday', 'unread' => false, 'initials' => 'MS', 'tone' => 'bg-blue-50 text-blue-700'],
-            ['id' => 2, 'name' => 'Kyle Apan', 'preview' => 'Can we meet at the Annex building tomorrow?', 'date' => 'Oct 24', 'unread' => false, 'initials' => 'KA', 'tone' => 'bg-amber-50 text-amber-700'],
-            ['id' => 3, 'name' => 'Ana Lopez', 'preview' => 'Unread message', 'date' => 'Oct 22', 'unread' => true, 'initials' => 'AL', 'tone' => 'bg-rose-50 text-rose-700'],
-            ['id' => 4, 'name' => 'Juan Dela Cruz', 'preview' => 'Is the GC Hoodie still available in medium?', 'date' => 'Oct 21', 'unread' => true, 'initials' => 'JD', 'tone' => 'bg-emerald-50 text-emerald-700'],
-            ['id' => 5, 'name' => 'Rico Reyes', 'preview' => 'Sure, I can pick it up after class.', 'date' => 'Oct 20', 'unread' => false, 'initials' => 'RR', 'tone' => 'bg-violet-50 text-violet-700'],
-            ['id' => 6, 'name' => 'Carlos Villanueva', 'preview' => 'Thanks for the quick reply!', 'date' => 'Oct 19', 'unread' => true, 'initials' => 'CV', 'tone' => 'bg-cyan-50 text-cyan-700'],
+            ['id' => 1, 'name' => 'Maria Santos', 'subtitle' => 'GC Hoodie buyer', 'preview' => 'Thank you! I received the item today.', 'date' => 'Yesterday', 'unread' => false, 'initials' => 'MS', 'tone' => 'bg-blue-50 text-blue-700', 'messages' => [
+                ['id' => 1, 'from' => 'them', 'body' => 'Hi! Is the GC Hoodie still available in medium?', 'time' => '9:12 AM'],
+                ['id' => 2, 'from' => 'me', 'body' => 'Yes po! Medium size pa.', 'time' => '9:14 AM'],
+                ['id' => 3, 'from' => 'them', 'body' => 'Thank you! I received the item today.', 'time' => 'Yesterday'],
+            ]],
+            ['id' => 2, 'name' => 'Kyle Apan', 'subtitle' => 'Arduino Uno Kit buyer', 'preview' => 'Can we meet at the Annex building tomorrow?', 'date' => 'Oct 24', 'unread' => true, 'initials' => 'KA', 'tone' => 'bg-amber-50 text-amber-700', 'messages' => [
+                ['id' => 1, 'from' => 'them', 'body' => 'Hi! Arduino Uno Kit still available?', 'time' => 'Oct 23'],
+                ['id' => 2, 'from' => 'me', 'body' => 'Yes, still available po.', 'time' => 'Oct 23'],
+                ['id' => 3, 'from' => 'them', 'body' => 'Can we meet at the Annex building tomorrow?', 'time' => 'Oct 24'],
+            ]],
+            ['id' => 3, 'name' => 'Ana Lopez', 'subtitle' => 'Notebook set buyer', 'preview' => 'Unread message', 'date' => 'Oct 22', 'unread' => true, 'initials' => 'AL', 'tone' => 'bg-rose-50 text-rose-700', 'messages' => [
+                ['id' => 1, 'from' => 'them', 'body' => 'Hi, does the notebook set include a pen?', 'time' => 'Oct 22'],
+            ]],
+            ['id' => 4, 'name' => 'Juan Dela Cruz', 'subtitle' => 'Power bank buyer', 'preview' => 'Is the GC Hoodie still available in medium?', 'date' => 'Oct 21', 'unread' => true, 'initials' => 'JD', 'tone' => 'bg-emerald-50 text-emerald-700', 'messages' => [
+                ['id' => 1, 'from' => 'them', 'body' => 'Is the GC Hoodie still available in medium?', 'time' => 'Oct 21'],
+                ['id' => 2, 'from' => 'me', 'body' => 'Yes po, meron pa.', 'time' => 'Oct 21'],
+            ]],
+            ['id' => 5, 'name' => 'Rico Reyes', 'subtitle' => 'Pencil set buyer', 'preview' => 'Sure, I can pick it up after class.', 'date' => 'Oct 20', 'unread' => false, 'initials' => 'RR', 'tone' => 'bg-violet-50 text-violet-700', 'messages' => [
+                ['id' => 1, 'from' => 'me', 'body' => 'Sure, I can pick it up after class.', 'time' => 'Oct 20'],
+            ]],
+            ['id' => 6, 'name' => 'Carlos Villanueva', 'subtitle' => 'Blazer buyer', 'preview' => 'Thanks for the quick reply!', 'date' => 'Oct 19', 'unread' => false, 'initials' => 'CV', 'tone' => 'bg-cyan-50 text-cyan-700', 'messages' => [
+                ['id' => 1, 'from' => 'them', 'body' => 'Thanks for the quick reply!', 'time' => 'Oct 19'],
+            ]],
         ];
         $totalConversations = 45;
     @endphp
@@ -20,8 +37,16 @@
             filter: 'all',
             rows: @js($conversations),
             blocked: [],
-            get visibleCount() { return this.rows.filter((row) => this.matches(row)).length; },
+            selectedId: null,
+            showTimes: true,
+            inputId: 'seller-thread-input',
+            ...chatBox(),
+            get visibleRows() { return this.rows.filter((row) => this.matches(row)); },
             get unreadCount() { return this.rows.filter((row) => row.unread && !this.blocked.includes(String(row.id))).length; },
+            get messages() { const row = this.selectedRow(); return row ? row.messages : []; },
+            get name() { const row = this.selectedRow(); return row ? row.name : ''; },
+            get avatar() { const row = this.selectedRow(); return row ? row.initials : ''; },
+            selectedRow() { return this.rows.find((row) => row.id === this.selectedId) || null; },
             matches(row) {
                 if (this.blocked.includes(String(row.id))) return false;
                 const needle = this.query.trim().toLowerCase();
@@ -30,14 +55,20 @@
                 if (this.filter === 'read') return row.unread !== true;
                 return true;
             },
-            markRead(index) {
-                const row = this.rows[index];
-                if (row) row.unread = false;
-                this.$dispatch('toast', { message: 'Conversation marked as read.' });
+            select(row) {
+                this.selectedId = row.id;
+                row.unread = false;
+                this.$nextTick(() => this.scrollThread());
+            },
+            backToList() { this.selectedId = null; },
+            toggleRead(row) {
+                row.unread = !row.unread;
+                this.$dispatch('toast', { message: row.unread ? 'Conversation marked as unread.' : 'Conversation marked as read.' });
             },
             blockBuyer(id) {
                 if (id == null) return;
                 this.blocked.push(String(id));
+                if (String(this.selectedId) === String(id)) this.selectedId = null;
                 this.$dispatch('toast', { message: 'Buyer blocked (local-only demo).' });
             }
         }"
@@ -63,64 +94,97 @@
             </x-seller.select>
         </x-seller.filter-bar>
 
-        {{-- Beginner note: rows stay server-rendered; Alpine only hides the ones that do not match the search and filter. --}}
-        <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <ul class="divide-y divide-gray-100">
-                @foreach ($conversations as $conversation)
-                    <li
-                        x-show="matches(rows[{{ $loop->index }}])"
-                        class="grid gap-2 px-5 py-5 transition hover:bg-gray-50 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-6"
-                    >
-                        <div class="flex min-w-0 items-center gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-black {{ $conversation['tone'] }}">{{ $conversation['initials'] }}</span>
-                            <span class="flex min-w-0 items-center gap-2">
-                                <span class="truncate text-sm" :class="rows[{{ $loop->index }}].unread ? 'font-black text-gray-900' : 'font-semibold text-gray-900'">{{ $conversation['name'] }}</span>
-                                <span x-show="rows[{{ $loop->index }}].unread" class="h-2 w-2 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>
-                                <span x-show="rows[{{ $loop->index }}].unread" class="sr-only">Unread</span>
-                            </span>
-                        </div>
-                        <p class="truncate text-sm" :class="rows[{{ $loop->index }}].unread ? 'font-semibold text-gray-700' : 'text-gray-500'">{{ $conversation['preview'] }}</p>
-                        <div class="flex flex-col items-start gap-2 sm:items-end">
-                            <p class="text-xs font-medium text-gray-400">{{ $conversation['date'] }}</p>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div class="grid lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+                {{-- Conversation list --}}
+                <div class="border-b border-gray-100 lg:border-b-0 lg:border-r" :class="selectedId ? 'hidden lg:block' : 'block'">
+                    <ul class="divide-y divide-gray-100 lg:h-[32rem] lg:overflow-y-auto">
+                        <template x-for="row in visibleRows" :key="row.id">
+                            <li>
                                 <button
                                     type="button"
-                                    @click="$dispatch('open-reply', { id: {{ $conversation['id'] }}, name: @js($conversation['name']) })"
-                                    aria-label="Reply to {{ $conversation['name'] }}"
-                                    class="text-xs font-bold text-brand transition hover:underline"
+                                    @click="select(row)"
+                                    class="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-gray-50"
+                                    :class="selectedId === row.id ? 'bg-brand/5' : ''"
                                 >
-                                    Reply
+                                    <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-black" :class="row.tone">
+                                        <span x-text="row.initials"></span>
+                                        <span x-show="row.unread" class="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-brand" aria-hidden="true"></span>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-baseline justify-between gap-2">
+                                            <span class="truncate text-sm" :class="row.unread ? 'font-black text-gray-900' : 'font-semibold text-gray-900'" x-text="row.name"></span>
+                                            <span class="shrink-0 text-[10px] text-gray-400" x-text="row.messages.length ? row.messages[row.messages.length - 1].time : row.date"></span>
+                                        </span>
+                                        <span class="mt-0.5 block truncate text-xs" :class="row.unread ? 'font-semibold text-gray-600' : 'text-gray-500'" x-text="row.messages.length ? row.messages[row.messages.length - 1].body : row.preview"></span>
+                                    </span>
                                 </button>
-                                <button
-                                    type="button"
-                                    x-show="rows[{{ $loop->index }}].unread"
-                                    @click="markRead({{ $loop->index }})"
-                                    aria-label="Mark conversation with {{ $conversation['name'] }} as read"
-                                    class="text-xs font-bold text-gray-600 transition hover:text-brand"
-                                >
-                                    Mark as read
-                                </button>
-                                <button
-                                    type="button"
-                                    @click="$dispatch('open-block-buyer', { id: {{ $conversation['id'] }} })"
-                                    aria-label="Block {{ $conversation['name'] }}"
-                                    class="text-xs font-bold text-red-600 transition hover:text-red-700"
-                                >
-                                    Block
-                                </button>
-                            </div>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
+                            </li>
+                        </template>
+                    </ul>
 
-            <div x-show="visibleCount === 0" x-cloak class="p-5 text-center">
-                <x-ui.empty-state title="No conversations found" message="Try a different search or filter." icon="search" />
-                <button type="button" @click="query = ''; filter = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
+                    <div x-show="visibleRows.length === 0" x-cloak class="p-5 text-center">
+                        <x-ui.empty-state title="No conversations found" message="Try a different search or filter." icon="search" />
+                        <button type="button" @click="query = ''; filter = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
+                    </div>
+                </div>
+
+                {{-- Thread --}}
+                <div class="flex-col" :class="selectedRow() ? 'flex' : 'hidden lg:flex'">
+                    <template x-if="selectedRow()">
+                        <div class="flex h-[70vh] flex-col lg:h-[32rem]">
+                            <x-chat.header>
+                                <x-slot name="back">
+                                    <button type="button" @click="backToList()" aria-label="Back to conversations" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 lg:hidden">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                    </button>
+                                </x-slot>
+                                <x-slot name="avatar">
+                                    <span class="h-8 w-8 shrink-0 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold" aria-hidden="true" x-text="avatar"></span>
+                                </x-slot>
+                                <x-slot name="title">
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-xs font-semibold text-gray-900" x-text="selectedRow().name"></span>
+                                        <span class="block truncate text-[9px] text-gray-400" x-text="selectedRow().subtitle"></span>
+                                    </span>
+                                </x-slot>
+                                <x-slot name="actions">
+                                    <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                                        <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu" aria-label="Conversation actions" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
+                                        </button>
+                                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
+                                            <button type="button" role="menuitem" @click="open = false; toggleRead(selectedRow())" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50" x-text="selectedRow() && selectedRow().unread ? 'Mark as read' : 'Mark as unread'"></button>
+                                            <button type="button" role="menuitem" @click="open = false; $dispatch('open-block-buyer', { id: selectedId })" class="block w-full px-4 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50">Block</button>
+                                        </div>
+                                    </div>
+                                </x-slot>
+                            </x-chat.header>
+
+                            {{-- TODO(backend): persist messages; sending is local-only for the scaffold. --}}
+                            <div class="flex-1 min-h-0 space-y-2 overflow-y-auto bg-gray-50/60 px-3 py-3" x-ref="thread" aria-live="polite">
+                                <div class="mx-auto w-fit rounded-full bg-gray-100 px-3 py-1 text-[10px] text-gray-400">Dummy conversation — not saved.</div>
+                                <template x-for="(m, i) in messages" :key="m.id">
+                                    <x-chat.bubble />
+                                </template>
+                            </div>
+
+                            <x-chat.composer />
+                        </div>
+                    </template>
+
+                    <div x-show="!selectedRow()" class="hidden h-[32rem] flex-1 flex-col items-center justify-center gap-2 p-10 text-center lg:flex">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-900">Select a conversation to start messaging</p>
+                        <p class="text-xs text-gray-500">Pick a buyer from the list to view the thread.</p>
+                    </div>
+                </div>
             </div>
 
             <x-seller.pagination summary="Showing 1–6 of 45 conversations" :pages="[1, 2, 3]" :current="1" />
-        </div>
+        </section>
 
         <x-ui.confirm-dialog
             event="open-block-buyer"
@@ -129,65 +193,5 @@
             confirm-label="Block"
             :danger="true"
         />
-
-        {{-- Reply to a buyer. --}}
-        <div
-            x-data="{
-                isOpen: false,
-                buyerName: '',
-                message: '',
-                open(event) {
-                    this.buyerName = event && event.detail ? (event.detail.name || '') : '';
-                    this.message = '';
-                    this.isOpen = true;
-                    document.body.style.overflow = 'hidden';
-                    this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
-                },
-                requestClose() {
-                    this.isOpen = false;
-                    document.body.style.overflow = '';
-                },
-                send() {
-                    // TODO(backend): POST the message to the conversations endpoint; local-only for the scaffold.
-                    this.requestClose();
-                    this.$dispatch('toast', { message: 'Reply sent (local-only demo).' });
-                },
-                trapFocus(e) {
-                    if (!this.isOpen) return;
-                    const scope = this.$root.querySelector('[data-modal-panel]');
-                    if (!scope) return;
-                    const nodes = Array.from(scope.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\'-1\'])')).filter((n) => n.offsetParent !== null);
-                    if (!nodes.length) return;
-                    const first = nodes[0];
-                    const last = nodes[nodes.length - 1];
-                    if (e.shiftKey && (document.activeElement === first || document.activeElement === scope)) {
-                        e.preventDefault();
-                        last.focus();
-                    } else if (!e.shiftKey && document.activeElement === last) {
-                        e.preventDefault();
-                        first.focus();
-                    }
-                }
-            }"
-            x-on:open-reply.window="open($event)"
-            class="contents"
-        >
-            <x-ui.modal max-width="max-w-xl" :sheet="false" labelledby="message-reply-title">
-                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-                    <h2 id="message-reply-title" class="text-lg font-bold text-gray-900">Reply to <span x-text="buyerName || 'buyer'"></span></h2>
-                    <button type="button" @click="requestClose()" aria-label="Close reply form" class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-                <div class="p-6">
-                    <label for="message-reply-text" class="mb-1 block text-sm font-bold text-gray-900">Your reply</label>
-                    <textarea id="message-reply-text" rows="4" x-model="message" placeholder="Answer the buyer's question." class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand"></textarea>
-                </div>
-                <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
-                    <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="send()" :disabled="!message.trim()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Send reply</button>
-                </div>
-            </x-ui.modal>
-        </div>
     </div>
 </x-seller-layout>
