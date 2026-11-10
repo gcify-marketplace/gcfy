@@ -50,4 +50,26 @@ class SelectTest extends TestCase
         $this->assertStringNotContainsString(' name="', $html);
         $this->assertStringContainsString('id="subject"', $html);
     }
+    public function test_it_renders_error_styling_when_server_error_prop_is_true(): void
+    {
+        $html = Blade::render("<x-ui.select id=\"subject\" required :error=\"true\"><option value=\"math\">Math</option></x-ui.select>");
+
+        $this->assertStringContainsString("border-red-400", $html);
+        $this->assertStringContainsString("focus:!border-red-400", $html);
+    }
+
+    public function test_it_renders_aria_invalid_when_error_prop_is_true(): void
+    {
+        $html = Blade::render("<x-ui.select id=\"subject\" :error=\"true\"><option value=\"math\">Math</option></x-ui.select>");
+
+        $this->assertStringContainsString("aria-invalid=\"true\"", $html);
+    }
+
+    public function test_it_forwards_x_bind_attributes_to_native_select(): void
+    {
+        $html = Blade::render("<x-ui.select id=\"subject\" x-bind:aria-invalid=\"true\"><option value=\"math\">Math</option></x-ui.select>");
+
+        $this->assertStringContainsString("x-bind:aria-invalid=\"true\"", $html);
+    }
 }
+

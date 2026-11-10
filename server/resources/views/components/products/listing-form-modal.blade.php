@@ -418,7 +418,7 @@
                         <x-ui.card class="p-5 sm:p-6">
                             <label for="listing-category" class="block text-sm font-bold text-gray-900">Product Category</label>
                             <p class="text-xs text-gray-500">Insert the proper category</p>
-                            <x-ui.select id="listing-category" x-model="form.category" :error="$errors->has('category')" placeholder="Select Category" class="mt-3">
+                            <x-ui.select id="listing-category" x-model="form.category" x-bind:aria-invalid="!!errors.category" placeholder="Select Category" class="mt-3">
                                 <option value="">Select Category</option>
                                 <option value="School Supplies">School Supplies</option>
                                 <option value="School Uniform">School Uniform</option>
@@ -433,7 +433,7 @@
                         <x-ui.card class="p-5 sm:p-6">
                             <label for="listing-location" class="block text-sm font-bold text-gray-900">Meet-up Location</label>
                             <p class="text-xs text-gray-500">Pick a campus spot, or type your own address — like setting a delivery location.</p>
-                            <x-ui.select id="listing-location" x-model="form.location" @change="updateMap()" :error="$errors->has('location')" placeholder="GC Main Campus" class="mt-3">
+                            <x-ui.select id="listing-location" x-model="form.location" @change="updateMap()" x-bind:aria-invalid="!!errors.location" placeholder="GC Main Campus" class="mt-3">
                                 <option value="GC Main Campus">GC Main Campus</option>
                                 <option value="GC Annex Campus">GC Annex Campus</option>
                                 <option value="Olongapo City">Olongapo City</option>
@@ -551,7 +551,7 @@
                             {{-- Condition --}}
                             <div>
                                 <label for="listing-condition" class="mb-1 block text-sm font-bold text-gray-900">Condition</label>
-                                <x-ui.select id="listing-condition" x-model="form.condition" :error="$errors->has('condition')" placeholder="Brand New">
+                                <x-ui.select id="listing-condition" x-model="form.condition" x-bind:aria-invalid="!!errors.condition" placeholder="Brand New">
                                     <option value="Brand New">Brand New</option>
                                     <option value="Like New">Like New</option>
                                     <option value="Used Once">Used Once</option>
@@ -687,5 +687,6 @@
         </x-ui.modal>
     </div>
 @endif
+
 
 

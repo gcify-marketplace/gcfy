@@ -25,7 +25,7 @@
 
 <div
     class="ui-select {{ $widthClass }}"
-    x-data="uiSelect()"
+    x-data="uiSelect({ error: {{ $error ? 'true' : 'false' }} })"
     @ui-select-open.window="if ($event.detail?.id !== id) close()"
     @keydown.escape.window="if (open) close()"
     @click.outside="if (open) close()"
@@ -36,6 +36,7 @@
 
     {{-- Native select: real submission target. Visually hidden but still usable without JS. --}}
     <select x-ref="native" id="{{ $id }}" @if(! is_null($name) && $name !== '') name="{{ $name }}" @endif aria-hidden="true"
+            @if ($error) aria-invalid="true" @endif
             {{ $attributes->merge(['class' => 'ui-select-native sr-only-focusable border-0 focus:ring-0 focus:outline-none']) }}>
         @if ($options)
             @foreach ($options as $option)
@@ -68,9 +69,10 @@
             @keydown.home.prevent="open ? highlightFirst() : null"
             @keydown.end.prevent="open ? highlightLast() : null"
             @keydown.tab.prevent="close(); $event.target.blur()"
-            class="ui-select-trigger group flex w-full items-center justify-between gap-2 border {{ $error ? '!border-red-400 ring-red-200' : 'border-gray-300' }} bg-white {{ $classes }} rounded-xl font-medium text-gray-900 outline-none transition hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60 {{ $error ? 'focus:!border-red-400 focus:!ring-red-200' : '' }}"
+            class="ui-select-trigger group flex w-full items-center justify-between gap-2 border border-gray-300 bg-white {{ $classes }} rounded-xl font-medium text-gray-900 outline-none transition hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+            :class="error ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''"
         >
-            <span x-ref="display" class="truncate text-left {{ $error ? 'text-red-600' : '' }}" x-text="displayLabel || '{{ $placeholder }}'">{{ $placeholder }}</span>
+            <span x-ref="display" class="truncate text-left" :class="error ? 'text-red-600' : ''" x-text="displayLabel || '{{ $placeholder }}'">{{ $placeholder }}</span>
             <svg class="h-4 w-4 shrink-0 text-gray-400 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
 
@@ -103,18 +105,22 @@
 
 <script>
     // Small one-off shared select logic; avoids touching app.js for this feature.
-    window.uiSelect = (initial) => ({
-        open: false, selected: '', displayLabel: '', options: [], highlighted: null, id: '', panelStyle: '',
+    window.uiSelect = (initial = {}) => ({
+        open: false, selected: '', displayLabel: '', options: [], highlighted: null, id: '', panelStyle: '', error: !!initial.error,
         init() {
             const native = this.$refs.native;
             this.id = native.id || 'ui-select';
+            this.error = native.getAttribute('aria-invalid') === 'true' || this.error;
             this.refreshOptions();
             this.displayLabel = this.computeDisplay();
-            // Mutation observer keeps panel in sync when options are added/removed/changed.
+            const attrObserver = new MutationObserver(() => {
+                this.error = native.getAttribute('aria-invalid') === 'true';
+            });
+            attrObserver.observe(native, { attributes: true, attributeFilter: ['aria-invalid'] });
+
             const observer = new MutationObserver(() => this.refreshOptions());
             observer.observe(native, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label', 'value'] });
-            // Close on outside click (handled also by @click.outside on root).
-            // Remeasure on resize.
+
             window.addEventListener('resize', () => { if (this.open) this.positionPanel(); }, { passive: true });
         },
         refreshOptions() {

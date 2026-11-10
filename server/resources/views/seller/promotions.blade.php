@@ -238,7 +238,7 @@
                         </div>
                         <div>
                             <label for="promotion-products" class="mb-1 block text-sm font-bold text-gray-900">Applicable products <span class="text-red-500" aria-hidden="true">*</span></label>
-                            <x-ui.select id="promotion-products" x-model="form.products" :error="!!errors.products" placeholder="Select a category">
+                            <x-ui.select id="promotion-products" x-model="form.products" x-bind:aria-invalid="!!errors.products" placeholder="Select a category">
                                 <option value="">Select a category</option>
                                 <option value="All Categories">All Categories</option>
                                 <option value="All School Supplies">All School Supplies</option>
@@ -265,4 +265,5 @@
         </div>
     </div>
 </x-seller-layout>
+
 
