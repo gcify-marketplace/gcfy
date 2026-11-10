@@ -1,7 +1,7 @@
 @props(['categories' => [], 'vendors' => []])
 
 @php
-  $meetups = ['#GC2050', '#GC2049', '#GC2048', '#GC2047', '#GC2046'];
+  $meetups = \App\Support\Mock\MockLanding::meetups();
   $bg = 'images/landingPage/vendors-aerial.jpg';
   $hasBg = file_exists(public_path($bg));
 @endphp

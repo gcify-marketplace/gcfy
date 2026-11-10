@@ -1,3 +1,221 @@
+# GCfy TODO(backend) Registry
+
+All TODO(backend) comments found in the frontend, grouped by file. The backend team will implement these; the frontend does not invent DB design.
+
+### app/Http/Controllers/CheckoutController.php (2)
+
+- 26: TODO(backend): validate the remaining fields, save the order and its items
+- 28: TODO(backend): the State B inline profile fields (username, phone, email,
+
+### app/Http/Controllers/ProfileController.php (4)
+
+- 71: * TODO(backend): persist $request->input('banner_color') to users.banner_color
+- 82: TODO(backend): $user->banner_color = $validated['banner_color']; $user->save();
+- 92: * TODO(backend): persist stored path to users.avatar (requires migration + User fillable).
+- 102: TODO(backend): $request->user()->avatar = $path; $request->user()->save();
+
+### app/Http/Controllers/VendorController.php (2)
+
+- 37: TODO(backend): replace with real vendor lookup; unknown ids must 404.
+- 62: TODO(backend): use the real vendor->user ownership column.
+
+### app/Models/User.php (2)
+
+- 36: * TODO(backend): replace with a real users.role column.
+- 48: * TODO(backend): replace with a real vendor -> user ownership column.
+
+### app/Repositories/OrganizationRepository.php (1)
+
+- 5: TODO(backend): replace this implementation with Eloquent models.
+
+### app/Support/Mock/MockOrder.php (3)
+
+- 11: TODO(backend): replace with the real selected cart items or the single Buy Now item.
+- 52: TODO(backend): derive from the real user's saved fields (later: auth()->user()).
+- 64: TODO(backend): derive from the real user's saved fields.
+
+### app/Support/Mock/MockSellerListings.php (1)
+
+- 60: TODO(backend): replace with real listing image paths when images exist.
+
+### config/support.php (1)
+
+- 3: TODO(backend): replace with DB-backed data.
+
+### resources/js/alpine/miniCart.js (1)
+
+- 41: TODO(backend): POST to remove the line; server must authorize the owner.
+
+### resources/js/alpine/notifications.js (3)
+
+- 19: TODO(backend): POST mark-as-read; the server must authorize the owner of the inbox.
+- 25: TODO(backend): POST mark-all-as-read for auth()->user().
+- 30: TODO(backend): DELETE the notification; only the owner may dismiss it.
+
+### resources/views/cart/index.blade.php (4)
+
+- 65: TODO(backend): PUT the new quantity per line; server validates stock + ownership.
+- 80: TODO(backend): validate codes server-side; never trust the client rate.
+- 218: TODO(backend): checkout flow is undecided. Link is a stub; server must count only selected lines and reject owned items.
+- 262: TODO(backend): checkout flow undecided; this is a stub link.
+
+### resources/views/components/cart/cart-item.blade.php (1)
+
+- 5: TODO(backend): server-side stock checks; sellers cannot add their own listing; removing/qty changes must be authorize...
+
+### resources/views/components/cart/mini-cart.blade.php (1)
+
+- 5: TODO(backend): load the real cart for auth()->user(); reject guests; keep
+
+### resources/views/components/cart/suggestion-card.blade.php (1)
+
+- 33: TODO(backend): send a real add-to-cart request; currently a local stub.
+
+### resources/views/components/chat/inbox.blade.php (2)
+
+- 16: TODO(backend): persist messages and blocking; the current behavior is demo-only.
+- 166: TODO(backend): persist messages; sending is local-only for the scaffold.
+
+### resources/views/components/landing/brand-banner.blade.php (1)
+
+- 78: TODO(backend): wire to real vendor onboarding route when it exists
+
+### resources/views/components/landing/vendor-showcase.blade.php (3)
+
+- 103: TODO(backend): href should point to the vendor profile route once it exists
+- 144: TODO(backend): #GC IDs are demo order numbers; replace with real meetup data.
+- 162: TODO(backend): partner link target. ROLE: public for now.
+
+### resources/views/components/layout/notifications.blade.php (2)
+
+- 6: TODO(backend): load the real inbox for auth()->user(); server must own the
+- 97: TODO(backend): notifications are static mock data; direct hrefs below point at existing pages.
+
+### resources/views/components/layouts/vendor.blade.php (2)
+
+- 7: TODO(backend): enforce a real vendor-ownership gate in middleware. Hiding
+- 55: TODO(backend): bind to the vendor's real verification status.
+
+### resources/views/components/products/cta-buyer.blade.php (2)
+
+- 1: TODO(backend): server must reject add-to-cart from the listing owner and from guests. This is render-only; hiding the...
+- 35: TODO(backend): wire message/add-to-cart/buy-now to real endpoints.
+
+### resources/views/components/products/cta-guest.blade.php (1)
+
+- 1: TODO(backend): honor ?redirect= on the login route so guests return to this page after signing in.
+
+### resources/views/components/products/cta-owner.blade.php (1)
+
+- 1: TODO(backend): edit/mark-as-sold/delete still need routes, controller logic, and server-side role + ownership authori...
+
+### resources/views/components/products/deal-card.blade.php (1)
+
+- 4: TODO(backend): link to the listing page
+
+### resources/views/components/products/listing-form-modal.blade.php (2)
+
+- 310: TODO(backend): POST to the listing create/update endpoint with server-side
+- 474: TODO(backend): persist the chosen meet-up address with the listing. Live map is a Google Maps embed (no API key).
+
+### resources/views/components/products/reviews.blade.php (3)
+
+- 1: Reviews and Ratings. TODO(backend): reviews and the average/breakdown must come from the database; one review per buy...
+- 33: TODO(backend): save the review, enforce one review per buyer per product, and compute the average + breakdown on the ...
+- 113: TODO(backend): save the review; enforce one review per buyer per product; compute average + breakdown server-side.
+
+### resources/views/components/seller/pagination.blade.php (1)
+
+- 13: TODO(backend): replace the static footer with real links once the backend paginates.
+
+### resources/views/components/support/article-card.blade.php (1)
+
+- 26: TODO(backend): link to real article route
+
+### resources/views/components/ui/confirm-dialog.blade.php (1)
+
+- 5: TODO(backend): confirmation is a stub. The real action still needs a route,
+
+### resources/views/components/vendor/store-status.blade.php (1)
+
+- 34: TODO(backend): bind this to the actual vendor status column
+
+### resources/views/layouts/seller.blade.php (2)
+
+- 7: TODO(backend): enforce a real seller-mode flag in middleware. Hiding markup
+- 30: TODO(backend): real per-user notification inbox; dot count swaps with the mock layer.
+
+### resources/views/products/show.blade.php (1)
+
+- 13: TODO(backend): decide via the real vendor role flag on the seller, not a hard-coded id list.
+
+### resources/views/seller/inventory.blade.php (1)
+
+- 108: TODO(backend): quantity changes are local-only stubs; PUT per line once the endpoint exists.
+
+### resources/views/seller/orders.blade.php (1)
+
+- 114: TODO(backend): wire these actions to real order routes; local stubs below.
+
+### resources/views/seller/payout.blade.php (1)
+
+- 156: TODO(backend): POST the payout request; local-only for the scaffold.
+
+### resources/views/seller/products.blade.php (1)
+
+- 124: TODO(backend): wire edit to the real update endpoint; archive is a stub confirmed via dialog.
+
+### resources/views/seller/promotions.blade.php (1)
+
+- 191: TODO(backend): POST the promotion to the real endpoint; local-only for the scaffold.
+
+### resources/views/seller/reviews.blade.php (1)
+
+- 127: TODO(backend): POST the reply to the reviews endpoint; local-only for the scaffold.
+
+### resources/views/seller/settings.blade.php (1)
+
+- 19: TODO(backend): PATCH the seller profile and payment methods; local-only for the scaffold.
+
+### resources/views/vendor/inventory.blade.php (2)
+
+- 239: TODO(backend): parse the uploaded CSV/XLSX and apply bulk stock updates.
+- 294: TODO(backend): parse the uploaded CSV/XLSX and apply bulk stock updates.
+
+### resources/views/vendor/payouts.blade.php (1)
+
+- 24: TODO(backend): replace the dummy balances/history with the vendor ledger and persist requests.
+
+### resources/views/vendor/products.blade.php (2)
+
+- 84: TODO(backend): POST new products / PUT updates to the real endpoint; local-only for the scaffold.
+- 287: TODO(backend): real image upload + storage.
+
+### resources/views/vendor/show.blade.php (3)
+
+- 191: TODO(backend): point to the vendor's own product listing route when it exists.
+- 248: TODO(backend): create a report record for moderators.
+- 266: TODO(backend): one rating per buyer per vendor; recompute average server-side.
+
+### resources/views/vendor/store-settings.blade.php (1)
+
+- 75: TODO(backend): PATCH the store profile, branding uploads, and e-wallet list.
+
+### resources/views/vendor/user-settings.blade.php (1)
+
+- 55: TODO(backend): submit name/email to the existing Breeze profile.update route and
+
+### routes/seller.php (1)
+
+- 12: TODO(backend): add a real seller_mode flag to the account and enforce it in middleware.
+
+### routes/web.php (2)
+
+- 52: TODO(backend): add a real vendor-ownership gate in middleware.
+- 74: TODO(backend): persist values to users.banner_color / users.avatar (needs migrations).
+
+
+
 # GCfy Data Contract (Frontend)
 
 This document lists the data fields the frontend views actually use, so the
@@ -150,3 +368,4 @@ for this check.
 8. Vendor `meetup code` (#GC2046..): what does this represent; is it a real field?
 9. Seller public summary: is `title` (college/department) a User field or a
    separate Seller profile?
+

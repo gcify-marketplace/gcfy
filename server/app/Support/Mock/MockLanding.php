@@ -93,6 +93,11 @@ class MockLanding
         ];
     }
 
+    public static function meetups(): array
+    {
+        // TODO(backend): replace with real meetup data.
+        return ['#GC2050', '#GC2049', '#GC2048', '#GC2047', '#GC2046'];
+    }
     public static function howItWorks(): array
     {
         return [
@@ -102,3 +107,4 @@ class MockLanding
         ];
     }
 }
+
