@@ -1,4 +1,4 @@
-@props(['align' => 'right', 'width' => '64', 'navigates' => false])
+@props(['align' => 'right', 'width' => '64', 'navigates' => false, 'panelClass' => null])
 
 @php
     $alignment = $align === 'right' ? 'end-0' : 'start-0';
@@ -10,6 +10,7 @@
         '80' => 'w-80',
         default => $width,
         };
+    $panelClasses = $panelClass ?? "absolute z-[60] mt-2 {$alignment} {$widthClasses} max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-800 shadow-lg ring-1 ring-black/5";
 @endphp
 
 <div
@@ -29,8 +30,8 @@
         x-cloak
         role="menu"
         @keydown="onPanelKeydown"
-        class="absolute z-[60] mt-2 {{ $alignment }} {{ $widthClasses }} max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-800 shadow-lg ring-1 ring-black/5"
-        x-transition:enter="transition ease-out duration-200"
+        class="{{ $panelClasses }}"
+        x-transition:enter="transition ease-out duration-150"
         x-transition:enter-start="opacity-0 -translate-y-1 scale-95 origin-top"
         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
         x-transition:leave="transition ease-in duration-150"
