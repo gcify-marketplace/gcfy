@@ -164,9 +164,10 @@
 }
 
 .card-lift:hover { transform: translateY(-4px); }
-.card-lift:active { transform: scale(0.99); }
+.card-lift:active { transform: scale(0.95); }
 
 @media (prefers-reduced-motion: reduce) {
     .btn-lift, .card-lift { transform: none !important; transition: none !important; }
     .btn-lift:hover, .btn-lift:active, .card-lift:hover, .card-lift:active { transform: none !important; }
 }
+
