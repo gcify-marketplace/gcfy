@@ -22,7 +22,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Accounts and auth | Done: school email (students/faculty), email verification (real Gmail sending), vendors pending until approved, suspended users blocked at login and logged out mid-session |
 | Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 report tables), users (approve/suspend/activate), orders oversight |
 | Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
-| Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
+| Catalog | Done: `/products`, `/products/{id}`, `/u/{id}`, My Listings, create / edit / mark sold / archive a listing |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
 | Order status flow | Done: to_pay → pending_meetup → completed / cancelled, from the buyer purchases tab, the seller Orders page and the admin page |
 | Reviews | Done on the product page (form + list + average). Seller reply form still to do |
@@ -100,7 +100,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] CatalogSeeder: the mockup's 6 sellers and 12 products as real rows (`ff49d97`)
 - [x] `/products`, `/products/{id}`, `/u/{id}`, My Listings read from the database via `ProductPresenter` (`d28485e`)
 - [ ] Seller check: a seller is a user who owns a `stores` row (replaces the session-only seller mode in `routes/seller.php`)
-- [ ] Create / edit / archive a listing (wire `listing-form-modal`)
+- [x] Create / edit a listing from the modal (FormData + photo upload to `storage/listings`), mark as sold, "Delete" = archive (orders keep pointing to it, RESTRICT). First listing opens a store named after the user. Pending/suspended accounts cannot post (`ListingService`, `ListingController`, `ListingTest`). Not stored yet: additional tags (Part B), payment methods + custom meet-up address (team decisions)
 - [ ] Replace `MockSellerListings` (seller hub), `MockVendors` (vendor directory + products 101+), `MockLanding`, `MockCatalog`
 - [ ] Admin: vendor/store verification, product and category moderation, safe-zone management
 
@@ -155,7 +155,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Vendor directory + vendor page | `/vendors`, `/vendor/{id}` | Mock (`MockVendors`) | Read `stores` + `vendor_profiles` |
 | Landing page | `/` | Mock (`MockLanding`) | Featured products/vendors from the DB |
 | Catalog | `/catalog` | Mock (`MockCatalog`) | Same query as `/products` |
-| Listing create/edit modal | (modal) | Mock | POST/PUT product + image upload |
+| Listing create/edit modal | (modal) | Real | Additional tags and payment methods not stored yet |
 | Product reviews | (product page) | Real | Seller reply form (seller hub) |
 | Notifications bell | (header) | Mock (`MockNotifications`) | Part B table `notifications` |
 | Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Part B `conversations`, `messages`, `user_blocks` |

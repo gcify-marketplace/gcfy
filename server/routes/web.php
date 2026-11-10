@@ -4,6 +4,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ListingController;
 use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
@@ -93,6 +94,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+
+    // Listings: create / edit (modal, FormData) and owner status buttons (rules in ListingService)
+    Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
+    Route::post('/listings/{product}', [ListingController::class, 'update'])->name('listings.update');
+    Route::patch('/listings/{product}/status', [ListingController::class, 'updateStatus'])->name('listings.status');
 
     // Product review (one per completed order; rules in ReviewService)
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');
