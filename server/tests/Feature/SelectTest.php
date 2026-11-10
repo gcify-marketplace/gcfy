@@ -42,4 +42,12 @@ class SelectTest extends TestCase
         $this->assertStringContainsString('name="subject"', $html);
         $this->assertStringContainsString('subject-dynamic', $html);
     }
+
+    public function test_it_renders_no_name_when_not_given(): void
+    {
+        $html = Blade::render('<x-ui.select id="subject" placeholder="Select"><option value="math">Math</option></x-ui.select>');
+
+        $this->assertStringNotContainsString(' name="', $html);
+        $this->assertStringContainsString('id="subject"', $html);
+    }
 }
