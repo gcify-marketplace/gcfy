@@ -159,7 +159,6 @@
                         </a>
                     @endforeach
                 </nav>
-            </div>
         </div>
 
         {{-- Main content --}}

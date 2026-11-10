@@ -1,5 +1,5 @@
+{{-- DUMMY DATA: remove when controller passes $vendor, $stats, $actionItems --}}
 @php
-    {{-- DUMMY DATA: remove when controller passes $vendor, $stats, $actionItems --}}
     $vendor = [
         'name' => 'Creative Prints & Services',
         'location' => 'Gordon College Main Campus',
@@ -18,7 +18,7 @@
         ['label' => 'Outstanding Orders', 'count' => '5 Orders', 'tone' => 'warning', 'button' => 'View', 'route' => 'vendor.orders', 'icon' => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'],
         ['label' => 'Unfulfilled Items', 'count' => '8 Items', 'tone' => 'danger', 'button' => 'Manage', 'route' => 'vendor.orders', 'icon' => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'],
         ['label' => 'Pending Reviews', 'count' => '3 Reviews', 'tone' => 'brand', 'button' => 'Respond', 'route' => 'vendor.reviews', 'icon' => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>'],
-        ['label' => 'Pending Payouts', 'count' => '₱1,240.00', 'tone' => 'green', 'button' => 'Details', 'route' => 'vendor.payouts', 'icon' => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v4m3-3H9m4 0h-6m6 0v6m-6-6V//path></svg>'],
+        ['label' => 'Pending Payouts', 'count' => '₱1,240.00', 'tone' => 'green', 'button' => 'Details', 'route' => 'vendor.payouts', 'icon' => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'],
     ];
 @endphp
 

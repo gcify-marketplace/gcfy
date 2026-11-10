@@ -7,6 +7,20 @@
     display: none !important;
 }
 
+/* Typewriter heading chars: hidden only after JS runs. */
+.js .tw-char {
+    opacity: 0;
+}
+.tw-char {
+    transition: opacity 120ms ease;
+    letter-spacing: inherit;
+    display: inline;
+    margin: 0;
+}
+.tw-char.tw-shown {
+    opacity: 1;
+}
+
 /* Entrance animation for auth pages/cards (see layouts/guest). */
 @keyframes fade-in-up {
     from {

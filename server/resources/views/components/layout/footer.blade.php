@@ -1,6 +1,6 @@
 <footer class="bg-[#04120C] text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
             {{-- Column 1: Brand + Socials --}}
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-block">
@@ -48,6 +48,16 @@
                     <li><a href="{{ route('about.terms') }}" class="hover:text-white transition-colors">Terms &amp; Agreement</a></li>
                     <li><a href="{{ route('about.privacy') }}" class="hover:text-white transition-colors">Privacy Policy</a></li>
                     <li><a href="{{ route('about.cookie-settings') }}" class="hover:text-white transition-colors">Cookie Settings</a></li>
+                </ul>
+            </div>
+
+            {{-- Column: Support (Help Center) --}}
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Support</h3>
+                <ul class="space-y-2 text-sm text-white/70">
+                    <li><a href="{{ route('support.help-center') }}" class="hover:text-white transition-colors">Help Center</a></li>
+                    <li><a href="{{ route('support.customer-support') }}" class="hover:text-white transition-colors">Customer Support</a></li>
+                    <li><a href="{{ route('support.contact') }}" class="hover:text-white transition-colors">Contact Us</a></li>
                 </ul>
             </div>
 

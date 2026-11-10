@@ -83,13 +83,13 @@ class MockLanding
     {
         return [
             'items' => [
-                ['icon' => 'shield', 'label' => 'GC Domain Only'],
-                ['icon' => 'pin', 'label' => 'Safe Campus Meetups'],
                 ['icon' => 'headset', 'label' => 'Admin Support'],
                 ['icon' => 'flag', 'label' => 'Starting Local'],
+                ['icon' => 'shield-check', 'label' => 'GC Domain Only'],
+                ['icon' => 'handshake', 'label' => 'Safe Campus Meetups'],
             ],
             'ariaLabel' => '[Strip aria-label]',
-            'durationMs' => 40000,
+            'durationMs' => 45000,
         ];
     }
 

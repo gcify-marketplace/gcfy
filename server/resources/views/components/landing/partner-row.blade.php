@@ -2,7 +2,7 @@
 
 @if (! empty($cards))
 {{-- Relative z-index and negative margin to create the overlap with the hero section --}}
-<section x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative z-10 -mt-10 lg:-mt-16 rounded-t-[2.5rem] lg:rounded-t-[5rem] bg-neutral-950 pt-12 lg:pt-20 pb-8 lg:pb-12 overflow-x-hidden transition-all duration-700 ease-out">
+<section class="relative z-10 -mt-10 lg:-mt-16 rounded-t-[2.5rem] lg:rounded-t-[5rem] bg-neutral-950 pt-12 lg:pt-20 pb-4 lg:pb-5 overflow-x-hidden">
     <div class="w-full max-w-7xl mx-auto px-6 lg:px-10 box-border">
 
         {{-- Header Row --}}

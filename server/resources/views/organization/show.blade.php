@@ -14,192 +14,7 @@
       - Banner/event/product: put <img src="..." class="h-full w-full object-cover"> inside,
         or add a background-image inline style to the div.
       - Each container is marked with an IMAGE comment.
-
-    Route: GET /organizations/{slug} -> organization.show
 --}}
-@php
-    // Placeholder services for organizations that do not define their own.
-    // An organization can override this with its own 'services' array.
-    $collegeServices = [
-        'CTHM' => ['Event Management', 'Hospitality Operations', 'Tourism Promotion', 'Culinary Arts', 'Guest Service'],
-        'CBA' => ['Financial Literacy', 'Business Planning', 'Accounting Review', 'Marketing Campaigns', 'Entrepreneurship'],
-        'CCS' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
-        'CAHS' => ['Community Health Outreach', 'First Aid Training', 'Nursing Skills', 'Maternal Care', 'Health Education'],
-        'CEAS' => ['Communication Skills', 'Literary Arts', 'Sports and Wellness', 'Cultural Performances', 'Tutorial Sessions'],
-        'OTHER' => ['Leadership Training', 'Community Service', 'Civic Engagement', 'Peer Counseling', 'Values Formation'],
-    ];
-
-    // Sample content only -- replace with the organizations' real details.
-    // 'college' groups the tab bar and the college dropdown: organizations with
-    // the same college value appear as tabs on each other's page.
-    $organizations = [
-        // ── COLLEGE OF COMPUTER STUDIES ──
-        'ccssc' => [
-            'college' => 'CCS',
-            'tab' => 'GCCCS Student Council',
-            'heading' => 'GORDON COLLEGE - COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL',
-            'description' => 'Founded in 2013, Gordon College CCS Student Council is a recognized Student Society on Information Technology, Computer Science and Entertainment and Multimedia Computing.',
-            'adviser' => "Organization Adviser: Ma'am Marielle",
-            'members' => 'Members : 9 Officers & 50 Committee Member',
-            'events' => ['Apertura 2026', 'Siklab 2026', 'Phoenix Olympiad'],
-            'products' => [
-                ['name' => 'CCS Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                ['name' => 'CCS SC Sticker Set', 'date' => 'September 13, 2026', 'price' => '10.00'],
-            ],
-            'services' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
-        ],
-        'gcccs-elites' => [
-            'college' => 'CCS',
-            'tab' => 'GCCCS Elites',
-            'heading' => 'GORDON COLLEGE - GCCCS EMPOWERED LEAGUE OF INFORMATION TECHNOLOGY EDUCATION STUDENTS',
-            'description' => 'The GCCCS Empowered League of Information Technology Education Students supports BS Information Technology students through skills training, technology seminars, and student competitions.',
-            'adviser' => 'Organization Adviser: To be announced',
-            'members' => 'Members : To be updated',
-            'events' => ['IT Week 2026', 'Elites Tech Bootcamp', 'Hackfest 2026'],
-            'products' => [
-                ['name' => 'Elites Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                ['name' => 'Elites Lanyard and Sticker Set', 'date' => 'September 13, 2026', 'price' => '120.00'],
-            ],
-            'services' => ['Tech Literacy', 'Seminars and Workshops', 'Programming Basics', 'Competitive Events', 'Community Outreach'],
-        ],
-        'gcccs-specs' => [
-            'college' => 'CCS',
-            'tab' => 'GCCCS Specs',
-            'heading' => 'GORDON COLLEGE - GCCCS SOCIETY OF PROGRAMMING ENTHUSIASTS IN COMPUTER SCIENCE',
-            'description' => 'The GCCCS Society of Programming Enthusiasts in Computer Science brings together Computer Science students through coding workshops, algorithm practice, and programming competitions.',
-            'adviser' => 'Organization Adviser: To be announced',
-            'members' => 'Members : To be updated',
-            'events' => ['Code Sprint 2026', 'Specs Programming Workshop', 'Algorithm Challenge 2026'],
-            'products' => [
-                ['name' => 'Specs Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                ['name' => 'Specs Sticker Pack', 'date' => 'September 13, 2026', 'price' => '60.00'],
-            ],
-            'services' => ['Programming', 'Algorithms and Data Structures', 'Competitive Programming', 'Software Development', 'Peer Coding Sessions'],
-        ],
-        'gcccs-images' => [
-            'college' => 'CCS',
-            'tab' => 'GCCCS Images',
-            'heading' => 'GORDON COLLEGE - GCCCS INNOVATIVE MULTIMEDIA ARTISTS GUILD OF EMPOWERED STUDENTS',
-            'description' => 'The GCCCS Innovative Multimedia Artists Guild of Empowered Students supports Entertainment and Multimedia Computing students in graphic design, video production, animation, and digital art.',
-            'adviser' => 'Organization Adviser: To be announced',
-            'members' => 'Members : To be updated',
-            'events' => ['Pixel Exhibit 2026', 'Multimedia Workshop', 'Creative Jam 2026'],
-            'products' => [
-                ['name' => 'Images Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                ['name' => 'Images Art Print Set', 'date' => 'September 13, 2026', 'price' => '250.00'],
-            ],
-            'services' => ['Graphic Design', 'Video Editing', 'Animation', 'Photography', 'Digital Illustration'],
-        ],
-
-        // ── COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT ──
-        'jahms' => [
-            'college' => 'CTHM',
-            'tab' => 'JAHMS',
-            'heading' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES',
-            'description' => 'The Junior Association of Hospitality Management Studies represents Hospitality Management students through culinary, service, and tourism-related activities.',
-        ],
-        'chtmsc' => [
-            'college' => 'CTHM',
-            'tab' => 'CHTMSC',
-            'heading' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT STUDENT COUNCIL',
-            'description' => 'The College of Hospitality and Tourism Management Student Council is the student government of the college and coordinates its student programs.',
-        ],
-
-        // ── COLLEGE OF BUSINESS AND ACCOUNTING ──
-        'cbasc' => [
-            'college' => 'CBA',
-            'tab' => 'CBASC',
-            'heading' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL',
-            'description' => 'The College of Business and Accountancy Student Council is the student government of the college and leads its student programs and activities.',
-        ],
-        'jpia' => [
-            'college' => 'CBA',
-            'tab' => 'JPIA',
-            'heading' => 'GORDON COLLEGE Junior Philippine Institute of Accountants',
-            'description' => 'The Gordon College Junior Philippine Institute of Accountants supports accountancy students through review sessions and professional development.',
-        ],
-
-        // ── COLLEGE OF ALLIED HEALTH STUDIES ──
-        'cahssc' => [
-            'college' => 'CAHS',
-            'tab' => 'CAHSSC',
-            'heading' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL',
-            'description' => 'The College of Allied Health Studies Student Council is the student government of the college and organizes its health-related student activities.',
-        ],
-        'nso' => [
-            'college' => 'CAHS',
-            'tab' => 'NSO',
-            'heading' => 'CAHS NURSING STUDENT ORGANIZATION',
-            'description' => 'The CAHS Nursing Student Organization supports nursing students through skills training, community health activities, and peer review.',
-        ],
-
-        // ── COLLEGE OF EDUCATION, ARTS AND SCIENCES ──
-        'ceassc' => [
-            'college' => 'CEAS',
-            'tab' => 'CEASSC',
-            'heading' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL',
-            'description' => 'The College of Education, Arts and Sciences Student Council is the student government of the college and leads its student activities.',
-        ],
-        'commsoc' => [
-            'college' => 'CEAS',
-            'tab' => 'COMMSOC',
-            'heading' => 'GORDON COLLEGE COMMUNICATION SOCIETY',
-            'description' => 'The Gordon College Communication Society develops communication students through media production, writing workshops, and public speaking.',
-        ],
-
-        // ── GORDON COLLEGE OTHER ORGANIZATIONS ──
-        'forefront' => [
-            'college' => 'OTHER',
-            'tab' => 'The Forefront',
-            'heading' => 'GORDON COLLEGE THE FOREFRONT',
-            'description' => 'The Gordon College Forefront is the official student publication of Gordon College, delivering news and features to the student body.',
-        ],
-        'rotaract' => [
-            'college' => 'OTHER',
-            'tab' => 'Rotaract',
-            'heading' => 'Rotaract Club of Gordon College',
-            'description' => 'The Rotaract Club of Gordon College is a youth service organization focused on community service and leadership development.',
-        ],
-    ];
-
-    // Fill in placeholder details for organizations that do not define their own.
-    // The += operator adds only missing keys, so an organization's own content wins.
-    foreach ($organizations as $orgSlug => $item) {
-        $organizations[$orgSlug] += [
-            'adviser' => 'Organization Adviser: To be announced',
-            'members' => 'Members : To be updated',
-            'events' => [$item['tab'].' General Assembly 2026', $item['tab'].' Week 2026'],
-            'products' => [
-                ['name' => $item['tab'].' Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                ['name' => $item['tab'].' Sticker Set', 'date' => 'September 13, 2026', 'price' => '60.00'],
-            ],
-            'services' => $collegeServices[$item['college']] ?? [],
-        ];
-    }
-
-    // 404 for any slug that has no entry above.
-    $org = $organizations[$slug] ?? abort(404);
-
-    // Short labels for the college dropdown.
-    $collegeLabels = [
-        'CTHM' => 'CTHM',
-        'CBA' => 'CBA',
-        'CCS' => 'CCS',
-        'CAHS' => 'CAHS',
-        'CEAS' => 'CEAS',
-        'OTHER' => 'OTHER GC',
-    ];
-
-    // First organization of each college, so each dropdown item opens a real page.
-    $collegeFirstSlug = [];
-    foreach ($organizations as $orgSlug => $item) {
-        $collegeFirstSlug[$item['college']] ??= $orgSlug;
-    }
-
-    // Tab bar shows only the organizations of this page's college.
-    // array_map keeps the slugs as keys.
-    $tabs = array_map(fn ($item) => $item['tab'], array_filter($organizations, fn ($item) => $item['college'] === $org['college']));
-@endphp
 
 <x-main-layout :title="$org['tab'].' | GCfy'">
     <div class="bg-[#F6F7F1] pb-16">
@@ -245,8 +60,8 @@
                 <nav aria-label="Organizations in {{ $collegeLabels[$org['college']] }}" class="flex flex-1 items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                     @foreach ($tabs as $tabSlug => $tabLabel)
                         <a href="{{ route('organizations.show', $tabSlug) }}"
-                           @if ($tabSlug === $slug) aria-current="page" @endif
-                           class="whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition {{ $tabSlug === $slug ? 'bg-[#22302A] text-white shadow-sm' : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900' }}">
+                           aria-current="{{ $tabSlug === $slug ? 'page' : 'false' }}"
+                           class="whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wide transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none {{ $tabSlug === $slug ? 'bg-[#22302A] text-white shadow-sm' : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900' }}">
                             {{ $tabLabel }}
                         </a>
                     @endforeach
@@ -264,10 +79,23 @@
 
             {{-- Details card overlaps the banner --}}
             <div class="relative z-10 -mt-10 sm:-mt-14">
-                <div class="rounded-2xl bg-white p-5 shadow-[0_10px_16px_-12px_rgba(0,0,0,0.45)] sm:p-7">
-                    <h1 class="max-w-4xl text-[17px] font-extrabold uppercase leading-snug tracking-wide text-gray-900 sm:text-[22px]">
-                        {{ $org['heading'] }}
-                    </h1>
+                <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="rounded-2xl bg-white p-5 shadow-[0_10px_16px_-12px_rgba(0,0,0,0.45)] transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none sm:p-7">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <h1 class="max-w-4xl text-[17px] font-extrabold uppercase leading-snug tracking-wide text-gray-900 sm:text-[22px]">
+                            {{ $org['heading'] }}
+                        </h1>
+
+                        @can('manage-organizations')
+                            <button
+                                type="button"
+                                x-data
+                                @click="$dispatch('open-org-modal')"
+                                class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                            >
+                                Customize
+                            </button>
+                        @endcan
+                    </div>
 
                     <p class="mt-3 max-w-4xl text-sm leading-relaxed text-gray-600">
                         {{ $org['description'] }}
@@ -287,17 +115,34 @@
                 </h2>
 
                 <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($org['events'] as $event)
-                        <article class="overflow-hidden rounded-xl bg-white shadow-[0_5px_4px_-3px_rgba(0,0,0,0.35)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_9px_6px_-4px_rgba(0,0,0,0.42)]">
+                    @php
+                        $eventsToShow = is_array($org['events'] ?? null) ? $org['events'] : [];
+                        if (empty($eventsToShow)) {
+                            $eventsToShow = [null, null, null];
+                        }
+                    @endphp
+                    @foreach ($eventsToShow as $event)
+                        <article x-data="reveal" data-reveal-delay="{{ $loop->index * 70 }}" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="overflow-hidden rounded-xl bg-white shadow-[0_5px_4px_-3px_rgba(0,0,0,0.35)] transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none hover:-translate-y-1 hover:shadow-[0_9px_6px_-4px_rgba(0,0,0,0.42)]">
                             {{-- IMAGE: event thumbnail. --}}
-                            <div class="aspect-[16/10] w-full overflow-hidden bg-[#E7E2D5]"></div>
+                            <div class="aspect-[16/10] w-full overflow-hidden bg-[#E7E2D5]">
+                                @if (is_array($event) && ! empty($event['thumbnail']))
+                                    <img src="{{ asset('storage/'.$event['thumbnail']) }}" alt="{{ $event['name'] ?? 'Event' }}" class="h-full w-full object-cover" />
+                                @endif
+                            </div>
 
                             <div class="p-4">
-                                <h3 class="text-sm font-bold uppercase text-gray-900">{{ $event }}</h3>
-                                {{-- TODO(manual): per-event recap copy from the organization --}}
-                                <p class="mt-1 text-xs leading-relaxed text-gray-500">
-                                    Recap pending for this event.
-                                </p>
+                                @if (is_array($event))
+                                    <h3 class="text-sm font-bold uppercase text-gray-900">{{ $event['name'] ?? '' }}</h3>
+                                    <p class="mt-1 text-xs leading-relaxed text-gray-500">
+                                        {{ $event['description'] ?: 'Recap pending for this event.' }}
+                                    </p>
+                                @else
+                                    <h3 class="text-sm font-bold uppercase text-gray-900">Event Title</h3>
+                                    {{-- TODO(manual): per-event recap copy from the organization --}}
+                                    <p class="mt-1 text-xs leading-relaxed text-gray-500">
+                                        Recap pending for this event.
+                                    </p>
+                                @endif
                             </div>
                         </article>
                     @endforeach
@@ -386,6 +231,222 @@
                 </div>
             </section>
 
+    @can('manage-organizations')
+    <div
+        x-data="{
+            open: {{ $errors->any() ? 'true' : 'false' }},
+            preview: null,
+            memberCount: {{ (int) old('member_count', preg_match('/\d+/', $org['members'] ?? '', $m) ? (int) $m[0] : 0) }},
+            events: @js($orgEvents),
+            locked: @js(array_fill(0, count($orgEvents), true)),
+            handleFile(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => { this.preview = ev.target.result; };
+                reader.readAsDataURL(file);
+            },
+            addEvent() {
+                if (this.events.length >= 6) return;
+                this.events.push({ id: this.events.length + 1, name: '', description: '', thumbnail: null });
+                this.locked.push(false);
+            },
+            removeEvent(i) {
+                this.events.splice(i, 1);
+                this.locked.splice(i, 1);
+            },
+            handleEventFile(e, i) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => { this.events[i]._preview = ev.target.result; };
+                reader.readAsDataURL(file);
+            }
+        }"
+        x-on:open-org-modal.window="open = true"
+        x-on:keydown.escape.window="open = false"
+        x-effect="document.body.style.overflow = open ? 'hidden' : ''"
+        x-cloak
+    >
+        <div
+            x-show="open"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="open = false"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 motion-reduce:transition-none"
+        >
+            <div
+                @click.stop
+                x-trap.inert.noscroll="open"
+                x-show="open"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl motion-reduce:transition-none"
+            >
+                <div class="flex items-center justify-between bg-brand-light/40 px-6 py-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold uppercase tracking-wide text-gray-900">CUSTOMIZE ORGANIZATION</h2>
+                        <p class="mt-1 text-sm text-gray-700">You can edit, modify or update the information for your organizations.</p>
+                    </div>
+                    <button type="button" @click="open = false" aria-label="Close" class="rounded-lg p-2 text-gray-500 transition hover:bg-white/60">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form method="POST" action="{{ route('organizations.update', $slug) }}" enctype="multipart/form-data" class="max-h-[70vh] overflow-y-auto p-6">
+                    @csrf
+                    @method('PUT')
+
+                    @if ($errors->any())
+                        <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            Please fix the errors below.
+                        </div>
+                    @endif
+
+                    <div class="mb-6">
+                        <label class="mb-2 block text-sm font-bold text-gray-900">Cover Photos</label>
+                        <div class="overflow-hidden rounded-2xl border border-dashed border-gray-300 bg-gray-50">
+                            <template x-if="preview">
+                                <img :src="preview" alt="Preview" class="h-48 w-full object-cover" />
+                            </template>
+                            <template x-if="!preview">
+                                @if (!empty($org['cover_image']))
+                                    <img src="{{ asset('storage/'.$org['cover_image']) }}" alt="Cover" class="h-48 w-full object-cover" />
+                                @else
+                                    <div class="flex h-48 items-center justify-center text-sm text-gray-400">No cover image</div>
+                                @endif
+                            </template>
+                        </div>
+                        <div class="mt-3">
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-brand px-4 py-2 text-sm font-bold text-brand transition hover:bg-brand hover:text-white">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                Upload Photos
+                                <input type="file" name="cover" accept="image/*" class="hidden" @change="handleFile($event)" />
+                            </label>
+                            @error('cover')
+                                <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="org-name" class="mb-1 block text-sm font-bold text-gray-900">Organization Name <span class="text-red-500" aria-hidden="true">*</span></label>
+                        <input id="org-name" name="name" type="text" value="{{ old('name', $org['tab']) }}" class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand" />
+                        @error('name')
+                            <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="org-description" class="mb-1 block text-sm font-bold text-gray-900">Description</label>
+                        <textarea id="org-description" name="description" rows="4" placeholder="Describe your Organization and what year it is established." class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">{{ old('description', $org['description']) }}</textarea>
+                        @error('description')
+                            <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="org-adviser" class="mb-1 block text-sm font-bold text-gray-900">Organization Adviser Name</label>
+                        <input id="org-adviser" name="adviser" type="text" value="{{ old('adviser', $org['adviser']) }}" class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand" />
+                        @error('adviser')
+                            <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="mb-1 block text-sm font-bold text-gray-900">Organization Member Number</label>
+                        <div class="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2">
+                            <button type="button" @click="memberCount = Math.max(0, memberCount - 1)" class="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">-</button>
+                            <input type="number" name="member_count" x-model.number="memberCount" min="0" max="9999" class="w-20 border-0 bg-transparent text-center text-sm font-bold text-gray-900 outline-none" />
+                            <button type="button" @click="memberCount = Math.min(9999, memberCount + 1)" class="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">+</button>
+                        </div>
+                        @error('member_count')
+                            <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="mt-6 border-t border-gray-100 pt-6">
+                        <div class="mb-3 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-extrabold uppercase tracking-wide text-gray-900">CUSTOMIZE ORG EVENTS</h3>
+                                <p class="mt-1 text-xs text-gray-600">You can edit your highlight event for your organization.</p>
+                            </div>
+                            <button
+                                type="button"
+                                @click="addEvent()"
+                                :disabled="events.length >= 6"
+                                :title="events.length >= 6 ? 'Maximum of 6 events reached' : ''"
+                                class="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                + Add Event
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <template x-for="(ev, i) in events" :key="i">
+                                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                                    <input type="hidden" :name="'events[' + i + '][id]'" :value="ev.id" />
+                                    <div class="flex flex-col gap-4 sm:flex-row">
+                                        <div class="sm:w-40">
+                                            <div class="overflow-hidden rounded-xl border border-dashed border-gray-300 bg-white">
+                                                <template x-if="ev._preview">
+                                                    <img :src="ev._preview" alt="Preview" class="h-28 w-full object-cover" />
+                                                </template>
+                                                <template x-if="!ev._preview && ev.thumbnail">
+                                                    <img :src="'/storage/' + ev.thumbnail" alt="Thumbnail" class="h-28 w-full object-cover" />
+                                                </template>
+                                                <template x-if="!ev._preview && !ev.thumbnail">
+                                                    <div class="flex h-28 items-center justify-center text-xs text-gray-400">No thumbnail</div>
+                                                </template>
+                                            </div>
+                                            <label class="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand px-2 py-1 text-[11px] font-bold text-brand transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-brand hover:text-white active:scale-95">
+                                                Upload
+                                                <input type="file" :name="'events[' + i + '][thumbnail]'" accept="image/*" class="hidden" @change="handleEventFile($event, i)" />
+                                            </label>
+                                            <p class="mt-1 text-[10px] text-gray-500">Upload your thumbnail. JPG/PNG/WEBP, max 2MB.</p>
+                                        </div>
+
+                                        <div class="flex-1 space-y-3">
+                                            <div>
+                                                <label class="mb-1 block text-xs font-bold text-gray-900">Event Name</label>
+                                                <input type="text" :name="'events[' + i + '][name]'" x-model="ev.name" :readonly="locked[i]" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-brand" :class="locked[i] ? 'bg-gray-100 text-gray-600' : ''" />
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-bold text-gray-900">Event Description</label>
+                                                <textarea :name="'events[' + i + '][description]'" x-model="ev.description" :readonly="locked[i]" rows="3" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-brand" :class="locked[i] ? 'bg-gray-100 text-gray-600' : ''"></textarea>
+                                            </div>
+                                            <div class="flex justify-end gap-2">
+                                                <button type="button" @click="locked[i] = false" class="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-300 active:scale-95">Edit</button>
+                                                <button type="button" @click="locked[i] = true" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-blue-700 active:scale-95">Confirm</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end border-t border-gray-100 pt-4">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-blue-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+                            Confirm Update
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
+
 </x-main-layout>

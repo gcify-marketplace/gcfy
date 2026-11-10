@@ -35,7 +35,7 @@
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/10 sm:bg-gradient-to-r sm:from-black/60 sm:via-black/30 sm:to-transparent"></div>
 
     {{-- Content --}}
-    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="mx-auto w-full px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16 transition-all duration-700 ease-out">
+    <div class="mx-auto w-full px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
         <div class="max-w-2xl">
             {{-- Headline --}}
             <h1 aria-label="Your campus, your market, your way." class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">

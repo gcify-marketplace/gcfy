@@ -1,4 +1,7 @@
 <x-main-layout>
+    @push('styles')
+        <style>body { background-color: #0a0a0a; }</style>
+    @endpush
     <x-landing.hero />
     <x-landing.partner-row :heading="$partnerRow['heading']" :link-label="$partnerRow['linkLabel']" :link-href="$partnerRow['linkHref']" :cards="$partnerRow['cards']" />
     <x-landing.brand-banner />

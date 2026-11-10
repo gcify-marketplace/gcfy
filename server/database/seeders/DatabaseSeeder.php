@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             'buyer@test.com' => 'Buyer User',
             'seller@test.com' => 'Seller User',
             'vendor@test.com' => 'Vendor User',
+            'admin@test.com' => 'Admin User',
             'developer@test.com' => 'Developer User',
         ];
 

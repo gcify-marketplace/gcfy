@@ -39,6 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'buyer@test.com' => 'buyer',
         'seller@test.com' => 'seller',
         'vendor@test.com' => 'vendor',
+        'admin@test.com' => 'admin',
         'developer@test.com' => 'developer',
     ];
 

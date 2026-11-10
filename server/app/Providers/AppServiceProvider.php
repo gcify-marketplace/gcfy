@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,5 +25,10 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
+
+        // Single place to change organization management access rules.
+        Gate::define('manage-organizations', function ($user) {
+            return in_array($user->role ?? null, ['admin', 'developer'], true);
+        });
     }
 }

@@ -4,9 +4,11 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/about', 'about.index')->name('about');
@@ -18,15 +20,25 @@ Route::view('/privacy', 'about.privacy')->name('about.privacy');
 Route::view('/cookie-settings', 'about.cookie-settings')->name('about.cookie-settings');
 Route::view('/cookie-statement', 'about.cookie-statement')->name('about.cookie-statement');
 Route::view('/copyright', 'about.copyright')->name('about.copyright');
+
+// Support pages (guest-accessible).
+Route::get('/support/help-center', [SupportController::class, 'helpCenter'])->name('support.help-center');
+Route::get('/support/customer-support', [SupportController::class, 'customerSupport'])->name('support.customer-support');
+Route::get('/support/contact', [SupportController::class, 'contact'])->name('support.contact');
+Route::post('/support/contact', [SupportController::class, 'send'])->name('support.contact.send');
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::view('/organizations', 'organization.index')->name('organizations.index');
 
+// Organization management (admin/developer only).
+Route::middleware(['auth', 'can:manage-organizations'])->group(function () {
+    Route::put('/organizations/{organization}', [OrganizationController::class, 'update'])->name('organizations.update');
+    Route::post('/organizations/{organization}/events', [OrganizationController::class, 'storeEvent'])->name('organizations.events.store');
+});
+
 // One profile page per CCS organization. {slug} must match a key in the
 // $organizations array inside organization/show.blade.php (unknown slugs 404).
-Route::get('/organizations/{slug}', function (string $slug) {
-    return view('organization.show', ['slug' => $slug]);
-})->name('organizations.show');
+Route::get('/organizations/{slug}', [OrganizationController::class, 'show'])->name('organizations.show');
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -34,6 +46,23 @@ Route::get('/dashboard', function () {
 Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
 Route::get('/vendors/products', [VendorController::class, 'products'])->name('vendors.products');
 Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
+
+// Vendor Hub (dashboard pages). MUST stay above the /vendor/{id} storefront
+// wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
+// TODO(backend): add a real vendor-ownership gate in middleware.
+Route::middleware(['auth', 'verified'])->prefix('vendor')->name('vendor.')->group(function () {
+    Route::view('/dashboard', 'vendor.dashboard')->name('dashboard');
+    Route::view('/products', 'vendor.products')->name('products');
+    Route::view('/inventory', 'vendor.inventory')->name('inventory');
+    Route::view('/orders', 'vendor.orders')->name('orders');
+    Route::view('/promotions', 'vendor.promotions')->name('promotions');
+    Route::view('/messages', 'vendor.messages')->name('messages');
+    Route::view('/reviews', 'vendor.reviews')->name('reviews');
+    Route::view('/payouts', 'vendor.payouts')->name('payouts');
+    Route::view('/store-settings', 'vendor.store-settings')->name('store-settings');
+    Route::view('/user-settings', 'vendor.user-settings')->name('user-settings');
+});
+
 Route::get('/vendor/{id}', [VendorController::class, 'show'])->name('vendor.show');
 
 Route::middleware('auth')->group(function () {
