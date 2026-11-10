@@ -146,3 +146,27 @@
 @media (max-width: 767px) {
     .translate-y-8 { transform: translateY(0.75rem) !important; }
 }
+
+/* Button/card hover lift utilities (shared). */
+.btn-lift {
+    transition-property: transform, box-shadow, color, background-color, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+.btn-lift:hover { transform: translateY(-2px); }
+.btn-lift:active { transform: scale(0.96); }
+
+.card-lift {
+    transition-property: transform, box-shadow, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+}
+
+.card-lift:hover { transform: translateY(-4px); }
+.card-lift:active { transform: scale(0.99); }
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-lift, .card-lift { transform: none !important; transition: none !important; }
+    .btn-lift:hover, .btn-lift:active, .card-lift:hover, .card-lift:active { transform: none !important; }
+}
