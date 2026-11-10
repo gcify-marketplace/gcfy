@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -171,3 +171,12 @@
     .btn-lift:hover, .btn-lift:active, .card-lift:hover, .card-lift:active { transform: none !important; }
 }
 
+
+/* ui.select: no-JS fallback — show native select, hide custom UI. */
+.js .ui-select-trigger,
+.js .ui-select-panel { display: revert; }
+html:not(.js) .ui-select-trigger,
+html:not(.js) .ui-select-panel { display: none !important; }
+html:not(.js) .ui-select-native {
+    position: static; opacity: 1; pointer-events: auto; width: auto; height: auto; clip-path: revert;
+}
