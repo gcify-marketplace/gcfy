@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureVendorApproved;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Short names for our own middleware, used in route files.
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'vendor.approved' => EnsureVendorApproved::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

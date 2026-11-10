@@ -50,7 +50,7 @@ Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
 // Vendor Hub (dashboard pages). MUST stay above the /vendor/{id} storefront
 // wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
 // TODO(backend): add a real vendor-ownership gate in middleware.
-Route::middleware(['auth', 'verified'])->prefix('vendor')->name('vendor.')->group(function () {
+Route::middleware(['auth', 'verified', 'vendor.approved'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::view('/dashboard', 'vendor.dashboard')->name('dashboard');
     Route::view('/products', 'vendor.products')->name('products');
     Route::view('/inventory', 'vendor.inventory')->name('inventory');
