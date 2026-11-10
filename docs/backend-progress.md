@@ -126,6 +126,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 - [ ] Delete `app/Support/Mock/` and the DEV-only `?as=` overrides
 - [~] Hand-written SQL script `database/schema/gcfy.sql` (Jarell; starter + cardinality map in place) and ERD in `database/erd/`
+- [x] Part B design: 21 more tables the current frontend needs (chat, notifications, wishlist, tags, promotions, vouchers, payouts, payment methods, store contacts/images, reports, support tickets, organizations), 33 more FKs, so **39 tables / 61 FKs** in total. Column lists in `gcfy.sql` 1.19–1.39, page-by-page reasons in `docs/JARELL_HANDOFF.md` "Part B". Tested on MariaDB 10.4: all 61 FKs CASCADE/RESTRICT, UNIQUE / PK=FK / RESTRICT checks fail as expected
+- [ ] Jarell writes Part B; then the website adopts it page by page (replaces the mocks in the map below)
 - [ ] Update ERD / flowchart to match the migrations
 - [ ] Open the PR; teammates run `php artisan migrate:fresh --seed` after merging
 
@@ -153,9 +155,13 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Catalog | `/catalog` | Mock (`MockCatalog`) | Same query as `/products` |
 | Listing create/edit modal | (modal) | Mock | POST/PUT product + image upload |
 | Product reviews form | (product page) | Read is Real, form is Mock | Save review, one per completed order |
-| Notifications bell | (header) | Mock (`MockNotifications`) | Not in the 18-table design; later |
-| Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Not in the 18-table design; later |
-| Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Not in the 18-table design |
+| Notifications bell | (header) | Mock (`MockNotifications`) | Part B table `notifications` |
+| Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Part B `conversations`, `messages`, `user_blocks` |
+| Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Part B `organizations`, `organization_events`, `college_services` |
+| Promotions, vouchers, cart promo code | `/seller/promotions`, `/vendor/promotions`, `/cart` | Mock | Part B `promotions`, `promotion_products`, `vouchers`, `voucher_redemptions` |
+| Payouts, payment methods | `/seller/payout`, `/vendor/payouts`, settings pages | Mock | Part B `payment_methods`, `payout_requests` |
+| Store settings (contacts, logo, banner) | `/vendor/store-settings`, `/vendor/{id}` | Mock | Part B `store_contacts`, `store_images` |
+| Wishlist heart, report vendor, contact form | `/vendors/products`, `/vendor/{id}`, `/support/contact` | Mock | Part B `wishlist_items`, `store_reports`, `support_tickets` |
 | About, legal, support, blog | various | Static | — |
 
 ### Frontend changes to tell Elijah / Raccooncon about
@@ -200,4 +206,5 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-10 | (this commit) | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |
+| 2026-11-10 | (this commit) | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
+| 2026-11-10 | `fc14df7`, `11e0639` | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |

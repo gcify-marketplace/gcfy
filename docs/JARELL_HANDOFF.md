@@ -3,7 +3,9 @@
 From John Paul. For our Fundamentals of Database Systems subject, the database is written **by hand in SQL**, in the style taught in class. That script is what we present and what gets graded.
 
 - **Your file:** `database/schema/gcfy.sql` (repo root, not `server/`). It already has the plan, the table order, one worked example, and a TODO for every part you write.
-- **Design source:** `gcify_core_draft.sql`, our agreed 18-table design. Column lists come from there.
+- **The whole database is 39 tables and 61 foreign keys**, in two parts:
+  - **Part A, 18 core tables** (1.1–1.18). Column lists come from `gcify_core_draft.sql`, our agreed design.
+  - **Part B, 21 frontend tables** (1.19–1.39). Things the current frontend pages show or save that Part A has no place for (chat, notifications, wishlist, promotions, vouchers, payouts, reports, organizations). Their column lists are written in `gcfy.sql` itself, above each TODO. John tested this design on MariaDB: 39 tables, 61 FKs, all constraints behave.
 - **You do not need any Laravel files.** The website has its own copy of the tables; it is not part of the subject or the grading.
 
 ---
@@ -12,8 +14,8 @@ From John Paul. For our Fundamentals of Database Systems subject, the database i
 
 | # | Part | What it shows the instructor | Where in `gcfy.sql` |
 | --- | --- | --- | --- |
-| 1 | **Design and cardinality** | All 18 entities, all 28 relationships (1:1, 1:M, M:N through junction tables, self-reference), Crow's Foot reading, 1NF–3NF notes | top section "DESIGN FIRST" (already listed; you must be able to explain every line) |
-| 2 | **DDL** | `CREATE TABLE` for all 18 tables: PKs named per table, FKs with the same name as the PK they point to, `NOT NULL`, `DEFAULT`, inline `UNIQUE`, `ON UPDATE CASCADE ON DELETE RESTRICT` | sections 0 and 1 |
+| 1 | **Design and cardinality** | All 39 entities, all 61 relationships (1:1, 1:M, M:N through junction tables, self-reference, self M:N), Crow's Foot reading, 1NF–3NF notes | top section "DESIGN FIRST" Part A and Part B (already listed; you must be able to explain every line) |
+| 2 | **DDL** | `CREATE TABLE` for all 39 tables: PKs named per table, FKs with the same name as the PK they point to, `NOT NULL`, `DEFAULT`, inline `UNIQUE`, `ON UPDATE CASCADE ON DELETE RESTRICT` | sections 0 and 1 |
 | 3 | **DML** | `INSERT` sample data in parent-first order | section 2 |
 | 4 | **Queries** | R1–R7 reports: `INNER JOIN`, `LEFT JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `COUNT`, `SUM`, `AVG`, `ROUND` | section 3 |
 | 5 | **Changes** | `UPDATE` and `DELETE` demos (price snapshot, cancel an order, RESTRICT blocking a delete) | section 4 |
@@ -37,7 +39,14 @@ Work top to bottom. After each part, message John so he knows where you are.
 | **5. Buying** | `carts`, `cart_items`, `orders`, `order_items`, `meetup_details`, `reviews`, `store_transactions` | Same, and the self-check counts in section 5 say **18 tables, 28 FKs** | "All 18 tables done" |
 | **6. Sample data** | `INSERT`s for every table (parents first). Use the draft's people: Ana, Ben, Carla, Dan | No error 1452 | |
 | **7. Reports** | R1–R7, with the expected result written under each | Each query returns what you expected | "Reports done" |
-| **8. UPDATE / DELETE + self-check** | Sections 4 and 5 | Every "must fail" statement fails with the right error number | "Script finished" |
+| **8. UPDATE / DELETE + self-check** | Sections 4 and 5 | Every "must fail" statement fails with the right error number | "Part A finished" |
+| **9. Part B design** | Read "PART B" in DESIGN FIRST (#29–#61) and the table below | You can explain all 33 lines, including the self M:N (`user_blocks`) | "Part B design understood" |
+| **10. B1 + B2** | `tags`, `product_tags`, `wishlist_items`, `store_contacts`, `store_images`, `payment_methods`, `payout_requests`, `promotions`, `promotion_products`, `vouchers`, `voucher_redemptions` | Whole file runs, no red error | "B1, B2 done" |
+| **11. B3–B5** | `conversations`, `messages`, `user_blocks`, `notifications`, `user_preferences`, `store_reports`, `support_tickets`, `organizations`, `organization_events`, `college_services` | Counts say **39 tables, 61 FKs** | "All 39 tables done" |
+| **12. Part B data + R8–R12** | 2–3 sample rows per Part B table, then reports R8–R12 | Each query returns what you expected | |
+| **13. Part B self-check** | The Part B lines in section 5 | Each fails with the right error | "Script finished" |
+
+Parts A and B can be presented separately. **Part A is the priority**: the website already runs on it. Part B is what lets us replace the mock pages next.
 
 **Golden rules**
 - One table at a time: write it, run the **whole file**, fix errors, then the next. The file drops and re-creates everything each run, so running it again is always safe.
@@ -78,6 +87,45 @@ Column types: `INT`, `VARCHAR(n)`, `DECIMAL(10,2)` for money, `TIMESTAMP NULL DE
 
 ---
 
+## Part B: which frontend page needs each table
+
+John reviewed every page in `server/resources/views` and the mock data in `server/app/Support/Mock`. These are the parts that show or save data with no place in the 18 core tables.
+
+| Group | Table | Page(s) that need it | What it stores |
+| --- | --- | --- | --- |
+| B1 Catalog | `tags`, `product_tags` | Listing form ("main tag", "additional tags"), product page tag | Tags; M:N with products |
+| | `wishlist_items` | Vendor products page heart ("Save to wishlist", today in the browser only) | Saved products; M:N users ↔ products |
+| B2 Store + money | `store_contacts` | Vendor page contacts, vendor Store Settings (Facebook, Instagram, 2nd contact) | One row per contact |
+| | `store_images` | Store Settings logo + banner upload, vendor page showcase photos | Logo / banner / showcase paths |
+| | `payment_methods` | Seller Settings and Store Settings (GCash / Maya / bank account) | Where payouts go |
+| | `payout_requests` | Seller "Payout", vendor "Payouts" | Requests and their status; admin who paid it |
+| | `promotions`, `promotion_products` | Seller "Promotions" (% off chosen products, for a duration) | Discounts; M:N with products |
+| | `vouchers`, `voucher_redemptions` | Vendor "Promotions" (code, min purchase, usage limit), cart promo code box (`GCFY10`) | Codes; which order used which code |
+| B3 Communication | `conversations`, `messages` | Seller and vendor "Messages", product page "Message seller" | Chat threads and messages |
+| | `user_blocks` | Chat "Block" | Who blocked whom |
+| | `notifications` | Header bell (today `MockNotifications`) | Per-user notifications, read / unread |
+| | `user_preferences` | Vendor User Settings switches, profile banner color | Notification settings; 1:1 with users |
+| B4 Moderation | `store_reports` | Vendor page "Report" | Reports for the admin to resolve |
+| | `support_tickets` | Support > Contact form | Messages to the GCfy team (guests too) |
+| B5 Organizations | `organizations`, `organization_events`, `college_services` | `/organizations` pages (today a JSON file) | Org profile, events, services per college |
+
+**Already covered by Part A, no new table:**
+- avatar → `users.profile_photo_path`
+- "Rate this vendor" → `reviews` (one per completed order)
+- seller reply to a review → `reviews.seller_reply`
+- flash-deal "original price" → `products.price`, with the discount from `promotions`
+
+**Not designed yet, waiting on a team decision** (shown in the UI, but don't add tables for them):
+- product variations ("Black", "Medium")
+- delivery / courier and the shipping fee
+- card payments, and which payment methods each listing accepts
+- the platform fee % setting
+- a custom meet-up address on a listing
+
+Help-center articles and the blog stay static pages.
+
+---
+
 ## When you're stuck
 
 | You see | It usually means | Fix |
@@ -94,7 +142,7 @@ Column types: `INT`, `VARCHAR(n)`, `DECIMAL(10,2)` for money, `TIMESTAMP NULL DE
 ## After you finish
 
 1. Your script is the one we present for the subject (DDL, DML, queries, cardinality).
-2. **Optional, last step only:** John runs `php artisan gcfy:check-schema` once against your tables. It just confirms your hand-written tables are the same as the website's, so both agree. It is a safety check, not part of your work.
+2. **Optional, last step only:** John runs `php artisan gcfy:check-schema` once against your tables. It just confirms your hand-written tables are the same as the website's, so both agree. It is a safety check, not part of your work. It only checks Part A: the website doesn't have Part B yet. Your script becomes the source for Part B when John wires those pages.
 3. To get the website's own data back on your laptop afterwards: in `server/`, run `php artisan migrate:fresh --seed`.
 
 Known small difference you should keep on purpose: `users.user_type` needs `DEFAULT 'student'` (the website relies on it). Everything else follows the draft.
