@@ -50,6 +50,7 @@
     {{-- Custom trigger + listbox (Alpine-enhanced) --}}
     <div x-ref="field" class="relative {{ $widthClass }}">
         <button type="button" x-ref="trigger" data-test="trigger"
+            @if($attributes->get('aria-label')) aria-label="{{ $attributes->get('aria-label') }}" @endif
             role="combobox"
             aria-autocomplete="list"
             :aria-expanded="open"
