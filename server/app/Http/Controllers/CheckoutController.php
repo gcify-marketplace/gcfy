@@ -2,40 +2,109 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Mock\MockOrder;
+use App\Models\Campus;
+use App\Models\CampusSafeZone;
+use App\Services\CartService;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(): View
+    /** Payment choices shown on the page. PLACEHOLDER: real money vs recorded status is undecided. */
+    private const PAYMENT_OPTIONS = [
+        ['value' => 'cash', 'label' => 'Cash on Meet-up'],
+        ['value' => 'gcash', 'label' => 'GCash'],
+    ];
+
+    public function index(Request $request): View
     {
+        $user = $request->user()->loadMissing('campus');
+
+        // The order summary = the buyer's available cart lines (same keys the view used before).
+        $items = collect(CartService::items($user))
+            ->where('availability', 'available')
+            ->map(fn (array $line) => [
+                'id' => $line['id'],
+                'name' => $line['name'],
+                'price' => $line['price'],
+                'quantity' => $line['qty'],
+                'seller_name' => $line['shop'],
+                'variation' => $line['variation'],
+                'image' => $line['image'],
+                'stock' => $line['stock'],
+                'url' => $line['url'],
+            ])->values()->all();
+
+        $subtotal = array_sum(array_map(fn (array $i) => $i['price'] * $i['quantity'], $items));
+
         return view('checkout.index', [
-            'order' => MockOrder::current(),
-            'user' => MockOrder::user(),
-            'profileComplete' => MockOrder::profileComplete(),
-            'meetupSpots' => MockOrder::meetupSpots(),
-            'paymentOptions' => MockOrder::paymentOptions(),
+            'order' => [
+                'items' => $items,
+                'shipping_fee' => 0, // PLACEHOLDER: delivery/shipping is not in the core design (meet-up only)
+                'gc_discount' => 0,  // PLACEHOLDER: discounts are not in the core design
+                'total' => $subtotal,
+            ],
+            'user' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'campus' => $user->campus?->name ?? 'Main',
+                'delivery_location' => null,
+            ],
+            // Phone + campus are needed for the meet-up; ask for them inline if missing.
+            'profileComplete' => filled($user->phone) && $user->campus_id !== null,
+            'meetupSpots' => self::meetupSpots(),
+            'paymentOptions' => self::PAYMENT_OPTIONS,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        // TODO(backend): validate the remaining fields, save the order and its items
-        // per seller, then redirect to the order confirmation.
-        // TODO(backend): the State B inline profile fields (username, phone, email,
-        // campus, delivery_location) must be validated and saved to the user's profile,
-        // and totals and quantities must be recomputed on the server - never trust
-        // the client-side Alpine totals.
+        $user = $request->user();
+        $profileComplete = filled($user->phone) && $user->campus_id !== null;
+
         $validated = $request->validate([
-            'payment_mode' => ['required', 'string', Rule::in(array_column(MockOrder::paymentOptions(), 'value'))],
-            'meetup_location' => ['required', 'string', 'max:255'],
+            'payment_mode' => ['required', 'string', Rule::in(array_column(self::PAYMENT_OPTIONS, 'value'))],
+            'meetup_location' => ['required', 'string', 'max:255', Rule::exists('campus_safe_zones', 'name')->where('is_active', 1)],
+            // Only asked when the profile is missing them (State B of the page).
+            'phone' => [$profileComplete ? 'nullable' : 'required', 'string', 'max:30'],
+            'campus' => [$profileComplete ? 'nullable' : 'required', Rule::exists('campuses', 'name')],
         ]);
+
+        if (! $profileComplete) {
+            $user->phone = $validated['phone'];
+            $user->campus_id = Campus::where('name', $validated['campus'])->value('campus_id');
+            $user->save();
+        }
+
+        $zone = CampusSafeZone::where('name', $validated['meetup_location'])->firstOrFail();
+
+        // Totals, prices and stock are all recomputed on the server; the page's numbers are not trusted.
+        try {
+            $orders = OrderService::placeFromCart($user, $validated['payment_mode'], $zone);
+        } catch (ValidationException $e) {
+            // e.g. empty cart or not enough stock: show the reason at the top of the page.
+            return redirect()->route('checkout.index')->with('status', $e->errors()['cart'][0] ?? $e->getMessage());
+        }
+
+        $numbers = $orders->pluck('order_number')->implode(', ');
 
         return redirect()
             ->route('checkout.index')
-            ->with('status', 'Order placement is not connected yet.');
+            ->with('status', "Order placed! Tracking number(s): {$numbers}. Meet the seller at {$zone->name}.");
+    }
+
+    /** Active safe zones, in the shape the meet-up picker uses. */
+    private static function meetupSpots(): array
+    {
+        return CampusSafeZone::with('campus')->where('is_active', 1)->orderBy('safe_zone_id')->get()
+            ->map(fn (CampusSafeZone $zone) => [
+                'name' => $zone->name,
+                'address_text' => ($zone->campus?->name ?? '').' Campus, Gordon College, Olongapo City',
+            ])->all();
     }
 }

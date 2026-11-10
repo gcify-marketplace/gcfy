@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
 
     public function test_checkout_page_posts_to_checkout_store(): void
     {
@@ -39,20 +43,23 @@ class CheckoutTest extends TestCase
         $this->actingAs($user)->get('/checkout')->assertRedirect(route('verification.notice'));
     }
 
-    public function test_store_stub_accepts_a_valid_submission(): void
+    // Was: the store stub accepted the form and said "not connected yet". Now it places real orders.
+    public function test_valid_submission_places_the_order(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['phone' => '09171234567', 'campus_id' => 1]);
+        CartService::add($user, Product::find(2));
 
         $response = $this->actingAs($user)->post('/checkout', [
             'payment_mode' => 'gcash',
-            'meetup_location' => 'Gordon College-Annex Building Entrance',
+            'meetup_location' => 'Library Lobby',
         ]);
 
         $response->assertRedirect(route('checkout.index'));
-        $response->assertSessionHas('status', 'Order placement is not connected yet.');
+        $response->assertSessionHas('status', fn ($s) => str_starts_with($s, 'Order placed!'));
+        $this->assertSame(1, Order::count());
     }
 
-    public function test_store_stub_rejects_an_invalid_submission(): void
+    public function test_invalid_submission_is_rejected(): void
     {
         $user = User::factory()->create();
 
