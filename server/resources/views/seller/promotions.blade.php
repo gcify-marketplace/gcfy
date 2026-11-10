@@ -238,7 +238,7 @@
                         </div>
                         <div>
                             <label for="promotion-products" class="mb-1 block text-sm font-bold text-gray-900">Applicable products <span class="text-red-500" aria-hidden="true">*</span></label>
-                            <select id="promotion-products" x-model="form.products" :class="errors.products ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <x-ui.select id="promotion-products" x-model="form.products" :error="!!errors.products" placeholder="Select a category">
                                 <option value="">Select a category</option>
                                 <option value="All Categories">All Categories</option>
                                 <option value="All School Supplies">All School Supplies</option>
@@ -246,7 +246,7 @@
                                 <option value="School Uniform">School Uniform</option>
                                 <option value="Tech Items">Tech Items</option>
                                 <option value="School Books">School Books</option>
-                            </select>
+                            </x-ui.select>
                             <p x-show="errors.products" x-cloak x-text="errors.products" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                     </div>
@@ -265,3 +265,4 @@
         </div>
     </div>
 </x-seller-layout>
+
