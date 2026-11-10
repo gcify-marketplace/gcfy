@@ -380,11 +380,11 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="promo-type" class="mb-1 block text-sm font-bold text-gray-900">Type <span class="text-red-500" aria-hidden="true">*</span></label>
-                        <select id="promo-type" x-model="form.type" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <x-ui.select id="promo-type" x-model="form.type" placeholder="Percentage">
                             <option value="percentage">Percentage</option>
                             <option value="fixed">Fixed amount</option>
                             <option value="free_shipping">Free shipping</option>
-                        </select>
+                        </x-ui.select>
                     </div>
 
                     <div x-show="form.type !== 'free_shipping'" x-cloak>
