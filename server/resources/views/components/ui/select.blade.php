@@ -49,12 +49,11 @@
 
     {{-- Custom trigger + listbox (Alpine-enhanced) --}}
     <div x-ref="field" class="relative {{ $widthClass }}">
-        <button
-            type="button"
-            x-ref="trigger"
+        <button type="button" x-ref="trigger" data-test="trigger"
             role="combobox"
             aria-autocomplete="list"
             :aria-expanded="open"
+            :aria-invalid="error"
             :aria-disabled="{{ $disabled ? 'true' : 'false' }}"
             :aria-controls="id + '-listbox'"
             :aria-activedescendant="highlighted ? id + '-option-' + options.findIndex(option => option.value === highlighted) : null"
@@ -69,7 +68,7 @@
             @keydown.home.prevent="open ? highlightFirst() : null"
             @keydown.end.prevent="open ? highlightLast() : null"
             @keydown.tab.prevent="close(); $event.target.blur()"
-            class="ui-select-trigger group flex w-full items-center justify-between gap-2 border border-gray-300 bg-white {{ $classes }} rounded-xl font-medium text-gray-900 outline-none transition hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+            class="ui-select-trigger group flex w-full items-center justify-between gap-2 border {{ $error ? '!border-red-400 ring-red-200' : 'border-gray-300' }} bg-white {{ $classes }} rounded-xl font-medium text-gray-900 outline-none transition hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand disabled:cursor-not-allowed disabled:opacity-60 {{ $error ? 'focus:!border-red-400 focus:!ring-red-200' : '' }}"
             :class="error ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''"
         >
             <span x-ref="display" class="truncate text-left" :class="error ? 'text-red-600' : ''" x-text="displayLabel || '{{ $placeholder }}'">{{ $placeholder }}</span>
@@ -193,3 +192,4 @@
         },
     });
 </script>
+
