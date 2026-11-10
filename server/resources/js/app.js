@@ -10,8 +10,10 @@ import miniCart from './alpine/miniCart';
 import navbarDropdown from './alpine/navbarDropdown';
 import chat from './alpine/chat';
 import './page-transition';
+import cartApi from './cartApi';
 
 window.Alpine = Alpine;
+window.gcfyCart = cartApi;
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('support', {

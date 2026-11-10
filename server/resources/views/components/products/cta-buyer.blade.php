@@ -1,4 +1,4 @@
-{{-- TODO(backend): server must reject add-to-cart from the listing owner and from guests. This is render-only; hiding the button is not security. --}}
+{{-- Add to Cart saves to the database (POST /cart/items). The server rejects guests (login required) and the listing owner (CartService::add). --}}
 @php
     $soldOut = in_array($product['availability'] ?? 'In Stock', ['Sold', 'Out of Stock', 'Unavailable'], true);
 @endphp
@@ -14,7 +14,9 @@
 @else
     <button
         type="button"
-        @click="$dispatch('cart-added', { id: {{ (int) $product['id'] }} })"
+        x-data="{ adding: false }"
+        :disabled="adding"
+        @click="adding = true; window.gcfyCart.add({{ (int) $product['id'] }}).then((r) => $dispatch('cart-added', { id: r.item.id, item: r.item })).catch((e) => alert(e.message)).finally(() => adding = false)"
         class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95"
     >
         Add to Cart

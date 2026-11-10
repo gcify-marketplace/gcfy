@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
@@ -11,9 +13,21 @@ class CartTest extends TestCase
 {
     use RefreshDatabase, SeedsCatalog;
 
-    public function test_cart_page_renders_static_placeholder_data(): void
+    // Was: "renders static placeholder data". The cart now comes from carts + cart_items,
+    // so this fills a real cart with the same kinds of lines and checks the same labels.
+    // ("Delivery available" is gone: delivery is not in the core design yet.)
+    public function test_cart_page_renders_the_buyers_real_cart(): void
     {
-        $response = $this->get('/cart');
+        $buyer = User::factory()->create();
+        Product::find(10)->update(['stock_count' => 2]);   // EduStore Hub, low stock
+        Product::find(6)->update(['stock_count' => 1]);    // Gadget World, sold out below
+
+        CartService::add($buyer, Product::find(1));          // Daniel Nacionales
+        CartService::add($buyer, Product::find(10));
+        CartService::add($buyer, Product::find(6));
+        Product::find(6)->update(['stock_count' => 0]);    // now unavailable
+
+        $response = $this->actingAs($buyer)->get('/cart');
 
         $response->assertOk();
         $response->assertSee('Shopping Cart');
@@ -21,9 +35,13 @@ class CartTest extends TestCase
         $response->assertSee('EduStore Hub');
         $response->assertSee('No longer available');
         $response->assertSee('Only 2 left');
-        $response->assertSee('Delivery available');
         $response->assertSee('GCFY10');
         $response->assertSee('Check Out', false);
+    }
+
+    public function test_guest_cart_is_empty(): void
+    {
+        $this->get('/cart')->assertOk()->assertSee('Your cart is empty');
     }
 
     public function test_cart_page_can_preview_the_empty_state(): void

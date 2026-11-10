@@ -1,18 +1,18 @@
 {{--
     Navbar cart icon + mini-cart dropdown (logged-in users only).
 
-    Static placeholder snapshot for the scaffold.
-    TODO(backend): load the real cart for auth()->user(); reject guests; keep
-    selling-own-listing rejections server-side. Hiding the button is not security.
+    Shows the logged-in user's real cart (CartService). The server rejects guests and
+    buying your own listing (CartService::add).
 
     Events:
-      - window "cart-added" (detail: { id }) -> open the panel and highlight the row
+      - window "cart-added" (detail: { id, item }) -> add/update the row, open the panel and highlight it
     Dismissal: toggle button, click outside, Escape, or the close button.
 --}}
 @props(['items' => null])
 
 @php
-    $cartItems = collect($items ?? \App\Support\Mock\MockCart::items());
+    // Real cart lines for the logged-in user (carts + cart_items).
+    $cartItems = collect($items ?? \App\Services\CartService::items(auth()->user()));
     $miniCartPayload = $cartItems->values()->all();
 @endphp
 

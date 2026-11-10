@@ -1,6 +1,7 @@
 <x-main-layout>
     @php
-        $cartItems = \App\Support\Mock\MockCart::items();
+        // Real cart lines from CartController (carts + cart_items); empty for guests.
+        $cartItems = $cartItems ?? [];
         $preview = app()->environment('local') ? request()->query('preview') : null;
         $isEmpty = count($cartItems) === 0 || $preview === 'empty';
         $initialError = $preview === 'error';
@@ -54,17 +55,25 @@
             increaseQty(id, max) {
                 const current = Number(this.qty[id]) || 1;
                 this.qty[id] = Math.min(max, current + 1);
-                this.saveStub();
+                this.saveQty(id);
             },
             decreaseQty(id) {
                 const current = Number(this.qty[id]) || 1;
                 this.qty[id] = Math.max(1, current - 1);
-                this.saveStub();
+                this.saveQty(id);
             },
-            saveStub() {
-                // TODO(backend): PUT the new quantity per line; server validates stock + ownership.
+            saveQty(id) {
+                // Saves the new quantity (PATCH /cart/items/{id}); the server checks stock and ownership.
                 this.updating = true;
-                setTimeout(() => { this.updating = false; }, 600);
+                window.gcfyCart.update(id, this.qty[id])
+                    .catch((e) => { this.loadError = true; })
+                    .finally(() => { this.updating = false; });
+            },
+            removeLine(id) {
+                // Deletes the line on the server (DELETE /cart/items/{id}).
+                this.removed[id] = true;
+                this.selected[id] = false;
+                window.gcfyCart.remove(id).catch((e) => { this.removed[id] = false; this.loadError = true; });
             },
             applyDiscount() {
                 const code = this.discountCode.trim().toUpperCase();
@@ -165,7 +174,7 @@
                             <span class="text-xs font-medium text-gray-600"><span x-text="selectedCount"></span> selected</span>
                             <button
                                 type="button"
-                                @click="activeIds.filter((id) => selected[id]).forEach((id) => { removed[id] = true; selected[id] = false; })"
+                                @click="activeIds.filter((id) => selected[id]).forEach((id) => removeLine(id))"
                                 class="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700"
                             >
                                 Remove Selected

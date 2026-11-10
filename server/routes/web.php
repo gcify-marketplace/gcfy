@@ -83,6 +83,13 @@ Route::get('/products/{id}', [ProductController::class, 'show'])->name('products
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 
+// Cart actions (carts + cart_items). Logged-in, verified users only.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+    Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
+    Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->middleware('verified')->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('verified')->name('checkout.store');

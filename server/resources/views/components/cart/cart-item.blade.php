@@ -74,7 +74,7 @@
                 {{-- Remove Button --}}
                 <button
                     type="button"
-                    @click="removed[{{ $item['id'] }}] = true; selected[{{ $item['id'] }}] = false"
+                    @click="removeLine({{ $item['id'] }})"
                     aria-label="Remove {{ $item['name'] }}"
                     class="p-2 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
                 >
