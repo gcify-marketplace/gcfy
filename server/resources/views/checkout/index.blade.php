@@ -11,7 +11,7 @@
             {{-- Header --}}
             <div class="flex items-center gap-4 mb-8">
                 <a href="{{ route('cart.index') }}" aria-label="Back to cart"
-                   class="p-2 rounded-full hover:bg-gray-200 transition-all duration-200 motion-reduce:transition-none hover:-translate-y-0.5 active:scale-95 text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                   class="p-2 rounded-full hover:bg-gray-200 btn-lift text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
                 <div>
@@ -106,7 +106,7 @@
                             </div>
                         </dl>
                         <div class="mt-4 flex justify-end">
-                            <a href="{{ route('profile.edit') }}" class="text-sm font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">Change</a>
+                            <a href="{{ route('profile.edit') }}" class="text-sm font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 btn-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">Change</a>
                         </div>
                     @else
                         {{-- State B: profile incomplete, inline form. Same card position as State A. --}}
@@ -337,7 +337,7 @@
                     <div class="mt-3 flex justify-end">
                         <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(selectedSpot.name)"
                            target="_blank" rel="noopener"
-                           class="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
+                           class="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 btn-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
                             Open in Maps
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         </a>
@@ -356,7 +356,7 @@
                         {{-- Server validation belongs to the backend lead; disabling here only prevents a double submit. --}}
                         <button type="submit"
                                 :disabled="placing" :aria-busy="placing"
-                                class="w-full sm:w-auto min-h-[44px] px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none shadow-sm hover:-translate-y-1 hover:shadow-md active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
+                                class="w-full sm:w-auto min-h-[44px] px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest card-lift shadow-sm hover:shadow-md disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
                             <span x-show="!placing">PLACE TO ORDER</span>
                             <span x-show="placing" x-cloak>Placing order...</span>
                         </button>
@@ -366,3 +366,4 @@
         </div>
     </div>
 </x-main-layout>
+
