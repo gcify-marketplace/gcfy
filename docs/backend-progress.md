@@ -127,9 +127,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 ## Phase 6: Wrap-up
 
 - [ ] Delete `app/Support/Mock/` and the DEV-only `?as=` overrides
-- [~] Hand-written SQL script `database/schema/gcfy.sql` (Jarell; starter + cardinality map in place) and ERD in `database/erd/`
+- [x] Hand-written SQL script `database/schema/gcfy.sql` by Jarell (`2f9a93b`, 2026-11-11): checked in a throwaway MariaDB database — runs with 0 errors, **39 tables / 61 FKs, all CASCADE/RESTRICT**, sample rows in every table, R1–R12 run, and `gcfy:check-schema` says **18/18 core tables match the website**. Tip for Jarell: the file is saved with a UTF-8 BOM; phpMyAdmin is fine with it, the mysql command line is not (save as "UTF-8" without BOM). ERD in `database/erd/` still to do
 - [x] Part B design: 21 more tables the current frontend needs (chat, notifications, wishlist, tags, promotions, vouchers, payouts, payment methods, store contacts/images, reports, support tickets, organizations), 33 more FKs, so **39 tables / 61 FKs** in total. Column lists in `gcfy.sql` 1.19–1.39, page-by-page reasons in `docs/JARELL_HANDOFF.md` "Part B". Tested on MariaDB 10.4: all 61 FKs CASCADE/RESTRICT, UNIQUE / PK=FK / RESTRICT checks fail as expected
-- [ ] Jarell writes Part B; then the website adopts it page by page (replaces the mocks in the map below)
+- [ ] Next: make Jarell's script the website's source (the half-day plan), then use the Part B tables page by page (promotions, messages, settings, payout requests, notifications, wishlist, reports, organizations)
 - [ ] Update ERD / flowchart to match the migrations
 - [ ] Open the PR; teammates run `php artisan migrate:fresh --seed` after merging
 
@@ -209,7 +209,8 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-11 | (this commit) | Seller Hub on real data: dashboard (14-day sales chart, top categories/products, activity, recent orders), products (archive), inventory (save stock), reviews (seller reply), payout (ledger) — `SellerHub`, `SellerHubTest` (279 tests passing) |
+| 2026-11-11 | (this commit) | Jarell's SQL script verified: 0 errors, 39 tables / 61 FKs, 18/18 core tables match |
+| 2026-11-11 | `fc588db` | Seller Hub on real data: dashboard (14-day sales chart, top categories/products, activity, recent orders), products (archive), inventory (save stock), reviews (seller reply), payout (ledger) — `SellerHub`, `SellerHubTest` (279 tests passing) |
 | 2026-11-10 | `26e05e3` | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
 | 2026-11-10 | `a400392` | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
 | 2026-11-10 | `fc14df7`, `11e0639` | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |
