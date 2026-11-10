@@ -6,7 +6,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
 **Branch in progress:** `backend` (from `main` 99dc36b; replaces `feature/users-table-pk`, whose clean commits were cherry-picked in)
-**Next up:** buyer "My Purchases" + seller "Orders" pages on real data, then listing create/edit and the review form. Plan: `docs/BACKEND_PLAN.md`
+**Next up:** buyer purchases (profile order cards) + seller "Orders" page on real data, then logging out suspended users, then listing create/edit and the review form. Plan: `docs/BACKEND_PLAN.md`. Page-by-page frontend status: see "Frontend ↔ backend map" below.
 **Last updated:** 2026-11-10
 
 ---
@@ -20,7 +20,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Module | Status |
 | --- | --- |
 | Accounts and auth | Done: school email (students/faculty), vendors pending until approved, suspended blocked at login. Missing: kick out already-logged-in suspended users |
-| Platform Administration (John) | Partial: admin gate, users (approve/suspend/activate), orders oversight with "orders by status" + "sales per store" reports |
+| Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 SQL reports with "Show SQL"), users (approve/suspend/activate), orders oversight |
 | Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
 | Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
@@ -89,7 +89,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Approve pending vendors on `/admin/users` (`e30f5d4`)
 - [x] `vendor.approved` middleware on the Vendor Hub (`05011c9`)
 - [ ] Log out a user who is suspended while already logged in (middleware on every request)
-- [ ] Admin dashboard home page (summary cards; later the R1–R7 reports)
+- [x] Admin dashboard `/admin`: summary cards + R1–R7 as hand-written SQL (`app/Services/AdminReports.php`), each with "Show SQL"; shared Dashboard / Users / Orders tabs; navbar link points here. Swap in Jarell's final R1–R7 SQL when ready
 
 ## Phase 3: Stores and catalog (built by John + Claude on 2026-11-10; Jarell reviews, see docs/JARELL_HANDOFF.md)
 
@@ -120,7 +120,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [ ] Review form: rating 1–5, one review per completed order, seller reply
 - [ ] Ledger: fee rows (after the fee % decision) and payouts
 - [ ] Admin: review moderation, fee and trial settings
-- [~] Admin reports: "orders by status" and "sales per store" done on `/admin/orders`; R2–R7 dashboard still to do
+- [x] Admin reports R1–R7 on `/admin` (`AdminDashboardTest`)
 
 ## Phase 6: Wrap-up
 
@@ -131,9 +131,45 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 ---
 
+## Frontend ↔ backend map (checked 2026-11-10)
+
+Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, `frontend/phase-2.0-push`, `organization-page`) is already merged into `main`, and `backend` contains all of `main`. So the table below is the current frontend.
+
+**Legend:** **Real** = reads/saves MySQL · **Mock** = `app/Support/Mock/*` or data typed in the view · **Static** = content page, no data needed
+
+| Page / part | Route | Status | What's still needed (backend side) |
+| --- | --- | --- | --- |
+| Product list, product page | `/products`, `/products/{id}` | Real | Products 101+ still come from `MockVendors` |
+| Seller profile, My Listings | `/u/{id}` | Real | Banner color + avatar not saved (needs 2 columns, `ProfileController`) |
+| Cart, Add to Cart, mini-cart | `/cart` | Real | Voucher codes are client-side only |
+| Checkout | `/checkout` | Real | — |
+| Admin: dashboard, users, orders | `/admin`, `/admin/users`, `/admin/orders` | Real | — |
+| Register / login / profile edit | `/register`, `/login`, `/profile` | Real | Guest `?redirect=` back to the product page |
+| Buyer purchases (order cards) | `/profile` (`profile/order-card`) | Mock | Read the buyer's `orders`; Cancel while `to_pay` |
+| Seller hub (9 pages) | `/seller/*` | Mock | Dashboard, products, inventory, orders, reviews, payout from the DB; seller gate = owns a `stores` row |
+| Vendor hub (10 pages) | `/vendor/*` | Mock (gate is Real) | Same as seller hub, for vendor stores |
+| Vendor directory + vendor page | `/vendors`, `/vendor/{id}` | Mock (`MockVendors`) | Read `stores` + `vendor_profiles` |
+| Landing page | `/` | Mock (`MockLanding`) | Featured products/vendors from the DB |
+| Catalog | `/catalog` | Mock (`MockCatalog`) | Same query as `/products` |
+| Listing create/edit modal | (modal) | Mock | POST/PUT product + image upload |
+| Product reviews form | (product page) | Read is Real, form is Mock | Save review, one per completed order |
+| Notifications bell | (header) | Mock (`MockNotifications`) | Not in the 18-table design; later |
+| Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Not in the 18-table design; later |
+| Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Not in the 18-table design |
+| About, legal, support, blog | various | Static | — |
+
+### Frontend changes to tell Elijah / Raccooncon about
+
+- [ ] Navbar "Admin Dashboard" now opens `/admin` (dashboard), with tabs to Users and Orders
+- [ ] Register page has First Name, Last Name and an account type dropdown (may need restyling)
+- [ ] Add to Cart, cart quantity/remove and checkout now really save. These `TODO(backend)` notes are out of date and can be removed: `cart/index.blade.php` lines 89, 227, 271; `components/cart/cart-item.blade.php` line 5; `components/products/cta-buyer.blade.php` line 37 (add-to-cart part)
+- [ ] When we replace a mock page, we keep their markup and only swap the data (same array shape), so they don't need to change their views
+- [ ] Ask before building: payment options (Cash / GCash / Card vs `f2f | online`), courier/shipping fee, product variations; they're in the UI but not in the design
+
+---
+
 ## Team coordination
 
-- [ ] Tell Elijah: the navbar "Admin Dashboard" link is now wired, and the register page now has First Name, Last Name and an account type dropdown (may need restyling)
 - [ ] Ask Elijah/Raccooncon about the 23 unmerged commits on `feature/seller-dashboard-optimization` (checkout `store()` stub, `VendorController`) before we touch those controllers
 - [ ] Confirm with Jarell how we split Phases 3–5
 - [ ] Export the current Lucidchart as JSON for comparison
@@ -164,3 +200,4 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
+| 2026-11-10 | (this commit) | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |

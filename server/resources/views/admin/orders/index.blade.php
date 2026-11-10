@@ -6,10 +6,7 @@
                 <h1 class="text-2xl font-bold text-gray-900">Orders and meet-ups</h1>
                 <p class="text-sm text-gray-500">Flow: To pay → Pending meet-up → Completed (or Cancelled). Completing an order adds a sale to the seller's ledger.</p>
             </div>
-            <nav class="flex gap-2 text-sm">
-                <a href="{{ route('admin.users.index') }}" class="rounded-lg border border-gray-200 px-3 py-1.5 text-gray-600 hover:border-brand hover:text-brand">Users</a>
-                <a href="{{ route('admin.orders.index') }}" class="rounded-lg border border-brand bg-brand/5 px-3 py-1.5 font-semibold text-brand">Orders</a>
-            </nav>
+            @include('admin.partials.nav', ['active' => 'orders'])
         </div>
 
         @if (session('status'))

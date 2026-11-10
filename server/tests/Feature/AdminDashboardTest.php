@@ -1,0 +1,78 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Store;
+use App\Models\User;
+use App\Services\AdminReports;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+// Admin dashboard: summary cards and the R1–R7 SQL reports, on the full demo data.
+class AdminDashboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(); // DatabaseSeeder: lookups, users, 6 stores, 12 products, 6 sample orders
+    }
+
+    private function admin(): User
+    {
+        return User::where('email', 'admin@gordoncollege.edu.ph')->firstOrFail();
+    }
+
+    public function test_only_admins_can_open_the_dashboard(): void
+    {
+        $this->get('/admin')->assertRedirect('/login');
+
+        $student = User::where('email', 'ana.reyes@gordoncollege.edu.ph')->firstOrFail();
+        $this->actingAs($student)->get('/admin')->assertForbidden();
+    }
+
+    public function test_admin_sees_the_summary_and_all_seven_reports(): void
+    {
+        $response = $this->actingAs($this->admin())->get('/admin')->assertOk()->assertSee('Admin dashboard');
+
+        foreach (AdminReports::SQL as [$title]) {
+            $response->assertSee($title);
+        }
+        $response->assertSee('Show SQL');
+    }
+
+    public function test_r3_counts_orders_per_status(): void
+    {
+        $rows = collect((new AdminReports)->run('r3'))->pluck('total', 'status');
+
+        // OrderSeeder: 3 completed, 1 pending_meetup, 1 to_pay, 1 cancelled
+        $this->assertEquals(3, $rows['completed']);
+        $this->assertEquals(1, $rows['pending_meetup']);
+        $this->assertEquals(1, $rows['to_pay']);
+        $this->assertEquals(1, $rows['cancelled']);
+    }
+
+    public function test_r2_left_join_keeps_stores_without_reviews(): void
+    {
+        $rows = collect((new AdminReports)->run('r2'));
+
+        $this->assertCount(Store::count(), $rows);
+        $this->assertTrue($rows->contains(fn ($r) => $r->review_count == 0 && $r->avg_rating === null));
+    }
+
+    public function test_r1_only_counts_completed_orders_with_at_least_500(): void
+    {
+        foreach ((new AdminReports)->run('r1') as $row) {
+            $this->assertGreaterThanOrEqual(500, (float) $row->total_sales);
+        }
+    }
+
+    public function test_r7_lists_users_without_a_store(): void
+    {
+        $emails = collect((new AdminReports)->run('r7'))->pluck('email');
+
+        $this->assertContains('ana.reyes@gordoncollege.edu.ph', $emails);
+        $this->assertNotContains(Store::first()->owner->email, $emails);
+    }
+}

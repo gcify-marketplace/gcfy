@@ -4,10 +4,7 @@
             <p class="text-xs font-semibold uppercase tracking-wider text-brand">Platform Administration</p>
             <h1 class="text-2xl font-bold text-gray-900">User accounts</h1>
             <p class="text-sm text-gray-500">Search accounts, approve pending vendors, and suspend or re-activate accounts.</p>
-            <nav class="mt-3 flex gap-2 text-sm">
-                <a href="{{ route('admin.users.index') }}" class="rounded-lg border border-brand bg-brand/5 px-3 py-1.5 font-semibold text-brand">Users</a>
-                <a href="{{ route('admin.orders.index') }}" class="rounded-lg border border-gray-200 px-3 py-1.5 text-gray-600 hover:border-brand hover:text-brand">Orders</a>
-            </nav>
+            <div class="mt-3">@include('admin.partials.nav', ['active' => 'users'])</div>
         </div>
 
         @if (session('status'))
