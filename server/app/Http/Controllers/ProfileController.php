@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use App\Support\Mock\MockProducts;
 use App\Support\Mock\MockSellers;
 use Illuminate\Http\JsonResponse;
@@ -18,9 +19,31 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
+    public function edit(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+
+        // Vendor accounts land on their own storefront (owner view), not the generic profile.
+        // Demo-only: the developer account previewing ?as=vendor is treated as the owner of
+        // vendor 1 so /profile renders the owner view during QA; the account itself is not a vendor.
+        $canUseDevOverride = User::devOverrideAllowed($user);
+        $previewAs = $canUseDevOverride ? $request->query('as') : null;
+        $effectiveRole = $previewAs ?: $user?->role;
+
+        if ($effectiveRole === 'vendor') {
+            $owned = $canUseDevOverride && $previewAs === 'vendor'
+                ? 1
+                : $user?->ownedVendorId();
+
+            if ($owned !== null) {
+                $params = ['id' => $owned];
+                if ($previewAs) {
+                    $params['as'] = $previewAs;
+                }
+
+                return redirect()->route('vendor.show', $params);
+            }
+        }
 
         return view('profile.edit', [
             'user' => $user,

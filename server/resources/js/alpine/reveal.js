@@ -11,13 +11,21 @@ export default () => ({
         const raw = el.getAttribute('data-reveal-delay');
         this.delay = raw ? parseInt(raw, 10) || 0 : 0;
 
-        if (!('IntersectionObserver' in window)) {
+        // Respect reduced-motion preference.
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             this.shown = true;
             return;
         }
 
-        // Respect reduced-motion preference.
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Already in the first viewport: show immediately, no animation.
+        const rect = el.getBoundingClientRect();
+        const inViewport = rect.top < window.innerHeight && rect.bottom > 0;
+        if (inViewport) {
+            this.shown = true;
+            return;
+        }
+
+        if (!('IntersectionObserver' in window)) {
             this.shown = true;
             return;
         }
@@ -29,8 +37,11 @@ export default () => ({
                     io.unobserve(el);
                 }
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        }, { threshold: 0.12, rootMargin: '0px 0px 15% 0px' });
 
         io.observe(el);
+
+        // Safety fallback: never leave content hidden.
+        window.setTimeout(() => { this.shown = true; }, 1500 + this.delay);
     },
 });

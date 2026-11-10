@@ -15,7 +15,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Demo accounts (one per role). Roles come from the demo email -> role map in App\Models\User.
+        // The admin demo account was retired; admin behaviour is previewable via the developer switcher (?as=admin).
+        $demoAccounts = [
+            'buyer@test.com' => 'Buyer User',
+            'seller@test.com' => 'Seller User',
+            'vendor@test.com' => 'Vendor User',
+            'admin@test.com' => 'Admin User',
+            'developer@test.com' => 'Developer User',
+        ];
+
+        foreach ($demoAccounts as $email => $name) {
+            User::firstOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'password' => 'password', 'email_verified_at' => now()],
+            );
+        }
 
         User::factory()->create([
             'name' => 'Test User',

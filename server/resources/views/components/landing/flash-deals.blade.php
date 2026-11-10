@@ -14,10 +14,12 @@
 @endphp
 @if (! empty($deals))
 <section class="w-full">
-  <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-16 lg:py-20 transition-all duration-700 ease-out">
-    <p class="text-sm uppercase tracking-widest text-white/80">Flash Deals</p>
-    <h2 class="mt-3 text-3xl lg:text-4xl font-bold text-white">Student-priced, gone when the timer ends.</h2>
-    <p class="mt-4 max-w-xl text-base text-white/80">Campus sellers mark items as Flash Deals with before and after prices. Grab them while they last.</p>
+  <div class="max-w-7xl mx-auto px-4 py-16 lg:py-20">
+    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none">
+      <p class="text-sm uppercase tracking-widest text-white/80">Flash Deals</p>
+      <h2 class="mt-3 text-balance text-3xl lg:text-4xl font-bold text-white">Student-priced, gone when the timer ends.</h2>
+      <p class="mt-4 max-w-[56ch] text-base text-white/80">Campus sellers mark items as Flash Deals with before and after prices. Grab them while they last.</p>
+    </div>
 
     <div
       x-data="{
@@ -31,33 +33,35 @@
           return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
         },
       }"
-      x-init="setInterval(() => now = Date.now(), 1000)"
-      class="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6"
+      x-init="
+        const tick = () => { now = Date.now(); };
+        const id = setInterval(tick, 1000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+      "
+      class="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 edge-fade sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none] lg:grid-cols-4 lg:gap-6 motion-reduce:transition-none"
     >
-      {{-- x-data = small state for this block; `now` ticks every second so the timers update --}}
-      {{-- loops over the array, one card per deal --}}
-      @foreach ($deals as $deal)
-        <x-products.deal-card :deal="$deal" />
+      @foreach ($deals as $i => $deal)
+        <div x-data="reveal" data-reveal-delay="{{ $i * 70 }}" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="w-[78vw] max-w-[280px] shrink-0 snap-start transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none sm:w-auto">
+          <x-products.deal-card :deal="$deal" />
+        </div>
       @endforeach
     </div>
 
-    <div class="mt-16 flex flex-col gap-6 border-t border-white/10 pt-8 lg:flex-row lg:items-center lg:justify-between">
+    <div class="mt-16 flex flex-col gap-6 border-t border-white/8 pt-8 lg:flex-row lg:items-center lg:justify-between">
       <div class="max-w-xl">
         <h3 class="text-xl font-bold text-white">Have textbooks, dorm gear, or electronics to sell fast?</h3>
         <p class="mt-2 text-sm text-white/70">List a limited-time discount in minutes and reach verified Gordon College students first.</p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row">
-        {{-- ROLE-CONDITIONAL: seller call-to-action --}}
         <a
           @auth href="#" @else href="{{ route('login') }}" @endauth
-          {{-- TODO(backend): seller listing-create route; later show only for verified sellers with @can --}}
-          class="rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-black hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-black hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
         >
           List a Discounted Flash Deal
         </a>
         <a
-          href="{{ route('catalog.index') }}"
-          class="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
+          href="{{ route('products.index') }}"
+          class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
         >
           Browse All Campus Listings &rarr;
         </a>
@@ -66,3 +70,4 @@
   </div>
 </section>
 @endif
+

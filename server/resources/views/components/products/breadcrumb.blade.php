@@ -1,3 +1,4 @@
+{{-- NOT WIRED YET: planned for products/show.blade.php. Placeholder crumbs and # links to be replaced. Do not delete. --}}
 @php
     $breadcrumbs = [
         ['label' => '[Marketplace]', 'href' => '#'],

@@ -12,7 +12,7 @@
         open-listing-modal  { mode: 'create' | 'edit' }
     - Self-contained Alpine state; no Livewire.
 --}}
-@props(['mode' => 'create', 'listing' => null, 'canManageListing' => false])
+@props(['mode' => 'create', 'listing' => null, 'canManageListing' => false, 'listingsById' => []])
 
 @php
     $startMode = $mode === 'edit' ? 'edit' : 'create';
@@ -47,6 +47,7 @@
             initial: JSON.parse(document.getElementById('{{ $payloadId }}').textContent || '{}'),
             _payload: null,
             form: {},
+            listingsById: @js($listingsById),
             images: [],
             activeImage: null,
             errors: {},
@@ -89,7 +90,8 @@
                 base.name = p.name || '';
                 base.description = p.description || '';
                 base.price = (p.price === null || p.price === undefined) ? '' : String(p.price);
-                base.stock = Number(p.stock) > 0 ? Number(p.stock) : 1;
+                const parsedStock = Number(p.stock);
+                base.stock = Number.isFinite(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 1;
                 base.category = p.category || '';
                 const presets = ['GC Main Campus', 'GC Annex Campus', 'Olongapo City'];
                 if (p.location && presets.indexOf(p.location) === -1) {
@@ -155,7 +157,9 @@
             open(detail) {
                 detail = detail || {};
                 if (detail.mode === 'edit' || detail.mode === 'create') this.mode = detail.mode;
-                const listing = detail.listing || null;
+                const listing = detail.id != null
+                    ? (this.listingsById && this.listingsById[detail.id] ? { ...this.listingsById[detail.id], id: detail.id } : null)
+                    : (detail.listing || null);
                 const base = this._payload || this.initial;
                 this.initial = listing ? Object.assign({}, base, listing) : base;
                 this.errors = {};
@@ -282,6 +286,8 @@
                 if (!String(this.form.description).trim()) errors.description = 'Product description is required.';
                 else if (this.form.description.length > 500) errors.description = 'Keep the description under 500 characters.';
                 if (this.form.price === '' || this.form.price === null || !(Number(this.form.price) > 0)) errors.price = 'Enter a price greater than zero.';
+                const stockNum = Number(this.form.stock);
+                if (!Number.isFinite(stockNum) || stockNum < 0) errors.stock = 'Enter a stock of zero or more.';
                 if (!this.form.category) errors.category = 'Select a product category.';
                 if (!this.form.location) errors.location = 'Select or enter a meet-up location.';
                 if (this.form.location === 'custom' && !String(this.form.locationCustom).trim()) errors.locationCustom = 'Enter the address for your meet-up location.';
@@ -412,20 +418,14 @@
                         <x-ui.card class="p-5 sm:p-6">
                             <label for="listing-category" class="block text-sm font-bold text-gray-900">Product Category</label>
                             <p class="text-xs text-gray-500">Insert the proper category</p>
-                            <select
-                                id="listing-category"
-                                x-model="form.category"
-                                :aria-invalid="!!errors.category"
-                                aria-describedby="listing-category-error"
-                                class="mt-3 w-full rounded-xl border border-gray-300 bg-transparent px-4 py-2 outline-none transition focus:border-brand focus:ring-brand"
-                            >
+                            <x-ui.select id="listing-category" x-model="form.category" x-bind:aria-invalid="!!errors.category" placeholder="Select Category" class="mt-3">
                                 <option value="">Select Category</option>
                                 <option value="School Supplies">School Supplies</option>
                                 <option value="School Uniform">School Uniform</option>
                                 <option value="Tech Items">Tech Items</option>
                                 <option value="School Books">School Books</option>
                                 <option value="Digital Services">Digital Services</option>
-                            </select>
+                            </x-ui.select>
                             <p x-show="errors.category" id="listing-category-error" x-text="errors.category" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
                         </x-ui.card>
 
@@ -433,19 +433,12 @@
                         <x-ui.card class="p-5 sm:p-6">
                             <label for="listing-location" class="block text-sm font-bold text-gray-900">Meet-up Location</label>
                             <p class="text-xs text-gray-500">Pick a campus spot, or type your own address — like setting a delivery location.</p>
-                            <select
-                                id="listing-location"
-                                x-model="form.location"
-                                @change="updateMap()"
-                                :aria-invalid="!!errors.location"
-                                aria-describedby="listing-location-error"
-                                class="mt-3 w-full rounded-xl border border-gray-300 bg-transparent px-4 py-2 outline-none transition focus:border-brand focus:ring-brand"
-                            >
+                            <x-ui.select id="listing-location" x-model="form.location" @change="updateMap()" x-bind:aria-invalid="!!errors.location" placeholder="GC Main Campus" class="mt-3">
                                 <option value="GC Main Campus">GC Main Campus</option>
                                 <option value="GC Annex Campus">GC Annex Campus</option>
                                 <option value="Olongapo City">Olongapo City</option>
                                 <option value="custom">Other (custom address...)</option>
-                            </select>
+                            </x-ui.select>
                             <p x-show="errors.location" id="listing-location-error" x-text="errors.location" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
 
                             <div x-show="form.location === 'custom'" x-cloak class="mt-3">
@@ -525,7 +518,7 @@
                                     class="min-h-[120px] w-full rounded-xl border border-gray-300 bg-transparent px-4 py-3 outline-none transition focus:border-brand focus:ring-brand"
                                 ></textarea>
                                 <div class="mt-1 flex justify-end">
-                                    <span class="text-[10px] text-gray-400" x-text="form.description.length + '/500'"></span>
+                                    <span class="text-[10px] text-gray-400" x-text="(form.description || '').length + '/500'"></span>
                                 </div>
                                 <p x-show="errors.description" id="listing-description-error" x-text="errors.description" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
                             </div>
@@ -549,27 +542,22 @@
                                 </div>
                                 <div>
                                     <span class="mb-1 block text-sm font-bold text-gray-900">Stocks</span>
-                                    <x-ui.quantity-stepper model="form.stock" :min="1" />
-                                    <p class="mt-1 text-[10px] text-gray-400">Available quantity</p>
+                                     <x-ui.quantity-stepper model="form.stock" :min="0" />
+                                    <p x-show="errors.stock" id="listing-stock-error" x-text="errors.stock" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
+                                    <p class="mt-1 text-[10px] text-gray-400">Available quantity (0 = sold out)</p>
                                 </div>
                             </div>
 
                             {{-- Condition --}}
                             <div>
                                 <label for="listing-condition" class="mb-1 block text-sm font-bold text-gray-900">Condition</label>
-                                <select
-                                    id="listing-condition"
-                                    x-model="form.condition"
-                                    :aria-invalid="!!errors.condition"
-                                    aria-describedby="listing-condition-error"
-                                    class="w-full rounded-xl border border-gray-300 bg-transparent px-4 py-2 outline-none transition focus:border-brand focus:ring-brand"
-                                >
+                                <x-ui.select id="listing-condition" x-model="form.condition" x-bind:aria-invalid="!!errors.condition" placeholder="Brand New">
                                     <option value="Brand New">Brand New</option>
                                     <option value="Like New">Like New</option>
                                     <option value="Used Once">Used Once</option>
                                     <option value="Good">Good</option>
                                     <option value="Fair">Fair</option>
-                                </select>
+                                </x-ui.select>
                                 <p x-show="errors.condition" id="listing-condition-error" x-text="errors.condition" class="mt-1 text-xs font-medium text-red-600" role="alert"></p>
                             </div>
 
@@ -699,3 +687,6 @@
         </x-ui.modal>
     </div>
 @endif
+
+
+

@@ -4,7 +4,7 @@
          x-data="{
             filtersOpen: false,
             sortOption: 'Most Recent',
-            selectedCategory: '{{ request('category', 'All') }}',
+            selectedCategory: @js(request('category', 'All')),
             currentPage: 1,
             products: @js($products),
             init() {

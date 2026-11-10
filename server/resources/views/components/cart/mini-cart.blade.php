@@ -17,58 +17,16 @@
 @endphp
 
 <div
-    x-data="{
-        open: false,
-        lastAdded: null,
-        items: @js($miniCartPayload),
-        get count() { return this.items.reduce((total, item) => total + (Number(item.qty) || 0), 0); },
-        get subtotal() {
-            return this.items
-                .filter(function (item) { return (item.availability || 'available') === 'available'; })
-                .reduce(function (total, item) { return total + (Number(item.price) || 0) * (Number(item.qty) || 0); }, 0);
-        },
-        get recentItems() {
-            return [...this.items].sort(function (a, b) { return (b.added || 0) - (a.added || 0); }).slice(0, 5);
-        },
-        get extraCount() { return Math.max(0, this.items.length - 5); },
-        get badgeLabel() { return this.count > 9 ? '9+' : String(this.count); },
-        toggle() {
-            if (this.open) {
-                this.close();
-                return;
-            }
-            this.openPanel();
-        },
-        openPanel() {
-            this.lastAdded = null;
-            this.open = true;
-            this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
-            this.$dispatch('mini-cart-opened');
-        },
-        close() {
-            if (!this.open) return;
-            this.open = false;
-            this.$nextTick(() => this.$refs.cartBtn && this.$refs.cartBtn.focus());
-        },
-        removeItem(id) {
-            // TODO(backend): POST to remove the line; server must authorize the owner.
-            this.items = this.items.filter(function (item) { return item.id !== id; });
-        },
-        highlight($event) {
-            const detail = $event.detail || {};
-            this.lastAdded = detail.id ?? null;
-            this.openPanel();
-            setTimeout(() => { this.lastAdded = null; }, 2000);
-        }
-    }"
+    x-data="miniCart(@js($miniCartPayload))"
     x-on:cart-added.window="highlight($event)"
     x-on:notifications-opened.window="open && close()"
+    x-on:navbar-dropdown-opened.window="open && $event.detail !== $el && close()"
     class="relative"
 >
     <button
         x-ref="cartBtn"
         type="button"
-        aria-label="Cart"
+        :aria-label="count > 0 ? count + ' items in cart' : 'Cart'"
         aria-controls="mini-cart-panel"
         :aria-expanded="open"
         @click="toggle()"
@@ -92,7 +50,7 @@
         x-transition:leave-end="opacity-0 -translate-y-2"
         @click.outside="!$refs.cartBtn.contains($event.target) && close()"
         @keydown.escape.window="close()"
-        class="fixed inset-x-0 top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
+        class="fixed inset-x-0 top-14 lg:top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
     >
         <div class="flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden sm:max-h-[34rem] sm:rounded-2xl">
 
@@ -130,7 +88,7 @@
                             class="flex items-center gap-3 px-4 py-3 transition-shadow"
                             :class="lastAdded === item.id ? 'bg-brand/5 ring-2 ring-inset ring-brand/40' : ''"
                         >
-                            <img :src="item.image" :alt="item.name" class="h-14 w-14 shrink-0 rounded-lg border border-gray-100 object-cover">
+                            <img :src="item.image" :alt="item.name" width="56" height="56" loading="lazy" decoding="async" class="h-14 w-14 shrink-0 rounded-lg border border-gray-100 object-cover">
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-xs font-bold text-gray-900" x-text="item.name"></p>
                                 <p class="truncate text-[10px] text-gray-500" x-text="item.shop"></p>
@@ -174,3 +132,4 @@
         </div>
     </div>
 </div>
+

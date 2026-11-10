@@ -1,10 +1,7 @@
 @php
     $heroImage = asset('images/landingPage/landing_videoplaceholder.jpg');
-$headline = [
-    [['text' => 'YOUR', 'outline' => false], ['text' => 'CAMPUS,', 'outline' => true]],
-    [['text' => 'YOUR', 'outline' => false], ['text' => 'MARKET,', 'outline' => false]],
-    [['text' => 'YOUR', 'outline' => false], ['text' => 'WAY.', 'outline' => false]],
-];
+    $heroVideo = asset('videos/hero.mp4');
+    $heroPoster = asset('images/hero-poster.jpg');
     $paragraphLines = [
         'Buy, sell, and discover products and services',
         'within the Gordon College Institutions. ',
@@ -14,48 +11,54 @@ $headline = [
     $secondaryCta = ['label' => 'Why use GCMarketPlace?', 'href' => '#'];
 @endphp
 
-<section class="relative isolate min-h-[36rem] lg:min-h-[48rem] flex items-end overflow-hidden w-full max-w-full">
-    {{-- Background Media Layer --}}
-    <div class="absolute inset-0 -z-10">
-        @if($heroImage)
-            <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
-            {{-- TODO(manual): replace with <video autoplay muted loop playsinline poster="..."> when the video exists --}}
-        @else
-            <div class="w-full h-full bg-gray-300 flex items-center justify-center text-gray-500">
-                TODO(manual): Hero image missing
-            </div>
-        @endif
+<section class="relative isolate min-h-[60svh] sm:min-h-[68svh] lg:min-h-[48rem] flex items-center overflow-hidden w-full max-w-full">
+    {{-- Background Media Layer: sharp fallback JPG under the video; poster under prefers-reduced-motion --}}
+    <div class="absolute inset-0 -z-10 overflow-hidden">
+        <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover">
+        <video
+            x-data="{ reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches }"
+            x-init="reduced ? $el.pause() : $el.play().catch(() => {})"
+            :autoplay="!reduced"
+            muted loop playsinline preload="metadata"
+            poster="{{ $heroPoster }}"
+            class="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+            aria-hidden="true" tabindex="-1"
+        >
+            <source src="{{ $heroVideo }}" type="video/mp4">
+        </video>
+        <img src="{{ $heroPoster }}" alt="" aria-hidden="true"
+             loading="lazy" decoding="async"
+             class="absolute inset-0 hidden h-full w-full object-cover motion-reduce:block">
     </div>
 
-    {{-- Dark Overlay --}}
-    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-black/30 -z-10"></div>
+    {{-- Overlay: light left-to-right scrim keeps the text readable and the footage visible --}}
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/10 sm:bg-gradient-to-r sm:from-black/60 sm:via-black/30 sm:to-transparent"></div>
 
     {{-- Content --}}
-    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="w-full max-w-full px-6 pb-24 pt-28 lg:pt-32 transition-all duration-700 ease-out">
-        <div>
+    <div class="mx-auto w-full px-4 py-10 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
+        <div class="max-w-2xl">
             {{-- Headline --}}
-            <h1 class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">
-                @foreach($headline as $line)
-                    @php
-                        // Skip a line that has no non-blank words.
-                        $nonBlank = collect($line)->filter(fn ($w) => ! blank($w['text']))->values();
-                    @endphp
-                    @if($nonBlank->isEmpty())
-                        @continue
-                    @endif
-                    <span class="block">
-                        @foreach($line as $word)
-                            @if(blank($word['text']))
-                                @continue
-                            @endif
-                            <span class="inline-block {{ $word['outline'] ? 'text-transparent [-webkit-text-stroke:2px_white]' : '' }}">{{ $word['text'] }}</span>{{ $loop->last ? '' : ' ' }}
-                        @endforeach
+            <h1 aria-label="Your campus, your market, your way." class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">
+                <span class="block">
+                    YOUR
+                    <span
+                        x-data="typewriter(['CAMPUS', 'COMMUNITY', 'COLLEGE'])"
+                        class="inline-block text-transparent [-webkit-text-stroke:2px_white]"
+                        aria-hidden="true"
+                    >
+                        <span class="inline-grid">
+                            {{-- Reserve the longest word so the line does not reflow while typing --}}
+                            <span class="invisible col-start-1 row-start-1">COMMUNITY,</span>
+                            <span class="col-start-1 row-start-1 whitespace-nowrap"><span x-text="text"></span>,<span class="inline-block w-0"><span class="ml-1 inline-block h-[0.8em] w-[2px] translate-y-[0.1em] bg-white animate-pulse motion-reduce:animate-none"></span></span></span>
+                        </span>
                     </span>
-                @endforeach
+                </span>
+                <span class="block">YOUR MARKET,</span>
+                <span class="block">YOUR WAY.</span>
             </h1>
 
             {{-- Paragraph --}}
-            <p class="mt-6 text-lg sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl {{-- TODO(manual): size --}}">
+            <p class="mt-4 sm:mt-6 text-base sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl">
                 @foreach($paragraphLines as $line)
                     {{ $line }}<br>
                 @endforeach
@@ -65,13 +68,13 @@ $headline = [
             <div class="mt-10 flex flex-col sm:flex-row gap-4">
                 {{-- Solid Green Button --}}
                 <a href="{{ $primaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-lg shadow-lg transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-xl shadow-lg transition-colors text-center">
                     {{ $primaryCta['label'] }}
                 </a>
 
                 {{-- Outline White Button --}}
                 <a href="{{ $secondaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white text-base font-semibold rounded-lg hover:bg-white/10 transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 border-2 border-white text-white text-base font-semibold rounded-xl hover:bg-white/10 transition-colors text-center">
                     {{ $secondaryCta['label'] }}
                 </a>
             </div>

@@ -29,4 +29,43 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Demo role assignment (no role column exists yet).
+     * Maps the seeded demo accounts to their role; everyone else is a buyer.
+     * TODO(backend): replace with a real users.role column.
+     */
+    private const DEMO_ROLES = [
+        'buyer@test.com' => 'buyer',
+        'seller@test.com' => 'seller',
+        'vendor@test.com' => 'vendor',
+        'admin@test.com' => 'admin',
+        'developer@test.com' => 'developer',
+    ];
+
+    /**
+     * Dummy vendor ownership: which storefront the demo vendor account owns.
+     * TODO(backend): replace with a real vendor -> user ownership column.
+     */
+    private const VENDOR_OWNERSHIP = [
+        'vendor@test.com' => 1,
+    ];
+
+    public function getRoleAttribute(): string
+    {
+        return self::DEMO_ROLES[$this->email] ?? 'buyer';
+    }
+
+    public function ownedVendorId(): ?int
+    {
+        return self::VENDOR_OWNERSHIP[$this->email] ?? null;
+    }
+
+    /**
+     * ?as= and the dev role switcher are only for the developer demo account.
+     */
+    public static function devOverrideAllowed(?self $user): bool
+    {
+        return $user !== null && $user->role === 'developer';
+    }
 }

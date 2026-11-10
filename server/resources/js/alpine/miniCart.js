@@ -1,0 +1,52 @@
+import createMenuToggle from './menuToggle';
+
+// Navbar cart icon + mini-cart dropdown (logged-in users only).
+// Blade passes the cart snapshot: x-data="miniCart(@js($items))".
+export default function miniCart(items) {
+    const base = createMenuToggle({ buttonRef: 'cartBtn', closeRef: 'closeBtn', openEvent: 'mini-cart-opened' });
+
+    return {
+        ...base,
+        lastAdded: null,
+        items,
+
+        get count() {
+            return this.items.reduce((total, item) => total + (Number(item.qty) || 0), 0);
+        },
+
+        get subtotal() {
+            return this.items
+                .filter((item) => (item.availability || 'available') === 'available')
+                .reduce((total, item) => total + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+        },
+
+        get recentItems() {
+            return [...this.items].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 5);
+        },
+
+        get extraCount() {
+            return Math.max(0, this.items.length - 5);
+        },
+
+        get badgeLabel() {
+            return this.count > 9 ? '9+' : String(this.count);
+        },
+
+        openPanel() {
+            this.lastAdded = null;
+            base.openPanel.call(this);
+        },
+
+        removeItem(id) {
+            // TODO(backend): POST to remove the line; server must authorize the owner.
+            this.items = this.items.filter((item) => item.id !== id);
+        },
+
+        highlight($event) {
+            const detail = ($event && $event.detail) || {};
+            this.lastAdded = detail.id ?? null;
+            this.openPanel();
+            setTimeout(() => { this.lastAdded = null; }, 2000);
+        },
+    };
+}

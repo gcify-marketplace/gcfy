@@ -32,7 +32,10 @@
 
     <x-layout.footer />
 
-    @if (app()->environment('local'))
+    {{-- Global messenger dock (shared) --}}
+    <x-messaging.messenger />
+
+    @if (\App\Models\User::devOverrideAllowed(auth()->user()))
         <x-layout.role-switcher />
     @endif
 </x-layouts.base>

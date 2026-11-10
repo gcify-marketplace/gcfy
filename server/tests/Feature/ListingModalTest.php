@@ -64,10 +64,9 @@ class ListingModalTest extends TestCase
         $response->assertDontSee('open-listing-modal');
     }
 
-    public function test_local_seller_override_exposes_hardcoded_listing_one(): void
+    public function test_developer_override_exposes_hardcoded_listing_one(): void
     {
-        $this->app['env'] = 'local';
-        $nonOwner = User::factory()->create(['id' => 999]);
+        $nonOwner = User::factory()->create(['id' => 999, 'email' => 'developer@test.com']);
 
         $response = $this->actingAs($nonOwner)->get('/products/1?as=seller');
 
@@ -77,10 +76,9 @@ class ListingModalTest extends TestCase
         $response->assertSee('id="listing-modal-title"', false);
     }
 
-    public function test_local_seller_override_does_not_expose_other_products(): void
+    public function test_developer_override_does_not_expose_other_products(): void
     {
-        $this->app['env'] = 'local';
-        $nonOwner = User::factory()->create(['id' => 999]);
+        $nonOwner = User::factory()->create(['id' => 999, 'email' => 'developer@test.com']);
 
         $response = $this->actingAs($nonOwner)->get('/products/2?as=seller');
 
@@ -91,8 +89,7 @@ class ListingModalTest extends TestCase
 
     public function test_non_seller_roles_do_not_get_management_controls(): void
     {
-        $this->app['env'] = 'local';
-        $user = User::factory()->create(['id' => 999]);
+        $user = User::factory()->create(['id' => 999, 'email' => 'developer@test.com']);
 
         foreach (['vendor', 'admin', 'developer', 'buyer'] as $role) {
             $response = $this->actingAs($user)->get('/products/1?as='.$role);

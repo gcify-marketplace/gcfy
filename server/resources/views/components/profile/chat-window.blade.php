@@ -1,3 +1,4 @@
+{{-- NOT WIRED YET: floating chat panel for the profile Messages tab. Needs a parent Alpine scope (active, minimized, draft, send(), close()). Do not delete. --}}
 <template x-teleport="body">
     <div
         x-show="active"

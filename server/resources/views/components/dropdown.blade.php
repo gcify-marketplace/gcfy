@@ -1,35 +1,43 @@
-@props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
+@props(['align' => 'right', 'width' => '64', 'navigates' => false, 'panelClass' => null])
 
 @php
-$alignmentClasses = match ($align) {
-    'left' => 'ltr:origin-top-left rtl:origin-top-right start-0',
-    'top' => 'origin-top',
-    default => 'ltr:origin-top-right rtl:origin-top-left end-0',
-};
-
-$width = match ($width) {
-    '48' => 'w-48',
-    default => $width,
-};
+    $alignment = $align === 'right' ? 'end-0' : 'start-0';
+    $widthClasses = match ($width) {
+        '48' => 'w-48',
+        '56' => 'w-56',
+        '64' => 'w-64',
+        '72' => 'w-72',
+        '80' => 'w-80',
+        default => $width,
+        };
+    $panelClasses = $panelClass ?? "absolute z-[60] mt-2 {$alignment} {$widthClasses} max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-800 shadow-lg ring-1 ring-black/5";
 @endphp
 
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
-    <div @click="open = ! open">
+<div
+    class="navbar-dropdown relative"
+    x-data="navbarDropdown()"
+    @mouseenter="onMouseEnter"
+    @mouseleave="onMouseLeave"
+    @click.outside="closeMenu()"
+    @keydown.escape.window="closeMenu()"
+>
+    <div @click="toggle()" @keydown="onTriggerKeydown">
         {{ $trigger }}
     </div>
 
-    <div x-show="open"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-75"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="absolute z-50 mt-2 {{ $width }} rounded-md shadow-lg {{ $alignmentClasses }}"
-            style="display: none;"
-            @click="open = false">
-        <div class="rounded-md ring-1 ring-black ring-opacity-5 {{ $contentClasses }}">
-            {{ $content }}
-        </div>
+    <div
+        x-show="open"
+        x-cloak
+        role="menu"
+        @keydown="onPanelKeydown"
+        class="{{ $panelClasses }}"
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 -translate-y-1 scale-95 origin-top"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 -translate-y-1 scale-95"
+    >
+        {{ $content }}
     </div>
 </div>

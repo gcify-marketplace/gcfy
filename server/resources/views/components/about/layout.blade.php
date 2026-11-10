@@ -7,7 +7,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 bg-gray-100/90 rounded-2xl shadow-lg backdrop-blur-sm min-h-screen" style="view-transition-name: about-card;">
             <div class="grid lg:grid-cols-[220px_1fr] gap-10 lg:gap-16">
                 <aside class="self-start">
-                    <x-about.sidebar :active="$active" />
+                    <x-about-sidebar :active="$active" />
                 </aside>
                 <div>
                 <header class="mb-8">

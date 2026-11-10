@@ -26,7 +26,9 @@ here and keep a `{{-- TODO(manual): ... --}}` comment next to it in the Blade fi
 | 17 | Terms notice sentence + checkbox | `server/resources/views/auth/login.blade.php` | none yet | Decision: is the checkbox required? It has no `name`, so it submits nothing today |
 | 18 | Left-panel carousel dots | `server/resources/views/components/auth-branding.blade.php` | none | Decorative or a real Mission/Vision slider? Undecided |
 
-Not placeholders (working data): "Products" → `route('catalog.index')`; Profile / Dashboard /
+| 19 | Event card recap copy | `server/resources/views/organization/show.blade.php` | `TODO(manual): per-event recap copy` | Per-event recap text from each organization; currently reads "Recap pending for this event." |
+
+Not placeholders (working data): "Products" → `route('products.index')`; Profile / Dashboard /
 Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')`.
 
 ## Landing (navbar + hero) — placeholders
@@ -40,7 +42,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 | components/site/navbar.blade.php | buttons | Log in, Register | Auth action labels |
 | components/site/navbar.blade.php | auth icons | [Notifications], [Cart] | Icon labels |
 | components/site/navbar.blade.php | auth dropdown | [Profile], [Dashboard], [Logout] | User menu labels |
-| components/landing/hero.blade.php | $headline | [Word 1]...[Word 6] | Main H1 copy |
+| components/landing/hero.blade.php | typewriter words | [CAMPUS, COMMUNITY, COLLEGE] | Cycling outlined word in the H1 |
 | components/landing/hero.blade.php | $paragraphLines | [Paragraph line 1...3] | Hero description text |
 | components/landing/hero.blade.php | $primaryCta | [Primary CTA] | Main button label |
 | components/landing/hero.blade.php | $secondaryCta | [Secondary CTA] | Secondary button label |
@@ -66,9 +68,9 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 
 | What | Status | Where |
 |---|---|---|
-| 4 category photos (portrait 2:3) | TODO(manual): image | public/images/landingPage/category-uniform.jpg, category-electronics.jpg, category-books.jpg, category-supplies.jpg |
+| 4 category photos (portrait 2:3) | Done (Gc_UNIF, Tech_Items, NursingBook, SchoolSupplies) | public/images/landingPage/shops-whats-avail/ (Gc_UNIF.png, Tech_Items.png, NursingBook.png, SchoolSupplies.png) |
 | Category array (title, description, cta, slug, image) | Dummy data in @php | swap for controller-provided $categories |
-| Card links go to catalog.index with ?category=<slug> | Placeholder, backend not wired | backend decides real slugs/filters |
+| Card links go to products.index with ?category=<slug> | Placeholder, backend not wired | backend decides real slugs/filters |
 | Copy check: "College Unif", "Browse Book", "Browse Supply" | Pending team confirmation | same component |
 ## Vendor showcase (components/landing/vendor-showcase.blade.php, vendor-icon.blade.php)
 | What | Status | Where |
@@ -84,7 +86,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 | 4 product photos (square) | TODO(manual): image | public/images/landingPage/deal-textbook.jpg, deal-lamp.jpg, deal-laptop.jpg, deal-calculator.jpg |
 | Deals array (title, price, original price, seller, timer) | Dummy data in @php | swap for controller-provided $deals with a real ends_at |
 | Countdown | Relative to page load (dummy) | needs a real ends_at from the backend |
-| Card links and "List a Discounted Flash Deal" link | catalog.index / "#" placeholders | need listing and seller-create routes (backend lead) |
+| Card links and "List a Discounted Flash Deal" link | products.index / "#" placeholders | need listing and seller-create routes (backend lead) |
 | Dropped from the Figma frame on purpose | Window frame, top gradient line, 3 header pills, boxed CTA, footer strip, line-icon product art | design decision: simpler Shopify-style layout; confirm with the designer |
 
 ## Landing (sell-cta) — placeholders
@@ -98,7 +100,7 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 |---|---|---|
 | Step screenshots (3) | TODO(manual): image | public/images/landingPage/how-step-1.jpg, how-step-2.jpg, how-step-3.jpg |
 | Step copy (titles/descriptions) | Dummy data in @php | swap for final Figma copy |
-| Bottom CTA button targets | register / catalog.index | backend routes for listing creation |
+| Bottom CTA button targets | register / products.index | backend routes for listing creation |
 
 ## Landing (stats) — placeholders
 | What | Status | Where |
@@ -119,6 +121,8 @@ Log out / Log in / Register → real Breeze routes; footer © year is `date('Y')
 | `/cart` | `CartController@index` | `MockCart` | Session/cart persistence | mock |
 | `/checkout` | `CheckoutController@index` | `MockOrder` | `Order` + `MeetupLocation` | mock |
 | `/catalog` | `CatalogController@index` | `MockCatalog` | `Listing::all()` / filtered query | mock |
+| `/vendors` + `/vendor/{id}` | `VendorController` | `MockVendors` | Real vendor records query | mock |
+| `/vendors/products` | `VendorController@products` | `MockVendors::products()` | Real product records + inventory | mock |
 | `/profile` (own) | `ProfileController@edit` | `MockProducts` (my listings) | `auth()->user()->listings` | mock |
 | `/u/{id}` (public) | `ProfileController@show` | `MockSellers`, `MockProducts` | `User::findOrFail($id)` + listings | mock |
 
@@ -162,7 +166,7 @@ Dev switcher (local only): append `?as=guest|buyer|owner` to `/products/{id}`.
 - [ ] `resources/views/components/landing/flash-deals.blade.php` - TODO(backend): seller listing-create route
 - [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): steps copy/images
 - [ ] `resources/views/components/landing/how-it-works.blade.php` - TODO(manual): image
-- [ ] `resources/views/components/landing/hero.blade.php` - TODO(manual): size (x3), video
+- [ ] `resources/views/components/landing/hero.blade.php` - TODO(manual): size (x3), export `public/videos/hero.mp4` (1920px, under ~4 MB) and `public/images/hero-poster.jpg`
 - [ ] `resources/views/components/landing/partner-row.blade.php` - TODO(manual): image (x3)
 - [ ] `resources/views/components/landing/stats.blade.php` - TODO(manual): replace dummy counts
 - [ ] `resources/views/components/landing/vendor-showcase.blade.php` - TODO(manual): image
@@ -267,3 +271,100 @@ php artisan test
 vendor/bin/pint --test
 npm run build
 ```
+
+## Vendor profile page (/vendor/{1|2}) - dummy data and placeholders
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Vendor 1 identity: "GC MarketPlace" (2nd Hand Items), rating 4.5 | `server/app/Http/Controllers/VendorController.php` (dummyVendors) | inline DUMMY array | Real vendor records from backend |
+| Vendor 2 identity: "Gordon College Bookstore" (School Books), rating 4.2 | same | same | same |
+| Banner images (productListBanner.jpg) + local logos (LOGO/gc.png, LOGO/ccs.png, gcBuilding.png, gcSchool.jpg) | same + view | none | Real per-vendor banner/logo files |
+| Showcase gallery images (vendor 1: gc.png, gcBuilding.png, gcSchool.jpg; vendor 2: gcBuilding.png, gcSchool.jpg) | same | none | Real facility/storefront photos |
+| Meet-up address text + Google Maps embed/links | controller + view | none | Real address per vendor; embed allowed? |
+| Seller contacts: Samantha Manalac (Morong, Bataan, +63903944856, email), secondary same person second number, vendor 2 contact Mia Santos (+63917111111) | controller | inline DUMMY | Real seller contact info (consent) |
+| Product inventory rows (ids 1,2,5 and 8,10,6, prices, sold counts, 4.5/4.2 ratings) | controller | inline DUMMY | Real active inventory |
+| "VIEW VENDOR OTHER PRODUCTS" link points to products.index?vendor=N (no vendor listing route yet) | view | `TODO(backend): vendor listing route` | Vendor's product listing route |
+| Role actions (Message/Report/Rate/Suspend) are demo-only modals/toasts; nothing persists | `resources/views/vendor/show.blade.php` | `TODO(backend)` per modal | Message thread, report record, vendor rating storage (one per buyer per vendor) |
+| "Edit Profile" / "Edit Contact" buttons (owner view) | view | placeholder link `href="#"` | Owner profile edit flow |
+| "Suspend Vendor" (admin) panel and others | view | demo toast text | Admin moderation tooling |
+| "Your listing" label + disabled actions on own page | view | inline | Owner listing management |
+| Ownership rule: role `vendor` + id===1 = own store; vendor 2 = another vendor | controller | inline comment | Real vendor-user association |
+| Unknown ids 404; only 1 and 2 exist | controller | `abort(404)` | Real 404 for deleted vendors |
+
+## Global messenger dock (components/messaging/messenger.blade.php) � dummy data
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Dummy conversations: samantha (GC MarketPlace, 3 msgs), mia (Bookstore, 3 msgs), daniel (product seller 1, 3 msgs), edustore (seller 2, 2 msgs) | `resources/views/components/messaging/messenger.blade.php` | `Dummy conversation � not saved.` in the dock | Real thread data from backend; one thread per buyer/vendor |
+| Outgoing messages are local-only (append to Alpine state) | same | same | Persist + sync; notification/unread badge on navbar later |
+| Contact subtitle/initials ("GC MarketPlace � primary seller", "SM/MS/DN/EH") | same | inline DUMMY | Real display names, presence, avatars |
+| Attach / image / emoji buttons are demos (emoji inserts from a tiny set; attach/image show a "demo only" note) | same | `notice` text "demo only." | Real file upload endpoint when backend exists |
+| Message Vendor ID mapping: product seller_id 1 -> daniel, 2 -> edustore, fallback daniel (all other sellers land in daniel) | `resources/views/products/show.blade.php`, `components/products/cta-buyer.blade.php` | `$chatContact` map | Real vendor enrollment per seller, direct-chat lookup |
+| Vendor page cards + header open the vendor chatKey (samantha for vendor 1, mia for vendor 2); secondary contact opens the same thread as primary (same person in dummy data) | `resources/views/vendor/show.blade.php` | `chatKey` on the dummy vendor array | Real per-seller threads (secondary seller = separate thread) |
+| Like button / Send button toggle by input emptiness | same | inline | Icons/UX per final design |
+
+## Demo accounts (role-tied sign-in)
+
+One seeded demo account per role. Roles come from the demo email -> role map on the User model
+(no users.role column yet); ownership of the dummy storefronts comes from the same map
+(endor@test.com owns vendor 1). The developer account is the only one for which ?as= and
+the dev role switcher produce an effect (admin behaviour is previewable through it).
+Credentials are whatever DatabaseSeeder sets - see the seeder for the shared demo password.
+
+| Email | Role | Owns | Notes |
+|---|---|---|---|
+| buyer@test.com | buyer | - | Lands on home |
+| seller@test.com | seller | - | Lands on /seller/dashboard |
+| vendor@test.com | vendor | vendor 1 (GC MarketPlace) | /profile redirects to /vendor/1 (owner view) |
+| developer@test.com | developer | - | Lands on home; only account honoured by ?as= / dev switcher |
+## Vendors directory (/vendors) - dummy data and placeholders
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Hero banner (image only, no text) | `resources/views/vendors/index.blade.php` | TODO(manual) in view | Real vendors banner from the team (current: `images/productList/productListBanner.jpg`) |
+| Vendor logos 3-9 (Digital Design Hub, Campus Tech Gear, GC Print & Copy, Student Thrift Shop, EduStore Supplies, Creative Prints, Gadget Rescue) | `public/images/vendor/logo-{3..9}.png` | Auto-generated brand-green monograms | Real per-vendor logos; monograms are placeholders |
+| Vendor 1 / 2 logos | `images/landingPage/LOGO/gc.png`, `images/landingPage/LOGO/ccs.png` | inline dummy array (MockVendors) | Real logos |
+| Dummy identities: names, categories, ratings, review counts, addresses, phones, email, contacts, products assignment, tags (1 Clothes, 2 none, 3 Printing, 4 none, 5 Printing, 6 Clothes, 7 none, 8 Printing, 9 none) | `app/Support/Mock/MockVendors.php` | MOCK header + shared with /vendor/{id} | Real vendor records |
+| Directory filter options (All, 2nd Hand Items, Digital Products and Services, Electronics and Computer Parts, School-Partnered Vendors, School Books) and quick tags (All Items, Printing, Clothes) | `MockVendors::CATEGORY_OPTIONS`, `MockVendors::TAG_OPTIONS` | single source for the lists | Team confirmation of the list |
+| Dropdown default "All" (2026-11-09) | `resources/views/vendors/index.blade.php` | inline comment | Confirm default (All vs 2nd Hand Items) |
+| Phone numbers are NOT shipped to the client for guests; guests see "Log in to view contact" | `vendors/index.blade.php` @php payload filter | inline comment | Real per-viewer contact masking server-side |
+| Directory heading "All Vendors" (renamed 2026-11-09) | `vendors/index.blade.php` | Team confirmed | Rename to "Vendors" if the team wants |
+| CTA "Inspect the Vendor (RAID)" | `vendors/index.blade.php` | FLAGGED - renamed 2026-11-09; "(RAID)" dropped | Confirm whether "(RAID)" is intended |
+| Ownership badge "Your store" on vendor 1 for the vendor account, and for the developer previewing `?as=vendor` (demo-only) | controller `VendorController@index` + view | inline comment (demo-only) | Real vendor->user ownership |
+| Directory dropdown/filter/search all client-side over the dummy list | `vendors/index.blade.php` | inline comment | Wire to backend search/filter when vendors are persisted |
+## Vendor products page (/vendors/products) - dummy data and placeholders
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Product catalog (12 items: ids 101/102, 201/202, 301/302, 401/402, 501/502, 601/602; ratings, reviews, statuses Live Stocks/Reserved/Sold Out, prices, locations, vendor assignments) | `app/Support/Mock/MockVendors.php::products()` | MOCK header | Real product records and inventory |
+| Product images (12 generated tiles) | `public/images/vendor/products/*.jpg` | Generated placeholders | Real product photography |
+| Hero banner (reused marketplace banner) | `resources/views/vendors/products.blade.php` | TODO(manual) in view | Real vendors-promotions banner |
+| Vendor category card art (3 duotone print/uniform/tech tiles) | `public/images/vendor/categories/{print,uniform,tech}.jpg` | Generated placeholder tiles | Real category photography |
+| Sort "Newest" reads product `created` (dummy ISO dates 2026-07-14 to 2026-10-12) | `MockVendors.php` | Mock ordering | Real created_at ordering |
+| Wishlist is per-user localStorage (`gcfy_saved_vendor_products_<userId>`), guest redirects to /login | `vendors/products.blade.php` | demo only | Real wishlist backend |
+| "Your listing" badge on the owned vendor's cards (vendor@test.com owns vendor 1; developer preview `?as=vendor` sees vendor 1 owned - demo-only) | same + controller comment | inline comment | Real vendor->user ownership |
+| Wishlist hearts (client-side only, localStorage `gcfy_saved_vendor_products`) | same | localStorage key | Real wishlist backend |
+| APPLY FOR VENDOR card (verified vendors see "You are already a verified vendor"; others see the button, which shows a coming-soon notice; nothing is submitted) | same | demo only | Real vendor application flow |
+| Condition filter hides services (products with `condition: null`) | same | comment | Real product condition data |
+| Sort "Newest" sorts by mock id desc (placeholder order) | same | comment | Real created_at ordering |
+## Navbar rebuild (2026-11-09) - placeholders logged
+
+These items are wired to no-ops or hidden until a backend exists.
+
+| Item | Where | Marker | Needs |
+|---|---|---|---|
+| Orders link (account menu) - hidden | header.blade.php | rebuild | /orders route + controller + view |
+| Saved items link (account menu) - hidden | header.blade.php | rebuild | Saved/wishlist page + storage |
+| Contact Support (About Us menu) | header.blade.php | href="#" | Support inbox page + ticketing |
+| Apply for Vendor (Vendors menu) | header.blade.php | links to /vendors/products (APPLY card) | Real vendor application page + moderation |
+| About Us menu now mirrors footer Quick Links + Support (Products, About Us, Academic Integrity, Terms, Privacy Policy, Cookie Settings, Contact Support) | header.blade.php | footer is source of truth | Team decides footer vs first-class |
+| Removed from About Us menu: Blog, Legal, Cookie Statement, Copyright & DSA (pages still exist, not in navbar) | header.blade.php | navbar mirrors footer | Team confirms they stay reachable |
+| Removed from Vendors menu: [Vendor 1], [Vendor 2] test children | header.blade.php | replaced with All Vendors + Vendor Products + Apply for Vendor | Real vendor directory |
+| Products menu category links hit products.index?category=<label> - listing ignores the param | header.blade.php | category param no-ops | Wire category filter in ProductController::index |
+| Account menu: name + role shown; Orders/Saved hidden; Switch-to-Seller only for buyer/developer; My Store -> /vendor/1 for vendor; Seller Hub for seller/developer | header.blade.php | role-mapped | Real role column on users |
+
+## Backend handoff � index
+
+See [data-contract.md](data-contract.md) for the **TODO(backend) Registry**. It lists every
+`TODO(backend)` comment in the frontend, grouped by file with line numbers. The backend team replaces
+the placeholders; the frontend does not invent database design.

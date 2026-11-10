@@ -1,33 +1,18 @@
+{{-- Checkout page. Data comes from CheckoutController (mock order for now). --}}
 <x-main-layout>
-    <div class="min-h-screen bg-gray-50 pb-24"
-         x-data="{
-            delivery: 'pickup',
-            payment: 'cod',
-            meetupOutside: false,
-            isSummaryOpen: true,
-            items: {{ json_encode($order['items']) }},
-            shippingPickup: {{ $order['shipping_fee_pickup'] }},
-            shippingCourier: {{ $order['shipping_fee_courier'] }},
-            discount: {{ $order['gc_discount'] }},
-
-            get shippingFee() {
-                return this.delivery === 'pickup' ? this.shippingPickup : this.shippingCourier;
-            },
-
-            get subtotal() {
-                return this.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            },
-
-            get total() {
-                return (this.subtotal + this.shippingFee) - this.discount;
-            }
-         }">
-
+    {{-- Wrapper gets bottom padding so the fixed sticky bar never hides content. --}}
+    {{-- bg transparent: the global fixed bg-pattern layer from layouts/base shows through; cards stay solid white. --}}
+    <div class="min-h-screen pb-24">
         <div class="max-w-7xl mx-auto px-4 py-8">
+
+            {{-- Flash message after the store stub redirects back. --}}
+            <x-auth-session-status :status="session('status')" class="mb-4" />
+
             {{-- Header --}}
             <div class="flex items-center gap-4 mb-8">
-                <a href="{{ route('cart.index') }}" class="p-2 rounded-full hover:bg-gray-200 transition-colors text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <a href="{{ route('cart.index') }}" aria-label="Back to cart"
+                   class="p-2 rounded-full hover:bg-gray-200 btn-lift text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900">Checkout</h1>
@@ -35,216 +20,350 @@
                 </div>
             </div>
 
-            {{-- Main Layout: 2 Columns on LG+ --}}
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {{-- One form for the whole page; the sticky bar's submit button lives inside it. --}}
+            {{-- Entry points: Cart passes the selected items, Buy Now passes one item; --}}
+            {{-- both arrive as $order['items'] with keys id, name, price, quantity, seller_name. --}}
+            {{-- x-data holds the Alpine state: item quantities, removed flags, summary open/closed, meetup selection. --}}
+            <form id="checkout-form" method="POST" action="{{ route('checkout.store') }}"
+                  class="grid grid-cols-1 lg:grid-cols-3 gap-6"
+                  x-data="{
+                      items: @js($order['items']),
+                      qty: @js(collect($order['items'])->mapWithKeys(fn ($i) => [$i['id'] => (int) $i['quantity']])),
+                      removed: @js(collect($order['items'])->mapWithKeys(fn ($i) => [$i['id'] => false])),
+                      shippingFee: {{ (float) $order['shipping_fee'] }},
+                      discount: {{ (float) $order['gc_discount'] }},
+                      isSummaryOpen: (typeof window !== 'undefined' && window.innerWidth >= 1024),
+                      placing: false,
+                      flashSubtotal: false,
+                      flashTotal: false,
+                      mapVisible: true,
+                      meetupSpots: @js($meetupSpots),
+                      meetupIndex: 0,
+                      payment: @js($paymentOptions[0]['value'] ?? 'cash'),
+                      hasServerErrors: @js($errors->any()),
+                      format(value) { return Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+                      get subtotal() {
+                          return this.items.reduce((sum, item) => this.removed[item.id] ? sum : sum + (Number(item.price) * (Number(this.qty[item.id]) || 0)), 0);
+                      },
+                      get total() { return (this.subtotal + this.shippingFee) - this.discount; },
+                      get allRemoved() { return this.items.every((item) => this.removed[item.id]); },
+                      get visibleCount() { return this.items.filter((item) => !this.removed[item.id]).length; },
+                      get selectedSpot() { return this.meetupSpots[this.meetupIndex] ?? this.meetupSpots[0]; },
+                      get hasMap() { return !!(this.selectedSpot && this.selectedSpot.name); },
+                      sellerSubtotal(ids) {
+                          return ids.reduce((sum, id) => {
+                              if (this.removed[id]) { return sum; }
+                              const item = this.items.find((i) => i.id === id);
+                              return sum + (item ? Number(item.price) * (Number(this.qty[id]) || 0) : 0);
+                          }, 0);
+                      },
+                      embedUrl() {
+                          if (!this.hasMap) { return ''; }
+                          return 'https://www.google.com/maps?q=' + encodeURIComponent(this.selectedSpot.name + ', Gordon College, Olongapo City') + '&t=k&z=17&output=embed';
+                      },
+                      onMeetupChanged(event) {
+                          this.meetupIndex = event.target.selectedIndex;
+                          this.mapVisible = false; // fade the iframe out; it fades back in on load
+                      },
+                      flash(key) {
+                          this[key] = true;
+                          setTimeout(() => { this[key] = false; }, 600);
+                      },
+                      init() {
+                          this.$watch('subtotal', () => this.flash('flashSubtotal'));
+                          this.$watch('total', () => this.flash('flashTotal'));
+                          if (this.hasServerErrors) {
+                              this.$nextTick(() => {
+                                  const el = this.$root.querySelector('ul.text-sm.text-red-600');
+                                  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                              });
+                          }
+                      },
+                  }"
+                  @submit="placing = true">
+                @csrf {{-- backend lead: action posts to checkout.store --}}
 
-                {{-- Left Column: Form (2/3) --}}
-                <form method="POST" action="#" class="lg:col-span-2 space-y-6">
-                    @csrf {{-- backend lead: set action to the checkout store route --}}
-
-                    {{-- Step 1: Shipping --}}
-                    <x-checkout.step-card :number="1" title="Shipping Information">
+                {{-- ============ Card 1: Shipping Information ============ --}}
+                {{-- order-1 keeps it first on mobile; on lg it takes the left 2/3 column. --}}
+                <div class="order-1 lg:col-span-2 lg:col-start-1 lg:row-start-1 self-start">
+                <x-checkout.step-card :number="1" title="Shipping Information">
+                    @if ($profileComplete)
+                        {{-- ROLE: verified buyer --}}
+                        {{-- State A: profile already complete, read-only rows. --}}
+                        {{-- Username reads $user['name']; Location reads $user['campus']; Delivery Location reads $user['delivery_location']. --}}
+                        <dl class="divide-y divide-gray-100">
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-gray-400">Username</dt>
+                                <dd class="text-sm font-semibold text-gray-900 truncate">{{ $user['name'] }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-gray-400">Location</dt>
+                                <dd class="text-sm font-semibold text-gray-900">{{ $user['campus'] }} Campus</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 py-3">
+                                <dt class="text-xs font-bold uppercase tracking-wider text-gray-400">Delivery Location</dt>
+                                <dd class="text-sm font-semibold text-gray-900 truncate">{{ $user['delivery_location'] }}</dd>
+                            </div>
+                        </dl>
+                        <div class="mt-4 flex justify-end">
+                            <a href="{{ route('profile.edit') }}" class="text-sm font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 btn-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">Change</a>
+                        </div>
+                    @else
+                        {{-- State B: profile incomplete, inline form. Same card position as State A. --}}
+                        <p class="text-xs text-gray-500 mb-4">Complete your details once; we'll save them to your profile.</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div class="sm:col-span-2">
-                                <x-input-label for="username" value="Full Name *" />
-                                <x-text-input id="username" name="username" type="text"
-                                    value="{{ auth()->user()->name ?? '' }}"
-                                    class="w-full" required />
+                                <x-input-label for="username" value="Username" />
+                                <x-text-input id="username" name="username" type="text" class="mt-1 w-full" :value="old('username', $user['name'] ?? '')" />
                                 <x-input-error :messages="$errors->get('username')" class="mt-2" />
                             </div>
-
-                            <div class="flex flex-col gap-4 sm:col-span-1">
+                            <div>
+                                {{-- Red asterisk marks required fields. --}}
                                 <x-input-label for="phone" value="Phone Number *" />
-                                <x-text-input id="phone" name="phone" type="tel" class="w-full" required />
+                                <x-text-input id="phone" name="phone" type="tel" class="mt-1 w-full" :value="old('phone', $user['phone'] ?? '')" required />
                                 <x-input-error :messages="$errors->get('phone')" class="mt-2" />
                             </div>
-
-                            <div class="flex flex-col gap-4 sm:col-span-1">
+                            <div>
                                 <x-input-label for="email" value="Email Address *" />
-                                <x-text-input id="email" name="email" type="email"
-                                    value="{{ auth()->user()->email ?? '' }}"
-                                    readonly class="bg-gray-50 cursor-not-allowed" required />
+                                {{-- Email stays read-only: it is the verified school email. --}}
+                                <x-text-input id="email" name="email" type="email" readonly class="mt-1 w-full bg-gray-50 cursor-not-allowed" :value="old('email', $user['email'] ?? '')" required />
                                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
                             </div>
-                        </div>
-
-                        <div class="mt-8">
-                            <x-input-label value="Delivery Method *" class="mb-3" />
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <x-checkout.option-radio
-                                    name="delivery_method" value="pickup" label="GC Campus Pickup"
-                                    :checked="true"
-                                    x-model="delivery"
-                                    @click="delivery = 'pickup'"
-                                />
-                                @if($courierEnabled)
-                                    <x-checkout.option-radio
-                                        name="delivery_method" value="courier" label="Courier Delivery"
-                                        x-model="delivery"
-                                        @click="delivery = 'courier'"
-                                    />
-                                @endif
+                            <div>
+                                <x-input-label for="campus" value="Campus *" />
+                                <select id="campus" name="campus" required
+                                        class="mt-1 w-full h-11 rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                                    <option value="Annex" @selected(old('campus', $user['campus'] ?? 'Annex') === 'Annex')>Annex</option>
+                                    <option value="Main" @selected(old('campus', $user['campus'] ?? '') === 'Main')>Main</option>
+                                </select>
+                                <x-input-error :messages="$errors->get('campus')" class="mt-2" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <x-input-label for="delivery_location" value="Delivery Location" />
+                                <x-text-input id="delivery_location" name="delivery_location" type="text" class="mt-1 w-full" :value="old('delivery_location', $user['delivery_location'] ?? '')" placeholder="e.g. Annex Building, Room 204" />
+                                <x-input-error :messages="$errors->get('delivery_location')" class="mt-2" />
                             </div>
                         </div>
+                    @endif
+                </x-checkout.step-card>
+                </div>
 
-                        {{-- Conditional Fields: Campus Pickup --}}
-                        <div x-show="delivery === 'pickup'" x-cloak class="mt-6 space-y-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                            <div class="flex items-center gap-3 mb-4">
-                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Meet-up Details</span>
-                                <div class="h-px flex-1 bg-gray-200"></div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div class="sm:col-span-2">
-                                    <x-input-label for="meetup_fullname" value="Full Name (for verification) *" />
-                                    <x-text-input id="meetup_fullname" name="meetup_fullname" class="w-full" required />
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <x-input-label for="meetup_phone" value="Contact Phone *" />
-                                    <x-text-input id="meetup_phone" name="meetup_phone" type="tel" class="w-full" required />
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <div class="flex items-center gap-4 mb-3">
-                                        <x-input-label value="Pickup Location *" class="mb-0" />
-                                        <div class="flex items-center gap-2 ml-auto">
-                                            <span class="text-xs text-gray-500">School Premise</span>
-                                            <input type="checkbox" name="meetup_outside" class="w-4 h-4 rounded border-gray-300 text-brand focus:ring-brand" x-model="meetupOutside">
-                                            <span class="text-xs text-gray-500">Outside School</span>
-                                        </div>
-                                    </div>
-                                    <x-text-input id="meetup_location" name="meetup_location"
-                                        placeholder="Building, Floor, or Specific Landmark"
-                                        class="w-full" required />
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Conditional Fields: Courier --}}
-                        <div x-show="delivery === 'courier'" x-cloak class="mt-6 space-y-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div class="sm:col-span-2">
-                                    <x-input-label for="shipping_address" value="Complete Shipping Address *" />
-                                    <x-text-input id="shipping_address" name="shipping_address" class="w-full" required />
-                                </div>
-                                <div>
-                                    <x-input-label for="city" value="City *" />
-                                    <select name="city" id="city" class="w-full rounded-lg border-gray-300 text-sm focus:ring-brand focus:border-brand">
-                                        <option value="Olongapo">Olongapo City</option>
-                                        <option value="Subic">Subic</option>
-                                        <option value="Zambales">Other Zambales Area</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <x-input-label for="postal_code" value="Postal Code *" />
-                                    <x-text-input id="postal_code" name="postal_code" class="w-full" required />
-                                </div>
-                            </div>
-                        </div>
-                    </x-checkout.step-card>
-
-                    {{-- Step 2: Payment --}}
-                    <x-checkout.step-card :number="2" title="Payment Method">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <x-checkout.option-radio
-                                name="payment_method" value="cod" label="Cash on Meet-up/Delivery"
-                                :checked="true"
-                                x-model="payment"
-                                @click="payment = 'cod'"
-                            />
-                            <x-checkout.option-radio
-                                name="payment_method" value="gcash" label="GCash"
-                                hint="Instructions after order"
-                                x-model="payment"
-                                @click="payment = 'gcash'"
-                            />
-                            <x-checkout.option-radio
-                                name="payment_method" value="card" label="Credit / Debit Card"
-                                x-model="payment"
-                                @click="payment = 'card'"
-                            />
-                        </div>
-                    </x-checkout.step-card>
-                </form>
-            </div>
-
-            {{-- Right Column: Summary (1/3) --}}
-            <div class="lg:col-span-1 space-y-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                    <button @click="isSummaryOpen = !isSummaryOpen"
-                            class="w-full flex items-center justify-between p-5 bg-gray-50 border-b border-gray-100 hover:bg-gray-100 transition-colors">
-                        <span class="font-bold text-gray-900">Order Summary</span>
-                        <svg class="w-5 h-5 transition-transform duration-200" :class="isSummaryOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                {{-- ============ Card 2: Order Summary (collapsible) ============ --}}
+                {{-- order-2 on mobile (between Shipping and Payment); sticky right column on lg, capped to the visible area. --}}
+                {{-- flex-col so the header and totals stay pinned while the item list scrolls inside. --}}
+                <div class="order-2 lg:col-start-3 lg:row-start-1 lg:row-span-3 self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-11rem)] bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                    {{-- Header: always shows item count and total; total visible on mobile too. Site header is h-20, so lg:top-24 leaves a 16px gap. --}}
+                    <button type="button" @click="isSummaryOpen = !isSummaryOpen" :aria-expanded="isSummaryOpen"
+                            aria-label="Toggle order summary"
+                            class="shrink-0 w-full flex items-center justify-between gap-3 p-5 sm:p-6 min-h-[44px] bg-gray-50/50 border-b border-gray-100 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                        <span class="text-sm font-bold text-gray-900 truncate">Order Summary <span class="text-gray-400 font-semibold" x-text="'(' + visibleCount + ')'"></span></span>
+                        <span class="flex items-center gap-3 shrink-0">
+                            <span class="text-sm font-black text-gray-900">₱<span x-text="format(total)"></span></span>
+                            <svg class="w-5 h-5 text-gray-500 transition-transform duration-200 motion-reduce:transition-none" :class="isSummaryOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
                     </button>
 
-                    <div x-show="isSummaryOpen" x-cloak class="p-5 space-y-4">
-                        <div class="max-h-60 overflow-y-auto space-y-3 pr-2">
-                            @foreach($order['items'] as $item)
-                                <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0">
-                                        <img src="{{ $item['image'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-bold text-gray-900 truncate">{{ $item['name'] }}</p>
-                                        <p class="text-[10px] text-gray-500">{{ $item['variation'] }} x {{ $item['qty'] }}</p>
-                                    </div>
-                                    <span class="text-xs font-semibold text-gray-900">₱{{ number_format($item['price'] * $item['qty'], 2) }}</span>
-                                </div>
-                            @endforeach
+                    {{-- x-cloak hides the panel until Alpine boots; x-collapse animates its height (@alpinejs/collapse). --}}
+                    <div x-show="isSummaryOpen" x-cloak x-collapse.duration.250ms
+                         class="p-5 sm:p-6 lg:flex-1 lg:min-h-0 flex flex-col gap-4">
+                        @if (collect($order['items'])->groupBy('seller_name')->count() > 1)
+                            <p class="shrink-0 text-[11px] text-gray-500 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">Orders from different sellers may be handled as separate transactions.</p>
+                        @endif
+
+                        {{-- Scrollable item list; Subtotal..Total stay pinned below it. --}}
+                        <div class="overflow-y-auto min-h-0 max-h-96 lg:max-h-none lg:flex-1 px-1 -mx-1">
+
+                        {{-- Empty state once every line is removed. --}}
+                        <div x-show="allRemoved" x-cloak class="py-6 text-center">
+                            <p class="text-sm font-semibold text-gray-900">Your order is empty</p>
+                            <a href="{{ route('cart.index') }}" class="mt-2 inline-block text-sm font-bold text-brand hover:underline">Back to Cart</a>
                         </div>
 
-                        <div class="pt-4 border-t border-gray-100 space-y-2">
+                        {{-- Rows are rendered with Blade @foreach so Blade components are reused; Alpine state is keyed by item id. --}}
+                        @foreach (collect($order['items'])->groupBy('seller_name') as $sellerName => $sellerItems)
+                            {{-- Hide the whole seller group when all of its lines are removed. --}}
+                            <div x-show="[{{ $sellerItems->pluck('id')->implode(',') }}].some(id => !removed[id])" x-cloak
+                                 x-transition:leave="transition ease-in duration-200 motion-reduce:transition-none"
+                                 x-transition:leave-start="opacity-100"
+                                 x-transition:leave-end="opacity-0">
+                                {{-- Seller header --}}
+                                <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand/5 border border-brand/10 mb-2">
+                                    <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10l1.5-6h13L20 10M4 10h16M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9M9.5 20v-5h5v5"/></svg>
+                                    <span class="truncate text-xs font-bold text-gray-900">{{ $sellerName }}</span>
+                                    <span class="ml-auto shrink-0 text-[11px] font-semibold text-gray-500">Subtotal: <span class="text-gray-900" x-text="'₱' + format(sellerSubtotal([{{ $sellerItems->pluck('id')->implode(',') }}]))"></span></span>
+                                </div>
+
+                                <ul class="divide-y divide-gray-100">
+                                    @foreach ($sellerItems as $item)
+                                        @php $itemId = (int) $item['id']; @endphp
+                                        <li x-show="!removed[{{ $itemId }}]" x-cloak
+                                            x-transition:leave="transition ease-in duration-200 motion-reduce:transition-none"
+                                            x-transition:leave-start="opacity-100"
+                                            x-transition:leave-end="opacity-0"
+                                            class="relative flex items-start gap-3 py-2 pr-11">
+                                            {{-- Image with placeholder fallback; links to the product page in a new tab so this page keeps its state. --}}
+                                            @if (!empty($item['url']))
+                                                <a href="{{ $item['url'] }}" target="_blank" rel="noopener"
+                                                   aria-label="View {{ $item['name'] }} product page"
+                                                   class="group/img relative shrink-0 block w-16 h-16 rounded-lg overflow-hidden bg-gray-100 ring-inset transition-shadow duration-200 motion-reduce:transition-none hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+                                                    <img src="{{ $item['image'] ?? '/images/placeholder.svg' }}"
+                                                         alt="{{ $item['name'] }}"
+                                                         width="64" height="64" loading="lazy" decoding="async"
+                                                         onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                                                         class="w-16 h-16 object-cover transition-transform duration-300 motion-reduce:transform-none group-hover/img:scale-105">
+                                                    <span class="absolute inset-x-0 bottom-0 bg-gray-900/60 text-white text-[10px] font-semibold text-center py-0.5 opacity-0 group-hover/img:opacity-100 group-focus-visible/img:opacity-100 transition-opacity duration-200 motion-reduce:transition-none" aria-hidden="true">View product</span>
+                                                </a>
+                                            @else
+                                                <img src="{{ $item['image'] ?? '/images/placeholder.svg' }}"
+                                                     alt="{{ $item['name'] }}"
+                                                     width="64" height="64" loading="lazy" decoding="async"
+                                                     onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                                                     class="w-16 h-16 rounded-lg object-cover bg-gray-100 shrink-0">
+                                            @endif
+                                            <div class="flex-1 min-w-0">
+                                                @if (!empty($item['url']))
+                                                    <a href="{{ $item['url'] }}" target="_blank" rel="noopener"
+                                                       class="block text-xs font-bold text-gray-900 line-clamp-2 leading-snug hover:text-brand transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">{{ $item['name'] }}</a>
+                                                @else
+                                                    <p class="text-xs font-bold text-gray-900 line-clamp-2 leading-snug">{{ $item['name'] }}</p>
+                                                @endif
+                                                <p class="text-[10px] text-gray-500 mt-0.5">@if (!empty($item['variation'])){{ $item['variation'] }} &middot; @endif₱{{ number_format($item['price'], 2) }}</p>
+                                                {{-- Quantity stepper and line total on one line. --}}
+                                                <div class="mt-1.5 flex items-center justify-between gap-2">
+                                                    <x-ui.quantity-stepper :model="'qty[' . $itemId . ']'" :min="1" :max="$item['stock'] ?? null" />
+                                                    <span class="text-xs font-bold text-gray-900 whitespace-nowrap">₱<span x-text="format({{ (float) $item['price'] }} * (Number(qty[{{ $itemId }}]) || 0))"></span></span>
+                                                </div>
+                                                @if (!empty($item['stock']))
+                                                    {{-- Stock-limit hint, shown when the stepper hits the max. --}}
+                                                    <p x-show="Number(qty[{{ $itemId }}]) >= {{ (int) $item['stock'] }}" x-cloak class="mt-1 text-[10px] font-medium text-gray-500">Only {{ (int) $item['stock'] }} in stock — that's the limit.</p>
+                                                @endif
+                                            </div>
+                                            {{-- × remove button pinned to the top-right of the row. --}}
+                                            <button type="button" @click="removed[{{ $itemId }}] = true"
+                                                    aria-label="Remove {{ $item['name'] }}"
+                                                    class="absolute top-2 right-0 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            </button>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                        </div>{{-- /scrollable item list --}}
+
+                        {{-- Totals: all computed in Alpine, nothing hardcoded. Pinned below the scroll area. --}}
+                        <div class="shrink-0 pt-4 border-t border-gray-100 space-y-2" x-show="!allRemoved" x-cloak>
                             <div class="flex justify-between text-sm">
                                 <span class="text-gray-500">Subtotal</span>
-                                <span class="font-medium text-gray-900">₱<span x-text="subtotal.toLocaleString('en-PH', {minimumFractionDigits: 2})"></span></span>
+                                <span class="font-medium transition-colors duration-500 motion-reduce:transition-none" :class="flashSubtotal ? 'text-brand' : 'text-gray-900'">₱<span x-text="format(subtotal)"></span></span>
                             </div>
                             <div class="flex justify-between text-sm">
                                 <span class="text-gray-500">Shipping Fee</span>
-                                <span class="font-medium text-gray-900">₱<span x-text="shippingFee.toLocaleString('en-PH', {minimumFractionDigits: 2})"></span></span>
+                                <span class="font-medium text-gray-900">₱<span x-text="format(shippingFee)"></span></span>
                             </div>
-                            <div class="flex justify-between text-sm text-brand">
-                                <span class="font-medium">GC Discount</span>
-                                <span class="font-bold">-₱{{ number_format($order['gc_discount'], 2) }}</span>
-                            </div>
+                            @if ($order['gc_discount'] > 0)
+                                <div class="flex justify-between text-sm text-brand">
+                                    <span class="font-medium">GC Discount</span>
+                                    <span class="font-bold">-₱<span x-text="format(discount)"></span></span>
+                                </div>
+                            @endif
                             <div class="flex justify-between items-center pt-3 border-t border-gray-100">
                                 <span class="font-bold text-gray-900">Total</span>
-                                <span class="text-xl font-black text-gray-900">₱<span x-text="total.toLocaleString('en-PH', {minimumFractionDigits: 2})"></span></span>
+                                <span class="text-xl font-black transition-colors duration-500 motion-reduce:transition-none" :class="flashTotal ? 'text-brand' : 'text-gray-900'">₱<span x-text="format(total)"></span></span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {{-- Meetup Location Card (Pickup Only) --}}
-                <div x-show="delivery === 'pickup'" x-cloak class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-gray-900">Meet Up Location</h3>
-                        <a href="https://www.google.com/maps/search/{{ urlencode($meetup['maps_query']) }}"
-                           target="_blank" rel="noopener"
-                           class="text-xs font-bold text-brand hover:underline">Open in Maps →</a>
+                {{-- ============ Card 3: Payment Mode ============ --}}
+                <div class="order-3 lg:col-span-2 lg:col-start-1 lg:row-start-2 self-start">
+                <x-checkout.step-card :number="2" title="Payment Mode">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Payment mode">
+                        {{-- Real radio inputs inside labels; the selected option shows a brand-filled dot (peer is a direct sibling of the circle). --}}
+                        @foreach ($paymentOptions as $index => $option)
+                            <label class="relative flex items-center gap-3 p-4 min-h-[44px] rounded-xl border-2 transition-all duration-200 motion-reduce:transition-none cursor-pointer
+                                          border-gray-200 bg-white hover:border-gray-300 has-[:checked]:border-brand has-[:checked]:bg-brand/10
+                                          has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-2">
+                                <input type="radio" name="payment_mode" value="{{ $option['value'] }}"
+                                       class="sr-only peer"
+                                       @checked($index === 0)
+                                       @change="payment = $event.target.value">
+                                {{-- Direct sibling of the peer input, so peer-checked: applies. Thick border renders the filled dot. --}}
+                                <span class="w-5 h-5 shrink-0 rounded-full border-2 border-gray-300 peer-checked:border-brand peer-checked:border-[6px] transition-all duration-150" aria-hidden="true"></span>
+                                <span class="text-sm font-semibold text-gray-700">{{ $option['label'] }}</span>
+                            </label>
+                        @endforeach
                     </div>
-                    <div class="aspect-video max-h-48 bg-gray-100 rounded-xl border border-gray-200 flex flex-col items-center justify-center text-center p-4 relative overflow-hidden">
-                        <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center mb-2 z-10">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-                        </div>
-                        <span class="text-xs font-bold text-gray-600 z-10">{{ $meetup['name'] }}</span>
-                        {{-- Simple map-like pattern placeholder --}}
-                        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px;"></div>
-                    </div>
-                    <p class="text-[11px] text-gray-400 text-center italic">{{ $meetup['address_text'] }}</p>
+                    <x-input-error :messages="$errors->get('payment_mode')" class="mt-2" />
+                    {{-- Cash instruction, shown only while Cash on Meet-up is selected. --}}
+                    <p x-show="payment === 'cash'" x-cloak role="status" class="mt-3 text-xs text-gray-600 bg-brand/5 border border-brand/10 rounded-lg px-3 py-2">Pay in cash when you meet the seller. Nothing is charged now.</p>
+                    {{-- GCash instruction, shown only while GCash is selected. --}}
+                    <p x-show="payment === 'gcash'" x-cloak role="status" class="mt-3 text-xs text-gray-600 bg-brand/5 border border-brand/10 rounded-lg px-3 py-2">You'll be shown payment instructions after placing the order.</p>
+                </x-checkout.step-card>
                 </div>
-            </div>
-        </div>
 
-        {{-- Sticky Bottom Bar --}}
-        <x-ui.sticky-action-bar>
-            <div class="flex items-center justify-between w-full">
-                <div class="hidden sm:block text-sm font-medium">
-                    Total to pay: <span class="font-bold text-lg ml-1">₱<span x-text="total.toLocaleString('en-PH', {minimumFractionDigits: 2})"></span></span>
+                {{-- ============ Card 4: Meet Up Location ============ --}}
+                <div class="order-4 lg:col-span-2 lg:col-start-1 lg:row-start-3 self-start">
+                <x-checkout.step-card :number="3" title="Meet Up Location">
+                    <x-input-label for="meetup_location" value="Select a campus meet-up spot" />
+                    {{-- @change keeps meetupIndex in sync with the chosen spot (value submitted is the spot name). --}}
+                    <select id="meetup_location" name="meetup_location" @change="onMeetupChanged($event)"
+                            class="mt-1 w-full h-11 rounded-lg border-gray-300 text-sm transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand">
+                        @foreach ($meetupSpots as $index => $spot)
+                            <option value="{{ $spot['name'] }}" @selected($index === 0)>{{ $spot['name'] }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('meetup_location')" class="mt-2" />
+
+                    {{-- Map: same Google Maps embed pattern as the product listing form (satellite, no API key). --}}
+                    {{-- Spots with no name fall back to the gray pin placeholder. --}}
+                    <div x-show="hasMap" x-cloak class="mt-4 h-40 sm:h-56 w-full rounded-xl border border-gray-200 overflow-hidden transition-opacity duration-200 motion-reduce:transition-none" :class="mapVisible ? 'opacity-100' : 'opacity-0'">
+                        <iframe :src="embedUrl()"
+                                title="Meet-up location map"
+                                class="w-full h-full border-0"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen
+                                @load="mapVisible = true"></iframe>
+                    </div>
+                    <div x-show="!hasMap" x-cloak class="mt-4 h-40 sm:h-56 w-full rounded-xl bg-gray-100 border border-gray-200 flex flex-col items-center justify-center text-center px-4 py-3 relative overflow-hidden">
+                        <div class="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center mb-2" aria-hidden="true">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-gray-700" x-text="selectedSpot.name"></p>
+                        <p class="text-[11px] text-gray-400 mt-1" x-text="selectedSpot.address_text"></p>
+                    </div>
+
+                    <div class="mt-3 flex justify-end">
+                        <a :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(selectedSpot.name)"
+                           target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline hover:-translate-y-0.5 active:scale-95 btn-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
+                            Open in Maps
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    </div>
+                </x-checkout.step-card>
                 </div>
-                <button type="submit"
-                        class="w-full sm:w-auto px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest hover:bg-gray-50 transition-all duration-200 shadow-sm">
-                    PLACE TO ORDER
-                </button>
-            </div>
-        </x-ui.sticky-action-bar>
+
+                {{-- ============ Sticky bottom bar ============ --}}
+                <x-ui.sticky-action-bar>
+                    <div class="flex items-center justify-between w-full gap-4">
+                        {{-- Total on the left; hidden on very small screens to avoid crowding. --}}
+                        <div class="hidden sm:block text-sm font-medium text-white">
+                            Total to pay:
+                            <span class="font-bold text-lg ml-1">₱<span x-text="format(total)"></span></span>
+                        </div>
+                        {{-- Server validation belongs to the backend lead; disabling here only prevents a double submit. --}}
+                        <button type="submit"
+                                :disabled="placing" :aria-busy="placing"
+                                class="w-full sm:w-auto min-h-[44px] px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest card-lift shadow-sm hover:shadow-md disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
+                            <span x-show="!placing">PLACE TO ORDER</span>
+                            <span x-show="placing" x-cloak>Placing order...</span>
+                        </button>
+                    </div>
+                </x-ui.sticky-action-bar>
+            </form>
+        </div>
     </div>
 </x-main-layout>
+

@@ -46,7 +46,7 @@
             if (!this.isOpen) return;
             const scope = this.$root.querySelector('[data-modal-panel]');
             if (!scope) return;
-            const nodes = Array.from(scope.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])')).filter((n) => n.offsetParent !== null);
+            const nodes = Array.from(scope.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\'-1\'])')).filter((n) => n.offsetParent !== null);
             if (!nodes.length) return;
             const first = nodes[0];
             const last = nodes[nodes.length - 1];

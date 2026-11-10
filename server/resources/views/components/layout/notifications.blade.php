@@ -18,49 +18,15 @@
 @endphp
 
 <div
-    x-data="{
-        open: false,
-        items: @js($notificationsPayload),
-        get unreadCount() { return this.items.filter(function (item) { return !item.read; }).length; },
-        get badgeLabel() { return this.unreadCount > 9 ? '9+' : String(this.unreadCount); },
-        toggle() {
-            if (this.open) {
-                this.close();
-                return;
-            }
-            this.openPanel();
-        },
-        openPanel() {
-            this.open = true;
-            this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
-            this.$dispatch('notifications-opened');
-        },
-        close() {
-            if (!this.open) return;
-            this.open = false;
-            this.$nextTick(() => this.$refs.bellBtn && this.$refs.bellBtn.focus());
-        },
-        markRead(id) {
-            // TODO(backend): POST mark-as-read; the server must authorize the owner of the inbox.
-            const item = this.items.find(function (i) { return i.id === id; });
-            if (item) item.read = true;
-        },
-        markAllRead() {
-            // TODO(backend): POST mark-all-as-read for auth()->user().
-            this.items = this.items.map(function (item) { return Object.assign({}, item, { read: true }); });
-        },
-        dismiss(id) {
-            // TODO(backend): DELETE the notification; only the owner may dismiss it.
-            this.items = this.items.filter(function (item) { return item.id !== id; });
-        }
-    }"
+    x-data="notificationsDropdown(@js($notificationsPayload))"
     x-on:mini-cart-opened.window="open && close()"
+    x-on:navbar-dropdown-opened.window="open && $event.detail !== $el && close()"
     class="relative"
 >
     <button
         x-ref="bellBtn"
         type="button"
-        aria-label="Notifications"
+        :aria-label="unreadCount > 0 ? unreadCount + ' unread notifications' : 'Notifications'"
         aria-controls="notification-panel"
         :aria-expanded="open"
         @click="toggle()"
@@ -86,7 +52,7 @@
         x-transition:leave-end="opacity-0 -translate-y-2"
         @click.outside="!$refs.bellBtn.contains($event.target) && close()"
         @keydown.escape.window="close()"
-        class="fixed inset-x-0 top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
+        class="fixed inset-x-0 top-14 lg:top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
     >
         <div class="flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden sm:max-h-[34rem] sm:rounded-2xl">
 
@@ -156,3 +122,4 @@
         </div>
     </div>
 </div>
+

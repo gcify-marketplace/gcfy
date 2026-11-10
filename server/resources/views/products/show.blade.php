@@ -2,10 +2,19 @@
     // Seller-only management controls on the listing owner's own product.
     // TODO(security): this is render-only. The server must enforce role + ownership
     // on every edit, mark-as-sold, and delete request.
-    $isLocal = app()->environment('local');
-    $sellerMode = auth()->check() && (session('mode') === 'seller' || ($isLocal && request()->query('as') === 'seller'));
-    $ownsListing = $viewerState === 'owner' || ($isLocal && request()->query('as') === 'seller' && (int) $product['id'] === 1);
+    $canUseDevOverride = \App\Models\User::devOverrideAllowed(auth()->user());
+    $asSeller = $canUseDevOverride && request()->query('as') === 'seller';
+    $sellerMode = auth()->check() && (session('mode') === 'seller' || $asSeller);
+    $ownsListing = $viewerState === 'owner' || ($asSeller && (int) $product['id'] === 1);
     $canManageListing = $sellerMode && $ownsListing;
+    // Real thumbnail sources for the gallery: repeat the product image once per thumbnail slot (fallback: placeholder).
+    $thumbImages = empty($product['images']) ? [] : array_fill(0, count($product['thumbnails']), $product['image']);
+    // Sellers 1 and 2 have vendor storefronts; everyone else has a personal profile.
+    // TODO(backend): decide via the real vendor role flag on the seller, not a hard-coded id list.
+    $sellerId = $seller['id'] ?? $product['seller_id'];
+    $sellerProfileUrl = in_array((int) $sellerId, [1, 2], true) ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
+    // Chat key for the global messenger dock (dummy data; see docs/frontend-placeholders.md).
+    $chatContact = [1 => 'daniel', 2 => 'edustore'][(int) $sellerId] ?? 'daniel';
 @endphp
 
 <x-main-layout>
@@ -21,7 +30,7 @@
         </nav>
 
         {{-- Product Overview --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, qty: 1, images: @js(empty($product['images']) ? [] : array_fill(0, count($product['thumbnails']), $product['image'])) }">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, qty: 1, images: @js($thumbImages) }">
             <div class="flex flex-col md:flex-row gap-8">
                 <div class="w-full md:w-1/2 space-y-4">
                     @if (empty($product['images']))
@@ -34,18 +43,20 @@
                                  alt="{{ $product['name'] }}"
                                  loading="eager" decoding="async" fetchpriority="high"
                                  class="w-full h-full object-cover transition-opacity duration-300">
-                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors pointer-events-none"></div>
                         </div>
                         <div class="flex gap-3 overflow-x-auto pb-2 min-w-0 scrollbar-hide">
                             @foreach($product['thumbnails'] as $index => $thumb)
                                 <button @click="activeThumb = {{ $index }}"
                                         :class="activeThumb === {{ $index }} ? 'border-brand border-2 shadow-sm' : 'border-gray-200 border hover:border-gray-300'"
-                                        class="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden transition-all duration-200 relative">
-                                    <div class="w-full h-full flex items-center justify-center">
-                                        <span class="text-[8px] font-medium text-gray-400 uppercase">{{ $thumb }}</span>
-                                    </div>
+                                        class="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden transition-all duration-200 motion-reduce:transition-none relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                                        aria-label="View image {{ $index + 1 }}">
+                                    <img src="{{ $thumbImages[$index] ?? '/images/placeholder.svg' }}"
+                                         alt="{{ $product['name'] }} thumbnail {{ $index + 1 }}"
+                                         loading="lazy" decoding="async"
+                                         onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                                         class="w-full h-full object-cover">
                                     <div x-show="activeThumb === {{ $index }}"
-                                         class="absolute bottom-1 right-1 w-1 h-1 bg-brand rounded-full"></div>
+                                         class="absolute bottom-1 right-1 w-1.5 h-1.5 bg-brand rounded-full"></div>
                                 </button>
                             @endforeach
                         </div>
@@ -58,13 +69,13 @@
                         <span class="text-sm text-gray-500">Ratings: {{ $product['rating'] }}</span>
                         <x-ui.rating :value="$product['rating']" size="sm" />
                     </div>
-                    <p class="text-gray-600 text-sm mb-6 leading-relaxed">{{ $product['description'] }}</p>
-                    <div class="flex flex-wrap gap-2 mb-6">
+                    <p class="text-3xl font-black text-brand mb-4">&#8369;{{ number_format($product['price'], 2) }}</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
                         <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">{{ $product['tag'] }}</span>
                         <span class="px-2 py-1 bg-brand/10 text-brand text-xs font-bold rounded-full">{{ $product['availability'] }}</span>
                     </div>
+                    <p class="text-gray-600 text-sm mb-6 leading-relaxed">{{ $product['description'] }}</p>
                     <div class="mt-auto">
-                        <div class="text-2xl font-bold text-gray-900 mb-4">Price: &#8369;{{ number_format($product['price'], 2) }}</div>
                         <div class="flex items-center gap-4 mb-6">
                             <span class="text-sm font-medium text-gray-700">Quantity:</span>
                             <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
@@ -87,67 +98,50 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-            {{-- Product Summary --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h2 class="text-lg font-bold text-gray-900 mb-4">Product Summary</h2>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-sm text-gray-500">Availability</span>
-                        <span class="text-sm font-semibold text-gray-900">{{ $product['availability'] }}</span>
-                    </div>
-                    <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-sm text-gray-500">Quantity Sold</span>
-                        <span class="text-sm font-semibold text-gray-900">{{ $product['qty_sold'] }}</span>
-                    </div>
-                    <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-sm text-gray-500">Product Rating</span>
+        {{-- Product Details (summary + information merged; name, price and description live in the buy box, not repeated here) --}}
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-8">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Product Details</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                <div class="flex justify-between sm:block border-b border-gray-50 pb-2">
+                    <dt class="text-sm text-gray-500">Availability</dt>
+                    <dd class="text-sm font-semibold text-gray-900">{{ $product['availability'] }}</dd>
+                </div>
+                <div class="flex justify-between sm:block border-b border-gray-50 pb-2">
+                    <dt class="text-sm text-gray-500">Quantity Sold</dt>
+                    <dd class="text-sm font-semibold text-gray-900">{{ $product['qty_sold'] }}</dd>
+                </div>
+                <div class="flex justify-between sm:block border-b border-gray-50 pb-2">
+                    <dt class="text-sm text-gray-500">Product Rating</dt>
+                    <dd class="flex items-center gap-2">
                         <x-ui.rating :value="$product['rating']" size="sm" />
-                    </div>
-                    <div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-sm text-gray-500">Rating Quantity</span>
                         <span class="text-sm font-semibold text-gray-900">{{ $product['rating_qty'] }}</span>
-                    </div>
+                    </dd>
                 </div>
-            </div>
-
-            {{-- Product Information --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h2 class="text-lg font-bold text-gray-900 mb-4">Product Information</h2>
-                <div class="space-y-3">
-                    <div class="flex flex-col py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Product Name</span>
-                        <span class="text-sm font-medium text-gray-900 mt-1">{{ $product['name'] }}</span>
-                    </div>
-                    <div class="flex flex-col py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Product Main Tag</span>
-                        <span class="text-sm font-medium text-gray-900 mt-1">{{ $product['tag'] }}</span>
-                    </div>
-                    <div class="flex flex-col py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Product Price</span>
-                        <span class="text-sm font-medium text-gray-900 mt-1">&#8369;{{ number_format($product['price'], 2) }}</span>
-                    </div>
-                    <div class="flex flex-col py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Product Description</span>
-                        <span class="text-sm font-medium text-gray-900 mt-1">{{ $product['description'] }}</span>
-                    </div>
-                    <div class="flex flex-col py-2 border-b border-gray-50 last:border-0">
-                        <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Product Posted Date</span>
-                        <span class="text-sm font-medium text-gray-900 mt-1">{{ $product['posted_date'] }}</span>
-                    </div>
+                <div class="flex justify-between sm:block border-b border-gray-50 pb-2">
+                    <dt class="text-sm text-gray-500">Product Tag</dt>
+                    <dd class="text-sm font-semibold text-gray-900">{{ $product['tag'] }}</dd>
                 </div>
-            </div>
+                <div class="flex justify-between sm:block border-b border-gray-50 pb-2 sm:col-span-2">
+                    <dt class="text-sm text-gray-500">Posted</dt>
+                    <dd class="text-sm font-semibold text-gray-900">{{ $product['posted_date'] }}</dd>
+                </div>
+            </dl>
         </div>
 
         <x-products.meetup-location />
 
-        {{-- Custom Seller Account Component to avoid external component issues --}}
+        {{-- Seller card --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-8">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-full bg-gray-200 flex-shrink-0 flex items-center justify-center text-[10px] text-gray-400">Avatar</div>
-                    <div>
-                        <h3 class="text-lg font-bold text-gray-900">{{ $product['seller'] }}</h3>
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+                <div class="flex items-center gap-4 min-w-0">
+                    @php
+                        $sellerName = $product['seller'] ?? 'GCfy Seller';
+                        $sellerInitials = collect(preg_split('/\s+/', trim($sellerName)))
+                            ->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                    @endphp
+                    <div class="w-16 h-16 rounded-full bg-brand/10 text-brand flex-shrink-0 flex items-center justify-center text-lg font-bold" aria-hidden="true">{{ $sellerInitials }}</div>
+                    <div class="min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900 truncate">{{ $sellerName }}</h3>
                         <p class="text-sm text-gray-500">{{ $product['seller_title'] }}</p>
                         <div class="flex items-center gap-1 mt-1">
                             <span class="text-xs font-semibold text-gray-700">{{ $product['rating'] }}</span>
@@ -156,7 +150,7 @@
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('profile.show', $seller['id'] ?? $product['seller_id']) }}" class="px-4 py-2 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">View Seller Profile</a>
+                <a href="{{ $sellerProfileUrl }}" class="inline-flex items-center min-h-[44px] px-5 border border-brand text-brand rounded-lg text-xs font-bold hover:bg-brand hover:text-white transition-colors duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">View Seller Profile</a>
             </div>
         </div>
 
@@ -167,7 +161,7 @@
             @if (empty($related))
                 <x-ui.empty-state title="No related items" message="Nothing else in this category yet." />
             @else
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     @foreach ($related as $item)
                         <x-products.product-card :product="$item" />
                     @endforeach

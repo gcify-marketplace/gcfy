@@ -9,10 +9,10 @@ class MockLanding
     public static function categories(): array
     {
         return [
-            ['slug' => 'uniforms', 'title' => 'School Uniform', 'description' => 'Official College Unif, PE uniforms, and department orgs shirts.', 'cta' => 'Browse Uniform', 'image' => 'images/landingPage/category-uniform.jpg'],
-            ['slug' => 'electronics', 'title' => 'Electronics', 'description' => 'Laptops, peripherals, calculators, and study gadgets.', 'cta' => 'Browse Tech', 'image' => 'images/landingPage/category-electronics.jpg'],
-            ['slug' => 'books', 'title' => 'Books', 'description' => 'Course textbooks, reference guides, and reading materials.', 'cta' => 'Browse Book', 'image' => 'images/landingPage/category-books.jpg'],
-            ['slug' => 'supplies', 'title' => 'School Supplies', 'description' => 'Notebooks, drafting tools, art sets, and everyday stationery.', 'cta' => 'Browse Supply', 'image' => 'images/landingPage/category-supplies.jpg'],
+            ['slug' => 'uniforms', 'title' => 'School Uniform', 'description' => 'Official College Unif, PE uniforms, and department orgs shirts.', 'cta' => 'Browse Uniform', 'image' => 'images/landingPage/shops-whats-avail/Gc_UNIF.png'],
+            ['slug' => 'electronics', 'title' => 'Electronics', 'description' => 'Laptops, peripherals, calculators, and study gadgets.', 'cta' => 'Browse Tech', 'image' => 'images/landingPage/shops-whats-avail/Tech_Items.png'],
+            ['slug' => 'books', 'title' => 'Books', 'description' => 'Course textbooks, reference guides, and reading materials.', 'cta' => 'Browse Book', 'image' => 'images/landingPage/shops-whats-avail/NursingBook.png'],
+            ['slug' => 'supplies', 'title' => 'School Supplies', 'description' => 'Notebooks, drafting tools, art sets, and everyday stationery.', 'cta' => 'Browse Supply', 'image' => 'images/landingPage/shops-whats-avail/SchoolSupplies.png'],
         ];
     }
 
@@ -83,14 +83,20 @@ class MockLanding
     {
         return [
             'items' => [
-                ['icon' => 'shield', 'label' => 'GC Domain Only'],
-                ['icon' => 'pin', 'label' => 'Safe Campus Meetups'],
                 ['icon' => 'headset', 'label' => 'Admin Support'],
                 ['icon' => 'flag', 'label' => 'Starting Local'],
+                ['icon' => 'shield-check', 'label' => 'GC Domain Only'],
+                ['icon' => 'handshake', 'label' => 'Safe Campus Meetups'],
             ],
             'ariaLabel' => '[Strip aria-label]',
-            'durationMs' => 40000,
+            'durationMs' => 45000,
         ];
+    }
+
+    public static function meetups(): array
+    {
+        // TODO(backend): replace with real meetup data.
+        return ['#GC2050', '#GC2049', '#GC2048', '#GC2047', '#GC2046'];
     }
 
     public static function howItWorks(): array

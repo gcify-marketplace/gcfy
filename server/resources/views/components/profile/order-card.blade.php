@@ -1,3 +1,4 @@
+{{-- NOT WIRED YET: planned for the My Purchase cards (props-driven). Profile My Purchases tab currently repeats this markup inline. Do not delete. --}}
 @props(['order'])
 
 <div class="flex flex-col sm:flex-row gap-4 bg-gray-100 rounded-2xl p-4 shadow-sm transition duration-200 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transform-none">

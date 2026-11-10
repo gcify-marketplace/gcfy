@@ -1,7 +1,7 @@
 @php
     // TODO(security): seller mode and listing ownership must be enforced server-side.
-    $isLocal = app()->environment('local');
-    $isSellerMode = auth()->check() && (session('mode') === 'seller' || ($isLocal && request()->query('as') === 'seller'));
+    $canUseDevOverride = \App\Models\User::devOverrideAllowed(auth()->user());
+    $isSellerMode = auth()->check() && (session('mode') === 'seller' || ($canUseDevOverride && request()->query('as') === 'seller'));
 @endphp
 
 <x-main-layout>
@@ -106,7 +106,7 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" x-data="{ tab: '{{ request('tab', 'settings') }}' }">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" x-data="{ tab: @js(request('tab', 'settings')) }">
                 {{-- Left Sidebar Navigation --}}
                 <aside class="lg:col-span-3">
                     <x-ui.card class="p-6 sticky top-24">

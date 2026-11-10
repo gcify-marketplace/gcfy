@@ -10,7 +10,7 @@
 <div class="rounded-2xl overflow-hidden shadow-lg">
     @if($exists)
         <div class="relative h-56 sm:h-72 lg:h-80">
-            <img src="{{ asset($src) }}" alt="{{ $caption ?? 'About GCfy' }}" decoding="async" fetchpriority="high" class="w-full h-full object-cover">
+            <img src="{{ asset($src) }}" alt="{{ $caption ?? 'About GCfy' }}" width="1200" height="630" decoding="async" fetchpriority="high" class="w-full h-full object-cover">
             @if($caption)
                 <span class="absolute bottom-4 left-4 bg-black/60 text-white text-xs font-medium rounded-md px-3 py-1.5 backdrop-blur-sm">
                     {{ $caption }}

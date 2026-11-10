@@ -1,7 +1,7 @@
 <x-layouts.base>
     <div class="min-h-screen w-full bg-gray-100 relative overflow-hidden flex items-center justify-center p-4 sm:p-8">
 
-        @if (app()->environment('local'))
+        @if (\App\Models\User::devOverrideAllowed(auth()->user()))
             <x-layout.role-switcher />
         @endif
 
