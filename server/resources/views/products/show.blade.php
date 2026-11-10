@@ -154,7 +154,7 @@
             </div>
         </div>
 
-        <x-products.reviews />
+        <x-products.reviews :summary="$reviewSummary" :reviews="$reviewList" :eligibility="$reviewEligibility" :product-id="$product['id']" />
 
         <div class="mt-8">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Related products</h2>

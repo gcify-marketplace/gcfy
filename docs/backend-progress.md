@@ -25,7 +25,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
 | Order status flow | Done: to_pay → pending_meetup → completed / cancelled, from the buyer purchases tab, the seller Orders page and the admin page |
-| Reviews | Partial: table + sample reviews; ratings shown on product pages. No review form yet |
+| Reviews | Done on the product page (form + list + average). Seller reply form still to do |
 | store_transactions ledger | Partial: sale row on completion. Fee rows wait for the fee % decision; payouts not built |
 
 ---
@@ -119,7 +119,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 - [x] Tables `reviews`, `store_transactions` + sample data; ratings/sold counts on product pages are derived (`411e967`)
 - [x] Ledger: a `sale` row is added when an order is completed (`4e99b8c`)
-- [ ] Review form: rating 1–5, one review per completed order, seller reply
+- [x] Review form on the product page: rating 1–5, comment, only buyers with a completed order, one review per order; average + breakdown computed from `reviews` (`ReviewService`, `ProductReviewTest`). Seller reply is shown; the seller reply form is in the seller hub "Reviews" (still mock)
 - [ ] Ledger: fee rows (after the fee % decision) and payouts
 - [ ] Admin: review moderation, fee and trial settings
 - [x] Admin reports R1–R7 on `/admin` (`AdminDashboardTest`)
@@ -156,7 +156,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Landing page | `/` | Mock (`MockLanding`) | Featured products/vendors from the DB |
 | Catalog | `/catalog` | Mock (`MockCatalog`) | Same query as `/products` |
 | Listing create/edit modal | (modal) | Mock | POST/PUT product + image upload |
-| Product reviews form | (product page) | Read is Real, form is Mock | Save review, one per completed order |
+| Product reviews | (product page) | Real | Seller reply form (seller hub) |
 | Notifications bell | (header) | Mock (`MockNotifications`) | Part B table `notifications` |
 | Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Part B `conversations`, `messages`, `user_blocks` |
 | Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Part B `organizations`, `organization_events`, `college_services` |
