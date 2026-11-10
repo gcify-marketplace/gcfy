@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class OrganizationController extends Controller
 {
-    public function __construct(private OrganizationRepository $organizations)
-    {
-    }
+    public function __construct(private OrganizationRepository $organizations) {}
 
     public function index()
     {
