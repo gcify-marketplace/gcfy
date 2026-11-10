@@ -2,26 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Mock\MockProducts;
-use App\Support\Mock\MockSellers;
+use App\Models\Product;
 use App\Support\Mock\MockVendors;
+use App\Support\ProductPresenter;
 use App\Support\ViewerState;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    /**
+     * Marketplace grid: every listing that isn't archived or a draft.
+     * Same as: SELECT ... FROM products INNER JOIN stores ... WHERE status NOT IN ('archived','draft')
+     */
     public function index()
     {
+        $products = Product::with(ProductPresenter::WITH)
+            ->whereNotIn('status', ['archived', 'draft'])
+            ->orderByDesc('posted_at')
+            ->get();
+
         return view('products.index', [
-            'products' => MockProducts::all(),
+            'products' => ProductPresenter::products($products),
         ]);
     }
 
     public function show(Request $request, $id)
     {
-        $product = MockProducts::find((int) $id);
+        $product = Product::with(ProductPresenter::WITH)->find((int) $id);
 
-        // Vendor-directory products (ids 101+) are rendered by a minimal detail page.
+        // Vendor-directory products (ids 101+) still come from the vendor mock data.
+        // TODO(backend): move them into the products table with the vendor directory.
         if ($product === null) {
             $vendorProduct = collect(MockVendors::products())->firstWhere('id', (int) $id);
 
@@ -37,15 +47,20 @@ class ProductController extends Controller
             abort(404);
         }
 
-        $seller = MockSellers::find($product['seller_id']);
-        $related = MockProducts::related((int) $id);
-        $viewerState = ViewerState::resolve($request, $product['seller_id']);
+        // Related = other listings in the same category.
+        $related = Product::with(ProductPresenter::WITH)
+            ->where('category_id', $product->category_id)
+            ->where('product_id', '!=', $product->product_id)
+            ->whereNotIn('status', ['archived', 'draft'])
+            ->get();
+
+        $presented = ProductPresenter::product($product);
 
         return view('products.show', [
-            'product' => $product,
-            'seller' => $seller,
-            'related' => $related,
-            'viewerState' => $viewerState,
+            'product' => $presented,
+            'seller' => ProductPresenter::seller($product->store),
+            'related' => ProductPresenter::products($related),
+            'viewerState' => ViewerState::resolve($request, (int) $presented['seller_id']),
         ]);
     }
 }

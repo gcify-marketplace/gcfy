@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class CartTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
 
     public function test_cart_page_renders_static_placeholder_data(): void
     {
@@ -38,7 +39,7 @@ class CartTest extends TestCase
 
     public function test_product_page_hides_add_to_cart_for_the_owner(): void
     {
-        $owner = User::factory()->create(['user_id' => 1]);
+        $owner = User::find(1);
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])
@@ -51,8 +52,7 @@ class CartTest extends TestCase
 
     public function test_product_page_shows_add_to_cart_for_buyers(): void
     {
-        User::factory()->create(['user_id' => 1]);
-        $buyer = User::factory()->create(['user_id' => 2]);
+        $buyer = User::factory()->create();
 
         $response = $this->actingAs($buyer)->get('/products/1');
 

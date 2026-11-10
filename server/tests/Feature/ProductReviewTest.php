@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class ProductReviewTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
 
     public function test_guest_sees_login_prompt_instead_of_the_review_form(): void
     {

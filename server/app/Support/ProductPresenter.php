@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Product;
+use App\Models\Store;
+
+// Turns database rows into the exact arrays the existing Blade views already read
+// (the same keys the old MockProducts / MockSellers arrays had, see docs/data-contract.md).
+// This lets us switch to real data without changing the frontend's views.
+class ProductPresenter
+{
+    /** item_condition code (core draft) -> label shown in the UI. */
+    public const CONDITION_LABELS = [
+        'brand_new' => 'New',
+        'like_new' => 'Like new',
+        'annotated_good' => 'Good',
+        'heavily_used' => 'Heavily used',
+    ];
+
+    /**
+     * Relationships every presented product needs, loaded in one go (avoids one query per product).
+     */
+    public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'category', 'images'];
+
+    public static function product(Product $product): array
+    {
+        $store = $product->store;
+        $images = $product->images->pluck('path')->all();
+        $primary = $product->images->firstWhere('is_primary', 1)?->path ?? ($images[0] ?? '');
+
+        // Ratings and "sold" counts are derived from reviews and completed orders (3NF: never stored).
+        // Until those rows exist they are 0.
+        $ratingCount = 0;
+        $rating = 0;
+        $sold = 0;
+
+        return [
+            'id' => $product->product_id,
+            'title' => $product->name,
+            'name' => $product->name,
+            'description' => $product->description,
+            'tag' => $product->category?->name,
+            'category' => $product->category?->name,
+            'rating' => $rating,
+            'rating_qty' => $ratingCount.' Ratings',
+            'price' => (float) $product->price,
+            'availability' => $product->stock_count > 0 ? 'In Stock' : 'Sold',
+            'qty_sold' => $sold.' Sold',
+            'posted_date' => $product->posted_at?->format('F j, Y'),
+            'date' => $product->posted_at?->toDateString(),
+            'image' => $primary,
+            'images' => $images,
+            'thumbnails' => $images,
+            'seller' => $store?->store_name,
+            // seller_id = the owner's user_id, so ViewerState can tell owner vs buyer.
+            'seller_id' => $store?->owner_user_id,
+            'seller_title' => $store ? self::sellerTitle($store) : null,
+            'seller_reviews' => 0,
+            'condition' => self::CONDITION_LABELS[$product->item_condition] ?? null,
+            'status' => $product->status,
+            'created_at' => $product->posted_at?->toDateString(),
+            'stock' => $product->stock_count,
+        ];
+    }
+
+    /** @param  iterable<Product>  $products */
+    public static function products(iterable $products): array
+    {
+        $list = [];
+        foreach ($products as $product) {
+            $list[] = self::product($product);
+        }
+
+        return $list;
+    }
+
+    /**
+     * Seller card / public seller profile. "id" is the store_id: that's what the
+     * seller links (/u/{id}, /vendor/{id}) were built around in the mockup.
+     */
+    public static function seller(Store $store): array
+    {
+        $owner = $store->owner;
+
+        return [
+            'id' => $store->store_id,
+            'name' => $store->store_name,
+            'title' => self::sellerTitle($store),
+            'reviews' => 0,
+            'age' => null,
+            'status' => $owner?->user_type === 'vendor' ? 'Partner Vendor' : 'Verified Student',
+            'bio' => $store->description,
+            'banner_color' => null,
+            'avatar' => $owner?->profile_photo_path,
+        ];
+    }
+
+    /** College for students, vendor type for partner vendors. */
+    private static function sellerTitle(Store $store): ?string
+    {
+        if ($store->vendorProfile) {
+            return $store->vendorProfile->vendorType?->name ?? 'Partner Vendor';
+        }
+
+        return $store->owner?->department?->college?->name ?? $store->owner?->department?->name;
+    }
+}

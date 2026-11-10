@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class ListingModalTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
 
     public function test_guest_sees_no_management_controls(): void
     {
@@ -22,8 +23,7 @@ class ListingModalTest extends TestCase
 
     public function test_non_owner_buyer_sees_no_management_controls(): void
     {
-        User::factory()->create(['user_id' => 1]);
-        $buyer = User::factory()->create(['user_id' => 2]);
+        $buyer = User::factory()->create();
 
         $response = $this->actingAs($buyer)->get('/products/1');
 
@@ -34,7 +34,7 @@ class ListingModalTest extends TestCase
 
     public function test_owner_in_seller_mode_sees_controls_and_modal(): void
     {
-        $owner = User::factory()->create(['user_id' => 1]);
+        $owner = User::find(1);
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])

@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
-use App\Support\Mock\MockProducts;
-use App\Support\Mock\MockSellers;
+use App\Support\ProductPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,22 +48,29 @@ class ProfileController extends Controller
 
         return view('profile.edit', [
             'user' => $user,
-            'myListings' => MockProducts::bySeller($user->user_id),
+            // My Listings = products of the store this user owns (none if they have no store).
+            'myListings' => ProductPresenter::products(
+                Product::with(ProductPresenter::WITH)->whereHas('store', fn ($q) => $q->where('owner_user_id', $user->user_id))->get()
+            ),
             'myPurchases' => [],
         ]);
     }
 
     public function show($id): View
     {
-        $seller = MockSellers::find((int) $id);
+        // {id} is the store_id (the seller links on product pages are built from it).
+        $store = Store::with(['owner.department.college', 'vendorProfile.vendorType'])->find((int) $id);
 
-        if ($seller === null) {
+        if ($store === null) {
             abort(404);
         }
 
+        $listings = $store->products()->with(ProductPresenter::WITH)
+            ->whereNotIn('status', ['archived', 'draft'])->get();
+
         return view('profile.show', [
-            'seller' => $seller,
-            'listings' => MockProducts::bySeller((int) $id),
+            'seller' => ProductPresenter::seller($store),
+            'listings' => ProductPresenter::products($listings),
         ]);
     }
 
