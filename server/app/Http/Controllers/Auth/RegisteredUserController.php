@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -37,10 +38,17 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        // Registered -> Laravel emails the signed verification link (User implements MustVerifyEmail).
-        event(new Registered($user));
-
         Auth::login($user);
+
+        // Registered -> Laravel emails the signed verification link (User implements MustVerifyEmail).
+        // If the mail server fails, the account still exists: the verify page says so and offers Resend.
+        try {
+            event(new Registered($user));
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('verification.notice')->with('status', 'verification-send-failed');
+        }
 
         // Next step: the "check your email" page. The account stays pending until the link is clicked.
         return redirect()->route('verification.notice');

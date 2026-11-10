@@ -21,6 +21,12 @@
             </div>
         @endif
 
+        @if (session('status') === 'verification-send-failed')
+            <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">
+                We couldn't send the email right now. Please try <span class="font-bold">Resend Verification Email</span> in a minute.
+            </div>
+        @endif
+
         <ul class="mt-4 space-y-1 text-xs text-gray-500">
             <li>• The link expires in {{ config('auth.verification.expire', 60) }} minutes.</li>
             <li>• Can't find it? Check your Spam or Promotions folder.</li>

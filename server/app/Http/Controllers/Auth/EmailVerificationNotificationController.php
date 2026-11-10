@@ -17,7 +17,13 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->route('verification.done');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e); // details go to storage/logs/laravel.log
+
+            return back()->with('status', 'verification-send-failed');
+        }
 
         return back()->with('status', 'verification-link-sent');
     }

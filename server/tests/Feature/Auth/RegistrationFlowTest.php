@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Console\Commands\MailTest;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
@@ -126,6 +129,34 @@ class RegistrationFlowTest extends TestCase
             ->assertRedirect('/verify-email')->assertSessionHas('status', 'verification-link-sent');
 
         Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    public function test_registration_still_works_when_the_mail_server_fails(): void
+    {
+        Event::listen(Registered::class, fn () => throw new \RuntimeException('535 Username and Password not accepted'));
+
+        $this->register()
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-send-failed');
+
+        $this->assertAuthenticated();
+        $this->get('/verify-email')->assertOk()->assertSee("couldn't send the email", false);
+    }
+
+    public function test_resend_shows_a_message_when_the_mail_server_fails(): void
+    {
+        $user = User::factory()->unverified()->create();
+        Notification::shouldReceive('send')->andThrow(new \RuntimeException('Connection could not be established'));
+
+        $this->actingAs($user)->from('/verify-email')->post('/email/verification-notification')
+            ->assertRedirect('/verify-email')->assertSessionHas('status', 'verification-send-failed');
+    }
+
+    public function test_mail_test_hints_explain_gmail_errors(): void
+    {
+        $this->assertStringContainsString('App Password', MailTest::hint('535-5.7.8 Username and Password not accepted'));
+        $this->assertStringContainsString('port 587', MailTest::hint('Connection could not be established with host "smtp.gmail.com:587"'));
+        $this->assertStringContainsString('empty', MailTest::hint('530 5.7.0 Authentication Required'));
     }
 
     public function test_the_done_page_sends_unverified_users_back(): void
