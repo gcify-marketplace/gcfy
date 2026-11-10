@@ -105,7 +105,7 @@ class SellerDashboardTest extends TestCase
             ->get('/seller/products')
             ->assertOk()
             ->assertSee('Add New Product')
-            ->assertSee('GC Hoodie');
+            ->assertDontSee('GC Hoodie'); // real data now: this user has no store, so no listings
 
         $this->actingAs($user)
             ->withSession(['mode' => 'seller'])

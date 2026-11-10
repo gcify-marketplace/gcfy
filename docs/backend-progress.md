@@ -21,7 +21,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | --- | --- |
 | Accounts and auth | Done: school email (students/faculty), email verification (real Gmail sending), vendors pending until approved, suspended users blocked at login and logged out mid-session |
 | Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 report tables), users (approve/suspend/activate), orders oversight |
-| Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
+| Stores and vendors | Partial: tables + data, vendor-approved gate. Seller Hub on real data (dashboard, products, inventory, orders, reviews, payout ledger); vendor hub pages still mock |
 | Catalog | Done: `/products`, `/products/{id}`, `/u/{id}`, My Listings, create / edit / mark sold / archive a listing |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
 | Order status flow | Done: to_pay → pending_meetup → completed / cancelled, from the buyer purchases tab, the seller Orders page and the admin page |
@@ -99,9 +99,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Models + relationships (`User hasOne Store`, `Store hasMany Product`, `Category` self-reference, ...) (`ff49d97`)
 - [x] CatalogSeeder: the mockup's 6 sellers and 12 products as real rows (`ff49d97`)
 - [x] `/products`, `/products/{id}`, `/u/{id}`, My Listings read from the database via `ProductPresenter` (`d28485e`)
-- [ ] Seller check: a seller is a user who owns a `stores` row (replaces the session-only seller mode in `routes/seller.php`)
+- [x] Seller check: every Seller Hub page shows only the logged-in user's own store (`$user->store`); no store = empty pages, and the first listing opens a store. Seller mode stays a session switch (frontend design)
 - [x] Create / edit a listing from the modal (FormData + photo upload to `storage/listings`), mark as sold, "Delete" = archive (orders keep pointing to it, RESTRICT). First listing opens a store named after the user. Pending/suspended accounts cannot post (`ListingService`, `ListingController`, `ListingTest`). Not stored yet: additional tags (Part B), payment methods + custom meet-up address (team decisions)
-- [ ] Replace `MockSellerListings` (seller hub), `MockVendors` (vendor directory + products 101+), `MockLanding`, `MockCatalog`
+- [~] Replace mocks: `MockSellerListings` no longer used (file kept until you OK deleting it); still to do: `MockVendors` (vendor directory + products 101+), `MockLanding`, `MockCatalog`
 - [ ] Admin: vendor/store verification, product and category moderation, safe-zone management
 
 ## Phase 4: Cart, checkout and orders
@@ -150,7 +150,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Admin: dashboard, users, orders | `/admin`, `/admin/users`, `/admin/orders` | Real | — |
 | Register / login / profile edit | `/register`, `/login`, `/profile` | Real | Guest `?redirect=` back to the product page |
 | Buyer purchases | `/profile?tab=purchases` | Real | — |
-| Seller hub (9 pages) | `/seller/*` | Mock | Dashboard, products, inventory, orders, reviews, payout from the DB; seller gate = owns a `stores` row |
+| Seller Hub | `/seller/dashboard`, `products`, `inventory`, `orders`, `reviews`, `payout` | Real | `promotions`, `messages`, `settings` need Part B tables; payout *requests* need `payout_requests` |
 | Vendor hub (10 pages) | `/vendor/*` | Mock (gate is Real) | Same as seller hub, for vendor stores |
 | Vendor directory + vendor page | `/vendors`, `/vendor/{id}` | Mock (`MockVendors`) | Read `stores` + `vendor_profiles` |
 | Landing page | `/` | Mock (`MockLanding`) | Featured products/vendors from the DB |
@@ -209,6 +209,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-10 | (this commit) | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
+| 2026-11-11 | (this commit) | Seller Hub on real data: dashboard (14-day sales chart, top categories/products, activity, recent orders), products (archive), inventory (save stock), reviews (seller reply), payout (ledger) — `SellerHub`, `SellerHubTest` (279 tests passing) |
+| 2026-11-10 | `26e05e3` | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
 | 2026-11-10 | `a400392` | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
 | 2026-11-10 | `fc14df7`, `11e0639` | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |

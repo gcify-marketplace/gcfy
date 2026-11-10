@@ -99,6 +99,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
     Route::post('/listings/{product}', [ListingController::class, 'update'])->name('listings.update');
     Route::patch('/listings/{product}/status', [ListingController::class, 'updateStatus'])->name('listings.status');
+    Route::patch('/listings/{product}/stock', [ListingController::class, 'updateStock'])->name('listings.stock');
+    Route::post('/reviews/{review}/reply', [ReviewController::class, 'reply'])->name('reviews.reply');
 
     // Product review (one per completed order; rules in ReviewService)
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');

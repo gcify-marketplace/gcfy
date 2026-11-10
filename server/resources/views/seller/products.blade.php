@@ -2,14 +2,10 @@
     <x-slot name="title">Products</x-slot>
 
     @php
-        $sellerListings = \App\Support\Mock\MockSellerListings::all();
+        // $sellerListings and $listingsById come from Seller\HubController (App\Support\SellerHub).
         $activeCount = count(array_filter($sellerListings, fn ($l) => $l['status'] === 'Active'));
         $totalCount = count($sellerListings);
         $archivedMap = array_fill_keys(collect($sellerListings)->pluck('id')->all(), false);
-        $listingsById = [];
-        foreach ($sellerListings as $listing) {
-            $listingsById[$listing['id']] = \App\Support\Mock\MockSellerListings::listingPayload($listing);
-        }
     @endphp
 
     <x-products.listing-form-modal mode="create" :can-manage-listing="true" :listings-by-id="$listingsById" />
@@ -40,11 +36,12 @@
                 if (this.type !== 'all' && row.category !== this.type) return false;
                 return this.matchesQuery(row.name, row.category);
             },
-            archive(id) { if (id != null) this.archived[id] = true; },
+            archive(id) { if (id != null) { this.archived[id] = true; document.getElementById('archive-listing-' + id)?.submit(); } },
             restoreAll() { Object.keys(this.archived).forEach((id) => { this.archived[id] = false; }); this.$dispatch('toast', { message: 'Archived listings restored.' }); }
         }"
         class="space-y-6"
-        x-on:open-archive-listing-confirmed.window="archive($event.detail && $event.detail.id); $dispatch('toast', { message: 'Listing archived.' })"
+        x-on:open-archive-listing-confirmed.window="archive($event.detail && $event.detail.id)"
+        x-init="@if (session('status')) $nextTick(() => $dispatch('toast', { message: @js(session('status')) })) @endif"
     >
         {{-- Header --}}
         <x-seller.page-header
@@ -102,7 +99,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($sellerListings as $listing)
                             @php
-                                $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
+                                $avatar = \App\Support\SellerHub::avatar($listing);
                             @endphp
                             <tr
                                 x-show="matches(rows[{{ $loop->index }}])"
@@ -121,7 +118,13 @@
                                 <td class="px-6 py-4"><x-ui.status-badge :status="$listing['status']" /></td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-4">
-                                        {{-- TODO(backend): wire edit to the real update endpoint; archive is a stub confirmed via dialog. --}}
+                                        {{-- Edit opens the listing modal (saves via POST /listings/{id}); Archive submits the form below. --}}
+                                        <form id="archive-listing-{{ $listing['id'] }}" method="POST" action="{{ route('listings.status', $listing['id']) }}" class="hidden">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="archived">
+                                            <input type="hidden" name="return" value="back">
+                                        </form>
                                         <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit</button>
                                         <button type="button" @click="$dispatch('open-archive-listing', { id: {{ $listing['id'] }} })" data-archive="{{ $listing['id'] }}" class="text-sm font-bold text-red-600 hover:underline">Archive</button>
                                     </div>

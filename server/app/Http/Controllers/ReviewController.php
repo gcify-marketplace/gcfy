@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Review;
 use App\Services\ReviewService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,5 +23,16 @@ class ReviewController extends Controller
         ReviewService::create($request->user(), $product, (int) $data['rating'], $data['comment'] ?? null);
 
         return redirect()->to(route('products.show', $product->product_id).'#reviews')->with('review', 'saved');
+    }
+
+    /** Seller Hub "Reviews": the store owner answers a review (reviews.seller_reply). */
+    public function reply(Request $request, Review $review): RedirectResponse
+    {
+        abort_unless($review->store->owner_user_id === $request->user()->user_id, 403, 'You can only reply to reviews of your own store.');
+        $message = $request->validate(['reply' => ['required', 'string', 'max:500']])['reply'];
+
+        $review->update(['seller_reply' => trim($message), 'seller_replied_at' => now()]);
+
+        return back()->with('status', 'Reply posted.');
     }
 }

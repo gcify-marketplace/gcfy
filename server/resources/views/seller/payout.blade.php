@@ -1,24 +1,8 @@
 <x-seller-layout>
     <x-slot name="title">Payout</x-slot>
 
-    @php
-        // DUMMY DATA: remove when controller passes $transactions and $payoutStats.
-        $payoutStats = [
-            'available' => 67000.00,
-            'fees' => 6746.00,
-            'earnings' => 68746.00,
-            'method' => 'Maya Bank',
-        ];
-        $transactions = [
-            ['id' => 1, 'date' => 'Nov 10, 2026', 'ref' => 'GC1234567', 'description' => 'Order Payment', 'detail' => 'Items Bundle #12345', 'type' => 'Sales', 'status' => 'Completed', 'amount' => 1233.46],
-            ['id' => 2, 'date' => 'Nov 9, 2026', 'ref' => 'GC1234568', 'description' => 'Platform Fee', 'detail' => 'Order #ORD-1001', 'type' => 'Fee', 'status' => 'Completed', 'amount' => -15.00],
-            ['id' => 3, 'date' => 'Nov 8, 2026', 'ref' => 'GC1234569', 'description' => 'Payout to Maya Bank', 'detail' => 'Withdrawal request', 'type' => 'Payout', 'status' => 'Pending', 'amount' => -5000.00],
-            ['id' => 4, 'date' => 'Nov 7, 2026', 'ref' => 'GC1234570', 'description' => 'Order Payment', 'detail' => 'GC Hoodie', 'type' => 'Sales', 'status' => 'Completed', 'amount' => 450.00],
-            ['id' => 5, 'date' => 'Nov 6, 2026', 'ref' => 'GC1234571', 'description' => 'Platform Fee', 'detail' => 'Order #ORD-1002', 'type' => 'Fee', 'status' => 'Completed', 'amount' => -10.00],
-            ['id' => 6, 'date' => 'Nov 5, 2026', 'ref' => 'GC1234572', 'description' => 'Payout to Maya Bank', 'detail' => 'Withdrawal request', 'type' => 'Payout', 'status' => 'Completed', 'amount' => -2500.00],
-        ];
-        $tabCounts = ['all' => 59, 'sales' => 10, 'fee' => 40, 'payout' => 9];
-    @endphp
+    {{-- $transactions, $payoutStats, $tabCounts come from Seller\HubController (App\Support\SellerHub::ledger = store_transactions).
+         Payout requests and payment methods need Part B tables (payout_requests, payment_methods), so the request form is still a demo. --}}
 
     <div
         x-data="{
@@ -50,8 +34,8 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
             <x-seller.stat-card label="Available to Withdraw" :value="'₱'.number_format($payoutStats['available'], 2)" tone="brand" subtext="Ready for Payout" />
             <x-seller.stat-card label="Total Fees Paid" :value="'₱'.number_format($payoutStats['fees'], 2)" subtext="Fees Paid" />
-            <x-seller.stat-card label="Total Earnings" :value="'₱'.number_format($payoutStats['earnings'], 2)" subtext="12.4% higher this month" />
-            <x-seller.stat-card label="Payment Method" :value="$payoutStats['method']" subtext="Account Verified" />
+            <x-seller.stat-card label="Total Earnings" :value="'₱'.number_format($payoutStats['earnings'], 2)" subtext="Completed sales" />
+            <x-seller.stat-card label="Payment Method" :value="$payoutStats['method']" subtext="Set up in Settings (coming soon)" />
         </div>
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Transaction history">

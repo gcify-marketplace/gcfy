@@ -42,9 +42,21 @@ class ListingController extends Controller
 
         $product->update(['status' => $status]);
 
-        return $status === 'archived'
+        // From the product page (which disappears once archived) go to My Listings; from the Seller Hub, stay.
+        return $status === 'archived' && $request->input('return') !== 'back'
             ? redirect()->route('profile.edit', ['tab' => 'listings'])->with('status', "\"{$product->name}\" was removed from the marketplace.")
             : back()->with('status', "\"{$product->name}\" is now {$status}.");
+    }
+
+    /** Inventory page: save one row's stock count (JSON, from the "Save" button). */
+    public function updateStock(Request $request, Product $product): JsonResponse
+    {
+        abort_unless(ListingService::owns($request->user(), $product), 403, 'You can only change your own listings.');
+        $stock = $request->validate(['stock' => ['required', 'integer', 'min:0', 'max:100000']])['stock'];
+
+        $product->update(['stock_count' => $stock]);
+
+        return response()->json(['stock' => $product->stock_count, 'message' => "Stock for \"{$product->name}\" saved."]);
     }
 
     /** Pending vendors (not approved yet) and suspended users cannot sell. */

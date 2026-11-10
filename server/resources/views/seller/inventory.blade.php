@@ -2,13 +2,9 @@
     <x-slot name="title">Inventory Management</x-slot>
 
     @php
-        $sellerListings = \App\Support\Mock\MockSellerListings::all();
+        // $sellerListings and $listingsById come from Seller\HubController (App\Support\SellerHub).
         $tags = collect($sellerListings)->pluck('tag')->unique()->values();
         $initialStocks = collect($sellerListings)->mapWithKeys(fn ($l) => [$l['id'] => (int) $l['stock']])->all();
-        $listingsById = [];
-        foreach ($sellerListings as $listing) {
-            $listingsById[$listing['id']] = \App\Support\Mock\MockSellerListings::listingPayload($listing);
-        }
     @endphp
 
     <x-products.listing-form-modal mode="create" :can-manage-listing="true" :listings-by-id="$listingsById" />
@@ -19,6 +15,28 @@
             stockFilter: 'all',
             tag: 'all',
             stocks: @js($initialStocks),
+            saved: @js($initialStocks),
+            saving: null,
+            changed(id) { return Number(this.stocks[id]) !== Number(this.saved[id]); },
+            saveStock(id) {
+                // PATCH /listings/{id}/stock (ListingController@updateStock checks that you own it)
+                this.saving = id;
+                fetch(@js(url('/listings')) + '/' + id + '/stock', {
+                    method: 'PATCH',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+                    body: JSON.stringify({ stock: Number(this.stocks[id]) }),
+                    credentials: 'same-origin',
+                })
+                    .then(async (response) => {
+                        const body = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(body.message || (body.errors && Object.values(body.errors)[0][0]) || 'Could not save the stock.');
+                        this.saved[id] = body.stock;
+                        this.stocks[id] = body.stock;
+                        this.$dispatch('toast', { message: body.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }))
+                    .finally(() => { this.saving = null; });
+            },
             get totalUnits() { return Object.values(this.stocks).reduce((sum, n) => sum + Number(n || 0), 0); },
             get lowCount() { return Object.values(this.stocks).filter((n) => Number(n) > 0 && Number(n) < 5).length; },
             get outCount() { return Object.values(this.stocks).filter((n) => Number(n) === 0).length; },
@@ -82,7 +100,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($sellerListings as $listing)
                             @php
-                                $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
+                                $avatar = \App\Support\SellerHub::avatar($listing);
                             @endphp
                             <tr
                                 x-show="matches(rows[{{ $loop->index }}])"
@@ -105,7 +123,10 @@
                                             :class="Number(stocks[{{ $listing['id'] }}]) === 0 ? 'text-red-600' : (Number(stocks[{{ $listing['id'] }}]) < 5 ? 'text-orange-600' : 'text-gray-400')"
                                             x-text="Number(stocks[{{ $listing['id'] }}]) === 0 ? 'Out of stock' : (Number(stocks[{{ $listing['id'] }}]) < 5 ? 'Low stock' : 'In stock')"
                                         ></span>
-                                        {{-- TODO(backend): quantity changes are local-only stubs; PUT per line once the endpoint exists. --}}
+                                        <button type="button" x-show="changed({{ $listing['id'] }})" x-cloak @click="saveStock({{ $listing['id'] }})" :disabled="saving === {{ $listing['id'] }}"
+                                                class="mt-1 inline-flex w-fit items-center rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-white transition hover:opacity-90 disabled:opacity-50">
+                                            <span x-text="saving === {{ $listing['id'] }} ? 'Saving…' : 'Save stock'"></span>
+                                        </button>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
