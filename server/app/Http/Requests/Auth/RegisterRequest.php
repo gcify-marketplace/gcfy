@@ -23,18 +23,22 @@ class RegisterRequest extends FormRequest
 
     public function rules(): array
     {
+        // Agreed rule: students and faculty must use the school email.
+        // Outside vendors may use any email (they are approved by an admin instead).
+        $isVendor = $this->input('user_type') === 'vendor';
+
         return [
             'first_name' => ['required', 'string', 'max:80'],
             'last_name' => ['required', 'string', 'max:80'],
             'user_type' => ['required', 'in:student,faculty,vendor'],
-            'email' => [
+            'email' => array_values(array_filter([
                 'required',
                 'string',
                 'email',
                 'max:190',
-                'ends_with:@gordoncollege.edu.ph', // school emails only
+                $isVendor ? null : 'ends_with:@gordoncollege.edu.ph',
                 'unique:'.User::class,
-            ],
+            ])),
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ];
     }
@@ -42,7 +46,7 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph).',
+            'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph). Outside partner vendors can choose "Partner Vendor".',
         ];
     }
 }
