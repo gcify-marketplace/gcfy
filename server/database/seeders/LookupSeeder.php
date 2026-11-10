@@ -13,13 +13,13 @@ class LookupSeeder extends Seeder
 {
     public function run(): void
     {
-        Campus::create(['campus_id' => 1, 'name' => 'Main']);
-        Campus::create(['campus_id' => 2, 'name' => 'Annex']);
+        Campus::updateOrCreate(['campus_id' => 1], ['name' => 'Main']);
+        Campus::updateOrCreate(['campus_id' => 2], ['name' => 'Annex']);
 
-        College::create(['college_id' => 1, 'code' => 'CCS', 'name' => 'College of Computer Studies']);
-        College::create(['college_id' => 2, 'code' => 'CBA', 'name' => 'College of Business and Accountancy']);
+        College::updateOrCreate(['college_id' => 1], ['code' => 'CCS', 'name' => 'College of Computer Studies']);
+        College::updateOrCreate(['college_id' => 2], ['code' => 'CBA', 'name' => 'College of Business and Accountancy']);
 
-        Department::create(['department_id' => 1, 'college_id' => 1, 'name' => 'Information Technology']);
-        Department::create(['department_id' => 2, 'college_id' => 2, 'name' => 'Accountancy']);
+        Department::updateOrCreate(['department_id' => 1], ['college_id' => 1, 'name' => 'Information Technology']);
+        Department::updateOrCreate(['department_id' => 2], ['college_id' => 2, 'name' => 'Accountancy']);
     }
 }
