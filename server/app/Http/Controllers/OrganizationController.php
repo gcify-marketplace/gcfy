@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateOrganizationRequest;
 use App\Repositories\OrganizationRepository;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -107,7 +108,7 @@ class OrganizationController extends Controller
             $events = [];
             foreach ($request->input('events', []) as $i => $ev) {
                 $thumb = null;
-                if (isset($files[$i]['thumbnail']) && $files[$i]['thumbnail'] instanceof \Illuminate\Http\UploadedFile) {
+                if (isset($files[$i]['thumbnail']) && $files[$i]['thumbnail'] instanceof UploadedFile) {
                     $thumb = $files[$i]['thumbnail']->store('organizations/events', 'public');
                 } elseif (isset($existing[$i]['thumbnail'])) {
                     $thumb = $existing[$i]['thumbnail'];

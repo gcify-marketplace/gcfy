@@ -7,8 +7,8 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\VendorController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/about', 'about.index')->name('about');

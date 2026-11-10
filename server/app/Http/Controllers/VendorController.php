@@ -68,10 +68,10 @@ class VendorController extends Controller
 
     public function products(Request $request)
     {
-        $products = \App\Support\Mock\MockVendors::products();
+        $products = MockVendors::products();
 
         $user = $request->user();
-        $canUseDevOverride = \App\Models\User::devOverrideAllowed($user);
+        $canUseDevOverride = User::devOverrideAllowed($user);
         $as = $canUseDevOverride ? $request->query('as') : null;
         if ($as && ! in_array($as, ['guest', 'buyer', 'seller', 'vendor', 'admin', 'developer'], true)) {
             $as = null;

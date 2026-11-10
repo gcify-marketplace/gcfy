@@ -83,6 +83,7 @@ class MockVendors
             ['id' => 602, 'vendor_id' => 6, 'name' => 'Used Drafting Set', 'description' => 'Complete drafting set for architecture students.', 'tag' => 'School Supplies', 'category' => 'School Supplies', 'condition' => 'Used Once', 'image' => '/images/vendor/products/draft-set.jpg', 'rating' => 4.6, 'created' => '2026-07-27', 'reviews' => 7, 'status' => 'Reserved', 'price' => 500.00, 'location' => 'Gordon College Main Campus'],
         ];
     }
+
     public static function all(): array
     {
         return [

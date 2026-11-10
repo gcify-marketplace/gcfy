@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\Mock\MockProducts;
 use App\Support\Mock\MockSellers;
+use App\Support\Mock\MockVendors;
 use App\Support\ViewerState;
 use Illuminate\Http\Request;
 
@@ -22,10 +23,10 @@ class ProductController extends Controller
 
         // Vendor-directory products (ids 101+) are rendered by a minimal detail page.
         if ($product === null) {
-            $vendorProduct = collect(\App\Support\Mock\MockVendors::products())->firstWhere('id', (int) $id);
+            $vendorProduct = collect(MockVendors::products())->firstWhere('id', (int) $id);
 
             if ($vendorProduct !== null) {
-                $vendor = collect(\App\Support\Mock\MockVendors::all())->firstWhere('id', $vendorProduct['vendor_id']);
+                $vendor = collect(MockVendors::all())->firstWhere('id', $vendorProduct['vendor_id']);
 
                 return view('products.vendor-show', [
                     'product' => $vendorProduct,

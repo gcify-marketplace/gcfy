@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 class RoleResolver
@@ -18,7 +19,7 @@ class RoleResolver
 
         $canUseOverride = $user
             && method_exists($user, 'getRoleAttribute') // driver for dev override check
-            && \App\Models\User::devOverrideAllowed($user);
+            && User::devOverrideAllowed($user);
 
         if ($canUseOverride && request()->has('as')) {
             $as = request('as');
