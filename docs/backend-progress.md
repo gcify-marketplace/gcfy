@@ -20,7 +20,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | Module | Status |
 | --- | --- |
 | Accounts and auth | Done: school email (students/faculty), vendors pending until approved, suspended blocked at login. Missing: kick out already-logged-in suspended users |
-| Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 SQL reports with "Show SQL"), users (approve/suspend/activate), orders oversight |
+| Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 report tables), users (approve/suspend/activate), orders oversight |
 | Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
 | Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
@@ -89,7 +89,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Approve pending vendors on `/admin/users` (`e30f5d4`)
 - [x] `vendor.approved` middleware on the Vendor Hub (`05011c9`)
 - [ ] Log out a user who is suspended while already logged in (middleware on every request)
-- [x] Admin dashboard `/admin`: summary cards + R1–R7 as hand-written SQL (`app/Services/AdminReports.php`), each with "Show SQL"; shared Dashboard / Users / Orders tabs; navbar link points here. Swap in Jarell's final R1–R7 SQL when ready
+- [x] Admin dashboard `/admin`: summary cards + 7 report tables, styled with the frontend's own `x-seller.page-header` / `x-seller.stat-card` (same look as the vendor dashboard). The queries are R1–R7 as hand-written SQL in `app/Services/AdminReports.php` (shown from the code in the demo, not on the page); shared Dashboard / Users / Orders tabs; navbar link points here. Swap in Jarell's final R1–R7 SQL when ready
 
 ## Phase 3: Stores and catalog (built by John + Claude on 2026-11-10; Jarell reviews, see docs/JARELL_HANDOFF.md)
 

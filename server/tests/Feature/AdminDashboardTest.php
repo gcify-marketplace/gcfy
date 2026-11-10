@@ -34,12 +34,12 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_sees_the_summary_and_all_seven_reports(): void
     {
-        $response = $this->actingAs($this->admin())->get('/admin')->assertOk()->assertSee('Admin dashboard');
+        $response = $this->actingAs($this->admin())->get('/admin')->assertOk()->assertSee('Admin Dashboard');
 
         foreach (AdminReports::SQL as [$title]) {
             $response->assertSee($title);
         }
-        $response->assertSee('Show SQL');
+        $response->assertDontSee('Show SQL')->assertDontSee('GROUP BY');
     }
 
     public function test_r3_counts_orders_per_status(): void
@@ -58,7 +58,7 @@ class AdminDashboardTest extends TestCase
         $rows = collect((new AdminReports)->run('r2'));
 
         $this->assertCount(Store::count(), $rows);
-        $this->assertTrue($rows->contains(fn ($r) => $r->review_count == 0 && $r->avg_rating === null));
+        $this->assertTrue($rows->contains(fn ($r) => $r->reviews == 0 && $r->avg_rating === null));
     }
 
     public function test_r1_only_counts_completed_orders_with_at_least_500(): void
