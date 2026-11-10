@@ -277,7 +277,7 @@
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             @click="open = false"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 motion-reduce:transition-none"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-6 motion-reduce:transition-none"
         >
             <div
                 @click.stop
@@ -289,9 +289,9 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl motion-reduce:transition-none"
+                class="flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-xl motion-reduce:transition-none rounded-t-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-2xl sm:rounded-2xl"
             >
-                <div class="flex items-center justify-between bg-brand-light/40 px-6 py-4">
+                <div class="flex-none flex items-center justify-between gap-3 border-b border-gray-100 bg-brand-light/40 px-5 py-4 sm:px-6">
                     <div>
                         <h2 class="text-lg font-extrabold uppercase tracking-wide text-gray-900">CUSTOMIZE ORGANIZATION</h2>
                         <p class="mt-1 text-sm text-gray-700">You can edit, modify or update the information for your organizations.</p>
@@ -303,7 +303,7 @@
                     </button>
                 </div>
 
-                <form method="POST" action="{{ route('organizations.update', $slug) }}" enctype="multipart/form-data" class="max-h-[70vh] overflow-y-auto p-6">
+                <form id="org-update-form" method="POST" action="{{ route('organizations.update', $slug) }}" enctype="multipart/form-data" class="flex-1 overflow-y-auto p-5 sm:p-6">
                     @csrf
                     @method('PUT')
 
@@ -368,9 +368,9 @@
                     <div class="mb-4">
                         <label class="mb-1 block text-sm font-bold text-gray-900">Organization Member Number</label>
                         <div class="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2">
-                            <button type="button" @click="memberCount = Math.max(0, memberCount - 1)" class="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">-</button>
+                            <button type="button" @click="memberCount = Math.max(0, memberCount - 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">-</button>
                             <input type="number" name="member_count" x-model.number="memberCount" min="0" max="9999" class="w-20 border-0 bg-transparent text-center text-sm font-bold text-gray-900 outline-none" />
-                            <button type="button" @click="memberCount = Math.min(9999, memberCount + 1)" class="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">+</button>
+                            <button type="button" @click="memberCount = Math.min(9999, memberCount + 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">+</button>
                         </div>
                         @error('member_count')
                             <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
@@ -438,7 +438,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-6 flex justify-end border-t border-gray-100 pt-4">
+                      <div class="sticky bottom-0 -mx-5 mt-6 flex justify-end border-t border-gray-100 bg-white/95 px-5 pt-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:-mx-6 sm:px-6">
                         <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-blue-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                             Confirm Update
                         </button>
@@ -450,3 +450,4 @@
     @endcan
 
 </x-main-layout>
+

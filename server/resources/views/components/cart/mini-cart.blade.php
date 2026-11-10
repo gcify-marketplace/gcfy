@@ -50,7 +50,7 @@
         x-transition:leave-end="opacity-0 -translate-y-2"
         @click.outside="!$refs.cartBtn.contains($event.target) && close()"
         @keydown.escape.window="close()"
-        class="fixed inset-x-0 top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
+        class="fixed inset-x-0 top-14 lg:top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
     >
         <div class="flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden sm:max-h-[34rem] sm:rounded-2xl">
 
@@ -132,3 +132,4 @@
         </div>
     </div>
 </div>
+

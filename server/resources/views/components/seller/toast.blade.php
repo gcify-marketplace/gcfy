@@ -7,7 +7,7 @@
     x-transition.opacity.duration.150ms
     role="status"
     aria-live="polite"
-    class="fixed bottom-6 right-4 z-[300] max-w-xs rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800 shadow-lg sm:right-6"
+    class="fixed z-[300] max-w-xs rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800 shadow-lg right-3 sm:right-6" style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));"
 >
     <span x-text="message"></span>
 </div>
