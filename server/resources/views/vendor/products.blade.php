@@ -259,10 +259,10 @@
                         </div>
                         <div>
                             <label for="product-type" class="mb-1 block text-sm font-bold text-gray-900">Type</label>
-                            <select id="product-type" x-model="form.type" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <x-ui.select id="product-type" x-model="form.type" placeholder="Physical">
                                 <option value="Physical">Physical</option>
                                 <option value="Digital">Digital</option>
-                            </select>
+                            </x-ui.select>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
