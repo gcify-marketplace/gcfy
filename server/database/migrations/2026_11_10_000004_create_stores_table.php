@@ -16,7 +16,9 @@ return new class extends Migration
             $table->string('description', 500)->nullable();
             $table->unsignedInteger('default_meetup_zone_id')->nullable(); // Lucid "Meet Up Location"
             $table->string('status', 20)->default('active'); // active | paused | suspended
-            $table->timestamps();
+            // Same as the draft: created_at / updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent();
 
             $table->foreign('owner_user_id', 'fk_stores_owner')
                 ->references('user_id')->on('users')

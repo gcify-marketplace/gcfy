@@ -125,7 +125,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 ## Phase 6: Wrap-up
 
 - [ ] Delete `app/Support/Mock/` and the DEV-only `?as=` overrides
-- [ ] Put the final SQL and ERD in `database/schema/` and `database/erd/` (both empty now)
+- [~] Hand-written SQL script `database/schema/gcfy.sql` (Jarell; starter + cardinality map in place) and ERD in `database/erd/`
 - [ ] Update ERD / flowchart to match the migrations
 - [ ] Open the PR; teammates run `php artisan migrate:fresh --seed` after merging
 
@@ -163,3 +163,4 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-10 | `b739951` | Cart saved in the database (add / quantity / remove) |
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
+| 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |

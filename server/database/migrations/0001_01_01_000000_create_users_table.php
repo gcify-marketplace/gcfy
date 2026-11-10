@@ -24,7 +24,9 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
-            $table->timestamps();
+            // Same as the draft: created_at / updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+            $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->timestamp('updated_at')->nullable()->useCurrent();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

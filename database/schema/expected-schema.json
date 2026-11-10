@@ -1,0 +1,1040 @@
+{
+    "campuses": {
+        "columns": {
+            "campus_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(50)",
+                "nullable": false,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "campus_id"
+        ],
+        "auto_increment": [
+            "campus_id"
+        ],
+        "unique": [
+            "name"
+        ],
+        "foreign_keys": []
+    },
+    "colleges": {
+        "columns": {
+            "college_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "code": {
+                "type": "varchar(10)",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(150)",
+                "nullable": false,
+                "default": null
+            },
+            "description": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "banner_path": {
+                "type": "varchar(255)",
+                "nullable": true,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "college_id"
+        ],
+        "auto_increment": [
+            "college_id"
+        ],
+        "unique": [
+            "code"
+        ],
+        "foreign_keys": []
+    },
+    "departments": {
+        "columns": {
+            "department_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "college_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(150)",
+                "nullable": false,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "department_id"
+        ],
+        "auto_increment": [
+            "department_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_departments_college": {
+                "column": "college_id",
+                "references": "colleges(college_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "vendor_types": {
+        "columns": {
+            "vendor_type_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(100)",
+                "nullable": false,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "vendor_type_id"
+        ],
+        "auto_increment": [
+            "vendor_type_id"
+        ],
+        "unique": [
+            "name"
+        ],
+        "foreign_keys": []
+    },
+    "categories": {
+        "columns": {
+            "category_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "parent_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(100)",
+                "nullable": false,
+                "default": null
+            },
+            "kind": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "category_id"
+        ],
+        "auto_increment": [
+            "category_id"
+        ],
+        "unique": [
+            "name"
+        ],
+        "foreign_keys": {
+            "fk_categories_parent": {
+                "column": "parent_id",
+                "references": "categories(category_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "campus_safe_zones": {
+        "columns": {
+            "safe_zone_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "campus_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(120)",
+                "nullable": false,
+                "default": null
+            },
+            "is_active": {
+                "type": "int",
+                "nullable": false,
+                "default": "1"
+            }
+        },
+        "primary_key": [
+            "safe_zone_id"
+        ],
+        "auto_increment": [
+            "safe_zone_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_zone_campus": {
+                "column": "campus_id",
+                "references": "campuses(campus_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "users": {
+        "columns": {
+            "user_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "first_name": {
+                "type": "varchar(80)",
+                "nullable": false,
+                "default": null
+            },
+            "last_name": {
+                "type": "varchar(80)",
+                "nullable": false,
+                "default": null
+            },
+            "email": {
+                "type": "varchar(190)",
+                "nullable": false,
+                "default": null
+            },
+            "email_verified_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": null
+            },
+            "password": {
+                "type": "varchar(255)",
+                "nullable": false,
+                "default": null
+            },
+            "remember_token": {
+                "type": "varchar(100)",
+                "nullable": true,
+                "default": null
+            },
+            "created_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            },
+            "username": {
+                "type": "varchar(60)",
+                "nullable": true,
+                "default": null
+            },
+            "student_id_number": {
+                "type": "varchar(50)",
+                "nullable": true,
+                "default": null
+            },
+            "phone": {
+                "type": "varchar(30)",
+                "nullable": true,
+                "default": null
+            },
+            "user_type": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "student"
+            },
+            "year_level": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "bio": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "profile_photo_path": {
+                "type": "varchar(255)",
+                "nullable": true,
+                "default": null
+            },
+            "campus_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "department_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "is_admin": {
+                "type": "int",
+                "nullable": false,
+                "default": "0"
+            },
+            "status": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "pending"
+            }
+        },
+        "primary_key": [
+            "user_id"
+        ],
+        "auto_increment": [
+            "user_id"
+        ],
+        "unique": [
+            "email",
+            "student_id_number",
+            "username"
+        ],
+        "foreign_keys": {
+            "fk_users_campus": {
+                "column": "campus_id",
+                "references": "campuses(campus_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_users_department": {
+                "column": "department_id",
+                "references": "departments(department_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "stores": {
+        "columns": {
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "owner_user_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "store_name": {
+                "type": "varchar(150)",
+                "nullable": false,
+                "default": null
+            },
+            "description": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "default_meetup_zone_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "status": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "active"
+            },
+            "created_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "store_id"
+        ],
+        "auto_increment": [
+            "store_id"
+        ],
+        "unique": [
+            "owner_user_id"
+        ],
+        "foreign_keys": {
+            "fk_stores_owner": {
+                "column": "owner_user_id",
+                "references": "users(user_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_stores_zone": {
+                "column": "default_meetup_zone_id",
+                "references": "campus_safe_zones(safe_zone_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "vendor_profiles": {
+        "columns": {
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "company_name": {
+                "type": "varchar(150)",
+                "nullable": false,
+                "default": null
+            },
+            "business_address": {
+                "type": "varchar(255)",
+                "nullable": false,
+                "default": null
+            },
+            "vendor_type_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "store_id"
+        ],
+        "auto_increment": [],
+        "unique": [],
+        "foreign_keys": {
+            "fk_vp_store": {
+                "column": "store_id",
+                "references": "stores(store_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_vp_type": {
+                "column": "vendor_type_id",
+                "references": "vendor_types(vendor_type_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "products": {
+        "columns": {
+            "product_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "category_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "name": {
+                "type": "varchar(200)",
+                "nullable": false,
+                "default": null
+            },
+            "description": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "price": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": null
+            },
+            "product_type": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "physical"
+            },
+            "stock_count": {
+                "type": "int",
+                "nullable": false,
+                "default": "0"
+            },
+            "low_stock_threshold": {
+                "type": "int",
+                "nullable": false,
+                "default": "5"
+            },
+            "trade_mode": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "sale"
+            },
+            "item_condition": {
+                "type": "varchar(20)",
+                "nullable": true,
+                "default": null
+            },
+            "course_code_tag": {
+                "type": "varchar(50)",
+                "nullable": true,
+                "default": null
+            },
+            "campus_availability": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "main"
+            },
+            "meetup_zone_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "security_deposit_amount": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": "0"
+            },
+            "status": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "active"
+            },
+            "posted_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "product_id"
+        ],
+        "auto_increment": [
+            "product_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_products_category": {
+                "column": "category_id",
+                "references": "categories(category_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_products_store": {
+                "column": "store_id",
+                "references": "stores(store_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_products_zone": {
+                "column": "meetup_zone_id",
+                "references": "campus_safe_zones(safe_zone_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "product_images": {
+        "columns": {
+            "image_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "product_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "path": {
+                "type": "varchar(255)",
+                "nullable": false,
+                "default": null
+            },
+            "is_primary": {
+                "type": "int",
+                "nullable": false,
+                "default": "0"
+            },
+            "sort_order": {
+                "type": "int",
+                "nullable": false,
+                "default": "0"
+            }
+        },
+        "primary_key": [
+            "image_id"
+        ],
+        "auto_increment": [
+            "image_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_pi_product": {
+                "column": "product_id",
+                "references": "products(product_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "carts": {
+        "columns": {
+            "cart_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "user_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "updated_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "cart_id"
+        ],
+        "auto_increment": [
+            "cart_id"
+        ],
+        "unique": [
+            "user_id"
+        ],
+        "foreign_keys": {
+            "fk_carts_user": {
+                "column": "user_id",
+                "references": "users(user_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "cart_items": {
+        "columns": {
+            "cart_item_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "cart_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "product_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "quantity": {
+                "type": "int",
+                "nullable": false,
+                "default": "1"
+            },
+            "added_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "cart_item_id"
+        ],
+        "auto_increment": [
+            "cart_item_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_ci_cart": {
+                "column": "cart_id",
+                "references": "carts(cart_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_ci_product": {
+                "column": "product_id",
+                "references": "products(product_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "orders": {
+        "columns": {
+            "order_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "order_number": {
+                "type": "varchar(40)",
+                "nullable": false,
+                "default": null
+            },
+            "buyer_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "status": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "to_pay"
+            },
+            "payment_mode": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "f2f"
+            },
+            "platform_fee_amount": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": "0"
+            },
+            "placed_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            },
+            "completed_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "order_id"
+        ],
+        "auto_increment": [
+            "order_id"
+        ],
+        "unique": [
+            "order_number"
+        ],
+        "foreign_keys": {
+            "fk_orders_buyer": {
+                "column": "buyer_id",
+                "references": "users(user_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_orders_store": {
+                "column": "store_id",
+                "references": "stores(store_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "order_items": {
+        "columns": {
+            "order_item_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "order_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "product_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "quantity": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "unit_price": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": null
+            },
+            "security_deposit_amount": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": "0"
+            }
+        },
+        "primary_key": [
+            "order_item_id"
+        ],
+        "auto_increment": [
+            "order_item_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_oi_order": {
+                "column": "order_id",
+                "references": "orders(order_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_oi_product": {
+                "column": "product_id",
+                "references": "products(product_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "meetup_details": {
+        "columns": {
+            "order_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "premise_type": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": "school_premise"
+            },
+            "safe_zone_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "street_name": {
+                "type": "varchar(150)",
+                "nullable": true,
+                "default": null
+            },
+            "building_name": {
+                "type": "varchar(100)",
+                "nullable": true,
+                "default": null
+            },
+            "floor_number": {
+                "type": "varchar(30)",
+                "nullable": true,
+                "default": null
+            },
+            "room_number": {
+                "type": "varchar(30)",
+                "nullable": true,
+                "default": null
+            },
+            "off_campus_ack": {
+                "type": "int",
+                "nullable": false,
+                "default": "0"
+            },
+            "scheduled_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": null
+            },
+            "notes": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            }
+        },
+        "primary_key": [
+            "order_id"
+        ],
+        "auto_increment": [],
+        "unique": [],
+        "foreign_keys": {
+            "fk_md_order": {
+                "column": "order_id",
+                "references": "orders(order_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_md_zone": {
+                "column": "safe_zone_id",
+                "references": "campus_safe_zones(safe_zone_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "reviews": {
+        "columns": {
+            "review_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "order_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "reviewer_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "product_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "rating": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "comment": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "seller_reply": {
+                "type": "varchar(500)",
+                "nullable": true,
+                "default": null
+            },
+            "seller_replied_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": null
+            },
+            "created_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "review_id"
+        ],
+        "auto_increment": [
+            "review_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_reviews_order": {
+                "column": "order_id",
+                "references": "orders(order_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_reviews_product": {
+                "column": "product_id",
+                "references": "products(product_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_reviews_reviewer": {
+                "column": "reviewer_id",
+                "references": "users(user_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_reviews_store": {
+                "column": "store_id",
+                "references": "stores(store_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    },
+    "store_transactions": {
+        "columns": {
+            "transaction_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "store_id": {
+                "type": "int",
+                "nullable": false,
+                "default": null
+            },
+            "type": {
+                "type": "varchar(20)",
+                "nullable": false,
+                "default": null
+            },
+            "order_id": {
+                "type": "int",
+                "nullable": true,
+                "default": null
+            },
+            "description": {
+                "type": "varchar(255)",
+                "nullable": false,
+                "default": null
+            },
+            "amount": {
+                "type": "decimal(10,2)",
+                "nullable": false,
+                "default": null
+            },
+            "transacted_at": {
+                "type": "timestamp",
+                "nullable": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        },
+        "primary_key": [
+            "transaction_id"
+        ],
+        "auto_increment": [
+            "transaction_id"
+        ],
+        "unique": [],
+        "foreign_keys": {
+            "fk_st_order": {
+                "column": "order_id",
+                "references": "orders(order_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            },
+            "fk_st_store": {
+                "column": "store_id",
+                "references": "stores(store_id)",
+                "on_update": "CASCADE",
+                "on_delete": "RESTRICT"
+            }
+        }
+    }
+}
