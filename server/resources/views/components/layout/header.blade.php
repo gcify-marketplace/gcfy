@@ -135,7 +135,7 @@
         ],
         'vendor' => [
             ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => route('vendor.show', $ownVendorId ?? 1), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
-            ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => $isVendor ? route('vendor.store-settings') : route('seller.dashboard'), 'match' => $urlMatch($isVendor ? 'vendor.store-settings' : 'seller.dashboard'), 'icon' => 'edit'],
+            ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => route('vendor.store-settings'), 'match' => $urlMatch('vendor.store-settings'), 'icon' => 'edit'],
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'admin' => [
