@@ -25,7 +25,7 @@
         <div
             x-show="open"
             x-cloak
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
         >
             {{-- Backdrop: light frosted (not dark) --}}
             <div
@@ -51,7 +51,7 @@
                 x-transition:leave="transition ease-in duration-200 motion-reduce:transition-none"
                 x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-                class="relative z-10 w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl bg-white shadow-xl p-8 border-b-4 border-brand"
+                class="relative z-10 flex h-[100dvh] w-full flex-col overflow-y-auto bg-white shadow-xl border-b-4 border-brand rounded-t-3xl sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-3xl p-5 sm:p-8"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="reset-instructions-title"
@@ -69,7 +69,7 @@
                     </div>
 
                     <button type="button"
-                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:text-brand focus:outline-none focus:ring-2 focus:ring-brand"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:text-brand focus:outline-none focus:ring-2 focus:ring-brand"
                             @click="open = false"
                             aria-label="Close">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,7 +79,7 @@
                 </div>
 
                 {{-- Body (placeholder copy) --}}
-                <div class="mt-5 text-sm leading-relaxed text-gray-800">
+                <div class="mt-5 text-base leading-relaxed text-gray-800">
                     <p>{{ $introBefore }} <span class="font-bold">{{ $contactEmail }}</span> {{ $introAfter }}</p>
 
                     <ul class="mt-4 list-disc space-y-2 pl-5">

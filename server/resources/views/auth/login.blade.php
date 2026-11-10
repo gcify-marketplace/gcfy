@@ -28,7 +28,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </span>
-                    <x-text-input id="email" class="block pl-10 w-full h-10 rounded-lg border-0 bg-gray-100 focus:ring-brand" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+                    <x-text-input id="email" class="block pl-10 pr-3 w-full h-11 rounded-lg border-0 bg-gray-100 focus:ring-brand text-base" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
                 </div>
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
@@ -42,13 +42,13 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                     </span>
-                    <x-text-input id="password" class="block pl-10 pr-10 w-full h-10 rounded-lg border-0 bg-gray-100 focus:ring-brand"
+                    <x-text-input id="password" class="block pl-10 pr-12 w-full h-11 rounded-lg border-0 bg-gray-100 focus:ring-brand text-base"
                                     type="password"
                                     x-bind:type="show ? 'text' : 'password'"
                                     name="password"
                                     required autocomplete="current-password" />
                     <button type="button"
-                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-brand"
+                            class="absolute inset-y-0 right-0 flex h-full w-11 items-center justify-center text-gray-400 hover:text-brand"
                             x-on:click="show = !show"
                             x-bind:aria-label="show ? 'Hide password' : 'Show password'">
                         <svg x-show="!show" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
