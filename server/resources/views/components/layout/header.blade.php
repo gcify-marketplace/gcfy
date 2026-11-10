@@ -412,12 +412,12 @@
         :inert="!mobileOpen"
         :aria-hidden="(!mobileOpen).toString()"
         x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0 -translate-x-6"
+        x-transition:enter-start="opacity-0 translate-x-full"
         x-transition:enter-end="opacity-100 translate-x-0"
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 translate-x-0"
-        x-transition:leave-end="opacity-0 -translate-x-6"
-        class="fixed inset-y-0 left-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-brand text-white shadow-2xl lg:hidden"
+        x-transition:leave-end="opacity-0 translate-x-full"
+        class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-brand text-white shadow-2xl lg:hidden"
         x-ref="mobilePanel"
     >
         <div class="flex items-center justify-between p-4">
