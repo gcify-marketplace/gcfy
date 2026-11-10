@@ -143,3 +143,6 @@
         animation: none !important;
     }
 }
+@media (max-width: 767px) {
+    .translate-y-8 { transform: translateY(0.75rem) !important; }
+}
