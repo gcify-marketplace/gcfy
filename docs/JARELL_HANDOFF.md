@@ -3,6 +3,196 @@
 From John Paul. This is everything the backend needs from the database side for tomorrow's presentation.
 Design source: `gcify_core_draft.sql` (18 tables). Full plan: `docs/BACKEND_PLAN.md`.
 
+---
+
+## Start here (read this first)
+
+You already know the design: it's our `gcify_core_draft.sql`. Tonight you write the **same tables again, in Laravel's language**, so the website can use them. You don't need to know the whole Laravel framework, only 3 kinds of files:
+
+| File type | What it is | Like in our SQL class |
+| --- | --- | --- |
+| **Migration** (`database/migrations/`) | Creates one table | one `CREATE TABLE` |
+| **Model** (`app/Models/`) | A PHP class for one table, so code can write `Product::find(5)` | the table + its FKs, from the code's side |
+| **Seeder** (`database/seeders/`) | Inserts sample rows | our `INSERT INTO` section |
+
+### When to work on it (tonight's order)
+
+Work top to bottom. Each part ends with a check-in message to John, so he knows when he can start his part.
+
+| Part | What | Why it's in this order | Check-in |
+| --- | --- | --- | --- |
+| **0. Setup** (about 15 min) | Get the project running (steps below) | Nothing else works without it | — |
+| **A. Catalog tables** (the important part) | Migrations 01–07, their models, `User::store()`, LookupSeeder additions, `CatalogSeeder` | The product pages need exactly these. As soon as A is done, John can switch `/products` from fake data to your tables | Push, then tell John **"Part A pushed"** |
+| **B. Buying tables** | Migrations 08–14 and their models | Completes all 18 tables for the presentation (carts, orders, reviews, ledger). No page uses them yet, so they can come after A | Push, then tell John **"Part B pushed"** |
+| **C. Extras** (only if there's time) | Factories; sample orders + reviews | Makes ratings and "sold" counts real instead of 0 | Push, open the PR |
+
+**If you run out of time, stop after Part A** and push what you have. Part A matters most for the demo.
+
+**Golden rules:**
+- One table at a time: write the migration, run the check, then the next table. Never write all 14 and run them at once, because then you won't know which one broke.
+- Commit after every table that works (`git commit`). Push after each Part.
+- Never edit files outside `server/database/` and `server/app/Models/`. If you think you need to, ask John.
+
+### Part 0: Setup (once)
+
+In a terminal:
+
+```
+git fetch
+git switch backend
+git switch -c db/core-tables
+cd server
+composer install
+npm install
+php artisan migrate:fresh --seed
+php artisan test
+```
+
+- Start XAMPP → MySQL before `migrate:fresh`. If you don't have `server/.env` yet, follow steps 4–6 of the repo README first.
+- `migrate:fresh` **deletes and rebuilds your own local database**. That's normal and safe; it never touches anyone else's.
+- Done when: both commands finish with no red errors, and the test line says `"result":"passed"`.
+
+### Part A, step by step: the first table, fully worked
+
+**1. Create the file.** From `server/`:
+
+```
+php artisan make:migration create_vendor_types_table
+```
+
+Laravel creates a file in `database/migrations/` named with today's date and time. That timestamp decides the order the files run in, so create them in the order of the table in section 2 below (parents first).
+
+**2. Write the table.** Replace the inside of the file with:
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('vendor_types', function (Blueprint $table) {
+            $table->increments('vendor_type_id');          // vendor_type_id INT AUTO_INCREMENT PRIMARY KEY
+            $table->string('name', 100)->unique();         // name VARCHAR(100) NOT NULL UNIQUE
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('vendor_types');
+    }
+};
+```
+
+`up()` runs when the table is created; `down()` undoes it.
+
+**3. Check it.**
+
+```
+php artisan migrate:fresh --seed
+```
+
+Done when the new migration shows `DONE`. Then open phpMyAdmin → database `gcfy` → `vendor_types` → Structure, and compare it with the draft.
+
+**4. Commit it.**
+
+```
+git add database/migrations
+git commit -m "feat: vendor_types table"
+```
+
+**A table with a foreign key** (`products` → `stores`) looks the same, plus the FK lines. Compare with our SQL:
+
+```php
+// SQL:  store_id INT NOT NULL,
+$table->unsignedInteger('store_id');
+// SQL:  meetup_zone_id INT NULL,
+$table->unsignedInteger('meetup_zone_id')->nullable();
+
+// SQL:  CONSTRAINT fk_products_store FOREIGN KEY (store_id) REFERENCES stores (store_id)
+//       ON UPDATE CASCADE ON DELETE RESTRICT
+$table->foreign('store_id', 'fk_products_store')
+    ->references('store_id')->on('stores')
+    ->cascadeOnUpdate()->restrictOnDelete();
+```
+
+Other column types you'll need:
+
+| Draft SQL | Laravel |
+| --- | --- |
+| `VARCHAR(150) NOT NULL` | `$table->string('store_name', 150);` |
+| `VARCHAR(500) NULL` | `$table->string('description', 500)->nullable();` |
+| `INT NOT NULL DEFAULT 0` | `$table->integer('stock_count')->default(0);` |
+| `DECIMAL(10,2) NOT NULL` | `$table->decimal('price', 10, 2);` |
+| `VARCHAR(20) NOT NULL DEFAULT 'active'` | `$table->string('status', 20)->default('active'); // active \| paused \| suspended` |
+| `TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP` | `$table->timestamp('posted_at')->nullable()->useCurrent();` |
+| `TIMESTAMP NULL` | `$table->timestamp('completed_at')->nullable();` |
+| `created_at` + `updated_at` | `$table->timestamps();` |
+| PK that is also an FK (`vendor_profiles.store_id`) | `$table->unsignedInteger('store_id')->primary();` + the `foreign(...)` lines |
+
+**The first model.** Create it with `php artisan make:model VendorType`, then write:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class VendorType extends Model
+{
+    protected $table = 'vendor_types';
+
+    protected $primaryKey = 'vendor_type_id';   // our PK is not "id"
+
+    public $timestamps = false;                 // this table has no created_at/updated_at
+
+    protected $fillable = ['name'];             // columns a seeder may fill
+
+    /** One vendor type has many vendor profiles (1:M). */
+    public function vendorProfiles(): HasMany
+    {
+        return $this->hasMany(VendorProfile::class, 'vendor_type_id', 'vendor_type_id');
+    }
+}
+```
+
+How to read the relationship lines:
+- `hasMany(Child::class, 'fk_in_child', 'pk_in_this_table')`: "one of me has many of them".
+- `belongsTo(Parent::class, 'fk_in_this_table', 'pk_in_parent')`: "I point to one parent" (this model holds the FK).
+- `hasOne(...)` is like `hasMany` but for 1:1 (e.g. `User` has one `Store`).
+
+Always write both column names. Laravel's guesses assume `id`, and our PKs aren't named `id`.
+
+**The first seeder rows.** In `database/seeders/LookupSeeder.php`, add inside `run()` (with `use App\Models\VendorType;` at the top):
+
+```php
+VendorType::updateOrCreate(['vendor_type_id' => 1], ['name' => 'Printing']);
+VendorType::updateOrCreate(['vendor_type_id' => 2], ['name' => 'Food']);
+```
+
+Seeders must insert **parents before children**. Otherwise you get MySQL error 1452, the same rule as in class.
+
+To check a model and its relationships, open `php artisan tinker` and type, for example, `App\Models\Product::first()->store->store_name`. Type `exit` to leave.
+
+### When you're stuck
+
+| You see | It usually means | Fix |
+| --- | --- | --- |
+| `SQLSTATE[HY000]: General error: 1005 ... errno: 150 "Foreign key constraint is incorrectly formed"` | The parent table doesn't exist yet, or the two column types differ | Make sure the parent's migration runs first (earlier file name), and both columns are `increments` / `unsignedInteger` |
+| `1452 Cannot add or update a child row` | A seeder inserts a child before its parent, or uses an id that doesn't exist | Insert parents first; check the id |
+| `1062 Duplicate entry` | A UNIQUE column got the same value twice | Use `updateOrCreate`, or fix the data |
+| `Base table or view already exists` | You ran `migrate` without `fresh` | Run `php artisan migrate:fresh --seed` |
+| `Column not found: ... 'id'` | A relationship is missing its column names | Write both column names in `hasMany` / `belongsTo` |
+| A test fails after your change | Your change broke something the website uses | Read the test name, undo your last change, ask John |
+
+If the same error keeps coming back after 3 tries, stop, commit what works, and send John the **whole red error message**, not a summary.
+
 ## 0. What already exists (don't redo)
 
 On branch `backend` (pushed to GitHub):
@@ -12,6 +202,10 @@ On branch `backend` (pushed to GitHub):
 | `users` with `user_id` PK, `first_name`, `last_name` + all draft columns (`user_type`, `status`, `is_admin`, `campus_id`, `department_id`, ...) | `server/database/migrations/0001_01_01_000000_create_users_table.php`, `2026_11_09_000004_add_school_columns_to_users_table.php` |
 | `campuses`, `colleges`, `departments` + models `Campus`, `College`, `Department` | `2026_11_09_000001..000003_*.php`, `app/Models/` |
 | `LookupSeeder` (2 campuses, 2 colleges, 2 departments) and `DatabaseSeeder` (demo accounts, admin, Ana/Ben/Carla/Dan, pending + suspended users, 1 pending vendor) | `server/database/seeders/` |
+
+---
+
+# Reference (look things up here while you work)
 
 ## 1. How to work
 
@@ -31,7 +225,7 @@ On branch `backend` (pushed to GitHub):
 
 ## 2. Migrations (parent-first order)
 
-File names: `server/database/migrations/2026_11_10_0000NN_create_<table>_table.php`.
+File names: create each with `php artisan make:migration create_<table>_table`, in this order (Laravel adds the date and time, which keeps the order). **Part A = rows 01–07, Part B = rows 08–14.**
 
 | NN | Table | Columns (from the draft) | Done-check |
 | --- | --- | --- | --- |
