@@ -30,7 +30,46 @@
                 </div>
             </div>
 
+            {{-- Mobile accordion block (link columns collapse on < md) --}}
+            <div class="space-y-3 md:hidden">
+                <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Quick Links<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
+                    <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
+                        <li><a href="{{ route('products.index') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Products</a></li>
+                        <li><a href="{{ route('about') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="{{ route('academic-integrity') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Academic Integrity</a></li>
+                    </ul>
+                </details>
+
+                <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Support<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
+                    <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
+                        <li><a href="{{ route('support.help-center') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="{{ route('support.customer-support') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Customer Support</a></li>
+                        <li><a href="{{ route('support.contact') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="{{ route('about.terms') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Terms &amp; Agreement</a></li>
+                        <li><a href="{{ route('about.privacy') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="{{ route('about.cookie-settings') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Cookie Settings</a></li>
+                    </ul>
+                </details>
+
+                <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Account<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
+                    <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
+                        @auth
+                            <li><a href="{{ route('profile.edit') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">My Profile</a></li>
+                            <li><a href="{{ route('dashboard') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Dashboard</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Log In</a></li>
+                            <li><a href="{{ route('register') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Register</a></li>
+                        @endauth
+                        <li><a href="{{ route('cart.index') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Cart</a></li>
+                    </ul>
+                </details>
+            </div>
+
             {{-- Column 2: Quick Links --}}
+            <div class="hidden md:contents">
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Quick Links</h3>
                 <ul class="space-y-2 text-sm text-white/70">
@@ -75,7 +114,7 @@
                     <li><a href="{{ route('cart.index') }}" class="hover:text-white transition-colors">Cart</a></li>
                 </ul>
             </div>
-        </div>
+            </div>
 
         <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
             <p>&copy; {{ date('Y') }} {{ config('app.name', 'GCfy') }}. All rights reserved.</p>

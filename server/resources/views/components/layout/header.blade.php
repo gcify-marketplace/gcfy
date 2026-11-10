@@ -156,6 +156,7 @@
     x-data="{
         scrolled: false,
         mobileOpen: false,
+        mobileSearchOpen: false,
         init() {
             this.$watch('mobileOpen', (v) => {
                 document.documentElement.style.overflow = v ? 'hidden' : '';
@@ -170,11 +171,16 @@
     :class="scrolled ? 'shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]' : ''"
     class="w-full bg-brand text-white transition-shadow duration-200"
 >
-    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 h-20 flex items-center gap-4">
+    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 h-14 lg:h-20 flex items-center gap-2 lg:gap-4">
 
         {{-- Logo Block --}}
-        <a href="{{ route('home') }}" class="shrink-0 group">
-            <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GCfy Logo" class="h-12 lg:h-14 w-auto shrink-0">
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="GCfy home">
+            {{-- Mobile: shield-only crop (full horizontal logo is too wide for a compact bar) --}}
+            <span class="flex items-center overflow-hidden lg:hidden" style="width: calc(2.25rem * 112 / 118); aspect-ratio: 112/118;">
+                <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GC MarketPlace" class="h-9 w-auto max-w-none object-left object-contain">
+            </span>
+            {{-- Desktop: unchanged full logo --}}
+            <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GCfy Logo" class="hidden h-14 w-auto shrink-0 lg:block">
         </a>
 
         {{-- Desktop Navigation --}}
@@ -346,6 +352,18 @@
             @endif
         </div>
 
+        {{-- Mobile Search Toggle --}}
+        <button
+            type="button"
+            @click="mobileSearchOpen = !mobileSearchOpen"
+            :aria-expanded="mobileSearchOpen.toString()"
+            aria-controls="mobile-search-bar"
+            aria-label="Search"
+            class="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
+        >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+
         {{-- Mobile Menu Button --}}
         <button
             type="button"
@@ -361,6 +379,24 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
         </button>
+    </div>
+
+    {{-- Mobile Search Bar --}}
+    <div
+        id="mobile-search-bar"
+        x-show="mobileSearchOpen"
+        x-cloak
+        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter-start="opacity-0 -translate-y-2"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100"
+        class="border-t border-white/10 bg-brand lg:hidden"
+    >
+        <form method="GET" action="{{ route('products.index') }}" role="search" class="flex items-center gap-2 px-4 py-3">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search products, services..." aria-label="Search products" class="h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-4 text-base text-white placeholder:text-white/60 outline-none focus:ring-2 focus:ring-white/50">
+            <button type="submit" aria-label="Search" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 transition-colors hover:bg-white/30"><svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></button>
+            <button type="button" @click="mobileSearchOpen = false" aria-label="Close search" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/20"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </form>
     </div>
 
     {{-- Mobile Menu: backdrop + slide-in panel --}}

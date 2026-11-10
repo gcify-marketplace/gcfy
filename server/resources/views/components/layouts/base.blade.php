@@ -47,14 +47,19 @@
 
         {{ $slot }}
 
+        {{-- Mobile tab bar spacer (bar is fixed; reserves bottom height) --}}
+        <div aria-hidden="true" class="md:hidden" style="height: calc(4.5rem + env(safe-area-inset-bottom, 0px));"></div>
+
         {{-- Global page-transition overlay (see resources/js/page-transition.js) --}}
         <x-ui.page-loader />
 
+        <x-layout.bottom-bar />
+
         {{-- Global Back-to-top button --}}
         @if($showBackToTop)
-        <div x-data="{ show: false }" @scroll.window="show = window.scrollY > 500"
-             class="fixed bottom-6 right-6 z-50">
-            <button x-show="show" x-transition:enter="transition ease-out duration-200"
+        <div x-data="{ show: false }" @scroll.window="show = window.scrollY > 400"
+             class="fixed z-50 right-3 md:right-6" style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));">
+            <button x-show="show" x-transition:enter="transition ease-out duration-150"
                     x-transition:enter-start="opacity-0 translate-y-2"
                     x-transition:enter-end="opacity-100 translate-y-0"
                     x-transition:leave="transition ease-in duration-150"
@@ -62,8 +67,8 @@
                     x-transition:leave-end="opacity-0 translate-y-2"
                     @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
                     aria-label="Back to top"
-                    class="w-11 h-11 rounded-full bg-brand text-white shadow-lg hover:bg-brand/90 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-lg transition-all duration-200 hover:bg-brand/90 active:scale-95">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
             </button>
         </div>
         @endif

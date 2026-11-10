@@ -15,12 +15,13 @@
 @endphp
 <div
     x-data="{ open: false }"
-    class="fixed bottom-6 left-6 z-[100] flex flex-col items-start gap-2"
+    class="fixed z-[100] flex flex-col items-start gap-2"
+    style="left: 0.75rem; bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));"
 >
     {{-- Floating Action Button --}}
     <button
         @click="open = !open"
-        class="w-12 h-12 rounded-full bg-brand text-white shadow-2xl flex items-center justify-center hover:scale-110 transition-transform duration-200 border-2 border-white/20 group"
+        class="w-10 h-10 rounded-full bg-brand text-white shadow-2xl flex items-center justify-center border-2 border-white/20 group"
         aria-label="Role Switcher"
     >
         <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
