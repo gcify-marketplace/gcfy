@@ -48,6 +48,9 @@
                  @if (! $canVerifyEmail)
                      <p class="mt-2 text-sm leading-relaxed text-gray-500">The Seller Hub is for verified Gordon College students. Verify your school email to continue.</p>
                      <a href="{{ route('verification.notice') }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Verify your email</a>
+                 @elseif (auth()->user()->role === 'vendor')
+                     <p class="mt-2 text-sm leading-relaxed text-gray-500">This area is for the Seller Hub. Your store tools are in the Vendor Hub.</p>
+                     <a href="{{ route('vendor.dashboard') }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Go to Vendor Hub</a>
                  @else
                      <p class="mt-2 text-sm leading-relaxed text-gray-500">Seller mode is available to your account. Turn it on to open the Seller Hub — it persists for this browser session.</p>
                      <form method="POST" action="{{ route('seller.mode', ['mode' => 'seller']) }}" class="mt-6">

@@ -50,7 +50,7 @@
                 <div class="flex flex-wrap gap-2 md:justify-end md:ml-auto">
                     @if ($isOwner)
                         {{-- ROLE: store owner only --}}
-                        <a href="{{ route('seller.dashboard') }}" class="flex items-center gap-2 px-4 min-h-[44px] bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand/90 transition shadow-sm">
+                        <a href="{{ route('vendor.dashboard') }}" class="flex items-center gap-2 px-4 min-h-[44px] bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand/90 transition shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.688-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                             Edit Store
                         </a>
