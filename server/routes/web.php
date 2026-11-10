@@ -4,6 +4,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -85,6 +86,9 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 
 // Cart actions (carts + cart_items). Logged-in, verified users only.
 Route::middleware(['auth', 'verified'])->group(function () {
+    // Order status flow (buyer / seller / admin; rules in OrderStatusService)
+    Route::patch('/orders/{order}/status', OrderStatusController::class)->name('orders.status');
+
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
