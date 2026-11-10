@@ -42,7 +42,7 @@
                 </details>
 
                 <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
-                    <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Support<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
+                    <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Help<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
                     <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
                         <li><a href="{{ route('support.help-center') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Help Center</a></li>
                         <li><a href="{{ route('support.customer-support') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Customer Support</a></li>
@@ -92,7 +92,7 @@
 
             {{-- Column: Support (Help Center) --}}
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Support</h3>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Help</h3>
                 <ul class="space-y-2 text-sm text-white/70">
                     <li><a href="{{ route('support.help-center') }}" class="hover:text-white transition-colors">Help Center</a></li>
                     <li><a href="{{ route('support.customer-support') }}" class="hover:text-white transition-colors">Customer Support</a></li>
@@ -122,3 +122,4 @@
         </div>
     </div>
 </footer>
+
