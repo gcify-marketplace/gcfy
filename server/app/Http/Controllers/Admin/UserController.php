@@ -50,7 +50,7 @@ class UserController extends Controller
     }
 
     /**
-     * Suspend or re-activate one account.
+     * Approve (pending -> active), suspend, or re-activate one account.
      */
     public function updateStatus(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
@@ -62,10 +62,16 @@ class UserController extends Controller
             return back()->with('error', 'Admin accounts cannot be suspended here.');
         }
 
+        $wasPending = $user->status === 'pending';
+
         $user->status = $request->validated('status');
         $user->save();
 
-        $verb = $user->status === 'suspended' ? 'suspended' : 'activated';
+        $verb = match (true) {
+            $user->status === 'suspended' => 'suspended',
+            $wasPending => 'approved',
+            default => 'activated',
+        };
 
         return back()->with('status', "{$user->name} was {$verb}.");
     }

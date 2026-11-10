@@ -75,6 +75,15 @@
                                 <span class="rounded-full px-2 py-0.5 text-xs font-semibold capitalize {{ $badge }}">{{ $user->status }}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
+                                @if (! $user->isAdmin() && ! $user->is(auth()->user()) && $user->status === 'pending')
+                                    {{-- Approve: pending -> active (vendors wait here until an admin approves them) --}}
+                                    <form method="POST" action="{{ route('admin.users.status', $user) }}" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="active">
+                                        <button type="submit" class="rounded-lg bg-brand px-3 py-1 text-xs font-semibold text-white hover:opacity-90">Approve</button>
+                                    </form>
+                                @endif
                                 @if (! $user->isAdmin() && ! $user->is(auth()->user()))
                                     <form method="POST" action="{{ route('admin.users.status', $user) }}" class="inline">
                                         @csrf

@@ -78,6 +78,26 @@ class AdminUsersTest extends TestCase
         $this->assertSame('active', $student->fresh()->status);
     }
 
+    public function test_admin_can_approve_a_pending_vendor(): void
+    {
+        $vendor = User::factory()->create([
+            'first_name' => 'Rizal', 'last_name' => 'Print', 'email' => 'rizal@gmail.com',
+            'user_type' => 'vendor', 'status' => 'pending',
+        ]);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/admin/users?status=pending')
+            ->assertSee('Rizal Print')
+            ->assertSee('Approve');
+
+        $this->actingAs($admin)
+            ->from('/admin/users')
+            ->patch("/admin/users/{$vendor->user_id}/status", ['status' => 'active'])
+            ->assertSessionHas('status', 'Rizal Print was approved.');
+
+        $this->assertSame('active', $vendor->fresh()->status);
+    }
+
     public function test_admin_cannot_suspend_themselves_or_another_admin(): void
     {
         $admin = $this->admin();

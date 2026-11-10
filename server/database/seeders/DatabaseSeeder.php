@@ -71,5 +71,11 @@ class DatabaseSeeder extends Seeder
             'first_name' => 'Rico', 'last_name' => 'Tan', 'email' => 'rico.tan@gordoncollege.edu.ph',
             'status' => 'suspended', 'campus_id' => 1, 'department_id' => 1,
         ]);
+
+        // Outside vendor with a non-school email, waiting for admin approval.
+        User::factory()->create([
+            'first_name' => 'Rizal', 'last_name' => 'Print', 'email' => 'rizalprint.demo@gmail.com',
+            'user_type' => 'vendor', 'status' => 'pending',
+        ]);
     }
 }
