@@ -77,6 +77,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Run `php artisan migrate:fresh --seed` on local XAMPP MySQL (MariaDB 10.4.32): all 7 migrations OK, first real MySQL run of our schema — 2026-11-09
 - [x] Local dev setup running: Laravel on `http://127.0.0.1:8000`, Vite on `5173`; all main pages return 200 — 2026-11-09
 - [x] Pending → active on email verification; suspended users blocked at login
+- [x] Email verification flow fixed: register → "Verify your email" page (shows the address, resend, link expiry, spam tip) → click the link → "Email verified" page (vendors: "waiting for admin approval"). Unverified login goes to the verify page; opening the link while logged out works after logging in. GCfy-worded email. `RegistrationFlowTest` (10 tests); checked live on the local server
+- [?] Real email sending: code is ready; needs a project Gmail account + App Password in each `.env` (steps in `.env.example`). Until then `MAIL_MAILER=log` writes the email to `storage/logs/laravel.log`
 
 ## Phase 2: Platform Administration, part 1 (John's module)
 
@@ -206,5 +208,6 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-10 | (this commit) | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
+| 2026-11-10 | (this commit) | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
+| 2026-11-10 | `a400392` | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
 | 2026-11-10 | `fc14df7`, `11e0639` | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |

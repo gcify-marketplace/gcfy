@@ -29,6 +29,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+
+        // Not verified yet: finish verification first (the page can resend the link).
+        // intended(): if they opened the email link while logged out, it brings them back to that link.
+        if (! $user->hasVerifiedEmail()) {
+            return redirect()->intended(route('verification.notice', absolute: false));
+        }
+
         $role = $user?->role ?? 'buyer';
         $request->session()->put('mode', $role === 'seller' ? 'seller' : 'buyer');
 

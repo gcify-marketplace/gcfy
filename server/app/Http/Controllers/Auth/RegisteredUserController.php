@@ -37,10 +37,12 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Registered -> Laravel emails the signed verification link (User implements MustVerifyEmail).
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('home', absolute: false));
+        // Next step: the "check your email" page. The account stays pending until the link is clicked.
+        return redirect()->route('verification.notice');
     }
 }
