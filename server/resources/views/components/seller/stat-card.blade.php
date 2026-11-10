@@ -6,6 +6,7 @@
         'brand' => ['card' => 'border-brand bg-brand', 'label' => 'text-white/80', 'value' => 'text-white', 'unit' => 'text-white/80', 'subtext' => 'text-white/80'],
         'warning' => ['card' => 'border-orange-200 bg-orange-50', 'label' => 'text-orange-700', 'value' => 'text-orange-700', 'unit' => 'text-orange-700', 'subtext' => 'text-orange-700'],
         'amber' => ['card' => 'border-amber-200 bg-amber-50', 'label' => 'text-amber-700', 'value' => 'text-amber-700', 'unit' => 'text-amber-700', 'subtext' => 'text-amber-700'],
+        'green' => ['card' => 'border-green-200 bg-green-50', 'label' => 'text-green-700', 'value' => 'text-green-700', 'unit' => 'text-green-700', 'subtext' => 'text-green-700'],
         'danger' => ['card' => 'border-red-200 bg-red-50', 'label' => 'text-red-700', 'value' => 'text-red-700', 'unit' => 'text-red-700', 'subtext' => 'text-red-700'],
     ];
     $toneClass = $tones[$tone] ?? $tones['default'];
