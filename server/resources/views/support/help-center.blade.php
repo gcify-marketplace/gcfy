@@ -14,7 +14,7 @@
                 Gordon College Campus Assistance
             </span>
 
-            <h2 class="mt-6 text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl lg:text-5xl">
+            <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-gray-950 sm:text-4xl lg:text-5xl">
                 How can we assist your campus trade today?
             </h2>
 

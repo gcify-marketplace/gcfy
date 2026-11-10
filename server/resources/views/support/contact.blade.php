@@ -17,7 +17,7 @@
                     type="text"
                     value="{{ old('name', auth()->user()?->name) }}"
                     @if (auth()->check()) readonly @endif
-                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand {{ auth()->check() ? 'bg-gray-100 text-gray-600' : '' }}"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand {{ auth()->check() ? 'bg-gray-100 text-gray-600' : '' }}"
                 />
                 @error('name')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
@@ -32,7 +32,7 @@
                     type="email"
                     value="{{ old('email', auth()->user()?->email) }}"
                     @if (auth()->check()) readonly @endif
-                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand {{ auth()->check() ? 'bg-gray-100 text-gray-600' : '' }}"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand {{ auth()->check() ? 'bg-gray-100 text-gray-600' : '' }}"
                 />
                 @error('email')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
@@ -46,7 +46,7 @@
                 <select
                     id="role"
                     name="role"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
+                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
                 >
                     <option value="">Select a role</option>
                     @foreach (config('support.contact_roles') as $role)
@@ -63,7 +63,7 @@
                 <select
                     id="subject"
                     name="subject"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
+                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
                 >
                     <option value="">Select a subject</option>
                     @foreach (config('support.contact_subjects') as $subject)
@@ -83,7 +83,7 @@
                     id="message"
                     name="message"
                     rows="5"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
+                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
                     placeholder="Tell us how we can help..."
                 >{{ old('message') }}</textarea>
                 <button
@@ -110,3 +110,4 @@
         <p class="mt-2 text-sm text-gray-600">Our team is available Monday to Friday, 8:00 AM - 5:00 PM. Messages are answered within 24 business hours.</p>
     </div>
 </x-about.layout>
+

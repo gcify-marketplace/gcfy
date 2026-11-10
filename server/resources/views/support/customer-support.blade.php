@@ -16,7 +16,7 @@
                 x-model="$store.support.search"
                 placeholder="Search support topics..."
                 aria-label="Search customer support"
-                class="w-full rounded-full border border-gray-200 bg-white py-3 pl-12 pr-4 text-sm text-gray-900 shadow-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+                class="w-full rounded-full border border-gray-200 bg-white py-3 pl-12 pr-4 text-base text-gray-900 shadow-sm outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-2 focus:ring-brand/30"
             />
         </div>
 
@@ -40,3 +40,4 @@
         </div>
     </div>
 </x-about.layout>
+

@@ -13,7 +13,7 @@
                 @click="open = (open === {{ $i }} ? null : {{ $i }})"
                 :aria-expanded="open === {{ $i }}"
                 aria-controls="{{ $panelId }}"
-                class="flex w-full items-center justify-between gap-4 text-left"
+                class="flex w-full min-h-[44px] items-center justify-between gap-4 text-left"
             >
                 <span class="text-sm font-bold text-gray-900">{{ $item['question'] }}</span>
                 <svg
