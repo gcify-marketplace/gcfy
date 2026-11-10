@@ -144,7 +144,7 @@
 
             <div class="mt-4 flex justify-end">
                 <button type="submit"
-                        class="min-h-[44px] px-6 rounded-xl bg-brand text-white text-sm font-bold shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-brand/90 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Submit review</button>
+                        class="min-h-[44px] px-6 rounded-xl bg-brand text-white text-sm font-bold shadow-sm btn-lift hover:bg-brand/90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Submit review</button>
             </div>
         </form>
     @endauth
@@ -158,3 +158,4 @@
         </div>
     @endguest
 </div>
+
