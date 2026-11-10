@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Order;
+use App\Models\User;
+use App\Services\OrderStatusService;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Turns orders from the database into the arrays the frontend pages already use
+ * (profile "My Purchases" cards and the seller "Order Management" table),
+ * so the views keep their markup and only the data changes.
+ */
+class OrderPresenter
+{
+    public const WITH = ['store', 'buyer', 'items.product.images', 'meetup.safeZone'];
+
+    /** Database status => the buyer page's filter keys (to-pay | to-ship | completed | cancelled). */
+    public const BUYER_STATUS = [
+        'to_pay' => 'to-pay',
+        'pending_meetup' => 'to-ship',
+        'completed' => 'completed',
+        'cancelled' => 'cancelled',
+    ];
+
+    /** Database status => the seller page's labels (Pending | Processing | Completed | Cancelled). */
+    public const SELLER_STATUS = [
+        'to_pay' => 'Pending',
+        'pending_meetup' => 'Processing',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ];
+
+    /** Shown on the buyer cards. */
+    public const BUYER_LABEL = [
+        'to_pay' => 'To Pay',
+        'pending_meetup' => 'To Meet Up',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ];
+
+    public static function forBuyer(User $buyer): Builder
+    {
+        return Order::with(self::WITH)->where('buyer_id', $buyer->user_id)->orderByDesc('order_id');
+    }
+
+    public static function forStore(int $storeId): Builder
+    {
+        return Order::with(self::WITH)->where('store_id', $storeId)->orderByDesc('order_id');
+    }
+
+    /** One "My Purchases" card per order (an order = one store, possibly several products). */
+    public static function buyerCard(Order $order, User $viewer): array
+    {
+        $first = $order->items->first();
+        $product = $first?->product;
+        $more = $order->items->count() - 1;
+        $image = $product?->images->firstWhere('is_primary', 1)?->path ?? $product?->images->first()?->path;
+
+        return [
+            'order_id' => $order->order_id,
+            'order_number' => $order->order_number,
+            'title' => ($product?->name ?? 'Item').($more > 0 ? " + {$more} more" : ''),
+            'variation' => 'Default', // product variations are not in the design yet
+            'qty' => (int) $order->items->sum('quantity'),
+            'seller' => $order->store->store_name,
+            'status' => self::BUYER_STATUS[$order->status] ?? $order->status,
+            'status_label' => self::BUYER_LABEL[$order->status] ?? $order->status,
+            'total' => $order->total(),
+            'image' => $image,
+            'meetup' => $order->meetup?->safeZone?->name,
+            'placed' => $order->placed_at?->format('M j, Y'),
+            'can_cancel' => OrderStatusService::canChange($viewer, $order, 'cancelled'),
+        ];
+    }
+
+    /** One row of the seller "Order Management" table. */
+    public static function sellerRow(Order $order, User $viewer): array
+    {
+        $names = $order->items->map(fn ($item) => $item->product?->name)->filter()->values();
+
+        return [
+            'id' => $order->order_number,
+            'order_id' => $order->order_id,
+            'customer' => $order->buyer->name,
+            'product' => $names->first().($names->count() > 1 ? ' + '.($names->count() - 1).' more' : ''),
+            'payment' => $order->payment_mode === 'online' ? 'Online' : 'F2F',
+            'fee' => (float) $order->platform_fee_amount,
+            'status' => self::SELLER_STATUS[$order->status] ?? $order->status,
+            'date' => $order->placed_at?->format('M j, Y'),
+            'total' => $order->total(),
+            'meetup' => $order->meetup?->safeZone?->name,
+            // Which buttons to show (same rules as the PATCH /orders/{order}/status route).
+            'can' => collect(['pending_meetup', 'completed', 'cancelled'])
+                ->mapWithKeys(fn ($to) => [$to => OrderStatusService::canChange($viewer, $order, $to)])->all(),
+        ];
+    }
+}

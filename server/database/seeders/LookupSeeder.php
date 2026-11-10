@@ -34,6 +34,8 @@ class LookupSeeder extends Seeder
         Category::updateOrCreate(['category_id' => 2], ['name' => 'School Supplies', 'kind' => 'essential']);
         Category::updateOrCreate(['category_id' => 3], ['name' => 'School Uniform', 'kind' => 'merchandise']);
         Category::updateOrCreate(['category_id' => 4], ['name' => 'School Books', 'kind' => 'merchandise']);
+        // Offered by the listing form (e.g. printing, layout, tutoring).
+        Category::updateOrCreate(['category_id' => 5], ['name' => 'Digital Services', 'kind' => 'service']);
 
         CampusSafeZone::updateOrCreate(['safe_zone_id' => 1], ['campus_id' => 1, 'name' => 'Library Lobby']);
         CampusSafeZone::updateOrCreate(['safe_zone_id' => 2], ['campus_id' => 1, 'name' => 'Student Center']);

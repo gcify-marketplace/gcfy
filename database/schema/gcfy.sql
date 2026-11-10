@@ -1,4 +1,4 @@
--- =====================================================================
+﻿-- =====================================================================
 -- GCIFY database (gcfy) - hand-written SQL script
 -- Owner: Jarell (Fundamentals of Database Systems)
 --

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Seller\OrderController;
 use Illuminate\Support\Facades\Route;
 
 // Seller routes (own listings and orders).
@@ -14,7 +15,7 @@ Route::middleware(['auth', 'verified'])->prefix('seller')->name('seller.')->grou
     Route::view('/dashboard', 'seller.dashboard')->name('dashboard');
     Route::view('/products', 'seller.products')->name('products');
     Route::view('/inventory', 'seller.inventory')->name('inventory');
-    Route::view('/orders', 'seller.orders')->name('orders');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders'); // real orders of the user's store
     Route::view('/promotions', 'seller.promotions')->name('promotions');
     Route::view('/messages', 'seller.messages')->name('messages');
     Route::view('/reviews', 'seller.reviews')->name('reviews');

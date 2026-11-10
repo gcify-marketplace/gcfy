@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ReviewService;
 use App\Support\Mock\MockVendors;
 use App\Support\ProductPresenter;
 use App\Support\ViewerState;
@@ -60,6 +61,10 @@ class ProductController extends Controller
             'seller' => ProductPresenter::seller($product->store),
             'related' => ProductPresenter::products($related),
             'viewerState' => ViewerState::resolve($request, (int) $presented['seller_id']),
+            // Reviews and Ratings section (ReviewService: one review per completed order)
+            'reviewSummary' => ReviewService::summary($product),
+            'reviewList' => ReviewService::list($product),
+            'reviewEligibility' => $request->user() ? ReviewService::eligibility($request->user(), $product) : 'guest',
         ]);
     }
 }

@@ -22,7 +22,7 @@ class ProductPresenter
     /**
      * Relationships every presented product needs, loaded in one go (avoids one query per product).
      */
-    public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'category', 'images'];
+    public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'category', 'images', 'meetupZone'];
 
     /** Products query with relationships and the derived stats (rating, review count, sold). */
     public static function query(): Builder
@@ -70,6 +70,13 @@ class ProductPresenter
             'status' => $product->status,
             'created_at' => $product->posted_at?->toDateString(),
             'stock' => $product->stock_count,
+            // For the edit modal: main tag (products.course_code_tag) and the meet-up campus.
+            'mainTag' => $product->course_code_tag,
+            'location' => match ($product->meetupZone?->campus_id) {
+                1 => 'GC Main Campus',
+                2 => 'GC Annex Campus',
+                default => 'Olongapo City',
+            },
         ];
     }
 

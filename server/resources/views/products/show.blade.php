@@ -20,6 +20,9 @@
 <x-main-layout>
     <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8">
+        @if (session('status'))
+            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
+        @endif
         {{-- Breadcrumb with Home and Product List links --}}
         <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Home</a>
@@ -154,7 +157,7 @@
             </div>
         </div>
 
-        <x-products.reviews />
+        <x-products.reviews :summary="$reviewSummary" :reviews="$reviewList" :eligibility="$reviewEligibility" :product-id="$product['id']" />
 
         <div class="mt-8">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Related products</h2>
@@ -185,5 +188,16 @@
             :danger="true"
         />
         <x-products.listing-form-modal mode="edit" :listing="$product" :can-manage-listing="$canManageListing" />
+
+        {{-- The two confirm dialogs above submit these (ListingController@updateStatus). "Delete" archives the
+             listing: past orders still point to it (ON DELETE RESTRICT), so the row is kept. --}}
+        @foreach (['open-mark-sold' => 'sold', 'open-delete-listing' => 'archived'] as $confirmEvent => $newStatus)
+            <form method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden"
+                  x-data x-on:{{ $confirmEvent }}-confirmed.window="$el.submit()">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="{{ $newStatus }}">
+            </form>
+        @endforeach
     @endif
 </x-main-layout>

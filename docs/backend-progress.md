@@ -19,13 +19,13 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 | Module | Status |
 | --- | --- |
-| Accounts and auth | Done: school email (students/faculty), vendors pending until approved, suspended blocked at login. Missing: kick out already-logged-in suspended users |
-| Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 SQL reports with "Show SQL"), users (approve/suspend/activate), orders oversight |
+| Accounts and auth | Done: school email (students/faculty), email verification (real Gmail sending), vendors pending until approved, suspended users blocked at login and logged out mid-session |
+| Platform Administration (John) | Mostly done: admin gate, `/admin` dashboard (summary cards + R1–R7 report tables), users (approve/suspend/activate), orders oversight |
 | Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
-| Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
+| Catalog | Done: `/products`, `/products/{id}`, `/u/{id}`, My Listings, create / edit / mark sold / archive a listing |
 | Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
-| Order status flow | Done (backend + admin page): to_pay → pending_meetup → completed / cancelled. Buyer "My Purchases" and seller "Orders" pages still mock |
-| Reviews | Partial: table + sample reviews; ratings shown on product pages. No review form yet |
+| Order status flow | Done: to_pay → pending_meetup → completed / cancelled, from the buyer purchases tab, the seller Orders page and the admin page |
+| Reviews | Done on the product page (form + list + average). Seller reply form still to do |
 | store_transactions ledger | Partial: sale row on completion. Fee rows wait for the fee % decision; payouts not built |
 
 ---
@@ -77,6 +77,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Run `php artisan migrate:fresh --seed` on local XAMPP MySQL (MariaDB 10.4.32): all 7 migrations OK, first real MySQL run of our schema — 2026-11-09
 - [x] Local dev setup running: Laravel on `http://127.0.0.1:8000`, Vite on `5173`; all main pages return 200 — 2026-11-09
 - [x] Pending → active on email verification; suspended users blocked at login
+- [x] Email verification flow fixed: register → "Verify your email" page (shows the address, resend, link expiry, spam tip) → click the link → "Email verified" page (vendors: "waiting for admin approval"). Unverified login goes to the verify page; opening the link while logged out works after logging in. GCfy-worded email. `RegistrationFlowTest` (10 tests); checked live on the local server
+- [?] Real email sending: code is ready; needs a project Gmail account + App Password in each `.env` (steps in `.env.example`). Until then `MAIL_MAILER=log` writes the email to `storage/logs/laravel.log`
 
 ## Phase 2: Platform Administration, part 1 (John's module)
 
@@ -88,8 +90,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Tests: `AdminUsersTest` (12 tests)
 - [x] Approve pending vendors on `/admin/users` (`e30f5d4`)
 - [x] `vendor.approved` middleware on the Vendor Hub (`05011c9`)
-- [ ] Log out a user who is suspended while already logged in (middleware on every request)
-- [x] Admin dashboard `/admin`: summary cards + R1–R7 as hand-written SQL (`app/Services/AdminReports.php`), each with "Show SQL"; shared Dashboard / Users / Orders tabs; navbar link points here. Swap in Jarell's final R1–R7 SQL when ready
+- [x] Log out a user who is suspended while already logged in (`LogOutSuspendedUser` on every web request, `SuspendedSessionTest`)
+- [x] Admin dashboard `/admin`: summary cards + 7 report tables, styled with the frontend's own `x-seller.page-header` / `x-seller.stat-card` (same look as the vendor dashboard). The queries are R1–R7 as hand-written SQL in `app/Services/AdminReports.php` (shown from the code in the demo, not on the page); shared Dashboard / Users / Orders tabs; navbar link points here. Swap in Jarell's final R1–R7 SQL when ready
 
 ## Phase 3: Stores and catalog (built by John + Claude on 2026-11-10; Jarell reviews, see docs/JARELL_HANDOFF.md)
 
@@ -98,7 +100,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] CatalogSeeder: the mockup's 6 sellers and 12 products as real rows (`ff49d97`)
 - [x] `/products`, `/products/{id}`, `/u/{id}`, My Listings read from the database via `ProductPresenter` (`d28485e`)
 - [ ] Seller check: a seller is a user who owns a `stores` row (replaces the session-only seller mode in `routes/seller.php`)
-- [ ] Create / edit / archive a listing (wire `listing-form-modal`)
+- [x] Create / edit a listing from the modal (FormData + photo upload to `storage/listings`), mark as sold, "Delete" = archive (orders keep pointing to it, RESTRICT). First listing opens a store named after the user. Pending/suspended accounts cannot post (`ListingService`, `ListingController`, `ListingTest`). Not stored yet: additional tags (Part B), payment methods + custom meet-up address (team decisions)
 - [ ] Replace `MockSellerListings` (seller hub), `MockVendors` (vendor directory + products 101+), `MockLanding`, `MockCatalog`
 - [ ] Admin: vendor/store verification, product and category moderation, safe-zone management
 
@@ -110,14 +112,14 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Totals recomputed on the server (`429a17a`)
 - [x] Order status flow: `to_pay → pending_meetup → completed` or `cancelled` (`4e99b8c`)
 - [x] Admin: order and meet-up oversight, `/admin/orders` (`4e99b8c`)
-- [ ] Buyer "My Purchases" and seller "Orders" pages on real data (replace inline mock markup)
+- [x] Buyer "My Purchases" (profile, cancel while To Pay) and seller "Order Management" (confirm meet-up, mark completed, cancel) on real data via `OrderPresenter` (`OrderPagesTest`)
 - [?] Payment mode and platform fee: saved as placeholders (`cash → f2f`, `gcash → online`, fee 0.00) until decided
 
 ## Phase 5: After the order
 
 - [x] Tables `reviews`, `store_transactions` + sample data; ratings/sold counts on product pages are derived (`411e967`)
 - [x] Ledger: a `sale` row is added when an order is completed (`4e99b8c`)
-- [ ] Review form: rating 1–5, one review per completed order, seller reply
+- [x] Review form on the product page: rating 1–5, comment, only buyers with a completed order, one review per order; average + breakdown computed from `reviews` (`ReviewService`, `ProductReviewTest`). Seller reply is shown; the seller reply form is in the seller hub "Reviews" (still mock)
 - [ ] Ledger: fee rows (after the fee % decision) and payouts
 - [ ] Admin: review moderation, fee and trial settings
 - [x] Admin reports R1–R7 on `/admin` (`AdminDashboardTest`)
@@ -126,6 +128,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 - [ ] Delete `app/Support/Mock/` and the DEV-only `?as=` overrides
 - [~] Hand-written SQL script `database/schema/gcfy.sql` (Jarell; starter + cardinality map in place) and ERD in `database/erd/`
+- [x] Part B design: 21 more tables the current frontend needs (chat, notifications, wishlist, tags, promotions, vouchers, payouts, payment methods, store contacts/images, reports, support tickets, organizations), 33 more FKs, so **39 tables / 61 FKs** in total. Column lists in `gcfy.sql` 1.19–1.39, page-by-page reasons in `docs/JARELL_HANDOFF.md` "Part B". Tested on MariaDB 10.4: all 61 FKs CASCADE/RESTRICT, UNIQUE / PK=FK / RESTRICT checks fail as expected
+- [ ] Jarell writes Part B; then the website adopts it page by page (replaces the mocks in the map below)
 - [ ] Update ERD / flowchart to match the migrations
 - [ ] Open the PR; teammates run `php artisan migrate:fresh --seed` after merging
 
@@ -145,17 +149,21 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Checkout | `/checkout` | Real | — |
 | Admin: dashboard, users, orders | `/admin`, `/admin/users`, `/admin/orders` | Real | — |
 | Register / login / profile edit | `/register`, `/login`, `/profile` | Real | Guest `?redirect=` back to the product page |
-| Buyer purchases (order cards) | `/profile` (`profile/order-card`) | Mock | Read the buyer's `orders`; Cancel while `to_pay` |
+| Buyer purchases | `/profile?tab=purchases` | Real | — |
 | Seller hub (9 pages) | `/seller/*` | Mock | Dashboard, products, inventory, orders, reviews, payout from the DB; seller gate = owns a `stores` row |
 | Vendor hub (10 pages) | `/vendor/*` | Mock (gate is Real) | Same as seller hub, for vendor stores |
 | Vendor directory + vendor page | `/vendors`, `/vendor/{id}` | Mock (`MockVendors`) | Read `stores` + `vendor_profiles` |
 | Landing page | `/` | Mock (`MockLanding`) | Featured products/vendors from the DB |
 | Catalog | `/catalog` | Mock (`MockCatalog`) | Same query as `/products` |
-| Listing create/edit modal | (modal) | Mock | POST/PUT product + image upload |
-| Product reviews form | (product page) | Read is Real, form is Mock | Save review, one per completed order |
-| Notifications bell | (header) | Mock (`MockNotifications`) | Not in the 18-table design; later |
-| Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Not in the 18-table design; later |
-| Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Not in the 18-table design |
+| Listing create/edit modal | (modal) | Real | Additional tags and payment methods not stored yet |
+| Product reviews | (product page) | Real | Seller reply form (seller hub) |
+| Notifications bell | (header) | Mock (`MockNotifications`) | Part B table `notifications` |
+| Chat / messages | `/seller/messages`, `/vendor/messages` | Mock | Part B `conversations`, `messages`, `user_blocks` |
+| Organizations | `/organizations/*` | Mock (`OrganizationRepository`) | Part B `organizations`, `organization_events`, `college_services` |
+| Promotions, vouchers, cart promo code | `/seller/promotions`, `/vendor/promotions`, `/cart` | Mock | Part B `promotions`, `promotion_products`, `vouchers`, `voucher_redemptions` |
+| Payouts, payment methods | `/seller/payout`, `/vendor/payouts`, settings pages | Mock | Part B `payment_methods`, `payout_requests` |
+| Store settings (contacts, logo, banner) | `/vendor/store-settings`, `/vendor/{id}` | Mock | Part B `store_contacts`, `store_images` |
+| Wishlist heart, report vendor, contact form | `/vendors/products`, `/vendor/{id}`, `/support/contact` | Mock | Part B `wishlist_items`, `store_reports`, `support_tickets` |
 | About, legal, support, blog | various | Static | — |
 
 ### Frontend changes to tell Elijah / Raccooncon about
@@ -164,6 +172,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 - [ ] Register page has First Name, Last Name and an account type dropdown (may need restyling)
 - [ ] Add to Cart, cart quantity/remove and checkout now really save. These `TODO(backend)` notes are out of date and can be removed: `cart/index.blade.php` lines 89, 227, 271; `components/cart/cart-item.blade.php` line 5; `components/products/cta-buyer.blade.php` line 37 (add-to-cart part)
 - [ ] When we replace a mock page, we keep their markup and only swap the data (same array shape), so they don't need to change their views
+- [ ] 2026-11-11 wiring (small markup additions only): profile "My Purchases" (real orders, To Meet Up filter, Cancel button), seller "Order Management" (real actions menu), product reviews (real form; shown only to buyers with a completed order), listing modal (Publish / Confirm Update now save; server errors show in the footer), product page (status banner; Mark as sold / Delete submit). New category "Digital Services" exists in the database
 - [ ] Ask before building: payment options (Cash / GCash / Card vs `f2f | online`), courier/shipping fee, product variations; they're in the UI but not in the design
 
 ---
@@ -200,4 +209,6 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-10 | (this commit) | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |
+| 2026-11-10 | (this commit) | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
+| 2026-11-10 | `a400392` | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |
+| 2026-11-10 | `fc14df7`, `11e0639` | Admin dashboard `/admin`: summary cards + R1–R7 hand-written SQL reports with "Show SQL"; shared admin tabs; frontend ↔ backend map added to this tracker (231 tests passing) |

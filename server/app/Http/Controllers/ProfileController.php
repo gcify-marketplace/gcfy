@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
+use App\Support\OrderPresenter;
 use App\Support\ProductPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -52,7 +53,10 @@ class ProfileController extends Controller
             'myListings' => ProductPresenter::products(
                 ProductPresenter::query()->whereHas('store', fn ($q) => $q->where('owner_user_id', $user->user_id))->get()
             ),
-            'myPurchases' => [],
+            // My Purchases = this user's orders (one card per order; an order is one store).
+            'purchaseOrders' => $purchases = OrderPresenter::forBuyer($user)->get()
+                ->map(fn ($order) => OrderPresenter::buyerCard($order, $user))->all(),
+            'totalPurchases' => count($purchases),
         ]);
     }
 

@@ -23,6 +23,7 @@
     }
 
     $payload = [
+        'id' => $listing['id'] ?? null,
         'name' => $listing['name'] ?? $listing['title'] ?? '',
         'description' => $listing['description'] ?? '',
         'price' => $listing['price'] ?? '',
@@ -30,7 +31,7 @@
         'category' => $listing['category'] ?? $listing['tag'] ?? '',
         'location' => $listing['location'] ?? 'GC Main Campus',
         'condition' => $listing['condition'] ?? 'Brand New',
-        'mainTag' => $listing['tag'] ?? $listing['mainTag'] ?? '',
+        'mainTag' => $listing['mainTag'] ?? $listing['tag'] ?? '',
         'images' => array_values(array_filter($initialImages)),
     ];
 
@@ -80,7 +81,7 @@
                 };
             },
             normalizeCondition(value) {
-                const map = { 'New': 'Brand New', 'Like new': 'Like New', 'Used': 'Used Once' };
+                const map = { 'New': 'Brand New', 'Like new': 'Like New', 'Used': 'Used Once', 'Heavily used': 'Fair' };
                 const candidate = map[value] || value;
                 return this.conditionOptions.indexOf(candidate) !== -1 ? candidate : 'Good';
             },
@@ -247,6 +248,7 @@
                         id: 'img-' + Date.now() + '-' + Math.round(Math.random() * 100000),
                         url: URL.createObjectURL(file),
                         name: file.name,
+                        file: file,
                         status: 'uploading',
                         error: null
                     };
@@ -307,12 +309,44 @@
                     return;
                 }
                 this.isSubmitting = true;
-                // TODO(backend): POST to the listing create/update endpoint with server-side
-                // role + ownership authorization. This is a local demo only.
-                setTimeout(() => {
-                    this.isSubmitting = false;
-                    this.demoNotice = true;
-                }, 700);
+                // Server: ListingController (checks ownership, validates again, stores the photos).
+                const data = new FormData();
+                ['name', 'description', 'price', 'stock', 'category', 'location', 'locationCustom', 'condition', 'mainTag']
+                    .forEach((key) => data.append(key, this.form[key] ?? ''));
+                this.images.forEach((image) => {
+                    if (image.file) data.append('images[]', image.file);
+                    else data.append('keep_images[]', image.url);
+                });
+                const isEdit = this.mode === 'edit' && this.initial.id;
+                const url = isEdit ? @js(url('/listings')) + '/' + this.initial.id : @js(route('listings.store'));
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+                    body: data,
+                    credentials: 'same-origin',
+                })
+                    .then(async (response) => {
+                        const body = await response.json().catch(() => ({}));
+                        if (response.ok) {
+                            window.location.href = body.redirect;
+                            return;
+                        }
+                        this.isSubmitting = false;
+                        if (response.status === 422 && body.errors) {
+                            const errors = {};
+                            Object.keys(body.errors).forEach((key) => {
+                                errors[key.startsWith('images') ? 'images' : key] = body.errors[key][0];
+                            });
+                            this.errors = errors;
+                            this.demoNotice = 'Please fix the highlighted fields.';
+                        } else {
+                            this.demoNotice = body.message || 'Something went wrong. Please try again.';
+                        }
+                    })
+                    .catch(() => {
+                        this.isSubmitting = false;
+                        this.demoNotice = 'Could not reach the server. Check your connection and try again.';
+                    });
             }
         }"
         x-on:open-listing-modal.window="open($event.detail || {})"
@@ -644,9 +678,7 @@
 
             {{-- Footer --}}
             <div class="flex flex-col gap-3 border-t border-gray-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8 sm:py-6">
-                <p x-show="demoNotice" x-cloak class="text-xs font-medium text-brand sm:mr-auto" role="status">
-                    Demo only: changes are not saved yet (backend TODO).
-                </p>
+                <p x-show="demoNotice" x-cloak class="text-xs font-medium text-red-600 sm:mr-auto" role="alert" x-text="demoNotice"></p>
                 <div class="flex w-full gap-3 sm:w-auto">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
                     <x-ui.button class="w-full sm:w-auto" x-bind:disabled="isSubmitting" @click="submit()">
