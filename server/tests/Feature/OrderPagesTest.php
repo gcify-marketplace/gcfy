@@ -33,7 +33,7 @@ class OrderPagesTest extends TestCase
 
     private function seller(): User
     {
-        return User::find(2);
+        return $this->storeOwner(2);
     }
 
     public function test_buyer_sees_their_orders_with_status_and_cancel_button(): void
@@ -91,7 +91,7 @@ class OrderPagesTest extends TestCase
 
     public function test_seller_does_not_see_other_stores_orders(): void
     {
-        $this->actingAs(User::find(1))->withSession(['mode' => 'seller'])->get('/seller/orders')
+        $this->actingAs($this->storeOwner(1))->withSession(['mode' => 'seller'])->get('/seller/orders')
             ->assertOk()
             ->assertDontSee($this->order->order_number);
     }

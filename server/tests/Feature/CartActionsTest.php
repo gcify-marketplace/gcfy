@@ -47,7 +47,7 @@ class CartActionsTest extends TestCase
 
     public function test_owner_cannot_add_their_own_listing(): void
     {
-        $owner = User::find(1); // owns store 1 -> product 1
+        $owner = $this->storeOwner(1); // owns store 1 -> product 1
 
         $this->actingAs($owner)->postJson('/cart/items', ['product_id' => 1])
             ->assertStatus(422)

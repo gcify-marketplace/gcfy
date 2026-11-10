@@ -95,6 +95,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Order::class, 'buyer_id', 'user_id');
     }
 
+    // ---- Part B tables (Jarell's gcfy.sql) ----
+
+    /** 1:1, user_preferences.user_id is the PK and the FK. */
+    public function preference(): HasOne
+    {
+        return $this->hasOne(UserPreference::class, 'user_id', 'user_id');
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class, 'user_id', 'user_id');
+    }
+
+    /**
+     * The header bell (table notifications). Not called notifications(): Laravel's Notifiable trait
+     * already uses that name for its own (different) notifications table design.
+     */
+    public function gcfyNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'user_id', 'user_id');
+    }
+
     /**
      * Read-only "name" = first_name + last_name. The database stores the two columns
      * (core draft); the existing views keep using $user->name for display.

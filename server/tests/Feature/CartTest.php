@@ -57,7 +57,7 @@ class CartTest extends TestCase
 
     public function test_product_page_hides_add_to_cart_for_the_owner(): void
     {
-        $owner = User::find(1);
+        $owner = $this->storeOwner(1);
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])

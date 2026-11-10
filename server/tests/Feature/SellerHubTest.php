@@ -29,7 +29,7 @@ class SellerHubTest extends TestCase
         parent::setUp();
 
         // Store 2 (owner = user 2) sells 2 x product 2; the seller completes the order; the buyer reviews it.
-        $this->seller = User::find(2);
+        $this->seller = $this->storeOwner(2);
         $buyer = User::factory()->create(['first_name' => 'Bea', 'last_name' => 'Buyer']);
         CartService::add($buyer, Product::find(2), 2);
         $this->order = OrderService::placeFromCart($buyer, 'cash', CampusSafeZone::find(1))->first();
@@ -84,7 +84,7 @@ class SellerHubTest extends TestCase
             ->assertOk()->assertJson(['stock' => 3]);
         $this->assertSame(3, Product::find(2)->stock_count);
 
-        $this->actingAs(User::find(1))->patchJson('/listings/2/stock', ['stock' => 99])->assertForbidden();
+        $this->actingAs($this->storeOwner(1))->patchJson('/listings/2/stock', ['stock' => 99])->assertForbidden();
         $this->actingAs($this->seller)->patchJson('/listings/2/stock', ['stock' => -1])->assertStatus(422);
     }
 
@@ -109,7 +109,7 @@ class SellerHubTest extends TestCase
     {
         $review = Review::firstOrFail();
 
-        $this->actingAs(User::find(1))->post("/reviews/{$review->review_id}/reply", ['reply' => 'Not my store'])->assertForbidden();
+        $this->actingAs($this->storeOwner(1))->post("/reviews/{$review->review_id}/reply", ['reply' => 'Not my store'])->assertForbidden();
         $this->assertNull($review->fresh()->seller_reply);
     }
 

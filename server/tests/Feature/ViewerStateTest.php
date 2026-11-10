@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Mock\MockProducts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
@@ -33,8 +32,7 @@ class ViewerStateTest extends TestCase
 
     public function test_owner_in_seller_mode_sees_owner_cta(): void
     {
-        $ownerId = MockProducts::find(1)['seller_id'];
-        $owner = User::find($ownerId);
+        $owner = $this->storeOwner(1); // product 1 belongs to store 1
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])
@@ -46,8 +44,7 @@ class ViewerStateTest extends TestCase
 
     public function test_owner_in_buyer_mode_does_not_see_owner_cta(): void
     {
-        $ownerId = MockProducts::find(1)['seller_id'];
-        $owner = User::find($ownerId);
+        $owner = $this->storeOwner(1); // product 1 belongs to store 1
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'buyer'])

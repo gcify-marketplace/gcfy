@@ -139,7 +139,19 @@ Help-center articles and the blog stay static pages.
 
 ---
 
-## After you finish
+## Your script is now the website's database (since 2026-11-11)
+
+John checked your script: 0 errors, 39 tables, 61 FKs, and 18/18 core tables match. The website now builds its tables **from your file**: `php artisan migrate:fresh --seed` runs your sections 0 (DROP) and 1 (CREATE TABLE) exactly as you wrote them. Your sample data, reports and self-checks (sections 2-5) stay yours; the website adds its own demo data.
+
+**Keep these two lines exactly as they are**, they tell the website where your table definitions start and end:
+- `USE gcfy;`
+- the heading `-- 2. SAMPLE DATA ...`
+
+**When you change a table:** edit `gcfy.sql`, push it, and tell John and the team. Everyone then runs `php artisan migrate:fresh --seed`. Run `php artisan test` first if you can: the tests use your tables too.
+
+Tip: save the file as "UTF-8" without BOM (VS Code: bottom bar → encoding → *Save with Encoding* → UTF-8). The website handles the BOM, but the mysql command line does not.
+
+## After you finish (first version, done)
 
 1. Your script is the one we present for the subject (DDL, DML, queries, cardinality).
 2. **Optional, last step only:** John runs `php artisan gcfy:check-schema` once against your tables. It just confirms your hand-written tables are the same as the website's, so both agree. It is a safety check, not part of your work. It only checks Part A: the website doesn't have Part B yet. Your script becomes the source for Part B when John wires those pages.

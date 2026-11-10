@@ -55,4 +55,41 @@ class Store extends Model
     {
         return $this->hasMany(StoreTransaction::class, 'store_id', 'store_id');
     }
+
+    // ---- Part B tables (Jarell's gcfy.sql 1.19-1.39) ----
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(StoreContact::class, 'store_id', 'store_id');
+    }
+
+    public function storeImages(): HasMany
+    {
+        return $this->hasMany(StoreImage::class, 'store_id', 'store_id')->orderBy('sort_order');
+    }
+
+    public function paymentMethods(): HasMany
+    {
+        return $this->hasMany(PaymentMethod::class, 'store_id', 'store_id');
+    }
+
+    public function promotions(): HasMany
+    {
+        return $this->hasMany(Promotion::class, 'store_id', 'store_id');
+    }
+
+    public function vouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class, 'store_id', 'store_id');
+    }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'store_id', 'store_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(StoreReport::class, 'store_id', 'store_id');
+    }
 }

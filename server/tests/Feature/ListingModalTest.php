@@ -34,7 +34,7 @@ class ListingModalTest extends TestCase
 
     public function test_owner_in_seller_mode_sees_controls_and_modal(): void
     {
-        $owner = User::find(1);
+        $owner = $this->storeOwner(1);
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])

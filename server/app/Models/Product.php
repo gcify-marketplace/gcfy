@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
@@ -75,5 +76,24 @@ class Product extends Model
     public function meetupZone(): BelongsTo
     {
         return $this->belongsTo(CampusSafeZone::class, 'meetup_zone_id', 'safe_zone_id');
+    }
+
+    // ---- Part B tables (Jarell's gcfy.sql) ----
+
+    /** M:N through the junction table product_tags (pivot column is_main = the main tag). */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'product_tags', 'product_id', 'tag_id', 'product_id', 'tag_id')->withPivot('is_main');
+    }
+
+    /** M:N through promotion_products. */
+    public function promotions(): BelongsToMany
+    {
+        return $this->belongsToMany(Promotion::class, 'promotion_products', 'product_id', 'promotion_id', 'product_id', 'promotion_id');
+    }
+
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class, 'product_id', 'product_id');
     }
 }

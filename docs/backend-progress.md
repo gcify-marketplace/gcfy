@@ -36,7 +36,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 2. Terminal 1: `npm run dev` (CSS/JS, auto-refreshes the browser)
 3. Terminal 2: `php artisan serve`, then open `http://127.0.0.1:8000`
 4. Test logins (password `password` for all, local only): `admin@gordoncollege.edu.ph` (admin), `ana.reyes@gordoncollege.edu.ph` (student), `carla.cruz@...` (vendor), `rico.tan@...` (suspended, cannot log in)
-5. After pulling schema changes: `php artisan migrate:fresh --seed` (rebuilds tables; deletes local data)
+5. After pulling schema changes: `php artisan migrate:fresh --seed` (rebuilds the tables from Jarell's `gcfy.sql`; deletes local data). Tests need a `gcfy_test` database once: `CREATE DATABASE gcfy_test;`
 6. Verification emails go to `storage/logs/laravel.log` (`MAIL_MAILER=log`)
 
 ---
@@ -62,7 +62,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [?] Delivery/courier + shipping fee + "GC discount" (in the UI, not in the draft)
 - [?] Product variations (e.g. "Black", "Medium"; in the UI, not in the draft)
 - [?] Cart stored in tables (`carts`, `cart_items`, as in the draft) or in the session
-- [?] Who writes migrations: John + Jarell, or a "database team" (README says the latter)
+- [x] Who writes the schema: Jarell, in `database/schema/gcfy.sql` (the website runs it). Keep the `USE gcfy;` line and the `-- 2. SAMPLE DATA` heading
 - [?] Image storage (team `docs/decisions.md` #9) and production DB host (#8)
 
 ## Phase 1: Foundation and users
@@ -129,7 +129,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [ ] Delete `app/Support/Mock/` and the DEV-only `?as=` overrides
 - [x] Hand-written SQL script `database/schema/gcfy.sql` by Jarell (`2f9a93b`, 2026-11-11): checked in a throwaway MariaDB database — runs with 0 errors, **39 tables / 61 FKs, all CASCADE/RESTRICT**, sample rows in every table, R1–R12 run, and `gcfy:check-schema` says **18/18 core tables match the website**. Tip for Jarell: the file is saved with a UTF-8 BOM; phpMyAdmin is fine with it, the mysql command line is not (save as "UTF-8" without BOM). ERD in `database/erd/` still to do
 - [x] Part B design: 21 more tables the current frontend needs (chat, notifications, wishlist, tags, promotions, vouchers, payouts, payment methods, store contacts/images, reports, support tickets, organizations), 33 more FKs, so **39 tables / 61 FKs** in total. Column lists in `gcfy.sql` 1.19–1.39, page-by-page reasons in `docs/JARELL_HANDOFF.md` "Part B". Tested on MariaDB 10.4: all 61 FKs CASCADE/RESTRICT, UNIQUE / PK=FK / RESTRICT checks fail as expected
-- [ ] Next: make Jarell's script the website's source (the half-day plan), then use the Part B tables page by page (promotions, messages, settings, payout requests, notifications, wishlist, reports, organizations)
+- [x] **Jarell's script is the website's database source** (2026-11-11): migration `2026_11_11_000001_create_gcfy_tables_from_sql` runs sections 0+1 of `database/schema/gcfy.sql` (`App\Support\GcfySchema`); the 18 old table migrations are deleted; Laravel keeps only its own tables (sessions, password resets, cache, jobs). Tests run on MySQL `gcfy_test` (guard refuses any non-`_test` database or a cached config); CI uses a MariaDB service. Models for all 21 Part B tables + relations (`Store::paymentMethods`, `Product::tags`, `User::preference`, `User::gcfyNotifications` — not `notifications()`, Laravel uses that name). `GcfySchemaTest`: 39 tables, 61 FKs, models work. 284 tests passing
+- [ ] Next: Part B features page by page (promotions + vouchers, messages, settings + payment methods, payout requests, notifications bell, wishlist, vendor reports + admin moderation, contact form, organizations)
 - [ ] Update ERD / flowchart to match the migrations
 - [ ] Open the PR; teammates run `php artisan migrate:fresh --seed` after merging
 
@@ -209,7 +210,8 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
 | 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |
 | 2026-11-10 | (this commit) | SQL-first database work for Jarell: `database/schema/gcfy.sql` starter (28-relationship cardinality map, self-check), `gcfy:check-schema` safety check; users/stores timestamps now match the draft (`DEFAULT CURRENT_TIMESTAMP`). The draft's DDL ran on MariaDB with 0 errors and matches 17/18 tables |
-| 2026-11-11 | (this commit) | Jarell's SQL script verified: 0 errors, 39 tables / 61 FKs, 18/18 core tables match |
+| 2026-11-11 | (this commit) | Website now built from Jarell's `gcfy.sql` (39 tables); tests on MySQL `gcfy_test`; Part B models |
+| 2026-11-11 | `6f7c010` | Jarell's SQL script verified: 0 errors, 39 tables / 61 FKs, 18/18 core tables match |
 | 2026-11-11 | `fc588db` | Seller Hub on real data: dashboard (14-day sales chart, top categories/products, activity, recent orders), products (archive), inventory (save stock), reviews (seller reply), payout (ledger) — `SellerHub`, `SellerHubTest` (279 tests passing) |
 | 2026-11-10 | `26e05e3` | Email verification flow: verify page after register/login, success page, GCfy email text, Gmail SMTP steps in `.env.example` (241 tests passing) |
 | 2026-11-10 | `a400392` | Part B database design for Jarell: 21 frontend tables / 33 FKs (39 / 61 total), tested on MariaDB; handoff steps 9–13 |

@@ -39,7 +39,7 @@ class OrderStatusFlowTest extends TestCase
 
     public function test_seller_walks_the_order_to_completed_and_the_ledger_gets_a_sale(): void
     {
-        $seller = User::find(2);
+        $seller = $this->storeOwner(2);
 
         $this->move($seller, 'pending_meetup')->assertSessionHas('status');
         $this->assertSame('pending_meetup', $this->order->fresh()->status);
@@ -55,7 +55,7 @@ class OrderStatusFlowTest extends TestCase
 
     public function test_steps_cannot_be_skipped(): void
     {
-        $this->move(User::find(2), 'completed')->assertSessionHas('error');
+        $this->move($this->storeOwner(2), 'completed')->assertSessionHas('error');
         $this->assertSame('to_pay', $this->order->fresh()->status);
     }
 
@@ -83,7 +83,7 @@ class OrderStatusFlowTest extends TestCase
 
     public function test_finished_orders_cannot_change(): void
     {
-        $seller = User::find(2);
+        $seller = $this->storeOwner(2);
         $this->move($seller, 'pending_meetup');
         $this->move($seller, 'completed');
 
