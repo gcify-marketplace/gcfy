@@ -89,7 +89,7 @@ class OrganizationController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('cover')) {
-            if (! empty($org['cover_image'])) {
+            if (!empty($org['cover_image'])) {
                 Storage::disk('public')->delete($org['cover_image']);
             }
 

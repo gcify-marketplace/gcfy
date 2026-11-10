@@ -16,9 +16,11 @@ class SelectTest extends TestCase
         if ($pos === false) {
             return '';
         }
+
         if (preg_match('/class="([^"]*)"/', substr($html, $pos), $matches)) {
             return $matches[1];
         }
+
         return '';
     }
 
