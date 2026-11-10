@@ -6,27 +6,27 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
 **Branch in progress:** `backend` (from `main` 99dc36b; replaces `feature/users-table-pk`, whose clean commits were cherry-picked in)
-**Next up:** Jarell builds the 14 remaining tables + models + CatalogSeeder (`docs/JARELL_HANDOFF.md`); then John switches `/products` to the database. Plan: `docs/BACKEND_PLAN.md`
+**Next up:** buyer "My Purchases" + seller "Orders" pages on real data, then listing create/edit and the review form. Plan: `docs/BACKEND_PLAN.md`
 **Last updated:** 2026-11-10
 
 ---
 
 ## Where the project stands (short version)
 
-- The frontend (Elijah, Raccooncon) is far ahead: most pages are built, but they show **mock data** from `server/app/Support/Mock/`.
-- The backend is now **started**: `users` + 3 lookup tables follow the core draft. Everything else still needs to be built.
+- **All 18 core tables exist** in MySQL (28 FKs, all `ON UPDATE CASCADE ON DELETE RESTRICT`), with models and sample data.
+- The marketplace (products, product pages, seller profiles), cart and checkout now use **real data**. Seller/vendor hubs, vendor directory, landing page, notifications and chat are still on mock data.
 - Full review from 2026-11-09: `gcify-claude-code-export/docs/STATUS_REVIEW.md` (the export folder is now in John's Downloads).
 
 | Module | Status |
 | --- | --- |
-| Accounts and auth | Mostly done: school email (register + profile), core-draft users columns, status rules. Missing: kick out already-logged-in suspended users |
-| Platform Administration (John) | Started: admin gate + user account management (list, search, filter, suspend/activate) |
-| Stores and vendors | Not started |
-| Catalog | Not started (UI on mock data) |
-| Cart and checkout | Not started (UI on mock data) |
-| Order status flow | Not started |
-| Reviews | Not started |
-| store_transactions ledger | Not started |
+| Accounts and auth | Done: school email (students/faculty), vendors pending until approved, suspended blocked at login. Missing: kick out already-logged-in suspended users |
+| Platform Administration (John) | Partial: admin gate, users (approve/suspend/activate), orders oversight with "orders by status" + "sales per store" reports |
+| Stores and vendors | Partial: `stores` + `vendor_profiles` tables and data; vendor-approved gate. Seller/vendor hub pages still mock |
+| Catalog | Done for `/products`, `/products/{id}`, `/u/{id}`, My Listings. Listing create/edit not wired yet |
+| Cart and checkout | Done: cart saved in DB; checkout = one order per store, price snapshot, stock decrement, meetup details, one transaction |
+| Order status flow | Done (backend + admin page): to_pay → pending_meetup → completed / cancelled. Buyer "My Purchases" and seller "Orders" pages still mock |
+| Reviews | Partial: table + sample reviews; ratings shown on product pages. No review form yet |
+| store_transactions ledger | Partial: sale row on completion. Fee rows wait for the fee % decision; payouts not built |
 
 ---
 
@@ -91,31 +91,36 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [ ] Log out a user who is suspended while already logged in (middleware on every request)
 - [ ] Admin dashboard home page (summary cards; later the R1–R7 reports)
 
-## Phase 3: Stores and catalog (tables: Jarell, see docs/JARELL_HANDOFF.md; wiring: John)
+## Phase 3: Stores and catalog (built by John + Claude on 2026-11-10; Jarell reviews, see docs/JARELL_HANDOFF.md)
 
-- [ ] Tables: `vendor_types`, `campus_safe_zones`, `categories`, `stores`, `vendor_profiles`, `products`, `product_images`
-- [ ] Models + relationships (`User hasOne Store`, `Store hasMany Product`, `Category` self-reference, ...)
+- [x] Tables: `vendor_types`, `campus_safe_zones`, `categories`, `stores`, `vendor_profiles`, `products`, `product_images` (`ff49d97`)
+- [x] Models + relationships (`User hasOne Store`, `Store hasMany Product`, `Category` self-reference, ...) (`ff49d97`)
+- [x] CatalogSeeder: the mockup's 6 sellers and 12 products as real rows (`ff49d97`)
+- [x] `/products`, `/products/{id}`, `/u/{id}`, My Listings read from the database via `ProductPresenter` (`d28485e`)
 - [ ] Seller check: a seller is a user who owns a `stores` row (replaces the session-only seller mode in `routes/seller.php`)
 - [ ] Create / edit / archive a listing (wire `listing-form-modal`)
-- [ ] Replace `MockProducts`, `MockSellers`, `MockCatalog`, `MockSellerListings`
+- [ ] Replace `MockSellerListings` (seller hub), `MockVendors` (vendor directory + products 101+), `MockLanding`, `MockCatalog`
 - [ ] Admin: vendor/store verification, product and category moderation, safe-zone management
 
 ## Phase 4: Cart, checkout and orders
 
-- [ ] Tables: `carts`, `cart_items`, `orders`, `order_items`, `meetup_details`
-- [ ] Add to cart / update quantity / remove (replace `MockCart`)
-- [ ] Checkout: **one order per store**, `unit_price` snapshot, stock decrement, `meetup_details`, clear the cart, all in one DB transaction
-- [ ] Recompute totals on the server (never trust the browser's Alpine totals)
-- [ ] Order status flow: `to_pay → pending_meetup → completed` or `cancelled`
-- [ ] Buyer "My purchases" and seller "Orders" pages (replace `MockOrder`)
-- [ ] Admin: order and meet-up oversight
+- [x] Tables: `carts`, `cart_items`, `orders`, `order_items`, `meetup_details` (`411e967`)
+- [x] Add to cart / update quantity / remove saved in the DB (`b739951`)
+- [x] Checkout: **one order per store**, `unit_price` snapshot, stock decrement, `meetup_details`, clear the cart, all in one DB transaction (`429a17a`)
+- [x] Totals recomputed on the server (`429a17a`)
+- [x] Order status flow: `to_pay → pending_meetup → completed` or `cancelled` (`4e99b8c`)
+- [x] Admin: order and meet-up oversight, `/admin/orders` (`4e99b8c`)
+- [ ] Buyer "My Purchases" and seller "Orders" pages on real data (replace inline mock markup)
+- [?] Payment mode and platform fee: saved as placeholders (`cash → f2f`, `gcash → online`, fee 0.00) until decided
 
 ## Phase 5: After the order
 
-- [ ] `reviews`: rating 1–5, one review per order, seller reply
-- [ ] `store_transactions` ledger: sale (+), fee (−), payout (−); balance = SUM
+- [x] Tables `reviews`, `store_transactions` + sample data; ratings/sold counts on product pages are derived (`411e967`)
+- [x] Ledger: a `sale` row is added when an order is completed (`4e99b8c`)
+- [ ] Review form: rating 1–5, one review per completed order, seller reply
+- [ ] Ledger: fee rows (after the fee % decision) and payouts
 - [ ] Admin: review moderation, fee and trial settings
-- [ ] Admin dashboard from reports R1–R7
+- [~] Admin reports: "orders by status" and "sales per store" done on `/admin/orders`; R2–R7 dashboard still to do
 
 ## Phase 6: Wrap-up
 
@@ -152,3 +157,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-10 | `05011c9` | `vendor.approved` middleware: unapproved vendors see a waiting page instead of the Vendor Hub (185 tests passing) |
 | 2026-11-10 | (this commit) | Jarell's database handoff (`docs/JARELL_HANDOFF.md`) |
 | 2026-11-10 | see `git log` | Local build fixed: `npm install` (missing `@alpinejs/collapse` from main), `composer install`, `storage:link`; Pint clean; LookupSeeder idempotent; smoke test of 55 GET routes x 8 accounts: 0 server errors |
+| 2026-11-10 | `ff49d97` | Catalog tables + models + CatalogSeeder (the mockup's sellers and products as real rows) |
+| 2026-11-10 | `d28485e` | Product pages, seller profiles and My Listings read from MySQL |
+| 2026-11-10 | `411e967` | Buying tables: all 18 core tables, 28 FKs; sample orders, reviews, ledger; derived ratings/sold |
+| 2026-11-10 | `b739951` | Cart saved in the database (add / quantity / remove) |
+| 2026-11-10 | `429a17a` | Checkout places real orders: one per store, price snapshot, stock decrement, one transaction |
+| 2026-11-10 | `4e99b8c` | Order status flow + `/admin/orders` with orders-by-status and sales-per-store reports (219 tests passing) |

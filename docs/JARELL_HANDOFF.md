@@ -3,6 +3,14 @@
 From John Paul. This is everything the backend needs from the database side for tomorrow's presentation.
 Design source: `gcify_core_draft.sql` (18 tables). Full plan: `docs/BACKEND_PLAN.md`.
 
+> **Update 2026-11-10: the tables are already built.** To move faster, John (with Claude) built Parts A and B on the `backend` branch: all 18 tables, their models, `LookupSeeder`, `CatalogSeeder` and `OrderSeeder` (commits `ff49d97`, `411e967`). **You don't need to write them.**
+>
+> **Your job now: review them and learn them**, because you'll explain them at the defense:
+> 1. `git fetch`, `git switch backend`, then `cd server`, `composer install`, `php artisan migrate:fresh --seed`.
+> 2. For each row of the table in section 2 below, open its migration in `server/database/migrations/` and check it against `gcify_core_draft.sql`: column names, types, NULL/NOT NULL, defaults, and the FK names (`fk_...`). Note anything that differs.
+> 3. Open phpMyAdmin → `gcfy` and run the draft's report queries (R1–R7) against the real tables.
+> 4. Send John your notes (what matches, what differs). Use the guide below to understand each file.
+
 ---
 
 ## Start here (read this first)
