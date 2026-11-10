@@ -126,3 +126,56 @@ CI runs the same checks. If it fails, read the message and fix the files it name
 
 Split by page so two people never edit the same file. Agree on who owns the layout and shared
 components first, because everyone depends on them.
+
+## 9. Mobile-first pass (overview)
+
+The frontend has been adjusted to 320–768px widths; tablet is 768–1024px; desktop (lg+) is unchanged unless noted.
+
+- `html` has `-webkit-text-size-adjust: 100%`. `body` uses `overflow-x: clip` as a safety net; it should not be relied on to hide real overflow.
+- Fixed/sticky UI at the bottom respects `env(safe-area-inset-bottom)` (`.safe-bottom`).
+- Buttons and cards use `.btn-lift` / `.card-lift` for their hover/press motion.
+- Horizontal scrollers use `.snap-carousel` or `.edge-fade` (and `scrollbar-hide`); do not add raw `[mask-image:linear-gradient(...)]`.
+- Default body text is 15–16px; tap targets are at least 44px; icons are 20–24px.
+- Inputs use `font-size: 16px` (or larger) so iOS does not zoom on focus.
+- Desktop layout and copy are untouched.
+
+## 10. Role model and the `?as=` developer override
+
+The frontend has six effective roles (not a DB role column yet — see mock data in `app/Models/User.php`):
+
+`guest`, `buyer`, `seller`, `vendor`, `admin`, `developer`
+
+(`"creator"` is not a role today; `"vendor/partner"` is the same as `vendor`.)
+
+- `developer` is the only account allowed to preview the other roles via `?as=<role>`.
+  It mirrors the header/account menu.
+- For non-developers, `?as=` is ignored.
+- The resolution is implemented once (`app/Support/RoleResolver.php`) and injected into
+  `components.layout.header` and `components.layout.role-switcher` by
+  `App\View\Composers\RoleComposer` (see `App\Providers\AppServiceProvider`).
+- Change the two call sites together; don’t reimplement the mapping somewhere else.
+
+## 11. Shared utilities (quick reference)
+
+- `.btn-lift`, `.card-lift` — hover/press lift motion; respects `prefers-reduced-motion`.
+- `.edge-fade` — linear mask for horizontal scrollers (left/right fade).
+- `.scrollbar-hide` — hide scrollbar on mobile carousels.
+- `.safe-top`, `.safe-bottom`, `.safe-left`, `.safe-right` — `env(safe-area-inset-*)` padding.
+- `Alpine.data('reveal')` (`resources/js/alpine/reveal.js`) — scroll-reveal; never on an element that owns a full-bleed background.
+- `Alpine.data('typewriterOnce')` (`resources/js/alpine/typewriterOnce.js`) — one-shot typewriter for a heading prefix.
+- `Alpine.store('support')` — `search`, `category`, `matches(text)` for support-page search/filter.
+
+## 12. Component map (where the important pieces live)
+
+- Layout: `resources/views/components/layouts/{base,app,guest,main,seller,vendor}.blade.php` (`app` is the Breeze auth layout; `main` wraps the marketplace chrome; `seller`/`vendor` are the dashboard shell).
+- Header/navigation: `resources/views/components/layout/header.blade.php` (dark bar, dropdowns, account menu, drawer on `lg:hidden`).
+- Footer: `resources/views/components/layout/footer.blade.php` — uses `config('nav_links.*')` groups.
+- Drawer/sidebar: `resources/views/components/layout/bottom-bar.blade.php` (mobile-only bottom tab bar), `components/layout/toast.blade.php` (sidebar footer toast).
+- UI primitives: `resources/views/components/ui/*.blade.php` (modal, empty-state, status-badge, spinner, etc.).
+- Landing: `resources/views/components/landing/*.blade.php` (hero, partner-row, brand-banner, feature-strip, vendor-showcase, flash-deals, how-it-works, stats).
+- Products/orders: `resources/views/components/products/*.blade.php`, `components/products/deal-card.blade.php` (flash deal mock — backend replaces).
+- Seller/vendor dashboards: `resources/views/seller/*.blade.php` and `resources/views/vendor/*.blade.php`.
+- Support pages: `resources/views/support/{help-center,customer-support,contact}.blade.php` (data from `config/support.php`).
+- Organization directory: `resources/views/organization/{index,show}.blade.php` (data via `app/Repositories/OrganizationRepository.php`).
+- Auth: `resources/views/auth/*.blade.php` + `App\Http\Controllers\Auth\*` (Breeze).
+

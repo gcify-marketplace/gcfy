@@ -362,3 +362,9 @@ These items are wired to no-ops or hidden until a backend exists.
 | Removed from Vendors menu: [Vendor 1], [Vendor 2] test children | header.blade.php | replaced with All Vendors + Vendor Products + Apply for Vendor | Real vendor directory |
 | Products menu category links hit products.index?category=<label> - listing ignores the param | header.blade.php | category param no-ops | Wire category filter in ProductController::index |
 | Account menu: name + role shown; Orders/Saved hidden; Switch-to-Seller only for buyer/developer; My Store -> /vendor/1 for vendor; Seller Hub for seller/developer | header.blade.php | role-mapped | Real role column on users |
+
+## Backend handoff — index
+
+See [data-contract.md](data-contract.md) for the **TODO(backend) Registry**. It lists every
+`TODO(backend)` comment in the frontend, grouped by file with line numbers. The backend team replaces
+the placeholders; the frontend does not invent database design.

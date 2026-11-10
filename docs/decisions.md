@@ -77,3 +77,38 @@ Local development logs emails (`MAIL_MAILER=log`). Production must send real ver
 emails. The team needs to pick an SMTP provider (for example Brevo, Mailgun, Resend or Gmail
 SMTP with an app password for a demo). Note that school mail servers may filter new senders,
 so test delivery to a real `@gordoncollege.edu.ph` inbox.
+
+## 11. Mobile-first pass landed (frontend)
+
+Front-end now works at 320/360/375/390/430/768 mobile widths. Desktop was kept otherwise untouched.
+
+- Foundations and safe-area insets added in `resources/css/app.css` (`@layer base`, `.snap-carousel`, `.edge-fade`,
+  `.scrollbar-hide`, `env(safe-area-inset-*)`). `html` has no user-selectable text-size adjustment (`-webkit-text-size-adjust: 100%`).
+
+## 12. Phase 1 consolidations (now)
+
+- `.btn-lift` and `.card-lift` replace duplicated Alpine class bundles on lift/press targets.
+- Raw mask-image gradients in `feature-strip` and `flash-deals` were replaced with `.edge-fade`.
+- Footer “Help” column renamed from a duplicated “Support” heading (Help Center / Customer Support / Contact Us).
+  The other desktop “Support” column was untouched per team decision.
+- Shared link data for footer/about-sidebar moved to `config/nav_links.php`, grouped by key. Each surface selects its own groups.
+
+## 13. Role resolution centralized (Phase 2)
+
+- The `?as=` developer-override resolution is implemented once (`app/Support/RoleResolver.php`) and injected via a view composer (`app/View/Composers/RoleComposer.php`) into `components.layout.header` and `components.layout.role-switcher`.
+- Behavior is identical on both surfaces (verified by rendering each with a developer account and `?as=` for each supported role; non-developers ignore the override).
+- `components.layout.role-switcher` previously used a slightly different mapping for `?as=seller`; it now uses the same mapping as the header.
+
+## 14. Documentation refresh for handoff (Phase 4)
+
+- `docs/data-contract.md` now contains a **TODO(backend) registry** mapping every integration point to its file and line.
+- `docs/frontend-guide.md` has been updated with the mobile-first component map and role summary.
+
+## 15. Explicitly deferred / intentionally left as-is
+
+- Vendor showcase vs seller products: not merged. They share idea but differ in markup, actions and icons.
+- No consolidation of toast systems: `components/seller/toast.blade.php` (event broadcast) vs `components/layout/notifications.blade.php` (inbox snapshot) are different features.
+- The `/products` 2-column mobile grid, `login.blade.php` 320px overflow blur, `text-[10px]` / `text-xs` sweep, `min-h-screen` usage and `overflow-x: clip` on body are all out of scope for this cleanup; they are documented here as known gaps and should be addressed deliberately later.
+- Reveal.js distance/duration option left unchanged because the Tailwind breakpoint override already shortens the mobile distance enough and matches Motion design tokens.
+- `@can('manage-organizations')` in `organization/show.blade.php` is the correct gate for organization admin actions; don’t touch it.
+- `overflow-x: clip` on body is a safety net only, not a fix for real overflow causes; real overflow causes should be fixed in their own phase.

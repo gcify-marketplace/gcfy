@@ -113,3 +113,14 @@ host details are environment variables). Preparation notes and checklists are in
 
 In active development - Laravel + Breeze (Blade/Tailwind/Alpine) is set up with the school email
 rule, folder structure, route groups and CI. Domain features (listings, orders, messages) come next.
+
+## Frontend handoff status
+
+The mobile-first pass is in place. Desktop behavior is unchanged.
+
+- Frontend views/components are now mobile-first for 320–768px; desktop (lg+) kept otherwise untouched.
+- Contact “Help” in the footer is now “Help” and is the only copy change in the frontend pass.
+- Data contract and TODO(backend) registry live in [docs/data-contract.md](docs/data-contract.md).
+- Component map, role model and other frontend notes live in [docs/frontend-guide.md](docs/frontend-guide.md).
+- `php artisan test` stays green (145/145 on this branch).
+- Safe-area insets and mobile carousel/scrollbar utilities are in `resources/css/app.css`.
