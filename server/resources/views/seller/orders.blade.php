@@ -1,20 +1,7 @@
 <x-seller-layout>
     <x-slot name="title">Orders</x-slot>
 
-    @php
-        // DUMMY DATA: remove when controller passes $orders.
-        $orders = [
-            ['id' => 'ORD-1001', 'customer' => 'Juan Dela Cruz', 'product' => 'GC Hoodie', 'payment' => 'Online', 'fee' => 15.00, 'status' => 'Processing', 'date' => 'Nov 7, 2026'],
-            ['id' => 'ORD-1002', 'customer' => 'Maria Santos', 'product' => 'Iced Tea', 'payment' => 'F2F', 'fee' => 0.00, 'status' => 'Completed', 'date' => 'Nov 7, 2026'],
-            ['id' => 'ORD-1003', 'customer' => 'Kyle Apan', 'product' => 'Arduino Uno Kit', 'payment' => 'Online', 'fee' => 25.00, 'status' => 'Pending', 'date' => 'Nov 6, 2026'],
-            ['id' => 'ORD-1004', 'customer' => 'Ana Lopez', 'product' => 'Premium Hardbound Notebook', 'payment' => 'Online', 'fee' => 15.00, 'status' => 'Processing', 'date' => 'Nov 6, 2026'],
-            ['id' => 'ORD-1005', 'customer' => 'Rico Reyes', 'product' => 'Mechanical Pencil Set', 'payment' => 'F2F', 'fee' => 0.00, 'status' => 'Completed', 'date' => 'Nov 5, 2026'],
-            ['id' => 'ORD-1006', 'customer' => 'Carlos Villanueva', 'product' => 'Portable Power Bank 10k', 'payment' => 'Online', 'fee' => 20.00, 'status' => 'Cancelled', 'date' => 'Nov 5, 2026'],
-        ];
-        $totalOrders = 156;
-        $f2fCount = 89;
-        $onlineCount = 67;
-    @endphp
+    {{-- $orders, $totalOrders, $f2fCount, $onlineCount come from Seller\OrderController (OrderPresenter::sellerRow). --}}
 
     <div
         x-data="{
@@ -33,17 +20,21 @@
             },
             markCompleted(id) {
                 if (id == null) return;
-                this.statuses[id] = 'Completed';
-                this.$dispatch('toast', { message: 'Order marked as completed.' });
+                document.getElementById('order-complete-' + id)?.submit();
             }
         }"
         x-on:open-mark-completed-confirmed.window="markCompleted($event.detail && $event.detail.id)"
+        x-init="@if (session('status')) $nextTick(() => $dispatch('toast', { message: @js(session('status')) })) @endif"
         class="space-y-6"
     >
         <x-seller.page-header
             title="Order Management"
             subtitle="Track customer orders, payment methods, and delivery status."
         />
+
+        @if (session('error'))
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
+        @endif
 
         {{-- Beginner note: x-data holds this page's filter state; x-show hides rows that do not match. --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
@@ -91,12 +82,7 @@
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $order['payment'] }}</td>
                         <td class="px-6 py-4 text-sm font-semibold text-gray-900">₱{{ number_format($order['fee'], 2) }}</td>
                         <td class="px-6 py-4">
-                            <template x-if="statuses['{{ $order['id'] }}'] === 'Completed'">
-                                <x-ui.status-badge status="Completed" />
-                            </template>
-                            <template x-if="statuses['{{ $order['id'] }}'] !== 'Completed'">
-                                <x-ui.status-badge :status="$order['status']" />
-                            </template>
+                            <x-ui.status-badge :status="$order['status']" />
                         </td>
                         <td class="px-6 py-4 text-right">
                             <div class="relative inline-block text-left" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
@@ -111,19 +97,35 @@
                                     <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
                                 </button>
                                 <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
-                                    {{-- TODO(backend): wire these actions to real order routes; local stubs below. --}}
-                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Order details go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">View details</button>
-                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Payment mode changes go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Edit Payment Mode</button>
-                                    <button type="button" role="menuitem" @click="open = false; $dispatch('toast', { message: 'Status changes go live once the backend is wired.' })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Edit Status</button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        :disabled="statuses['{{ $order['id'] }}'] === 'Completed'"
-                                        @click="open = false; $dispatch('open-mark-completed', { id: '{{ $order['id'] }}' })"
-                                        class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        Mark as Completed
-                                    </button>
+                                    {{-- Real actions: PATCH /orders/{order}/status (rules in OrderStatusService). --}}
+                                    <p class="px-4 py-2 text-xs text-gray-500">Total <span class="font-bold text-gray-900">₱{{ number_format($order['total'], 2) }}</span>@if ($order['meetup'])<br>Meet-up: {{ $order['meetup'] }}@endif</p>
+                                    @if ($order['can']['pending_meetup'])
+                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="pending_meetup">
+                                            <button type="submit" role="menuitem" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Confirm meet-up</button>
+                                        </form>
+                                    @endif
+                                    @if ($order['can']['completed'])
+                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" id="order-complete-{{ $order['order_id'] }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="completed">
+                                        </form>
+                                        <button type="button" role="menuitem" @click="open = false; $dispatch('open-mark-completed', { id: {{ $order['order_id'] }} })" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50 hover:text-gray-900">Mark as Completed</button>
+                                    @endif
+                                    @if ($order['can']['cancelled'])
+                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Cancel order {{ $order['id'] }}? The stock goes back to your listing.')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="cancelled">
+                                            <button type="submit" role="menuitem" class="block w-full px-4 py-2 text-left text-sm font-medium text-red-700 transition hover:bg-red-50">Cancel order</button>
+                                        </form>
+                                    @endif
+                                    @if (! in_array(true, $order['can'], true))
+                                        <p class="px-4 py-2 text-xs text-gray-400">No actions: this order is {{ strtolower($order['status']) }}.</p>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -131,7 +133,7 @@
                 @empty
                     <tr>
                         <td colspan="6" class="px-6 py-10">
-                            <x-ui.empty-state title="No orders yet" message="Orders from buyers will show up here once your listings sell." icon="inbox" />
+                            <x-ui.empty-state title="No orders yet" :message="($hasStore ?? true) ? 'Orders from buyers will show up here once your listings sell.' : 'You do not have a store yet. Orders appear here once you open one and your listings sell.'" icon="inbox" />
                         </td>
                     </tr>
                 @endforelse
@@ -143,14 +145,14 @@
                 </tr>
             </tbody>
             <x-slot name="footer">
-                <x-seller.pagination summary="Showing 1–6 of 156 orders" :pages="[1, 2, 3]" :current="1" />
+                <x-seller.pagination :summary="'Showing '.count($orders).' '.\Illuminate\Support\Str::plural('order', count($orders))" :pages="[1]" :current="1" />
             </x-slot>
         </x-seller.data-table>
 
         <x-ui.confirm-dialog
             event="open-mark-completed"
             title="Mark this order as completed?"
-            message="The order badge will change to Completed for this session. It is not persisted yet."
+            message="Only do this after the meet-up. The sale is added to your store balance."
             confirm-label="Mark completed"
         />
     </div>

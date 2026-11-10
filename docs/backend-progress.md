@@ -112,7 +112,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Totals recomputed on the server (`429a17a`)
 - [x] Order status flow: `to_pay → pending_meetup → completed` or `cancelled` (`4e99b8c`)
 - [x] Admin: order and meet-up oversight, `/admin/orders` (`4e99b8c`)
-- [ ] Buyer "My Purchases" and seller "Orders" pages on real data (replace inline mock markup)
+- [x] Buyer "My Purchases" (profile, cancel while To Pay) and seller "Order Management" (confirm meet-up, mark completed, cancel) on real data via `OrderPresenter` (`OrderPagesTest`)
 - [?] Payment mode and platform fee: saved as placeholders (`cash → f2f`, `gcash → online`, fee 0.00) until decided
 
 ## Phase 5: After the order
@@ -149,7 +149,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 | Checkout | `/checkout` | Real | — |
 | Admin: dashboard, users, orders | `/admin`, `/admin/users`, `/admin/orders` | Real | — |
 | Register / login / profile edit | `/register`, `/login`, `/profile` | Real | Guest `?redirect=` back to the product page |
-| Buyer purchases (order cards) | `/profile` (`profile/order-card`) | Mock | Read the buyer's `orders`; Cancel while `to_pay` |
+| Buyer purchases | `/profile?tab=purchases` | Real | — |
 | Seller hub (9 pages) | `/seller/*` | Mock | Dashboard, products, inventory, orders, reviews, payout from the DB; seller gate = owns a `stores` row |
 | Vendor hub (10 pages) | `/vendor/*` | Mock (gate is Real) | Same as seller hub, for vendor stores |
 | Vendor directory + vendor page | `/vendors`, `/vendor/{id}` | Mock (`MockVendors`) | Read `stores` + `vendor_profiles` |

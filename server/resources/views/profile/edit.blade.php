@@ -297,8 +297,23 @@
                         </x-ui.card>
                     </div>
                     <div x-show="tab === 'purchases'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4">
-                        @php $orders = [['title' => 'Sample Item', 'variation' => 'Default', 'qty' => 1, 'seller' => 'Seller', 'status' => 'to-pay', 'total' => 100, 'image' => '/images/productList/product-card/buds.jpg']]; @endphp {{-- TODO(manual): replace with $orders from controller --}}
-                        <div class="space-y-6" x-data="{ filter: 'all' }">
+                        @php
+                            // From ProfileController@edit (OrderPresenter::buyerCard): one card per order.
+                            $orders = $purchaseOrders ?? [];
+                            $badge = [
+                                'to-pay' => 'bg-yellow-100 text-yellow-700 border-yellow-200',
+                                'to-ship' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                'completed' => 'bg-green-50 text-green-700 border-green-200',
+                                'cancelled' => 'bg-gray-100 text-gray-600 border-gray-200',
+                            ];
+                        @endphp
+                        <div class="space-y-6" x-data="{ filter: @js(in_array(request('status'), ['to-pay', 'to-ship', 'completed', 'cancelled'], true) ? request('status') : 'all') }">
+                            @if (session('status') && request('tab') === 'purchases')
+                                <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
+                            @endif
+                            @if (session('error') && request('tab') === 'purchases')
+                                <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
+                            @endif
                             <x-ui.card class="p-8">
                                 <div class="mb-8">
                                     <h2 class="text-2xl font-bold text-gray-900">My Purchases</h2>
@@ -313,6 +328,9 @@
                                             </button>
                                             <button type="button" @click="filter = 'to-pay'" :class="filter === 'to-pay' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
                                                 To Pay ({{ collect($orders)->where('status','to-pay')->count() }})
+                                            </button>
+                                            <button type="button" @click="filter = 'to-ship'" :class="filter === 'to-ship' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                                To Meet Up ({{ collect($orders)->where('status','to-ship')->count() }})
                                             </button>
                                             <button type="button" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
                                                 Completed ({{ collect($orders)->where('status','completed')->count() }})
@@ -329,20 +347,34 @@
                                                     <div class="flex justify-between items-start">
                                                         <div>
                                                             <h4 class="font-bold text-gray-900">{{ $order['title'] ?? 'Unnamed Product' }}</h4>
-                                                            <p class="text-xs text-gray-500 mt-1">Variation: <span class="text-gray-700 font-medium">{{ $order['variation'] ?? 'Default' }}</span></p>
+                                                            <p class="text-xs text-gray-500 mt-1">Order <span class="font-mono text-gray-700 font-medium">{{ $order['order_number'] }}</span> · {{ $order['placed'] }}</p>
                                                         </div>
-                                                        <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter bg-yellow-100 text-yellow-700 rounded-md border border-yellow-200">
-                                                            {{ $order['status'] ?? 'Pending' }}
+                                                        <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter rounded-md border {{ $badge[$order['status']] ?? $badge['cancelled'] }}">
+                                                            {{ $order['status_label'] ?? 'Pending' }}
                                                         </span>
                                                     </div>
-                                                    <div class="flex items-center gap-4 mt-2">
+                                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                                                         <p class="text-xs text-gray-500">Qty: <span class="text-gray-700 font-bold">{{ $order['qty'] ?? 1 }}</span></p>
                                                         <p class="text-xs text-gray-500">Seller: <span class="text-gray-700 font-bold">{{ $order['seller'] ?? 'Unknown' }}</span></p>
+                                                        @if ($order['meetup'])
+                                                            <p class="text-xs text-gray-500">Meet-up: <span class="text-gray-700 font-bold">{{ $order['meetup'] }}</span></p>
+                                                        @endif
                                                     </div>
                                                 </div>
-                                                <div class="text-right">
-                                                    <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
-                                                    <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                <div class="text-right flex flex-col items-end gap-2">
+                                                    <div>
+                                                        <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
+                                                        <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                    </div>
+                                                    @if ($order['can_cancel'])
+                                                        {{-- Buyers may cancel while the order is still "To Pay" (OrderStatusService). --}}
+                                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Cancel order {{ $order['order_number'] }}?')">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="cancelled">
+                                                            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1 text-xs font-bold text-red-700 transition hover:bg-red-50">Cancel order</button>
+                                                        </form>
+                                                    @endif
                                                 </div>
                                             </div>
                                         @empty
