@@ -5,7 +5,7 @@
     <head>
         <script>document.documentElement.classList.add('js');</script>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{{ $title ?? config('app.name', 'GCfy') }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/GCfyLogoEMBLEM.svg') }}">
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
@@ -40,7 +40,7 @@
             }
         </style>
     </head>
-    <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col overflow-x-hidden">
+    <body class="font-sans antialiased bg-gray-50 text-gray-900 flex min-h-screen flex-col">
         {{-- Fixed full-screen background layer (defined once for the entire app) --}}
         <div class="fixed inset-0 -z-10 pointer-events-none [transform:translateZ(0)] will-change-transform"
              style="background-image: url('{{ asset('images/auth/bg-pattern.webp') }}'); background-repeat: no-repeat; background-size: cover; background-position: center;"></div>

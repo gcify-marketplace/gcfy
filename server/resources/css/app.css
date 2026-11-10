@@ -21,6 +21,78 @@
     opacity: 1;
 }
 
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Safety net only; real overflow causes are fixed in Phase 2+. */
+    body {
+        overflow-x: clip;
+    }
+}
+
+@layer utilities {
+    /* Mobile horizontal carousel: snap, hidden scrollbar, next-card peek. */
+    .snap-carousel {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding-bottom: 0.5rem;
+        overscroll-behavior-x: contain;
+    }
+
+    .snap-carousel::-webkit-scrollbar {
+        display: none;
+    }
+
+    .snap-carousel > * {
+        scroll-snap-align: start;
+        flex-shrink: 0;
+    }
+
+    .snap-carousel.peek > * {
+        scroll-snap-stop: always;
+    }
+
+    /* Soft edge fade for horizontal scrollers. */
+    .edge-fade {
+        mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+        -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+
+    /* Safe-area insets for fixed/sticky bars (header, bottom tab bar, CTAs). */
+    .safe-top {
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .safe-bottom {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .safe-left {
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    .safe-right {
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Hide scrollbars (mobile carousels, chip rows). */
+    .scrollbar-hide {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 /* Entrance animation for auth pages/cards (see layouts/guest). */
 @keyframes fade-in-up {
     from {
