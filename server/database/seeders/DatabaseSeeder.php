@@ -77,5 +77,8 @@ class DatabaseSeeder extends Seeder
             'first_name' => 'Rizal', 'last_name' => 'Print', 'email' => 'rizalprint.demo@gmail.com',
             'user_type' => 'vendor', 'status' => 'pending',
         ]);
+
+        // The mockup's sellers, stores and products (after the users they depend on).
+        $this->call(CatalogSeeder::class);
     }
 }
