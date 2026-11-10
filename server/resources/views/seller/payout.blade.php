@@ -198,10 +198,10 @@
                     </div>
                     <div>
                         <label for="payout-method" class="mb-1 block text-sm font-bold text-gray-900">Payment method</label>
-                        <select id="payout-method" x-model="form.method" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <x-ui.select id="payout-method" x-model="form.method" placeholder="Maya Bank">
                             <option value="Maya Bank">Maya Bank</option>
                             <option value="GCash / E-Cash">GCash / E-Cash</option>
-                        </select>
+                        </x-ui.select>
                     </div>
                     <div>
                         <label for="payout-note" class="mb-1 block text-sm font-bold text-gray-900">Note (optional)</label>
