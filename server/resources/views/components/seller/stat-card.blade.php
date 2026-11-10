@@ -1,5 +1,4 @@
-{{-- Seller KPI tile. tone: default | brand | warning | danger. bind: optional Alpine expression rendered with x-text instead of value. --}}
-@props(['label', 'value' => null, 'unit' => null, 'subtext' => null, 'tone' => 'default', 'valueTone' => null, 'bind' => null])
+@props(['label', 'value' => null, 'unit' => null, 'subtext' => null, 'tone' => 'default', 'valueTone' => null, 'bind' => null, 'icon' => null, 'trend' => null])
 
 @php
     $tones = [
@@ -18,8 +17,15 @@
 @endphp
 
 <div class="rounded-2xl border p-5 shadow-sm {{ $toneClass['card'] }}">
-    <p class="text-xs font-bold uppercase tracking-wider {{ $toneClass['label'] }}">{{ $label }}</p>
-    <p class="mt-1 text-3xl font-black tracking-tight {{ $valueClass }}">
+    <div class="flex items-start justify-between">
+        <p class="text-xs font-bold uppercase tracking-wider {{ $toneClass['label'] }}">{{ $label }}</p>
+        @if ($icon)
+            <div class="rounded-lg p-2 {{ $tone === 'brand' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500' }}">
+                {!! $icon !!}
+            </div>
+        @endif
+    </div>
+    <p class="mt-2 text-3xl font-black tracking-tight {{ $valueClass }}">
         @if ($bind)
             <span x-text="{{ $bind }}"></span>
         @else
@@ -29,7 +35,9 @@
             <span class="ml-1 text-base font-bold {{ $toneClass['unit'] }}">{{ $unit }}</span>
         @endif
     </p>
-    @if ($subtext)
-        <p class="mt-1 text-xs font-medium {{ $toneClass['subtext'] }}">{{ $subtext }}</p>
-    @endif
+    <div class="mt-1 flex items-center gap-2">
+        @if ($subtext)
+            <p class="text-xs font-medium {{ $toneClass['subtext'] }} leading-tight">{{ $subtext }}</p>
+        @endif
+    </div>
 </div>
