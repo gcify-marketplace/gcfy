@@ -38,7 +38,7 @@
         const id = setInterval(tick, 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
       "
-      class="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none] lg:grid-cols-4 lg:gap-6 motion-reduce:transition-none"
+      class="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 edge-fade sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 sm:[mask-image:none] sm:[-webkit-mask-image:none] lg:grid-cols-4 lg:gap-6 motion-reduce:transition-none"
     >
       @foreach ($deals as $i => $deal)
         <div x-data="reveal" data-reveal-delay="{{ $i * 70 }}" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="w-[78vw] max-w-[280px] shrink-0 snap-start transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none sm:w-auto">
@@ -70,3 +70,4 @@
   </div>
 </section>
 @endif
+

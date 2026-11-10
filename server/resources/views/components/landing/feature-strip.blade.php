@@ -12,7 +12,7 @@
     <div class="pointer-events-none absolute left-1/2 top-1/2 h-24 w-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-light/5 blur-3xl" aria-hidden="true"></div>
 
     <div
-        class="flex w-max items-center gap-6 animate-marquee motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_88%,transparent_100%)] motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:w-full motion-reduce:gap-6"
+        class="flex w-max items-center gap-6 animate-marquee motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] edge-fade motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:w-full motion-reduce:gap-6"
         style="animation-duration: {{ $durationMs }}ms; will-change: transform;"
     >
         @for ($copy = 0; $copy < 4; $copy++)
