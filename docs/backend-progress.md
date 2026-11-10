@@ -172,6 +172,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 - [ ] Register page has First Name, Last Name and an account type dropdown (may need restyling)
 - [ ] Add to Cart, cart quantity/remove and checkout now really save. These `TODO(backend)` notes are out of date and can be removed: `cart/index.blade.php` lines 89, 227, 271; `components/cart/cart-item.blade.php` line 5; `components/products/cta-buyer.blade.php` line 37 (add-to-cart part)
 - [ ] When we replace a mock page, we keep their markup and only swap the data (same array shape), so they don't need to change their views
+- [ ] 2026-11-11 wiring (small markup additions only): profile "My Purchases" (real orders, To Meet Up filter, Cancel button), seller "Order Management" (real actions menu), product reviews (real form; shown only to buyers with a completed order), listing modal (Publish / Confirm Update now save; server errors show in the footer), product page (status banner; Mark as sold / Delete submit). New category "Digital Services" exists in the database
 - [ ] Ask before building: payment options (Cash / GCash / Card vs `f2f | online`), courier/shipping fee, product variations; they're in the UI but not in the design
 
 ---
