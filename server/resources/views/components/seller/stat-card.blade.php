@@ -29,7 +29,7 @@
     </div>
     <p class="mt-2 text-3xl font-black tracking-tight {{ $valueClass }}">
         @if ($bind)
-            <span x-text="{{ $bind }}"></span>
+            <span x-text="{{ $bind }}">{{ $value }}</span>
         @else
             {{ $value }}
         @endif
