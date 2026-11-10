@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,28 @@ class Product extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class, 'product_id', 'product_id')->orderBy('sort_order');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'product_id', 'product_id');
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, 'product_id', 'product_id');
+    }
+
+    /**
+     * Adds the derived numbers the product pages show (3NF: calculated, never stored):
+     * reviews_avg_rating = AVG(reviews.rating), reviews_count = COUNT(reviews),
+     * sold_qty = SUM(order_items.quantity) over completed orders.
+     */
+    public function scopeWithStats(Builder $query): Builder
+    {
+        return $query->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->withSum(['orderItems as sold_qty' => fn ($q) => $q->whereHas('order', fn ($o) => $o->where('status', 'completed'))], 'quantity');
     }
 
     public function meetupZone(): BelongsTo

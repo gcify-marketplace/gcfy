@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Support\Mock\MockVendors;
 use App\Support\ProductPresenter;
 use App\Support\ViewerState;
@@ -16,7 +15,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::with(ProductPresenter::WITH)
+        $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
             ->orderByDesc('posted_at')
             ->get();
@@ -28,7 +27,7 @@ class ProductController extends Controller
 
     public function show(Request $request, $id)
     {
-        $product = Product::with(ProductPresenter::WITH)->find((int) $id);
+        $product = ProductPresenter::query()->find((int) $id);
 
         // Vendor-directory products (ids 101+) still come from the vendor mock data.
         // TODO(backend): move them into the products table with the vendor directory.
@@ -48,7 +47,7 @@ class ProductController extends Controller
         }
 
         // Related = other listings in the same category.
-        $related = Product::with(ProductPresenter::WITH)
+        $related = ProductPresenter::query()
             ->where('category_id', $product->category_id)
             ->where('product_id', '!=', $product->product_id)
             ->whereNotIn('status', ['archived', 'draft'])

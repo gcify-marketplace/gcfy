@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Product;
 use App\Models\Store;
+use Illuminate\Database\Eloquent\Builder;
 
 // Turns database rows into the exact arrays the existing Blade views already read
 // (the same keys the old MockProducts / MockSellers arrays had, see docs/data-contract.md).
@@ -23,17 +24,25 @@ class ProductPresenter
      */
     public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'category', 'images'];
 
+    /** Products query with relationships and the derived stats (rating, review count, sold). */
+    public static function query(): Builder
+    {
+        return Product::query()
+            ->with(self::WITH)
+            ->with(['store' => fn ($q) => $q->withCount('reviews')])
+            ->withStats();
+    }
+
     public static function product(Product $product): array
     {
         $store = $product->store;
         $images = $product->images->pluck('path')->all();
         $primary = $product->images->firstWhere('is_primary', 1)?->path ?? ($images[0] ?? '');
 
-        // Ratings and "sold" counts are derived from reviews and completed orders (3NF: never stored).
-        // Until those rows exist they are 0.
-        $ratingCount = 0;
-        $rating = 0;
-        $sold = 0;
+        // Derived from reviews and completed orders (3NF: never stored). Loaded by query()->withStats().
+        $ratingCount = (int) ($product->reviews_count ?? 0);
+        $rating = round((float) ($product->reviews_avg_rating ?? 0), 1);
+        $sold = (int) ($product->sold_qty ?? 0);
 
         return [
             'id' => $product->product_id,
@@ -56,7 +65,7 @@ class ProductPresenter
             // seller_id = the owner's user_id, so ViewerState can tell owner vs buyer.
             'seller_id' => $store?->owner_user_id,
             'seller_title' => $store ? self::sellerTitle($store) : null,
-            'seller_reviews' => 0,
+            'seller_reviews' => (int) ($store?->reviews_count ?? 0),
             'condition' => self::CONDITION_LABELS[$product->item_condition] ?? null,
             'status' => $product->status,
             'created_at' => $product->posted_at?->toDateString(),
@@ -87,7 +96,7 @@ class ProductPresenter
             'id' => $store->store_id,
             'name' => $store->store_name,
             'title' => self::sellerTitle($store),
-            'reviews' => 0,
+            'reviews' => (int) ($store->reviews_count ?? $store->reviews()->count()),
             'age' => null,
             'status' => $owner?->user_type === 'vendor' ? 'Partner Vendor' : 'Verified Student',
             'bio' => $store->description,

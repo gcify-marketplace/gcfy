@@ -50,7 +50,7 @@ class ProfileController extends Controller
             'user' => $user,
             // My Listings = products of the store this user owns (none if they have no store).
             'myListings' => ProductPresenter::products(
-                Product::with(ProductPresenter::WITH)->whereHas('store', fn ($q) => $q->where('owner_user_id', $user->user_id))->get()
+                ProductPresenter::query()->whereHas('store', fn ($q) => $q->where('owner_user_id', $user->user_id))->get()
             ),
             'myPurchases' => [],
         ]);
@@ -65,7 +65,7 @@ class ProfileController extends Controller
             abort(404);
         }
 
-        $listings = $store->products()->with(ProductPresenter::WITH)
+        $listings = ProductPresenter::query()->where('store_id', $store->store_id)
             ->whereNotIn('status', ['archived', 'draft'])->get();
 
         return view('profile.show', [

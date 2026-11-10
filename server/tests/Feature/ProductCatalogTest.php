@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Review;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
@@ -45,6 +49,27 @@ class ProductCatalogTest extends TestCase
         Product::find(1)->update(['price' => 135.50]);
 
         $this->get('/products/1')->assertSee('135.50');
+    }
+
+    public function test_sold_count_and_rating_come_from_completed_orders_and_reviews(): void
+    {
+        $buyer = User::factory()->create();
+
+        foreach (['completed' => 3, 'pending_meetup' => 5] as $status => $qty) {
+            $order = Order::create([
+                'order_number' => 'T-'.$status, 'buyer_id' => $buyer->user_id, 'store_id' => 1, 'status' => $status,
+            ]);
+            OrderItem::create(['order_id' => $order->order_id, 'product_id' => 1, 'quantity' => $qty, 'unit_price' => 120]);
+
+            if ($status === 'completed') {
+                Review::create([
+                    'order_id' => $order->order_id, 'reviewer_id' => $buyer->user_id, 'store_id' => 1, 'product_id' => 1, 'rating' => 4,
+                ]);
+            }
+        }
+
+        // Only the completed order counts as sold (3, not 8).
+        $this->get('/products/1')->assertSee('3 Sold')->assertSee('1 Ratings')->assertDontSee('8 Sold');
     }
 
     public function test_unknown_product_is_404(): void

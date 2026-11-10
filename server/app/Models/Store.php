@@ -39,4 +39,20 @@ class Store extends Model
     {
         return $this->belongsTo(CampusSafeZone::class, 'default_meetup_zone_id', 'safe_zone_id');
     }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'store_id', 'store_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'store_id', 'store_id');
+    }
+
+    /** Seller ledger rows. Balance = SUM(amount). */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(StoreTransaction::class, 'store_id', 'store_id');
+    }
 }

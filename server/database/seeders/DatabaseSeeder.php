@@ -80,5 +80,8 @@ class DatabaseSeeder extends Seeder
 
         // The mockup's sellers, stores and products (after the users they depend on).
         $this->call(CatalogSeeder::class);
+
+        // Sample orders (every status), reviews and ledger rows.
+        $this->call(OrderSeeder::class);
     }
 }

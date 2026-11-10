@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -80,6 +81,18 @@ class User extends Authenticatable implements MustVerifyEmail
     public function store(): HasOne
     {
         return $this->hasOne(Store::class, 'owner_user_id', 'user_id');
+    }
+
+    /** One cart per user (carts.user_id is UNIQUE). */
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class, 'user_id', 'user_id');
+    }
+
+    /** Orders this user placed as a buyer. */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'buyer_id', 'user_id');
     }
 
     /**
