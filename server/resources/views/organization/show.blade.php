@@ -90,7 +90,7 @@
                                 type="button"
                                 x-data
                                 @click="$dispatch('open-org-modal')"
-                                class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                                class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white shadow-sm btn-lift hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                             >
                                 Customize
                             </button>
@@ -368,9 +368,9 @@
                     <div class="mb-4">
                         <label class="mb-1 block text-sm font-bold text-gray-900">Organization Member Number</label>
                         <div class="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2">
-                            <button type="button" @click="memberCount = Math.max(0, memberCount - 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">-</button>
+                            <button type="button" @click="memberCount = Math.max(0, memberCount - 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 btn-lift hover:bg-gray-200 active:scale-95">-</button>
                             <input type="number" name="member_count" x-model.number="memberCount" min="0" max="9999" class="w-20 border-0 bg-transparent text-center text-sm font-bold text-gray-900 outline-none" />
-                            <button type="button" @click="memberCount = Math.min(9999, memberCount + 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-200 active:scale-95">+</button>
+                            <button type="button" @click="memberCount = Math.min(9999, memberCount + 1)" class="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-gray-100 text-gray-700 btn-lift hover:bg-gray-200 active:scale-95">+</button>
                         </div>
                         @error('member_count')
                             <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
@@ -388,7 +388,7 @@
                                 @click="addEvent()"
                                 :disabled="events.length >= 6"
                                 :title="events.length >= 6 ? 'Maximum of 6 events reached' : ''"
-                                class="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                class="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-white shadow-sm btn-lift hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 + Add Event
                             </button>
@@ -411,7 +411,7 @@
                                                     <div class="flex h-28 items-center justify-center text-xs text-gray-400">No thumbnail</div>
                                                 </template>
                                             </div>
-                                            <label class="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand px-2 py-1 text-[11px] font-bold text-brand transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-brand hover:text-white active:scale-95">
+                                            <label class="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand px-2 py-1 text-[11px] font-bold text-brand btn-lift hover:bg-brand hover:text-white active:scale-95">
                                                 Upload
                                                 <input type="file" :name="'events[' + i + '][thumbnail]'" accept="image/*" class="hidden" @change="handleEventFile($event, i)" />
                                             </label>
@@ -428,8 +428,8 @@
                                                 <textarea :name="'events[' + i + '][description]'" x-model="ev.description" :readonly="locked[i]" rows="3" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-brand" :class="locked[i] ? 'bg-gray-100 text-gray-600' : ''"></textarea>
                                             </div>
                                             <div class="flex justify-end gap-2">
-                                                <button type="button" @click="locked[i] = false" class="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-gray-300 active:scale-95">Edit</button>
-                                                <button type="button" @click="locked[i] = true" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-blue-700 active:scale-95">Confirm</button>
+                                                <button type="button" @click="locked[i] = false" class="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-bold text-gray-700 btn-lift hover:bg-gray-300 active:scale-95">Edit</button>
+                                                <button type="button" @click="locked[i] = true" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white btn-lift hover:bg-blue-700 active:scale-95">Confirm</button>
                                             </div>
                                         </div>
                                     </div>
@@ -439,7 +439,7 @@
                     </div>
 
                       <div class="sticky bottom-0 -mx-5 mt-6 flex justify-end border-t border-gray-100 bg-white/95 px-5 pt-4 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:-mx-6 sm:px-6">
-                        <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:bg-blue-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+                        <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm btn-lift hover:bg-blue-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
                             Confirm Update
                         </button>
                     </div>
@@ -450,4 +450,5 @@
     @endcan
 
 </x-main-layout>
+
 
