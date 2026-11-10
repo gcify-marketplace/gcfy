@@ -5,9 +5,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
-**Branch in progress:** `feature/users-table-pk` (not pushed yet)
-**Next up:** Phase 2 part 2 (admin dashboard home + log out suspended users who are already logged in), or start Phase 3 tables
-**Last updated:** 2026-11-09
+**Branch in progress:** `backend` (from `main` 99dc36b; replaces `feature/users-table-pk`, whose clean commits were cherry-picked in)
+**Next up:** Jarell builds the 14 remaining tables + models + CatalogSeeder (`docs/JARELL_HANDOFF.md`); then John switches `/products` to the database. Plan: `docs/BACKEND_PLAN.md`
+**Last updated:** 2026-11-10
 
 ---
 
@@ -55,7 +55,7 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 - [x] PK naming: table-named (`user_id`) — 2026-11-09
 - [x] Name columns: `first_name` + `last_name` (core draft) — 2026-11-09
-- [x] `users.status`: pending = school email not verified yet; becomes active on verification; admin can suspend/activate — 2026-11-09
+- [x] `users.status` (agreed 2026-11-10): students/faculty need the school email and become active after verification; outside vendors may use any email and stay pending until an admin approves; admins can suspend/activate
 - [?] Payment options: the UI shows Cash / GCash / Card; the draft has `f2f | online`
 - [?] Real money or only a recorded payment status
 - [?] Platform fee % (placeholder 0.00, after a store's first 10 completed orders) and where the setting is stored
@@ -86,10 +86,12 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Suspend / activate a user (`users.status`); can't change yourself or another admin
 - [x] Navbar "Admin Dashboard" link now goes to `/admin/users` (`header.blade.php`)
 - [x] Tests: `AdminUsersTest` (12 tests)
+- [x] Approve pending vendors on `/admin/users` (`e30f5d4`)
+- [x] `vendor.approved` middleware on the Vendor Hub (`05011c9`)
 - [ ] Log out a user who is suspended while already logged in (middleware on every request)
 - [ ] Admin dashboard home page (summary cards; later the R1–R7 reports)
 
-## Phase 3: Stores and catalog (possibly Jarell)
+## Phase 3: Stores and catalog (tables: Jarell, see docs/JARELL_HANDOFF.md; wiring: John)
 
 - [ ] Tables: `vendor_types`, `campus_safe_zones`, `categories`, `stores`, `vendor_profiles`, `products`, `product_images`
 - [ ] Models + relationships (`User hasOne Store`, `Store hasMany Product`, `Category` self-reference, ...)
@@ -143,3 +145,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-09 | `d887705` | This tracker added |
 | 2026-11-09 | `987390f` | Local setup: `migrate:fresh --seed` on MariaDB 10.4.32 (all OK), dev servers running |
 | 2026-11-09 | see `git log` | Phase 2 part 1: status rules, admin gate, admin users page, sample accounts (97 tests passing) |
+| 2026-11-10 | `08a36f7` | Backend plan (`docs/BACKEND_PLAN.md`) |
+| 2026-11-10 | `08403d5`..`d0514fe` | `feature/users-table-pk` work cherry-picked onto `backend` (merged with `main`'s demo accounts, header menu, register styling) |
+| 2026-11-10 | `a89dfd2` | Agreed rule: vendors may use any email and stay `pending`; students/faculty need the school email and become active on verification |
+| 2026-11-10 | `e30f5d4` | Admin can Approve pending accounts (vendor approval) |
+| 2026-11-10 | `05011c9` | `vendor.approved` middleware: unapproved vendors see a waiting page instead of the Vendor Hub (185 tests passing) |
+| 2026-11-10 | (this commit) | Jarell's database handoff (`docs/JARELL_HANDOFF.md`) |
