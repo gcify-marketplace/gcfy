@@ -1,3 +1,15 @@
+@php
+    $navLink = fn(array $item) => [
+        'label' => $item['label'],
+        'href' => $item['href'] ? route($item['href']) : '#',
+        'auth' => $item['auth'] ?? null,
+        'guest' => $item['guest'] ?? null,
+    ];
+    $linkGroups = [];
+    foreach (['quick', 'support', 'help', 'account'] as $group) {
+        $linkGroups[$group] = array_map(fn($item) => $navLink($item), config("nav_links.{$group}"));
+    }
+@endphp
 <footer class="bg-[#04120C] text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
@@ -35,35 +47,34 @@
                 <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
                     <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Quick Links<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
                     <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
-                        <li><a href="{{ route('products.index') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Products</a></li>
-                        <li><a href="{{ route('about') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">About Us</a></li>
-                        <li><a href="{{ route('academic-integrity') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Academic Integrity</a></li>
+                        @foreach($linkGroups['quick'] as $link)
+                            <li><a href="{{ $link['href'] }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                        @endforeach
                     </ul>
                 </details>
 
                 <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
                     <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Help<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
                     <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
-                        <li><a href="{{ route('support.help-center') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Help Center</a></li>
-                        <li><a href="{{ route('support.customer-support') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Customer Support</a></li>
-                        <li><a href="{{ route('support.contact') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Contact Us</a></li>
-                        <li><a href="{{ route('about.terms') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Terms &amp; Agreement</a></li>
-                        <li><a href="{{ route('about.privacy') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Privacy Policy</a></li>
-                        <li><a href="{{ route('about.cookie-settings') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Cookie Settings</a></li>
+                        @foreach($linkGroups['help'] as $link)
+                            <li><a href="{{ $link['href'] }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                        @endforeach
+                        @foreach($linkGroups['support'] as $link)
+                            <li><a href="{{ $link['href'] }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                        @endforeach
                     </ul>
                 </details>
 
                 <details class="rounded-2xl border border-white/10 bg-white/5 overflow-hidden">
                     <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-bold uppercase tracking-wider text-white/90">Account<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></summary>
                     <ul class="space-y-1 border-t border-white/10 px-4 py-3 text-sm text-white/70">
-                        @auth
-                            <li><a href="{{ route('profile.edit') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">My Profile</a></li>
-                            <li><a href="{{ route('dashboard') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Dashboard</a></li>
-                        @else
-                            <li><a href="{{ route('login') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Log In</a></li>
-                            <li><a href="{{ route('register') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Register</a></li>
-                        @endauth
-                        <li><a href="{{ route('cart.index') }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">Cart</a></li>
+                        @foreach($linkGroups['account'] as $link)
+                            @unless($link['auth'] && ! auth()->check())
+                                @unless($link['guest'] && auth()->check())
+                                    <li><a href="{{ $link['href'] }}" class="block min-h-[44px] py-2 hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                                @endunless
+                            @endunless
+                        @endforeach
                     </ul>
                 </details>
             </div>
@@ -73,9 +84,9 @@
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Quick Links</h3>
                 <ul class="space-y-2 text-sm text-white/70">
-                    <li><a href="{{ route('products.index') }}" class="hover:text-white transition-colors">Products</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">About Us</a></li>
-                    <li><a href="{{ route('academic-integrity') }}" class="hover:text-white transition-colors">Academic Integrity</a></li>
+                    @foreach($linkGroups['quick'] as $link)
+                        <li><a href="{{ $link['href'] }}" class="hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -83,20 +94,19 @@
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Support</h3>
                 <ul class="space-y-2 text-sm text-white/70">
-                    <li><a href="#" class="hover:text-white transition-colors">Contact Support</a></li>
-                    <li><a href="{{ route('about.terms') }}" class="hover:text-white transition-colors">Terms &amp; Agreement</a></li>
-                    <li><a href="{{ route('about.privacy') }}" class="hover:text-white transition-colors">Privacy Policy</a></li>
-                    <li><a href="{{ route('about.cookie-settings') }}" class="hover:text-white transition-colors">Cookie Settings</a></li>
+                    @foreach($linkGroups['support'] as $link)
+                        <li><a href="{{ $link['href'] }}" class="hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
-            {{-- Column: Support (Help Center) --}}
+            {{-- Column: Help (Help Center) --}}
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Help</h3>
                 <ul class="space-y-2 text-sm text-white/70">
-                    <li><a href="{{ route('support.help-center') }}" class="hover:text-white transition-colors">Help Center</a></li>
-                    <li><a href="{{ route('support.customer-support') }}" class="hover:text-white transition-colors">Customer Support</a></li>
-                    <li><a href="{{ route('support.contact') }}" class="hover:text-white transition-colors">Contact Us</a></li>
+                    @foreach($linkGroups['help'] as $link)
+                        <li><a href="{{ $link['href'] }}" class="hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -104,14 +114,13 @@
             <div>
                 <h3 class="text-sm font-bold uppercase tracking-wider text-white/90 mb-4">Account</h3>
                 <ul class="space-y-2 text-sm text-white/70">
-                    @auth
-                        <li><a href="{{ route('profile.edit') }}" class="hover:text-white transition-colors">My Profile</a></li>
-                        <li><a href="{{ route('dashboard') }}" class="hover:text-white transition-colors">Dashboard</a></li>
-                    @else
-                        <li><a href="{{ route('login') }}" class="hover:text-white transition-colors">Log In</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-white transition-colors">Register</a></li>
-                    @endauth
-                    <li><a href="{{ route('cart.index') }}" class="hover:text-white transition-colors">Cart</a></li>
+                    @foreach($linkGroups['account'] as $link)
+                        @unless($link['auth'] && ! auth()->check())
+                            @unless($link['guest'] && auth()->check())
+                                <li><a href="{{ $link['href'] }}" class="hover:text-white transition-colors">{{ $link['label'] }}</a></li>
+                            @endunless
+                        @endunless
+                    @endforeach
                 </ul>
             </div>
             </div>
@@ -122,4 +131,3 @@
         </div>
     </div>
 </footer>
-

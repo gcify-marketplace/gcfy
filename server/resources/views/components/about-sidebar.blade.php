@@ -1,31 +1,17 @@
 @props(['active' => null])
 
 @php
-    $groups = [
-        [
-            'label' => 'INFORMATION',
-            'links' => [
-                ['key' => 'about', 'label' => 'About Us', 'route' => 'about'],
-                ['key' => 'academic-integrity', 'label' => 'Academic Integrity', 'route' => 'academic-integrity'],
-                ['key' => 'blog', 'label' => 'Blog', 'route' => 'blog'],
-                ['key' => 'legal', 'label' => 'Legal', 'route' => 'about.legal'],
-                ['key' => 'terms', 'label' => 'Terms', 'route' => 'about.terms'],
-                ['key' => 'privacy', 'label' => 'Privacy Policy', 'route' => 'about.privacy'],
-                ['key' => 'cookie-settings', 'label' => 'Cookie Settings', 'route' => 'about.cookie-settings'],
-                ['key' => 'cookie-statement', 'label' => 'Cookie Statement', 'route' => 'about.cookie-statement'],
-                ['key' => 'copyright', 'label' => 'Copyright & DSA', 'route' => 'about.copyright'],
-            ],
-        ],
-        [
-            'label' => 'SUPPORT',
-            'links' => [
-                ['key' => 'customer-support', 'label' => 'Customer Support', 'route' => 'support.customer-support'],
-                ['key' => 'contact', 'label' => 'Contact Us', 'route' => 'support.contact'],
-                ['key' => 'help-center', 'label' => 'Help Center', 'route' => 'support.help-center'],
-            ],
-        ],
-    ];
+    $build = function (array $entries) {
+        return array_map(function ($link) {
+            $link['route'] = $link['href'];
+            return $link;
+        }, $entries);
+    };
 
+    $groups = [
+        ['label' => 'INFORMATION', 'links' => $build(config('nav_links.information'))],
+        ['label' => 'SUPPORT', 'links' => $build(config('nav_links.support_rail'))],
+    ];
     $current = $active ?? request()->route()?->getName();
 
     $isActive = function ($link) use ($current) {
@@ -71,3 +57,4 @@
         @endforeach
     </div>
 </nav>
+
