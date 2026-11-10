@@ -35,7 +35,7 @@
     @endif
 
     {{-- Native select: real submission target. Visually hidden but still usable without JS. --}}
-    <select x-ref="native" id="{{ $id }}" name="{{ $name }}" aria-hidden="true"
+    <select x-ref="native" id="{{ $id }}" @if(! is_null($name) && $name !== '') name="{{ $name }}" @endif aria-hidden="true"
             {{ $attributes->merge(['class' => 'ui-select-native sr-only-focusable border-0 focus:ring-0 focus:outline-none']) }}>
         @if ($options)
             @foreach ($options as $option)
@@ -56,7 +56,7 @@
             :aria-expanded="open"
             :aria-disabled="{{ $disabled ? 'true' : 'false' }}"
             :aria-controls="id + '-listbox'"
-            :aria-activedescendant="highlightedId"
+            :aria-activedescendant="highlighted ? id + '-option-' + options.findIndex(option => option.value === highlighted) : null"
             @if ($required) aria-required="true" @endif
             :disabled="{{ $disabled ? 'true' : 'false' }}"
             @disabled($disabled)

@@ -112,3 +112,11 @@ Front-end now works at 320/360/375/390/430/768 mobile widths. Desktop was kept o
 - Reveal.js distance/duration option left unchanged because the Tailwind breakpoint override already shortens the mobile distance enough and matches Motion design tokens.
 - `@can('manage-organizations')` in `organization/show.blade.php` is the correct gate for organization admin actions; don’t touch it.
 - `overflow-x: clip` on body is a safety net only, not a fix for real overflow causes; real overflow causes should be fixed in their own phase.
+
+## 16. Known gaps (added in select-migration phase)
+
+- esources/views/vendor/store-settings.blade.php uses the same id="business-campus" in two separate contexts (lines 244 and 253). It is invalid HTML (duplicate ids) and should be reconciled when the form is restructured.
+- esources/views/seller/promotions.blade.php has the option value "All Categories" and the option label "All School Supplies" — ambiguous copy; content was intentionally left unchanged.
+- components/ui/select.blade.php does not accept size yet (already declared but unused); compact size support is pending a real consumer.
+- components/ui/select.blade.php contains a MutationObserver that watches the native select; if options are rendered dynamically via <template x-for>, the panel refreshes from the DOM, which is simple but O(n) per option change. Fine for small lists; if a backend feeds hundreds of options, swap to a Virtual list or server-side search.
+- The .ui-select-panel uses position: fixed to escape modals; this means a scrollable modal with the panel open will leave the panel floating. A scroll listener could close the panel on modal scroll, or panel could flip up. Left as-is because the modal UX already allows Esc to close.
