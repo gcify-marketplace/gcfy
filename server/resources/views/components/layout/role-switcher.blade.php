@@ -1,16 +1,7 @@
 {{-- Dev Role Switcher. Renders ONLY for the developer demo account (demo tool). --}}
 @if (\App\Models\User::devOverrideAllowed(auth()->user()))
 @php
-    // Mirror the header's effective-role resolution so the label matches the navbar.
-    $switcherRoles = ['guest' => 1, 'buyer' => 1, 'seller' => 1, 'vendor' => 1, 'admin' => 1, 'developer' => 1];
-    $canUseDevOverride = true;
-    $role = auth()->user()->role ?? 'buyer';
-    $mode = session('mode', 'buyer');
-    $as = $canUseDevOverride && request()->has('as') && array_key_exists(request('as'), $switcherRoles) ? request('as') : null;
-    if ($as !== null) {
-        $role = $as;
-        $mode = $as === 'seller' ? 'seller' : ($as === 'guest' ? 'guest' : 'buyer');
-    }
+    // Effective role/mode are injected by the view composer (see AppServiceProvider).
     $activeRole = ($mode === 'seller' || $role === 'seller') ? 'Seller' : ucfirst($role);
 @endphp
 <div

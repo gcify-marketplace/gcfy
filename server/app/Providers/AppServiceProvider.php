@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\View\Composers\RoleComposer;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,5 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-organizations', function ($user) {
             return in_array($user->role ?? null, ['admin', 'developer'], true);
         });
+
+        View::composer(['components.layout.header', 'components.layout.role-switcher'], RoleComposer::class);
     }
 }

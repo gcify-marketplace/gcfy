@@ -1,20 +1,6 @@
 @php
-    // Role comes from the account (demo email -> role map on the User model).
-    // ?as= override is developer-only (see User::devOverrideAllowed).
-    $canUseDevOverride = auth()->check() && \App\Models\User::devOverrideAllowed(auth()->user());
-    $role = auth()->check() ? (auth()->user()->role ?? 'buyer') : 'guest';
-    $mode = auth()->check() ? session('mode', 'buyer') : 'guest';
+    // Role/mode are injected by the view composer using RoleResolver (see AppServiceProvider).
     $userName = auth()->check() ? (auth()->user()->name ?? '') : '';
-
-    if ($canUseDevOverride && request()->has('as')) {
-        $as = request('as');
-        if ($as === 'guest') { $role = 'guest'; $mode = 'guest'; }
-        elseif ($as === 'seller') { $role = 'buyer'; $mode = 'seller'; }
-        elseif ($as === 'vendor') { $role = 'vendor'; $mode = 'vendor'; }
-        elseif ($as === 'admin') { $role = 'admin'; $mode = 'admin'; }
-        elseif ($as === 'developer') { $role = 'developer'; $mode = 'buyer'; }
-        elseif ($as === 'buyer') { $role = 'buyer'; $mode = 'buyer'; }
-    }
 
     // Route pattern -> parent label (for active parent highlighting + aria-current).
     $activeNav = match (true) {
