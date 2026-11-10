@@ -151,3 +151,4 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 | 2026-11-10 | `e30f5d4` | Admin can Approve pending accounts (vendor approval) |
 | 2026-11-10 | `05011c9` | `vendor.approved` middleware: unapproved vendors see a waiting page instead of the Vendor Hub (185 tests passing) |
 | 2026-11-10 | (this commit) | Jarell's database handoff (`docs/JARELL_HANDOFF.md`) |
+| 2026-11-10 | see `git log` | Local build fixed: `npm install` (missing `@alpinejs/collapse` from main), `composer install`, `storage:link`; Pint clean; LookupSeeder idempotent; smoke test of 55 GET routes x 8 accounts: 0 server errors |
