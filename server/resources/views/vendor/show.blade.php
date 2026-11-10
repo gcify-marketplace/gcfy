@@ -247,13 +247,13 @@
                     @if ($key === 'report')
                         {{-- TODO(backend): create a report record for moderators. --}}
                         <label class="block text-xs font-semibold text-gray-700" for="vendor-report-reason">Reason</label>
-                        <select id="vendor-report-reason" class="w-full h-11 rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                        <x-ui.select id="vendor-report-reason" placeholder="Counterfeit / misleading listing">
                             <option>Counterfeit / misleading listing</option>
                             <option>No-show on meet up</option>
                             <option>Inappropriate items</option>
                             <option>Harassment</option>
                             <option>Other</option>
-                        </select>
+                        </x-ui.select>
                         <label class="block text-xs font-semibold text-gray-700" for="vendor-report-details">Details (optional)</label>
                         <textarea id="vendor-report-details" rows="3" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
                         <div class="flex justify-end gap-2">
