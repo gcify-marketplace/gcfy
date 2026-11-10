@@ -1,7 +1,7 @@
 @props(['categories' => []])
 
 <section class="w-full">
-    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-16 lg:py-24 transition-all duration-700 ease-out">
+    <div x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="max-w-7xl mx-auto px-4 py-10 sm:py-14 lg:py-24 transition-all duration-700 ease-out">
         {{-- Header row --}}
         <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
@@ -17,13 +17,13 @@
             </div>
         @else
             {{-- Loops over the array, one card per item. Responsive: 1 per row on mobile, 2 on tablet, 4 on desktop. --}}
-            <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            <div class="mt-8 flex snap-carousel edge-fade sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-4 sm:[mask-image:none] sm:[-webkit-mask-image:none] lg:grid-cols-4 lg:gap-6">
                 @foreach ($categories as $category)
                     {{-- group = children can react to hover/focus with group-hover:/group-focus-visible: --}}
                     <a href="{{ route('products.index', ['category' => $category['slug']]) }}"
                        x-data="reveal" data-reveal-delay="{{ $loop->index * 100 }}"
                        :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'"
-                        class="group relative block aspect-[2/3] overflow-hidden rounded-2xl bg-gray-800 shadow-lg transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:-translate-y-1 focus-visible:shadow-2xl focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none">
+                        class="group relative block aspect-[2/3] w-[70vw] max-w-[240px] overflow-hidden rounded-2xl bg-gray-800 shadow-lg transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:-translate-y-1 focus-visible:shadow-2xl focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none sm:w-auto sm:max-w-none">
                         @if (file_exists(public_path($category['image'])))
                             <img src="{{ asset($category['image']) }}" alt="" loading="lazy" decoding="async"
                                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none">

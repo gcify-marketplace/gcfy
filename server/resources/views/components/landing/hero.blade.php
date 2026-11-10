@@ -11,7 +11,7 @@
     $secondaryCta = ['label' => 'Why use GCMarketPlace?', 'href' => '#'];
 @endphp
 
-<section class="relative isolate min-h-[36rem] lg:min-h-[48rem] flex items-center overflow-hidden w-full max-w-full">
+<section class="relative isolate min-h-[60svh] sm:min-h-[68svh] lg:min-h-[48rem] flex items-center overflow-hidden w-full max-w-full">
     {{-- Background Media Layer: sharp fallback JPG under the video; poster under prefers-reduced-motion --}}
     <div class="absolute inset-0 -z-10 overflow-hidden">
         <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover">
@@ -35,7 +35,7 @@
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/10 sm:bg-gradient-to-r sm:from-black/60 sm:via-black/30 sm:to-transparent"></div>
 
     {{-- Content --}}
-    <div class="mx-auto w-full px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
+    <div class="mx-auto w-full px-4 py-10 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
         <div class="max-w-2xl">
             {{-- Headline --}}
             <h1 aria-label="Your campus, your market, your way." class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">
@@ -58,7 +58,7 @@
             </h1>
 
             {{-- Paragraph --}}
-            <p class="mt-6 text-lg sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl {{-- TODO(manual): size --}}">
+            <p class="mt-4 sm:mt-6 text-base sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl">
                 @foreach($paragraphLines as $line)
                     {{ $line }}<br>
                 @endforeach
@@ -68,13 +68,13 @@
             <div class="mt-10 flex flex-col sm:flex-row gap-4">
                 {{-- Solid Green Button --}}
                 <a href="{{ $primaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-8 py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-lg shadow-lg transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-xl shadow-lg transition-colors text-center">
                     {{ $primaryCta['label'] }}
                 </a>
 
                 {{-- Outline White Button --}}
                 <a href="{{ $secondaryCta['href'] }}"
-                   class="inline-flex items-center justify-center px-8 py-4 border-2 border-white text-white text-base font-semibold rounded-lg hover:bg-white/10 transition-colors text-center {{-- TODO(manual): size --}}">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 border-2 border-white text-white text-base font-semibold rounded-xl hover:bg-white/10 transition-colors text-center">
                     {{ $secondaryCta['label'] }}
                 </a>
             </div>
