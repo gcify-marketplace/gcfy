@@ -131,6 +131,9 @@
 
 USE gcfy;
 
+-- Disable foreign key checks during schema rebuild to allow clean drops and bulk inserts
+SET FOREIGN_KEY_CHECKS = 0;
+
 -- ---------------------------------------------------------------------
 -- 0. DROP the 39 tables (children first, otherwise MySQL refuses because
 --    another table's FOREIGN KEY still points to the parent)
@@ -1481,3 +1484,6 @@ WHERE TABLE_SCHEMA = 'gcfy' AND TABLE_NAME IN (
 SELECT COUNT(*) AS total_foreign_keys 
 FROM information_schema.REFERENTIAL_CONSTRAINTS 
 WHERE CONSTRAINT_SCHEMA = 'gcfy';
+
+-- Re-enable foreign key checks for strict integrity enforcement
+SET FOREIGN_KEY_CHECKS = 1;
