@@ -241,19 +241,23 @@
                 </div>
                 <div>
                     <x-input-label for="business-type" value="Company Type" />
-                    <select id="business-type" x-model="form.companyType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand">
-                        <option value="Sole Proprietorship">Sole Proprietorship</option>
-                        <option value="Partnership">Partnership</option>
-                        <option value="Corporation">Corporation</option>
-                        <option value="Cooperative">Cooperative</option>
-                    </select>
+                    <div class="mt-1">
+                        <x-ui.select id="business-type" x-model="form.companyType" placeholder="Select company type">
+                            <option value="Sole Proprietorship">Sole Proprietorship</option>
+                            <option value="Partnership">Partnership</option>
+                            <option value="Corporation">Corporation</option>
+                            <option value="Cooperative">Cooperative</option>
+                        </x-ui.select>
+                    </div>
                 </div>
                 <div>
                     <x-input-label for="business-campus" value="Meet-up Campus" />
-                    <select id="business-campus" x-model="form.campus" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand">
-                        <option value="Main">Main</option>
-                        <option value="Annex">Annex</option>
-                    </select>
+                    <div class="mt-1">
+                        <x-ui.select id="business-campus" x-model="form.campus" placeholder="Select campus">
+                            <option value="Main">Main</option>
+                            <option value="Annex">Annex</option>
+                        </x-ui.select>
+                    </div>
                 </div>
             </div>
         </section>
@@ -385,11 +389,13 @@
                 <div class="space-y-4 p-6">
                     <div>
                         <x-input-label for="wallet-provider" value="E-wallet Provider" />
-                        <select id="wallet-provider" x-model="form.provider" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand">
-                            <option value="GCash">GCash</option>
-                            <option value="Maya">Maya</option>
-                            <option value="ShopeePay">ShopeePay</option>
-                        </select>
+                        <div class="mt-1">
+                            <x-ui.select id="wallet-provider" x-model="form.provider" placeholder="Select provider">
+                                <option value="GCash">GCash</option>
+                                <option value="Maya">Maya</option>
+                                <option value="ShopeePay">ShopeePay</option>
+                            </x-ui.select>
+                        </div>
                     </div>
                     <div>
                         <x-input-label for="wallet-name" value="Account Name" />
