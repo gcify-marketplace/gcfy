@@ -75,8 +75,7 @@
                                     Go to Seller Dashboard
                                 </a>
                             @elseif(auth()->check())
-                                {{-- TODO(backend): wire to real vendor onboarding route when it exists --}}
-                                <a href="#" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-light px-6 py-3 text-sm font-bold text-brand shadow-[0_0_12px_rgba(160,255,172,0.35)] transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:shadow-[0_0_20px_rgba(160,255,172,0.5)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2">
+                                <a href="{{ route('seller.dashboard') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-light px-6 py-3 text-sm font-bold text-brand shadow-[0_0_12px_rgba(160,255,172,0.35)] transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:shadow-[0_0_20px_rgba(160,255,172,0.5)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2">
                                     Start Selling
                                 </a>
                             @else

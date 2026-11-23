@@ -10,7 +10,7 @@
       - window "mini-cart-opened" -> close this panel (panels never overlap)
     Dismissal: toggle button, click outside, Escape, or the close button.
 --}}
-@props(['items' => null])
+@props(['items' => null, 'tone' => 'dark'])
 
 @php
     $notificationItems = collect($items ?? \App\Support\Mock\MockNotifications::items());
@@ -30,7 +30,7 @@
         aria-controls="notification-panel"
         :aria-expanded="open"
         @click="toggle()"
-        class="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        class="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 {{ $tone === 'light' ? 'text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:ring-brand' : 'hover:bg-white/10 focus-visible:ring-white' }}"
     >
         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
@@ -52,7 +52,7 @@
         x-transition:leave-end="opacity-0 -translate-y-2"
         @click.outside="!$refs.bellBtn.contains($event.target) && close()"
         @keydown.escape.window="close()"
-        class="fixed inset-x-0 top-14 lg:top-20 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border"
+        class="fixed inset-x-0 z-[60] border-b border-gray-200 bg-white text-gray-700 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:rounded-2xl sm:border {{ $tone === 'light' ? 'top-16' : 'top-14 lg:top-20' }}"
     >
         <div class="flex max-h-[calc(100dvh-5rem)] flex-col overflow-hidden sm:max-h-[34rem] sm:rounded-2xl">
 

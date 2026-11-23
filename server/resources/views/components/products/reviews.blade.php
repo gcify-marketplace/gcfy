@@ -111,7 +111,7 @@
     @auth
         {{-- Write a review: radios are real inputs (arrow keys work); rating required, comment optional. --}}
         {{-- TODO(backend): save the review; enforce one review per buyer per product; compute average + breakdown server-side. --}}
-        <form method="POST" action="#" @submit.prevent="submitReview()" class="mt-8 bg-gray-50 border border-gray-100 rounded-2xl p-5">
+        <form method="POST" @submit.prevent="submitReview()" class="mt-8 bg-gray-50 border border-gray-100 rounded-2xl p-5">
             @csrf
             <h3 class="text-sm font-bold text-gray-900 mb-3">Write a review</h3>
             <fieldset>

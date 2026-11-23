@@ -68,7 +68,7 @@
             <div class="mt-10 flex flex-col sm:flex-row gap-4">
                 {{-- Solid Green Button --}}
                 <a href="{{ $primaryCta['href'] }}"
-                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-xl shadow-lg transition-colors text-center">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-brand hover:bg-brand/90 text-white text-base font-semibold rounded-xl shadow-lg transition-colors text-center">
                     {{ $primaryCta['label'] }}
                 </a>
 

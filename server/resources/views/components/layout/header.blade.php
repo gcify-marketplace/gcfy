@@ -403,9 +403,10 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 translate-x-0"
         x-transition:leave-end="opacity-0 translate-x-full"
-        class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-brand text-white shadow-2xl lg:hidden"
+        class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-gradient-to-b from-neutral-950 via-neutral-900 to-brand text-white shadow-2xl lg:hidden"
         x-ref="mobilePanel"
     >
+        <div aria-hidden="true" class="pointer-events-none absolute -right-20 top-16 h-64 w-64 rounded-full bg-brand-light/20 blur-3xl"></div>
         <div class="flex items-center justify-between p-4">
             <span class="text-sm font-black uppercase tracking-widest text-white/70">Menu</span>
             <button
