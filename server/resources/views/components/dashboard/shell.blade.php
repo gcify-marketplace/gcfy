@@ -48,7 +48,7 @@
     {{-- Content column --}}
     <div class="lg:pl-72 xl:pl-80 flex min-h-screen flex-col">
         {{-- Top header --}}
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
             <div class="flex min-w-0 items-center gap-2">
                 <button
                     type="button"
