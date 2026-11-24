@@ -48,4 +48,18 @@ class NotificationTest extends TestCase
         $response->assertSee('/profile?tab=messages', false);
         $response->assertSee('/profile?tab=notifications', false);
     }
+
+    public function test_vendor_dashboard_bell_uses_shared_notifications_component(): void
+    {
+        $this->actingAs(User::factory()->create(['email' => 'vendor@test.com']));
+
+        $response = $this->get(route('vendor.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('aria-controls="notification-panel"', false);
+        $response->assertSee('notificationsDropdown(', false);
+        $response->assertSee('Order ready for meet-up');
+        $response->assertDontSee('aria-label="Notifications"', false);
+        $response->assertDontSee('href="'.route('profile.edit', ['tab' => 'notifications']).'"', false);
+    }
 }
