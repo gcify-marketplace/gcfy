@@ -120,3 +120,9 @@ Front-end now works at 320/360/375/390/430/768 mobile widths. Desktop was kept o
 - components/ui/select.blade.php does not accept size yet (already declared but unused); compact size support is pending a real consumer.
 - components/ui/select.blade.php contains a MutationObserver that watches the native select; if options are rendered dynamically via <template x-for>, the panel refreshes from the DOM, which is simple but O(n) per option change. Fine for small lists; if a backend feeds hundreds of options, swap to a Virtual list or server-side search.
 - The .ui-select-panel uses position: fixed to escape modals; this means a scrollable modal with the panel open will leave the panel floating. A scroll listener could close the panel on modal scroll, or panel could flip up. Left as-is because the modal UX already allows Esc to close.
+
+## 17. Account links are built separately on three surfaces (frontend, known gap)
+
+- The account links are assembled in three independent places: the desktop dropdown (`$accountMenu`) and the mobile drawer in `components/layout/header.blade.php`, plus the mobile bottom bar in `components/layout/bottom-bar.blade.php`. There is no shared role-aware partial; a future backend-driven nav should replace all three together, not add a fourth variant.
+- `RoleComposer` is registered only for `components.layout.header` and `components.layout.role-switcher`; it does not reach the bottom bar. The bottom bar therefore calls the existing `RoleResolver::effectiveRole()` directly for its vendor-only Account target. No new role-resolution logic was introduced.
+- Vendor-only tweaks are deliberate: Profile was removed from the vendor desktop dropdown and mobile drawer (it redirected back to `/vendor/1`), and the bottom-bar Account tab now goes straight to the storefront. Guest, buyer, seller and admin menus are unchanged.

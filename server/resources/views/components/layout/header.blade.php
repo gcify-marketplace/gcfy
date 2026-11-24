@@ -122,7 +122,6 @@
         'vendor' => [
             ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => route('vendor.show', $ownVendorId ?? 1), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
             ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => route('vendor.store-settings'), 'match' => $urlMatch('vendor.store-settings'), 'icon' => 'edit'],
-            ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'admin' => [
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
@@ -495,10 +494,12 @@
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Cart</span>
                     </a>
-                    <a href="{{ route('profile.edit') }}" @click="mobileOpen = false" class="flex flex-col items-center gap-1 rounded-lg p-2 opacity-80 transition-opacity hover:opacity-100" aria-label="Profile">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Profile</span>
-                    </a>
+                    @if($accountRole !== 'vendor')
+                        <a href="{{ route('profile.edit') }}" @click="mobileOpen = false" class="flex flex-col items-center gap-1 rounded-lg p-2 opacity-80 transition-opacity hover:opacity-100" aria-label="Profile">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Profile</span>
+                        </a>
+                    @endif
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
