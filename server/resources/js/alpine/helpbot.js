@@ -275,7 +275,24 @@ export default function helpbot(payload = {}) {
 
             if (best) return { reply: best.answer, actions: [], handoff: false };
 
+            const related = this.relatedMatch(normalized);
+            if (related.length) {
+                return { reply: this.payload.relatedReply, actions: related, handoff: false };
+            }
+
             return this.fallback();
+        },
+
+        relatedMatch(normalized) {
+            return (this.payload.relatedArticles || [])
+                .map((entry) => ({
+                    entry,
+                    score: (entry.terms || []).filter((term) => normalized.includes(term)).length,
+                }))
+                .filter((match) => match.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 2)
+                .map((match) => ({ label: match.entry.label, href: match.entry.href }));
         },
 
         fallback() {

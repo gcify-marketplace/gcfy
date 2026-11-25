@@ -151,4 +151,13 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringContainsString('jumpToLatest()', $js);
         $this->assertStringContainsString('this.opener', $js);
     }
+
+    public function test_alpine_mirrors_related_article_fallback(): void
+    {
+        $js = file_get_contents(base_path('resources/js/alpine/helpbot.js'));
+
+        $this->assertStringContainsString('relatedMatch(normalized)', $js);
+        $this->assertStringContainsString('this.payload.relatedArticles', $js);
+        $this->assertStringContainsString('this.payload.relatedReply', $js);
+    }
 }

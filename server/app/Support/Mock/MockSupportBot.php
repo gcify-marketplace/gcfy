@@ -35,6 +35,23 @@ class MockSupportBot
 
     private const FALLBACK_REPLY = "I'm not sure about that one yet. Browse the Help Center for campus guides, or contact the support team for help with your account or order.";
 
+    private const RELATED_REPLY = 'I found a couple of campus guides that may help. Tap one to read more.';
+
+    // Keyword boosts live here. Article/topic titles and summaries are read from config at runtime.
+    private const SEARCH_BOOSTS = [
+        'safe-campus-meetups' => ['meetup', 'meetups', 'meet up', 'pickup', 'pickups', 'handoff', 'order', 'orders', 'buying', 'purchase', 'campus'],
+        'account-security' => ['account', 'accounts', 'security', 'secure', 'password', 'personal data'],
+        'seller-payouts' => ['seller', 'sellers', 'payout', 'payouts', 'vendor', 'vendors', 'fees', 'pricing'],
+        'meetup-fallthrough' => ['no show', 'no-show', 'falls through', 'did not show', 'missing seller'],
+    ];
+
+    private const TOPIC_ARTICLES = [
+        'campus-meetup-pickups' => ['safe-campus-meetups', 'meetup-fallthrough'],
+        'student-verification' => ['account-security'],
+        'safety-fraud-escalation' => ['account-security'],
+        'vendor-shop-guidelines' => ['seller-payouts'],
+    ];
+
     /**
      * Everything the widget needs to run the mock conversation in the browser.
      */
@@ -47,6 +64,8 @@ class MockSupportBot
             'outOfScopeKeywords' => self::OUT_OF_SCOPE_KEYWORDS,
             'outOfScopeReply' => self::OUT_OF_SCOPE_REPLY,
             'fallbackReply' => self::FALLBACK_REPLY,
+            'relatedReply' => self::RELATED_REPLY,
+            'relatedArticles' => self::relatedArticles(),
             'typingDelayMs' => 700,
             'actions' => self::actions(),
         ];
@@ -105,7 +124,87 @@ class MockSupportBot
             return ['reply' => $best['answer'], 'actions' => [], 'handoff' => false];
         }
 
+        $related = self::relatedMatches($normalized);
+
+        if ($related !== []) {
+            return ['reply' => self::RELATED_REPLY, 'actions' => $related, 'handoff' => false];
+        }
+
         return self::fallback();
+    }
+
+    private static function relatedArticles(): array
+    {
+        $topicTerms = [];
+
+        foreach (config('support.topics', []) as $topic) {
+            foreach (self::TOPIC_ARTICLES[$topic['slug']] ?? [] as $slug) {
+                $topicTerms[$slug] = array_merge(
+                    $topicTerms[$slug] ?? [],
+                    self::terms($topic['title'] . ' ' . ($topic['description'] ?? ''))
+                );
+            }
+        }
+
+        $entries = [];
+
+        foreach (config('support.articles', []) as $article) {
+            $slug = $article['slug'];
+            $terms = array_merge(
+                self::terms(($article['title'] ?? '') . ' ' . ($article['excerpt'] ?? '') . ' ' . ($article['category'] ?? '')),
+                $topicTerms[$slug] ?? [],
+                self::SEARCH_BOOSTS[$slug] ?? []
+            );
+
+            $entries[] = [
+                'slug' => $slug,
+                'label' => $article['title'],
+                'href' => route('support.help-center', [], false) . '#' . $slug,
+                'terms' => array_values(array_unique($terms)),
+            ];
+        }
+
+        return $entries;
+    }
+
+    private static function relatedMatches(string $normalized): array
+    {
+        $matches = [];
+
+        foreach (self::relatedArticles() as $entry) {
+            $score = 0;
+
+            foreach ($entry['terms'] as $term) {
+                if (str_contains($normalized, $term)) {
+                    $score++;
+                }
+            }
+
+            if ($score > 0) {
+                $matches[] = ['score' => $score, 'entry' => $entry];
+            }
+        }
+
+        usort($matches, fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+
+        return array_map(
+            fn (array $match): array => ['label' => $match['entry']['label'], 'href' => $match['entry']['href']],
+            array_slice($matches, 0, 2)
+        );
+    }
+
+    private static function terms(string $text): array
+    {
+        $stop = [
+            'the', 'and', 'for', 'how', 'what', 'your', 'with', 'that', 'from',
+            'where', 'when', 'why', 'does', 'have', 'has', 'are', 'any', 'some',
+            'this', 'there', 'here', 'about', 'please', 'looking', 'items', 'tips',
+        ];
+
+        return array_values(array_filter(
+            preg_split('/\s+/', self::normalize($text)) ?: [],
+            fn (string $word): bool => mb_strlen($word) > 2 && !in_array($word, $stop, true)
+        ));
     }
 
     private static function faqs(): array

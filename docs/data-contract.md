@@ -404,6 +404,9 @@ key stays server-side; the browser never calls a provider directly.
 - Copy and keyword matching: `app/Support/Mock/MockSupportBot.php` (keywords
   live only here; FAQ answers come from `config('support.faqs')`).
 - Client mirror: `resources/js/alpine/helpbot.js` (replaced by the endpoint).
+- Related guide links are derived read-only from `config('support.articles')` and
+  `config('support.topics')`; the mock stores no copy of that text and returns at
+  most two article links when no FAQ answer matches.
 - Out-of-scope messages (legal, payment, refund, safety, scams) hand off to
   Contact Us; unknown messages fall back to Help Center + Contact Us.
 
