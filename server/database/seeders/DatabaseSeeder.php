@@ -81,6 +81,15 @@ class DatabaseSeeder extends Seeder
         // The mockup's sellers, stores and products (after the users they depend on).
         $this->call(CatalogSeeder::class);
 
+        // Partner vendors for the vendor directory and their products (stores 7+, products 101+).
+        $this->call(VendorDirectorySeeder::class);
+
+        // Running promotions (the landing page Flash Deals).
+        $this->call(PromotionSeeder::class);
+
+        // Sample bell notifications for buyer@test.com.
+        $this->call(NotificationSeeder::class);
+
         // Sample orders (every status), reviews and ledger rows.
         $this->call(OrderSeeder::class);
 

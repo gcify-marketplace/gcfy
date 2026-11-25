@@ -56,7 +56,7 @@ class OrderStatusService
             ]);
         }
 
-        return DB::transaction(function () use ($order, $to) {
+        return DB::transaction(function () use ($user, $order, $to) {
             $order->status = $to;
 
             if ($to === 'completed') {
@@ -81,6 +81,7 @@ class OrderStatusService
             }
 
             $order->save();
+            NotificationService::orderStatusChanged($order, $user);
 
             return $order;
         });

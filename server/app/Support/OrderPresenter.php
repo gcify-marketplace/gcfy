@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Services\OrderService;
 use App\Services\OrderStatusService;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class OrderPresenter
 {
-    public const WITH = ['store', 'buyer', 'items.product.images', 'meetup.safeZone'];
+    public const WITH = ['store.paymentMethods', 'buyer', 'items.product.images', 'meetup.safeZone'];
 
     /** Database status => the buyer page's filter keys (to-pay | to-ship | completed | cancelled). */
     public const BUYER_STATUS = [
@@ -39,6 +40,26 @@ class OrderPresenter
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
     ];
+
+    public static function paymentLabel(Order $order): string
+    {
+        return OrderService::PAYMENT_MODES[$order->payment_mode] ?? 'Cash';
+    }
+
+    /** @return array{name: string, number: string}|null */
+    public static function gcashAccount(Order $order): ?array
+    {
+        if ($order->payment_mode !== 'gcash' || $order->status !== 'to_pay') {
+            return null;
+        }
+
+        $method = $order->store->paymentMethods
+            ->where('provider', 'gcash')
+            ->sortByDesc('is_default')
+            ->first();
+
+        return $method ? ['name' => $method->account_name, 'number' => $method->account_number] : null;
+    }
 
     public static function forBuyer(User $buyer): Builder
     {
@@ -70,6 +91,9 @@ class OrderPresenter
             'total' => $order->total(),
             'image' => $image,
             'meetup' => $order->meetup?->safeZone?->name,
+            'payment' => self::paymentLabel($order),
+            // Where to send a GCash payment: the store's default GCash account (only while To Pay).
+            'gcash' => self::gcashAccount($order),
             'placed' => $order->placed_at?->format('M j, Y'),
             'can_cancel' => OrderStatusService::canChange($viewer, $order, 'cancelled'),
         ];
@@ -85,7 +109,7 @@ class OrderPresenter
             'order_id' => $order->order_id,
             'customer' => $order->buyer->name,
             'product' => $names->first().($names->count() > 1 ? ' + '.($names->count() - 1).' more' : ''),
-            'payment' => $order->payment_mode === 'online' ? 'Online' : 'F2F',
+            'payment' => self::paymentLabel($order),
             'fee' => (float) $order->platform_fee_amount,
             'status' => self::SELLER_STATUS[$order->status] ?? $order->status,
             'date' => $order->placed_at?->format('M j, Y'),

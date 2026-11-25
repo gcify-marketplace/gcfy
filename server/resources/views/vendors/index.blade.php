@@ -1,6 +1,6 @@
 <x-main-layout>
     @php
-        // Dummy directory payload: only the fields the cards need.
+        // Directory payload from VendorController (VendorPresenter): only the fields the cards need.
         $isGuestViewer = ($viewerRole ?? 'guest') === 'guest';
         $directoryVendors = collect($vendors)->map(fn ($v) => [
             'id' => $v['id'],
@@ -14,8 +14,8 @@
             // Never ship phone numbers to guests/unverified viewers in the payload.
             'phone' => $isGuestViewer ? null : ($v['contacts'][0]['phone'] ?? ''),
         ])->values()->all();
-        $categoryOptions = \App\Support\Mock\MockVendors::CATEGORY_OPTIONS;
-        $tagOptions = \App\Support\Mock\MockVendors::TAG_OPTIONS;
+        $categoryOptions ??= ['All'];
+        $tagOptions ??= ['All Items'];
         $viewerRoleView = $viewerRole ?? 'guest';
         $ownedVendorIdView = $ownedVendorId ?? null;
     @endphp

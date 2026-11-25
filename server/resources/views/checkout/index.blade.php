@@ -299,7 +299,7 @@
                     {{-- Cash instruction, shown only while Cash on Meet-up is selected. --}}
                     <p x-show="payment === 'cash'" x-cloak role="status" class="mt-3 text-xs text-gray-600 bg-brand/5 border border-brand/10 rounded-lg px-3 py-2">Pay in cash when you meet the seller. Nothing is charged now.</p>
                     {{-- GCash instruction, shown only while GCash is selected. --}}
-                    <p x-show="payment === 'gcash'" x-cloak role="status" class="mt-3 text-xs text-gray-600 bg-brand/5 border border-brand/10 rounded-lg px-3 py-2">You'll be shown payment instructions after placing the order.</p>
+                    <p x-show="payment === 'gcash'" x-cloak role="status" class="mt-3 text-xs text-gray-600 bg-brand/5 border border-brand/10 rounded-lg px-3 py-2">After placing the order, the seller's GCash name and number appear in Profile &gt; My Purchases. Send the payment there; the seller confirms it before the meet-up.</p>
                 </x-checkout.step-card>
                 </div>
 

@@ -1,12 +1,4 @@
-@php
-    $vendorCategories = \App\Support\Mock\MockVendors::VENDOR_CATEGORIES;
-    $productCategories = \App\Support\Mock\MockVendors::PRODUCT_CATEGORIES;
-    $conditions = \App\Support\Mock\MockVendors::PRODUCT_CONDITIONS;
-    $locations = \App\Support\Mock\MockVendors::VENDOR_LOCATIONS;
-    $vendorsById = collect(\App\Support\Mock\MockVendors::all())
-        ->mapWithKeys(fn ($v) => [(string) $v['id'] => ['name' => $v['name'], 'logo' => $v['logo']]])
-        ->all();
-@endphp
+{{-- $products, $vendorsById, $vendorCategories, $productCategories, $conditions, $locations come from VendorController::products (VendorPresenter). --}}
 
 <x-main-layout>
     <div x-data="vendorProductsPage(@js($products), @js($vendorsById), @js($ownedVendorId), @js(auth()->check()), @js(auth()->id()))"
@@ -365,11 +357,7 @@
                 vendorLogo(id) { const v = this.vendorsById[String(id)] || {}; return v.logo ? '/' + String(v.logo).replace(/^\/+/, '') : '/images/placeholder.svg'; },
 
                 vendorCategoryMatches(p, slug) {
-                    const map = {
-                        printing: ['Printing & Document', 'Digital Services'],
-                        uniform: ['Uniform', 'School Uniform'],
-                        tech: ['Tech Repair', 'Tech Gear', 'Tech Products'],
-                    };
+                    const map = @js(collect($vendorCategories)->mapWithKeys(fn ($c) => [$c['slug'] => $c['matches']]));
                     const targets = map[slug] || [];
                     return targets.some((t) => (p.tag && p.tag.includes(t)) || (p.category && p.category.includes(t)));
                 },

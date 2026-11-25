@@ -24,8 +24,8 @@ class OrderController extends Controller
         return view('seller.orders', [
             'orders' => $orders,
             'totalOrders' => $rows->count(),
-            'f2fCount' => $rows->where('payment', 'F2F')->count(),
-            'onlineCount' => $rows->where('payment', 'Online')->count(),
+            'cashCount' => $rows->where('payment', 'Cash')->count(),
+            'gcashCount' => $rows->where('payment', 'GCash')->count(),
             'hasStore' => $store !== null,
         ]);
     }

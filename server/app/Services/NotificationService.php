@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Notification;
+use App\Models\Order;
+use App\Models\Review;
+use App\Models\User;
+
+/**
+ * The header bell (table notifications, was app/Support/Mock/MockNotifications.php).
+ * Rows are added when something happens to an order or a review; the bell reads the newest ones.
+ */
+class NotificationService
+{
+    public const LIMIT = 15;
+
+    public static function notify(int $userId, string $type, string $title, string $message, ?string $link = null): void
+    {
+        Notification::create([
+            'user_id' => $userId,
+            'type' => $type,
+            'title' => mb_substr($title, 0, 150),
+            'message' => mb_substr($message, 0, 255),
+            'link_url' => $link,
+        ]);
+    }
+
+    /** The bell's items for one user, newest first (the shape notifications.js expects). */
+    public static function inbox(User $user): array
+    {
+        return $user->gcfyNotifications()
+            ->orderByDesc('notification_id')
+            ->limit(self::LIMIT)
+            ->get()
+            ->map(fn (Notification $n) => [
+                'id' => $n->notification_id,
+                'title' => $n->title,
+                'message' => $n->message,
+                'href' => $n->link_url ?: '#',
+                'time' => self::ago($n->created_at),
+                'read' => (int) $n->is_read === 1,
+            ])
+            ->all();
+    }
+
+    // ---- events ----
+
+    public static function orderPlaced(Order $order): void
+    {
+        $order->loadMissing(['store', 'buyer']);
+
+        self::notify($order->store->owner_user_id, 'order', 'New order '.$order->order_number,
+            $order->buyer->name.' placed an order ('.OrderService::PAYMENT_MODES[$order->payment_mode].').', '/seller/orders');
+    }
+
+    public static function orderStatusChanged(Order $order, User $by): void
+    {
+        $order->loadMissing(['store', 'buyer']);
+        $number = $order->order_number;
+        $sellerId = $order->store->owner_user_id;
+
+        [$recipient, $title, $message, $link] = match ($order->status) {
+            'pending_meetup' => [$order->buyer_id, 'Order ready for meet-up', "{$order->store->store_name} confirmed {$number}. Meet at the agreed spot.", '/profile?tab=purchases'],
+            'completed' => [$order->buyer_id, 'Order completed', "{$number} is complete. You can now leave a review.", '/profile?tab=purchases'],
+            'cancelled' => $by->user_id === $order->buyer_id
+                ? [$sellerId, 'Order cancelled', "{$order->buyer->name} cancelled {$number}.", '/seller/orders']
+                : [$order->buyer_id, 'Order cancelled', "{$order->store->store_name} cancelled {$number}.", '/profile?tab=purchases'],
+            default => [null, '', '', null],
+        };
+
+        // Nobody needs a bell for their own action (e.g. an admin acting as the seller).
+        if ($recipient !== null && $recipient !== $by->user_id) {
+            self::notify($recipient, 'order', $title, $message, $link);
+        }
+    }
+
+    public static function reviewPosted(Review $review): void
+    {
+        $review->loadMissing(['store', 'product']);
+
+        self::notify($review->store->owner_user_id, 'review', 'New '.$review->rating.'-star review',
+            'Someone reviewed '.$review->product?->name.'.', '/seller/reviews');
+    }
+
+    /** "10m", "2h", "3d", "1w" like the design. */
+    private static function ago($time): string
+    {
+        if ($time === null) {
+            return '';
+        }
+
+        $minutes = (int) $time->diffInMinutes(now());
+
+        return match (true) {
+            $minutes < 1 => 'now',
+            $minutes < 60 => $minutes.'m',
+            $minutes < 1440 => intdiv($minutes, 60).'h',
+            $minutes < 10080 => intdiv($minutes, 1440).'d',
+            default => intdiv($minutes, 10080).'w',
+        };
+    }
+}

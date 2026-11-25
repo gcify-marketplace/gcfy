@@ -22,8 +22,11 @@ use Illuminate\Validation\ValidationException;
 // Everything runs in ONE database transaction: if any step fails, nothing is saved.
 class OrderService
 {
-    /** UI payment value -> orders.payment_mode (f2f | online). PLACEHOLDER: real money vs recorded status is undecided. */
-    public const PAYMENT_MODES = ['cash' => 'f2f', 'gcash' => 'online'];
+    /**
+     * orders.payment_mode values (team decision 2026-11-25): cash at the meet-up, or GCash sent to the
+     * store's GCash account. GC Marketplace never holds the money; the seller confirms it was paid.
+     */
+    public const PAYMENT_MODES = ['cash' => 'Cash', 'gcash' => 'GCash'];
 
     /**
      * @return Collection<int, Order> the new orders
@@ -67,7 +70,7 @@ class OrderService
                     'buyer_id' => $buyer->user_id,
                     'store_id' => $storeId,
                     'status' => 'to_pay',
-                    'payment_mode' => self::PAYMENT_MODES[$payment] ?? 'f2f',
+                    'payment_mode' => array_key_exists($payment, self::PAYMENT_MODES) ? $payment : 'cash',
                     'platform_fee_amount' => 0, // PLACEHOLDER: fee % undecided (after the 10-order trial)
                 ]);
 
@@ -91,6 +94,7 @@ class OrderService
                 ]);
 
                 $orders->push($order->load('items'));
+                NotificationService::orderPlaced($order);
             }
 
             // Empty the cart.

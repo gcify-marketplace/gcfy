@@ -9,7 +9,7 @@
 
 @php
     // TODO(backend): $unreadCount is kept for the real inbox API but unused here;
-    // the shared notifications component derives its own count from MockNotifications.
+    // the shared notifications component derives its own count from NotificationService::inbox().
     $user = $user ?? auth()->user();
 @endphp
 

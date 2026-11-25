@@ -13,8 +13,11 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 ## Where the project stands (short version)
 
-- **All 18 core tables exist** in MySQL (28 FKs, all `ON UPDATE CASCADE ON DELETE RESTRICT`), with models and sample data.
-- The marketplace (products, product pages, seller profiles), cart and checkout now use **real data**. Seller/vendor hubs, vendor directory, landing page, notifications and chat are still on mock data.
+- **The database is Jarell's `database/schema/gcfy.sql`**: 39 tables, 61 FKs (all `ON UPDATE CASCADE ON DELETE RESTRICT`), models for every table.
+- **No mock data left** (2026-11-25): `app/Support/Mock/` is deleted. Marketplace, cart, checkout, orders, Seller Hub, vendor directory + vendor pages, landing page (vendors, flash deals, stats, meet-ups), `/catalog` and the notifications bell all read the database. Landing copy and picture tiles live in `config/landing.php`.
+- **Payment mode decided**: cash or GCash (`orders.payment_mode`). GCash buyers see the store's GCash account in My Purchases.
+- **GC Campus Helpbot** answers from the server (`POST /support/helpbot`): FAQ and safety rules first, then OpenRouter free models, then the keyword fallback.
+- Still static (Blade views with sample text, no mock class): seller promotions / messages / settings pages and the vendor hub pages (`/vendor/dashboard` …). Their tables exist; wiring them is the next step.
 - Full review from 2026-11-09: `gcify-claude-code-export/docs/STATUS_REVIEW.md` (the export folder is now in John's Downloads).
 
 | Module | Status |
@@ -113,7 +116,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] Order status flow: `to_pay → pending_meetup → completed` or `cancelled` (`4e99b8c`)
 - [x] Admin: order and meet-up oversight, `/admin/orders` (`4e99b8c`)
 - [x] Buyer "My Purchases" (profile, cancel while To Pay) and seller "Order Management" (confirm meet-up, mark completed, cancel) on real data via `OrderPresenter` (`OrderPagesTest`)
-- [?] Payment mode and platform fee: saved as placeholders (`cash → f2f`, `gcash → online`, fee 0.00) until decided
+- [x] Payment mode (decided 2026-11-25): `orders.payment_mode` = `cash` | `gcash`; GCash orders show the store's default GCash account (`payment_methods`) in My Purchases; seller Orders page counts Cash / GCash
+- [?] Platform fee: still 0.00 until the team decides the %
 
 ## Phase 5: After the order
 
@@ -190,6 +194,8 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 
 | Date | Commit | What changed |
 | --- | --- | --- |
+| 2026-11-25 | see `git log` | Mock data moved to the database (vendor directory: `VendorDirectorySeeder` + `VendorPresenter`; landing: `LandingPresenter` + `PromotionSeeder`; bell: `NotificationService` + read/dismiss routes; `/catalog`); payment mode cash / GCash; Helpbot on OpenRouter; Jarell round 3 in `JARELL_HANDOFF.md` (323 tests passing) |
+| 2026-11-25 | `e0abb04` | Jarell merged Elijah's `FrontPhase2-polish` (helpbot UI, mobile polish, organizations repository) into `backend` (311 tests passing) |
 | 2026-11-09 | — | Full status review written (`STATUS_REVIEW.md`) |
 | 2026-11-09 | `4e22a66` | `users.user_id` PK; school email enforced on profile update |
 | 2026-11-09 | `00b9c25` | Lookup tables, core-draft users columns, first/last name forms, seeder, tests (85 passing) |

@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HelpbotController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
@@ -79,6 +80,11 @@ Route::middleware('auth')->group(function () {
     // Profile header (banner color + avatar) - placeholder endpoints for frontend AJAX.
     // TODO(backend): persist values to users.banner_color / users.avatar (needs migrations).
     Route::post('/profile/update-banner', [ProfileController::class, 'updateBanner'])->name('profile.update-banner');
+    // Header bell (table notifications).
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+
     Route::post('/profile/update-avatar', [ProfileController::class, 'updateAvatar'])->name('profile.update-avatar');
 });
 

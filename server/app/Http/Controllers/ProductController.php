@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\ReviewService;
-use App\Support\Mock\MockVendors;
 use App\Support\ProductPresenter;
 use App\Support\ViewerState;
 use Illuminate\Http\Request;
@@ -30,20 +29,7 @@ class ProductController extends Controller
     {
         $product = ProductPresenter::query()->find((int) $id);
 
-        // Vendor-directory products (ids 101+) still come from the vendor mock data.
-        // TODO(backend): move them into the products table with the vendor directory.
         if ($product === null) {
-            $vendorProduct = collect(MockVendors::products())->firstWhere('id', (int) $id);
-
-            if ($vendorProduct !== null) {
-                $vendor = collect(MockVendors::all())->firstWhere('id', $vendorProduct['vendor_id']);
-
-                return view('products.vendor-show', [
-                    'product' => $vendorProduct,
-                    'vendor' => $vendor,
-                ]);
-            }
-
             abort(404);
         }
 

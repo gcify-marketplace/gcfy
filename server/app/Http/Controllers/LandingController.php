@@ -2,24 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Mock\MockLanding;
+use App\Support\LandingPresenter;
 
 class LandingController extends Controller
 {
     public function index()
     {
-        $partnerRow = MockLanding::partnerRow();
-        $featureStrip = MockLanding::featureStrip();
+        $partnerRow = config('landing.partner_row');
+        $partnerRow['cards'] = array_map(fn (array $card) => ['image' => asset($card['image'])] + $card, $partnerRow['cards']);
+
+        $vendors = LandingPresenter::vendors();
 
         return view('landing.index', [
             'partnerRow' => $partnerRow,
-            'featureStrip' => $featureStrip,
-            'categories' => MockLanding::categories(),
-            'vendors' => MockLanding::vendors(),
-            'vendorCategories' => MockLanding::vendorCategories(),
-            'flashDeals' => MockLanding::flashDeals(),
-            'stats' => MockLanding::stats(),
-            'howItWorks' => MockLanding::howItWorks(),
+            'featureStrip' => config('landing.feature_strip'),
+            'categories' => config('landing.categories'),
+            'vendors' => $vendors,
+            'vendorCategories' => LandingPresenter::vendorCategories($vendors),
+            'flashDeals' => LandingPresenter::flashDeals(),
+            'stats' => LandingPresenter::stats(),
+            'howItWorks' => config('landing.how_it_works'),
+            'meetups' => LandingPresenter::meetups(),
         ]);
     }
 }

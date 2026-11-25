@@ -74,7 +74,7 @@ class CheckoutOrderTest extends TestCase
 
         $order = Order::first();
         $this->assertSame('to_pay', $order->status);
-        $this->assertSame('online', $order->payment_mode);      // gcash -> online (placeholder mapping)
+        $this->assertSame('gcash', $order->payment_mode);
         $this->assertSame('0.00', $order->platform_fee_amount);  // fee % still undecided
         $this->assertMatchesRegularExpression('/^GC-\d{4}-\d{4}-\d{4}$/', $order->order_number);
         $this->assertSame('Student Center', MeetupDetail::find($order->order_id)->safeZone->name);

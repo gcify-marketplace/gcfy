@@ -51,7 +51,7 @@ class ReviewService
         $order = self::reviewableOrder($user, $product);
         abort_if($order === null, 403, 'You can review a product after you complete an order for it.');
 
-        return Review::create([
+        $review = Review::create([
             'order_id' => $order->order_id,
             'reviewer_id' => $user->user_id,
             'store_id' => $order->store_id,
@@ -59,6 +59,10 @@ class ReviewService
             'rating' => $rating,
             'comment' => $comment !== null && trim($comment) !== '' ? trim($comment) : null,
         ]);
+
+        NotificationService::reviewPosted($review);
+
+        return $review;
     }
 
     /** ['average' => 4.5, 'count' => 2, 'breakdown' => [5 => 1, 4 => 1, 3 => 0, 2 => 0, 1 => 0]] */

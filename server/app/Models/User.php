@@ -57,14 +57,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'developer@test.com' => 'developer',
     ];
 
-    /**
-     * Demo vendor ownership for vendor@test.com (storefront id in the mock vendor list).
-     * TODO(backend): use stores.owner_user_id once the stores table exists.
-     */
-    private const VENDOR_OWNERSHIP = [
-        'vendor@test.com' => 1,
-    ];
-
     /** Each user may belong to one campus (campus_id is nullable). */
     public function campus(): BelongsTo
     {
@@ -151,9 +143,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return (int) $this->is_admin === 1 || (self::DEMO_ROLES[$this->email] ?? null) === 'admin';
     }
 
+    /** The user's partner-vendor store id (/vendor/{id}), or null when the user has no vendor store. */
     public function ownedVendorId(): ?int
     {
-        return self::VENDOR_OWNERSHIP[$this->email] ?? null;
+        return $this->store?->vendorProfile ? $this->store->store_id : null;
     }
 
     /**

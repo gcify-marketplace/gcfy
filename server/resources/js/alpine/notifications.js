@@ -1,8 +1,18 @@
 import createMenuToggle from './menuToggle';
 
 // Notifications bell + panel (logged-in users only).
-// Blade passes the inbox as a JSON argument: x-data="notificationsDropdown(@js($items))".
-export default function notificationsDropdown(items) {
+// Blade passes the inbox and the action URLs: x-data="notificationsDropdown(@js($items), @js($urls))".
+// Changes show at once; the server (NotificationController) saves them and checks the owner.
+export default function notificationsDropdown(items, urls = {}) {
+    const send = (method, url) => {
+        if (!url) return;
+        fetch(url, {
+            method,
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': urls.csrf || '' },
+            keepalive: true, // still sent when the click navigates to the notification's page
+        }).catch(() => {});
+    };
+
     return {
         ...createMenuToggle({ buttonRef: 'bellBtn', closeRef: 'closeBtn', openEvent: 'notifications-opened' }),
         items,
@@ -16,19 +26,21 @@ export default function notificationsDropdown(items) {
         },
 
         markRead(id) {
-            // TODO(backend): POST mark-as-read; the server must authorize the owner of the inbox.
             const item = this.items.find((i) => i.id === id);
-            if (item) item.read = true;
+            if (item && !item.read) {
+                item.read = true;
+                send('POST', urls.read?.replace('__ID__', id));
+            }
         },
 
         markAllRead() {
-            // TODO(backend): POST mark-all-as-read for auth()->user().
             this.items = this.items.map((item) => ({ ...item, read: true }));
+            send('POST', urls.readAll);
         },
 
         dismiss(id) {
-            // TODO(backend): DELETE the notification; only the owner may dismiss it.
             this.items = this.items.filter((i) => i.id !== id);
+            send('DELETE', urls.destroy?.replace('__ID__', id));
         },
     };
 }

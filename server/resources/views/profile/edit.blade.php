@@ -364,6 +364,10 @@
                                                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                                                         <p class="text-xs text-gray-500">Qty: <span class="text-gray-700 font-bold">{{ $order['qty'] ?? 1 }}</span></p>
                                                         <p class="text-xs text-gray-500">Seller: <span class="text-gray-700 font-bold">{{ $order['seller'] ?? 'Unknown' }}</span></p>
+                                                        <p class="text-xs text-gray-500">Payment: <span class="text-gray-700 font-bold">{{ $order['payment'] ?? 'Cash' }}</span></p>
+                                                        @if (! empty($order['gcash']))
+                                                            <p class="text-xs text-gray-500">Send GCash to: <span class="text-gray-700 font-bold">{{ $order['gcash']['name'] }} · {{ $order['gcash']['number'] }}</span></p>
+                                                        @endif
                                                         @if ($order['meetup'])
                                                             <p class="text-xs text-gray-500">Meet-up: <span class="text-gray-700 font-bold">{{ $order['meetup'] }}</span></p>
                                                         @endif

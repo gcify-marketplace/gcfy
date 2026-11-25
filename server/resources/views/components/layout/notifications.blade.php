@@ -1,10 +1,9 @@
 {{--
     Navbar notifications bell + dropdown (logged-in users only).
 
-    Static placeholder snapshot for the scaffold. Text-only items; each row
-    is a direct link to the related page.
-    TODO(backend): load the real inbox for auth()->user(); server must own the
-    read/dismiss authorization. Hiding rows is not security.
+    The logged-in user's inbox (table notifications, NotificationService::inbox).
+    Text-only items; each row is a direct link to the related page. Read / read-all /
+    dismiss are saved by NotificationController, which only lets the owner change a row.
 
     Events:
       - window "mini-cart-opened" -> close this panel (panels never overlap)
@@ -13,12 +12,18 @@
 @props(['items' => null, 'tone' => 'dark'])
 
 @php
-    $notificationItems = collect($items ?? \App\Support\Mock\MockNotifications::items());
+    $notificationItems = collect($items ?? (auth()->check() ? \App\Services\NotificationService::inbox(auth()->user()) : []));
     $notificationsPayload = $notificationItems->values()->all();
+    $notificationUrls = [
+        'read' => url('/notifications/__ID__/read'),
+        'readAll' => route('notifications.read-all'),
+        'destroy' => url('/notifications/__ID__'),
+        'csrf' => csrf_token(),
+    ];
 @endphp
 
 <div
-    x-data="notificationsDropdown(@js($notificationsPayload))"
+    x-data="notificationsDropdown(@js($notificationsPayload), @js($notificationUrls))"
     x-on:mini-cart-opened.window="open && close()"
     x-on:navbar-dropdown-opened.window="open && $event.detail !== $el && close()"
     class="relative"
@@ -94,7 +99,6 @@
                 <ul class="divide-y divide-gray-100" role="list">
                     <template x-for="item in items" :key="item.id">
                         <li class="relative border-l-2 border-transparent" :class="item.read ? '' : 'border-brand/60 bg-brand/5'">
-                            {{-- TODO(backend): notifications are static mock data; direct hrefs below point at existing pages. --}}
                             <a
                                 :href="item.href"
                                 @click="markRead(item.id)"

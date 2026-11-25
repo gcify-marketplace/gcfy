@@ -1,7 +1,7 @@
 <x-seller-layout>
     <x-slot name="title">Orders</x-slot>
 
-    {{-- $orders, $totalOrders, $f2fCount, $onlineCount come from Seller\OrderController (OrderPresenter::sellerRow). --}}
+    {{-- $orders, $totalOrders, $cashCount, $gcashCount come from Seller\OrderController (OrderPresenter::sellerRow). --}}
 
     <div
         x-data="{
@@ -39,8 +39,8 @@
         {{-- Beginner note: x-data holds this page's filter state; x-show hides rows that do not match. --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
             <x-seller.stat-card label="Total Orders" :value="$totalOrders" unit="Orders" />
-            <x-seller.stat-card label="Total F2F Count" :value="$f2fCount" unit="Orders" />
-            <x-seller.stat-card label="Total Online Count" :value="$onlineCount" unit="Orders" />
+            <x-seller.stat-card label="Cash Orders" :value="$cashCount" unit="Orders" />
+            <x-seller.stat-card label="GCash Orders" :value="$gcashCount" unit="Orders" />
         </div>
 
         <x-seller.filter-bar>

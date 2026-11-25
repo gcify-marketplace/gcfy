@@ -409,3 +409,18 @@ Check the setup with `php artisan gcfy:helpbot-test "your question"`.
 9. Seller public summary: is `title` (college/department) a User field or a
    separate Seller profile?
 
+
+## Notifications bell
+
+`components/layout/notifications.blade.php` reads `NotificationService::inbox(auth()->user())`
+(table `notifications`, newest 15): `{id, title, message, href, time ("10m", "2h", "3d"), read}`.
+Actions (logged in, CSRF, JSON; someone else's notification = 404):
+
+| Action | Route |
+|---|---|
+| Mark one read (on click) | `POST /notifications/{id}/read` |
+| Mark all read | `POST /notifications/read-all` |
+| Dismiss | `DELETE /notifications/{id}` |
+
+New rows are created by `NotificationService` when an order is placed (to the seller), confirmed /
+completed / cancelled (to the other side) and when a review is posted (to the seller).

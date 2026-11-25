@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    /** Payment choices shown on the page. PLACEHOLDER: real money vs recorded status is undecided. */
+    /** Payment choices shown on the page (values = OrderService::PAYMENT_MODES keys). */
     private const PAYMENT_OPTIONS = [
         ['value' => 'cash', 'label' => 'Cash on Meet-up'],
         ['value' => 'gcash', 'label' => 'GCash'],

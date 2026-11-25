@@ -158,3 +158,47 @@ Tip: save the file as "UTF-8" without BOM (VS Code: bottom bar → encoding → 
 3. To get the website's own data back on your laptop afterwards: in `server/`, run `php artisan migrate:fresh --seed`.
 
 Known small difference you should keep on purpose: `users.user_type` needs `DEFAULT 'student'` (the website relies on it). Everything else follows the draft.
+
+## Round 3 (2026-11-25): mock data is now in the database
+
+The website no longer has any hard-coded data (`server/app/Support/Mock/` is deleted). Every page
+reads your tables. **No new tables were needed.** Please mirror the rows below in `gcfy.sql`
+section 2 (sample data) so your script and the website show the same demo, and make the
+small changes in section 1. Priority order:
+
+### 1. Section 1 (table changes), small
+
+| Table | Change | Why |
+|---|---|---|
+| `orders` | `payment_mode` `DEFAULT 'f2f'` → `DEFAULT 'cash'`; values are now `cash` or `gcash` | Team decision: payment is cash at the meet-up or GCash. Update the 6 sample orders (`'f2f'` → `'cash'`) and any report that groups by `payment_mode` |
+| `vendor_types` | (no change) but add 5 rows in section 2 | The vendor directory filters by vendor type |
+
+### 2. Section 2 (sample data), rows to add
+
+The exact values are in `server/database/seeders/data/vendor_directory.php` (vendors and products)
+and the seeders named below. Keep the ids so the links keep working.
+
+| Table | Rows | Source file |
+|---|---|---|
+| `vendor_types` | `2nd Hand Items`, `Digital Products and Services`, `Electronics and Computer Parts`, `School-Partnered Vendors`, `School Books` | `VendorDirectorySeeder` |
+| `users` | 8 vendor owners (`user_type = 'vendor'`, `status = 'active'`), e.g. Mia Santos, Dianne Cruz, Marco Reyes. The first directory vendor belongs to the `vendor@test.com` demo account | `vendor_directory.php` → `contacts[0]` |
+| `stores` | ids **7–15**: GC MarketPlace, Gordon College Bookstore, Digital Design Hub, Campus Tech Gear, GC Print & Copy, Student Thrift Shop, EduStore Supplies, Creative Prints, Gadget Rescue | `vendor_directory.php` → `vendors` |
+| `vendor_profiles` | one per store above (`company_name` = store name, `business_address`, `vendor_type_id`) | same |
+| `store_images` | per store: 1 `logo`, 1 `banner`, 2–3 `showcase` (paths under `public/images/...`) | same |
+| `store_contacts` | per store: `phone` rows (label = the person's name) + 1 `email` row | same |
+| `products` | ids **101, 102, 201, 202, … 602** (12 vendor products), `course_code_tag` = the main tag (e.g. `Printing & Document`) | `vendor_directory.php` → `products` |
+| `product_images` | 1 primary image per product above | same |
+| `promotions` + `promotion_products` | 4 running promotions = the landing "Flash Deals" (stores 4, 5, 3, 2; 30/25/20/15 %; products 4, 9, 3, 10). Use `ends_at` far in the future in your script | `PromotionSeeder` |
+| `notifications` | 5 bell items for `buyer@test.com` | `NotificationSeeder` |
+| `payment_methods` | at least one `gcash` row per store, e.g. `(2, 'gcash', 'EduStore Hub', '09171234567', 1)`. Buyers who pick GCash see this number in My Purchases | (new, no seeder yet) |
+
+### 3. Reports you could add (for the subject)
+
+- Flash deals running now: `promotions` ⨝ `promotion_products` ⨝ `products` `WHERE NOW() BETWEEN starts_at AND ends_at`.
+- Vendors per vendor type: `vendor_types` ⨝ `vendor_profiles` `GROUP BY`.
+- Unread notifications per user: `notifications WHERE is_read = 0 GROUP BY user_id`.
+
+### 4. Still open (team decisions, nothing to do yet)
+
+- Platform fee % → negative `fee` rows in `store_transactions`.
+- "Reserved" products: there's no column for it; today a reserved item is shown as in stock (1 left). If the team wants the label, we'd add `products.status = 'reserved'` (no new table).

@@ -36,7 +36,7 @@ class OrderSeeder extends Seeder
                 'buyer_id' => $buyer($email)->user_id,
                 'store_id' => $storeId,
                 'status' => $status,
-                'payment_mode' => 'f2f',
+                'payment_mode' => 'cash',
                 'completed_at' => $status === 'completed' ? now() : null,
             ]);
 
