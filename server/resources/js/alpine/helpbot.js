@@ -10,6 +10,7 @@ export default function helpbot(payload = {}) {
         typing: false,
         error: '',
         lastQuestion: '',
+        usedSuggestions: [],
         nextId: 1,
         payload,
 
@@ -19,11 +20,28 @@ export default function helpbot(payload = {}) {
                 from: 'bot',
                 body: this.payload.greeting || '',
                 actions: [],
+                time: this.nowTime(),
             });
         },
 
         get quickReplies() {
-            return this.messages.length <= 1 && !this.typing ? (this.payload.quickReplies || []) : [];
+            return this.showInitialChips ? (this.payload.quickReplies || []) : [];
+        },
+
+        get showInitialChips() {
+            return this.messages.length <= 1 && !this.typing && !this.error;
+        },
+
+        get stripSuggestions() {
+            return (this.payload.quickReplies || []).filter((question) => {
+                return !this.usedSuggestions.some(
+                    (used) => used.toLowerCase() === question.toLowerCase()
+                );
+            });
+        },
+
+        get showStrip() {
+            return this.messages.length > 1 && this.stripSuggestions.length > 0;
         },
 
         openPanel() {
@@ -53,7 +71,8 @@ export default function helpbot(payload = {}) {
             this.error = '';
             this.lastQuestion = question;
             this.draft = '';
-            this.messages.push({ id: this.nextId++, from: 'me', body: question, actions: [] });
+            this.markSuggestionUsed(question);
+            this.messages.push({ id: this.nextId++, from: 'me', body: question, actions: [], time: this.nowTime() });
             this.typing = true;
             this.scrollThread();
 
@@ -68,6 +87,7 @@ export default function helpbot(payload = {}) {
                     from: 'bot',
                     body: result.reply,
                     actions: result.actions || [],
+                    time: this.nowTime(),
                 });
             } catch (e) {
                 this.error = 'Something went wrong. Please try again.';
@@ -125,6 +145,20 @@ export default function helpbot(payload = {}) {
                 actions: Object.values(this.payload.actions || {}),
                 handoff: true,
             };
+        },
+
+        markSuggestionUsed(question) {
+            const match = (this.payload.quickReplies || []).find(
+                (suggestion) => suggestion.toLowerCase() === String(question).trim().toLowerCase()
+            );
+
+            if (match && !this.usedSuggestions.includes(match)) {
+                this.usedSuggestions.push(match);
+            }
+        },
+
+        nowTime() {
+            return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         },
 
         normalize(text) {

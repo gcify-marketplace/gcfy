@@ -68,4 +68,30 @@ class SupportHelpbotTest extends TestCase
             ->assertSee('Is GCfy free to use?')
             ->assertSee('Who can use the marketplace?');
     }
+
+    public function test_greeting_chips_live_in_the_thread_and_a_suggested_strip_replaces_them(): void
+    {
+        $html = view('components.support.helpbot')->render();
+
+        $this->assertStringContainsString('data-helpbot-thread', $html);
+        $this->assertStringContainsString('x-show="showInitialChips"', $html);
+        $this->assertStringContainsString('x-show="showStrip"', $html);
+        $this->assertStringContainsString('x-for="question in stripSuggestions"', $html);
+        $this->assertStringContainsString('edge-fade scrollbar-hide', $html);
+        $this->assertStringNotContainsString('Suggested questions', $html);
+        $this->assertStringContainsString('>Suggested</p>', $html);
+        $this->assertStringContainsString('x-text="message.time"', $html);
+        $this->assertStringContainsString('sm:h-[min(560px,calc(100dvh_-_7rem))]', $html);
+    }
+
+    public function test_alpine_state_tracks_initial_chips_and_unused_suggestions(): void
+    {
+        $js = file_get_contents(base_path('resources/js/alpine/helpbot.js'));
+
+        $this->assertStringContainsString('get showInitialChips()', $js);
+        $this->assertStringContainsString('get stripSuggestions()', $js);
+        $this->assertStringContainsString('get showStrip()', $js);
+        $this->assertStringContainsString('markSuggestionUsed(question)', $js);
+        $this->assertStringContainsString('usedSuggestions: []', $js);
+    }
 }

@@ -55,15 +55,20 @@
              role="dialog"
              aria-modal="false"
              aria-labelledby="helpbot-title"
-             class="fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl ring-1 ring-black/5 outline-none sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh_-_3rem)] sm:w-[380px] sm:rounded-2xl">
+             x-transition:enter="transition duration-200 ease-out motion-reduce:transition-none"
+             x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
+             x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+             x-transition:leave="transition duration-150 ease-in motion-reduce:transition-none"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 translate-y-2 sm:translate-y-0"
+             class="fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl ring-1 ring-black/5 outline-none sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(560px,calc(100dvh_-_7rem))] sm:w-[380px] sm:rounded-2xl">
 
         {{-- Header --}}
         <header class="safe-top flex shrink-0 items-center gap-3 bg-brand px-4 py-3 text-white">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold tracking-tight text-brand" aria-hidden="true">GC</span>
             <div class="min-w-0 flex-1">
                 <h2 id="helpbot-title" class="truncate text-sm font-bold">GC Campus Helpbot</h2>
-                <p class="flex items-center gap-1.5 truncate text-[11px] font-medium text-white/80">
-                    <span class="h-1.5 w-1.5 rounded-full bg-brand-light" aria-hidden="true"></span>
+                <p class="truncate text-[11px] font-medium text-white/80">
                     Automated campus assistant
                 </p>
             </div>
@@ -84,47 +89,61 @@
              aria-live="polite"
              aria-label="Conversation with GC Campus Helpbot">
             <template x-for="message in messages" :key="message.id">
-                <div class="flex flex-col" :class="message.from === 'me' ? 'items-end' : 'items-start'">
-                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm"
-                         :class="message.from === 'me' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md border border-gray-200 bg-white text-gray-800'">
-                        <p class="whitespace-pre-line break-words" x-text="message.body"></p>
+                <div class="flex w-full flex-col" :class="message.from === 'me' ? 'items-end' : 'items-start'">
+                    <div class="flex w-full gap-2" :class="message.from === 'me' ? 'justify-end' : 'justify-start'">
+                        <span x-show="message.from !== 'me'" x-cloak
+                              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-extrabold tracking-tight text-white"
+                              aria-hidden="true">GC</span>
+                        <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm"
+                             :class="message.from === 'me' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md border border-gray-200 bg-white text-gray-800'">
+                            <p class="whitespace-pre-line break-words" x-text="message.body"></p>
+                            <div x-show="message.actions && message.actions.length" x-cloak class="mt-2 flex flex-wrap gap-2">
+                                <template x-for="action in message.actions" :key="action.label">
+                                    <a :href="action.href"
+                                       class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand/40 bg-white px-3.5 py-2 text-[13px] font-bold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                                       x-text="action.label"></a>
+                                </template>
+                            </div>
+                        </div>
                     </div>
-
-                    <div x-show="message.actions && message.actions.length" x-cloak class="mt-2 flex flex-wrap gap-2">
-                        <template x-for="action in message.actions" :key="action.label">
-                            <a :href="action.href"
-                               class="inline-flex min-h-[44px] items-center rounded-full border border-brand/30 bg-white px-3.5 py-2 text-xs font-bold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                               x-text="action.label"></a>
-                        </template>
-                    </div>
+                    <span class="mt-1 px-1 text-[11px] font-medium text-gray-600"
+                          :class="message.from === 'me' ? 'text-right' : 'text-left pl-10'"
+                          x-text="message.time"></span>
                 </div>
             </template>
 
-            <div x-show="typing" x-cloak class="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md border border-gray-200 bg-white px-3.5 py-3 shadow-sm" aria-label="Helpbot is typing">
-                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce [animation-delay:120ms]"></span>
-                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce [animation-delay:240ms]"></span>
+            {{-- Greeting chips live in the thread, directly under the greeting. --}}
+            <div x-show="showInitialChips" x-cloak class="ml-10 flex flex-wrap gap-2">
+                <template x-for="question in payload.quickReplies" :key="question">
+                    <button type="button"
+                            @click="ask(question)"
+                            class="min-h-[44px] rounded-full border border-brand/20 bg-brand-50 px-3 py-1.5 text-left text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            x-text="question"></button>
+                </template>
+            </div>
+
+            <div x-show="typing" x-cloak class="flex w-fit items-center gap-2" aria-label="Helpbot is typing">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-extrabold tracking-tight text-white" aria-hidden="true">GC</span>
+                <span class="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-gray-200 bg-white px-3.5 py-3 shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-500 motion-safe:animate-bounce"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-500 motion-safe:animate-bounce [animation-delay:120ms]"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-gray-500 motion-safe:animate-bounce [animation-delay:240ms]"></span>
+                </span>
             </div>
         </div>
 
-        {{-- Suggested questions --}}
-        <div x-show="quickReplies.length" x-cloak class="shrink-0 border-t border-gray-100 bg-white px-4 pb-2 pt-3">
-            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Suggested questions</p>
-            <div class="flex flex-wrap gap-2">
-                <template x-for="question in quickReplies" :key="question">
+        {{-- Suggested strip stays above the composer; only unused questions remain. --}}
+        <div x-show="showStrip" x-cloak class="shrink-0 border-t border-gray-100 bg-white px-3 pb-2 pt-2">
+            <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-gray-600">Suggested</p>
+            <div class="edge-fade scrollbar-hide flex gap-2 overflow-x-auto pb-1">
+                <template x-for="question in stripSuggestions" :key="question">
                     <button type="button"
                             @click="ask(question)"
-                            class="min-h-[44px] rounded-full border border-brand/20 bg-brand-50 px-3 py-2 text-left text-xs font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            class="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-brand/20 bg-brand-50 px-3 text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                             x-text="question"></button>
                 </template>
             </div>
         </div>
-
-        {{-- Disclaimer --}}
-        <p class="shrink-0 border-t border-gray-100 bg-white px-4 py-2 text-center text-[11px] leading-snug text-gray-500">
-            Automated assistant. For account issues, use
-            <a href="{{ route('support.contact', [], false) }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand/80">Contact Us</a>.
-        </p>
 
         {{-- Error --}}
         <div x-show="error" x-cloak class="flex shrink-0 items-center justify-between gap-2 border-t border-red-100 bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
@@ -152,6 +171,12 @@
                 </svg>
             </button>
         </form>
+
+        {{-- Footnote --}}
+        <p class="shrink-0 border-t border-gray-100 bg-white px-4 pb-2 pt-1 text-center text-xs leading-snug text-gray-700">
+            Automated assistant. For account issues, use
+            <a href="{{ route('support.contact', [], false) }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand/80">Contact Us</a>.
+        </p>
     </section>
         </div>
     </template>
