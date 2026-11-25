@@ -1,0 +1,149 @@
+@php
+    $bot = \App\Support\Mock\MockSupportBot::payload();
+@endphp
+
+@once
+    @push('styles')
+        <style>
+            :root {
+                --helpbot-launcher-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px) + 0.75rem);
+                --back-to-top-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px) + 5rem);
+            }
+
+            @media (min-width: 640px) {
+                :root {
+                    --helpbot-launcher-bottom: 1.5rem;
+                    --back-to-top-bottom: 6.5rem;
+                }
+            }
+        </style>
+    @endpush
+@endonce
+
+<div class="contents"
+     x-data="helpbot(@js($bot))"
+     @open-helpbot.window="openPanel()"
+     @keydown.escape.window="closePanel()">
+
+    {{-- Launcher --}}
+    <button type="button"
+            x-ref="launcher"
+            x-show="!open"
+            x-cloak
+            @click="openPanel()"
+            style="bottom: var(--helpbot-launcher-bottom, 1.5rem);"
+            class="fixed right-3 z-[55] inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lg ring-1 ring-black/5 transition-all duration-200 motion-reduce:transition-none hover:bg-brand/90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:right-6"
+            aria-label="Open GC Campus Helpbot"
+            aria-haspopup="dialog"
+            :aria-expanded="open ? 'true' : 'false'">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5m-9 6V6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4z" />
+        </svg>
+    </button>
+
+    {{-- Panel --}}
+    <section x-show="open"
+             x-cloak
+             x-ref="panel"
+             tabindex="-1"
+             role="dialog"
+             aria-modal="false"
+             aria-labelledby="helpbot-title"
+             class="fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl ring-1 ring-black/5 outline-none sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:max-h-[calc(100dvh_-_3rem)] sm:w-[380px] sm:rounded-2xl">
+
+        {{-- Header --}}
+        <header class="safe-top flex shrink-0 items-center gap-3 bg-brand px-4 py-3 text-white">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold tracking-tight text-brand" aria-hidden="true">GC</span>
+            <div class="min-w-0 flex-1">
+                <h2 id="helpbot-title" class="truncate text-sm font-bold">GC Campus Helpbot</h2>
+                <p class="flex items-center gap-1.5 truncate text-[11px] font-medium text-white/80">
+                    <span class="h-1.5 w-1.5 rounded-full bg-brand-light" aria-hidden="true"></span>
+                    Automated campus assistant
+                </p>
+            </div>
+            <button type="button"
+                    @click="closePanel()"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200 motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label="Close helpbot">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </header>
+
+        {{-- Conversation --}}
+        <div x-ref="thread"
+             class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-gray-50 px-4 py-4"
+             aria-live="polite"
+             aria-label="Conversation with GC Campus Helpbot">
+            <template x-for="message in messages" :key="message.id">
+                <div class="flex flex-col" :class="message.from === 'me' ? 'items-end' : 'items-start'">
+                    <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm"
+                         :class="message.from === 'me' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md border border-gray-200 bg-white text-gray-800'">
+                        <p class="whitespace-pre-line break-words" x-text="message.body"></p>
+                    </div>
+
+                    <div x-show="message.actions && message.actions.length" x-cloak class="mt-2 flex flex-wrap gap-2">
+                        <template x-for="action in message.actions" :key="action.label">
+                            <a :href="action.href"
+                               class="inline-flex min-h-[44px] items-center rounded-full border border-brand/30 bg-white px-3.5 py-2 text-xs font-bold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                               x-text="action.label"></a>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <div x-show="typing" x-cloak class="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md border border-gray-200 bg-white px-3.5 py-3 shadow-sm" aria-label="Helpbot is typing">
+                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce [animation-delay:120ms]"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-gray-400 motion-safe:animate-bounce [animation-delay:240ms]"></span>
+            </div>
+        </div>
+
+        {{-- Suggested questions --}}
+        <div x-show="quickReplies.length" x-cloak class="shrink-0 border-t border-gray-100 bg-white px-4 pb-2 pt-3">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Suggested questions</p>
+            <div class="flex flex-wrap gap-2">
+                <template x-for="question in quickReplies" :key="question">
+                    <button type="button"
+                            @click="ask(question)"
+                            class="min-h-[44px] rounded-full border border-brand/20 bg-brand-50 px-3 py-2 text-left text-xs font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            x-text="question"></button>
+                </template>
+            </div>
+        </div>
+
+        {{-- Disclaimer --}}
+        <p class="shrink-0 border-t border-gray-100 bg-white px-4 py-2 text-center text-[11px] leading-snug text-gray-500">
+            Automated assistant. For account issues, use
+            <a href="{{ route('support.contact', [], false) }}" class="font-semibold text-brand underline underline-offset-2 hover:text-brand/80">Contact Us</a>.
+        </p>
+
+        {{-- Error --}}
+        <div x-show="error" x-cloak class="flex shrink-0 items-center justify-between gap-2 border-t border-red-100 bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
+            <span x-text="error"></span>
+            <button type="button" @click="retry()" class="min-h-[44px] shrink-0 rounded-full px-3 font-bold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Try again</button>
+        </div>
+
+        {{-- Composer --}}
+        <form @submit.prevent="send()" class="safe-bottom flex shrink-0 items-center gap-2 border-t border-gray-100 bg-white px-3 pb-3 pt-2">
+            <label for="helpbot-input" class="sr-only">Ask the GC Campus Helpbot</label>
+            <input id="helpbot-input"
+                   x-ref="input"
+                   x-model="draft"
+                   @keydown="onKeydown($event)"
+                   type="text"
+                   autocomplete="off"
+                   placeholder="Ask about meetups, verified sellers..."
+                   class="min-h-[44px] w-full rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/30" />
+            <button type="submit"
+                    :disabled="!draft.trim() || typing"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition-all duration-200 motion-reduce:transition-none hover:bg-brand/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    aria-label="Send message">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+            </button>
+        </form>
+    </section>
+</div>

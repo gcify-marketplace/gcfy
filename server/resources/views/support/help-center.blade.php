@@ -127,4 +127,6 @@
             </div>
         </section>
     </div>
+
+    <x-support.helpbot />
 </x-about.layout>

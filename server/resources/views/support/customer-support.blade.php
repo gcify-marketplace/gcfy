@@ -37,7 +37,20 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
             </a>
+
+            <div class="mt-4">
+                <button type="button"
+                        @click="$dispatch('open-helpbot')"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 motion-reduce:transition-none hover:bg-brand/90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5m-9 6V6a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4z" />
+                    </svg>
+                    Chat with Helpbot
+                </button>
+            </div>
         </div>
     </div>
+
+    <x-support.helpbot />
 </x-about.layout>
 
