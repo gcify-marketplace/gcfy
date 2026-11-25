@@ -117,6 +117,7 @@ class HelpbotServiceTest extends TestCase
             $messages = $request['messages'];
 
             return $request->hasHeader('Authorization', 'Bearer test-key')
+                && $request['model'] === config('services.openrouter.models')[0]
                 && $request['models'] === config('services.openrouter.models')
                 && $messages[0]['role'] === 'system'
                 && str_contains($messages[0]['content'], 'Gordon College')

@@ -28,18 +28,28 @@ class OpenRouterClient
             return null;
         }
 
+        $url = config('services.openrouter.url');
+        $models = config('services.openrouter.models');
+
+        $body = [
+            'model' => $models[0],
+            'messages' => $messages,
+            'max_tokens' => 400,
+            'temperature' => 0.3,
+        ];
+
+        // OpenRouter only: try the other models in order when the first is busy or rate-limited.
+        // Other OpenAI-compatible APIs (Groq, Gemini, ...) take the single "model" above.
+        if (str_contains($url, 'openrouter.ai') && count($models) > 1) {
+            $body['models'] = $models;
+        }
+
         try {
             $response = Http::withToken(config('services.openrouter.key'))
                 ->withHeaders(['X-Title' => 'GC Marketplace Helpbot'])
                 ->timeout(config('services.openrouter.timeout'))
                 ->acceptJson()
-                ->post(config('services.openrouter.url'), [
-                    // OpenRouter tries these in order when one is busy or rate-limited.
-                    'models' => config('services.openrouter.models'),
-                    'messages' => $messages,
-                    'max_tokens' => 400,
-                    'temperature' => 0.3,
-                ]);
+                ->post($url, $body);
         } catch (Throwable $e) {
             report($e);
             $this->lastError = 'connection: '.$e->getMessage();
