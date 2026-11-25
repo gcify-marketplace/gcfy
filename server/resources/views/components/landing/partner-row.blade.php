@@ -2,23 +2,23 @@
 
 @if (! empty($cards))
 {{-- Relative z-index and negative margin to create the overlap with the hero section --}}
-<section class="relative z-10 -mt-10 lg:-mt-16 rounded-t-[2.5rem] lg:rounded-t-[5rem] bg-neutral-950 pt-8 lg:pt-20 pb-4 lg:pb-5 overflow-x-hidden">
+<section class="relative z-10 -mt-10 lg:-mt-16 rounded-t-[2.5rem] lg:rounded-t-[5rem] bg-neutral-950 pt-12 lg:pt-20 pb-4 lg:pb-5 overflow-x-hidden">
     <div class="w-full max-w-7xl mx-auto px-6 lg:px-10 box-border">
 
         {{-- Header Row --}}
-        <div x-data="reveal" data-reveal-delay="80" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="flex flex-col md:flex-row md:items-start md:justify-between mb-5 lg:mb-12 gap-3 transition-all duration-700 ease-out">
-            <h2 class="max-w-3xl text-lg sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+        <div x-data="reveal" data-reveal-delay="80" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="flex flex-col md:flex-row md:items-start md:justify-between mb-8 lg:mb-12 gap-4 transition-all duration-700 ease-out">
+            <h2 class="max-w-3xl text-xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
                 {{ $heading }}
             </h2>
-            <a href="{{ $linkHref }}" class="inline-flex items-center font-medium text-white hover:text-green-300 transition-colors no-underline whitespace-nowrap shrink-0 text-base sm:text-xl lg:text-2xl font-bold underline underline-offset-4">
+            <a href="{{ $linkHref }}" class="inline-flex items-center font-medium text-white hover:text-green-300 transition-colors no-underline whitespace-nowrap shrink-0 text-xl lg:text-2xl font-bold underline underline-offset-4">
                 {{ $linkLabel }}
             </a>
         </div>
 
         {{-- Photo Cards Row --}}
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-4 w-full min-w-0">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 w-full min-w-0">
             {{-- First card --}}
-            <div x-data="reveal" data-reveal-delay="0" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-xl sm:rounded-2xl h-36 sm:h-56 lg:h-72 w-full min-w-0 col-span-2 sm:col-span-2 ring-1 ring-white/10 transition-all duration-700 ease-out hover:shadow-2xl">
+            <div x-data="reveal" data-reveal-delay="0" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-2 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[0]['image'])
                     <img src="{{ $cards[0]['image'] }}" alt="{{ $cards[0]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else
@@ -27,7 +27,7 @@
             </div>
 
             {{-- Second card: narrow --}}
-            <div x-data="reveal" data-reveal-delay="120" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-xl sm:rounded-2xl h-28 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-1 ring-1 ring-white/10 transition-all duration-700 ease-out hover:shadow-2xl">
+            <div x-data="reveal" data-reveal-delay="120" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-1 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[1]['image'])
                     <img src="{{ $cards[1]['image'] }}" alt="{{ $cards[1]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else
@@ -36,7 +36,7 @@
             </div>
 
             {{-- Third card: wide --}}
-            <div x-data="reveal" data-reveal-delay="240" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-xl sm:rounded-2xl h-28 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-2 ring-1 ring-white/10 transition-all duration-700 ease-out hover:shadow-2xl">
+            <div x-data="reveal" data-reveal-delay="240" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="relative overflow-hidden rounded-2xl h-48 sm:h-56 lg:h-72 w-full min-w-0 col-span-1 sm:col-span-2 transition-all duration-700 ease-out hover:shadow-2xl">
                 @if($cards[2]['image'])
                     <img src="{{ $cards[2]['image'] }}" alt="{{ $cards[2]['alt'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                 @else

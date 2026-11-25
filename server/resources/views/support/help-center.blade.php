@@ -14,11 +14,11 @@
                 Gordon College Campus Assistance
             </span>
 
-            <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-gray-950 sm:text-4xl lg:text-5xl">
                 How can we assist your campus trade today?
             </h2>
 
-            <p class="mx-auto mt-4 max-w-2xl text-base font-medium text-white/90 sm:text-lg">
+            <p class="mx-auto mt-4 max-w-2xl text-base font-medium text-gray-800 sm:text-lg">
                 Search knowledge base guides for student orders, pickup spots, verified vendor accounts, and payment safety.
             </p>
 
@@ -127,6 +127,4 @@
             </div>
         </section>
     </div>
-
-    <x-support.helpbot />
 </x-about.layout>

@@ -167,8 +167,7 @@
                                 @endif
                             @endif
                             @if ($isOwner)
-                                {{-- TODO(backend): wire to a real contact-edit form/endpoint. --}}
-                                <button type="button" @click="$dispatch('toast', { message: 'Contact editing is not connected yet.' })" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</button>
+                                <a href="#" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</a>
                             @elseif ($viewerRole === 'guest')
                                 <button type="button" @click="loginPrompt = true" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @else

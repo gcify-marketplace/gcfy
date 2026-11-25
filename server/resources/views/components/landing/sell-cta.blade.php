@@ -27,7 +27,7 @@
 
                 <div class="mt-10">
                     <a
-                        @auth href="{{ route('seller.dashboard') }}" @else href="{{ route('register') }}" @endauth
+                        @auth href="#" @else href="{{ route('register') }}" @endauth
                         class="inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-brand bg-white rounded-full hover:bg-gray-100 hover:scale-105 active:scale-95 transition-all duration-200 shadow-xl"
                     >
                         Start Selling

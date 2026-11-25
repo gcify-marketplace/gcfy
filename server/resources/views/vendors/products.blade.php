@@ -68,11 +68,11 @@
                 </label>
                 <label class="sm:w-64">
                     <span class="sr-only">Sort results</span>
-                    <x-ui.select id="vendor-sort" x-model="sortBy" placeholder="Sort: Most Popular" aria-label="Sort results">
+                    <select x-model="sortBy" class="h-12 w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/40">
                         <option value="popular">Sort: Most Popular</option>
                         <option value="newest">Sort: Newest</option>
                         <option value="rated">Sort: Top Rated</option>
-                    </x-ui.select>
+                    </select>
                 </label>
             </div>
 

@@ -43,11 +43,16 @@
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
                 <label for="role" class="mb-1 block text-sm font-bold text-gray-900">Role</label>
-                <x-ui.select id="role" name="role" placeholder="Select a role" :error="$errors->has('role')">
+                <select
+                    id="role"
+                    name="role"
+                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
+                >
+                    <option value="">Select a role</option>
                     @foreach (config('support.contact_roles') as $role)
                         <option value="{{ $role }}" @selected(old('role') === $role)>{{ $role }}</option>
                     @endforeach
-                </x-ui.select>
+                </select>
                 @error('role')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror
@@ -55,11 +60,16 @@
 
             <div>
                 <label for="subject" class="mb-1 block text-sm font-bold text-gray-900">Subject <span class="text-red-500" aria-hidden="true">*</span></label>
-                <x-ui.select id="subject" name="subject" placeholder="Select a subject" :error="$errors->has('subject')">
+                <select
+                    id="subject"
+                    name="subject"
+                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
+                >
+                    <option value="">Select a subject</option>
                     @foreach (config('support.contact_subjects') as $subject)
                         <option value="{{ $subject }}" @selected(old('subject') === $subject)>{{ $subject }}</option>
                     @endforeach
-                </x-ui.select>
+                </select>
                 @error('subject')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror

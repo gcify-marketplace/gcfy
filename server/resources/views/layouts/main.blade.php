@@ -22,7 +22,7 @@
         }
     </style>
 
-    <div class="sticky top-0 z-40">
+    <div class="sticky top-0 z-50">
         <x-layout.header />
     </div>
 

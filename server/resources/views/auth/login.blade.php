@@ -116,8 +116,9 @@
                 <input type="checkbox" id="terms" class="mt-0.5 rounded border-gray-300 text-red-900 shadow-sm focus:ring-red-900">
                 <label for="terms" class="text-xs italic text-gray-500">
                     By signing in, you agree to the Gordon College Marketplace
-                    <a href="{{ route('about.privacy') }}" class="font-bold not-italic hover:text-brand">Privacy Statement</a> and
-                    <a href="{{ route('about.terms') }}" class="font-bold not-italic hover:text-brand">Terms of Service</a>.
+                    {{-- TODO(manual): replace # with the real Privacy Statement / Terms of Service URLs --}}
+                    <a href="#" class="font-bold not-italic hover:text-brand">Privacy Statement</a> and
+                    <a href="#" class="font-bold not-italic hover:text-brand">Terms of Service</a>.
                 </label>
             </div>
         </form>

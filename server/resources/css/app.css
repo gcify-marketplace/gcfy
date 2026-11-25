@@ -125,7 +125,6 @@
 
 /* Organizations accordion + entrance motion: instant under reduced motion */
 @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto !important; }
     .gc-panel,
     .gc-chevron {
         transition: none !important;
@@ -173,8 +172,9 @@
 }
 
 
-/* ui.select: no-JS fallback — hide custom UI and show the native select.
-   Do not set `display` on .js: it would override Tailwind's .flex utility. */
+/* ui.select: no-JS fallback — show native select, hide custom UI. */
+.js .ui-select-trigger,
+.js .ui-select-panel { display: revert; }
 html:not(.js) .ui-select-trigger,
 html:not(.js) .ui-select-panel { display: none !important; }
 html:not(.js) .ui-select-native {

@@ -117,16 +117,18 @@
 
             <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <label for="rating-filter" class="text-xs font-bold uppercase tracking-wider text-gray-500">Filter Ratings</label>
-                <div class="mt-2">
-                    <x-ui.select id="rating-filter" x-model="rating" placeholder="All Ratings" aria-label="Filter by star rating">
-                        <option value="all">All Ratings</option>
-                        <option value="5">5★</option>
-                        <option value="4">4★</option>
-                        <option value="3">3★</option>
-                        <option value="2">2★</option>
-                        <option value="1">1★</option>
-                    </x-ui.select>
-                </div>
+                <select
+                    id="rating-filter"
+                    x-model="rating"
+                    class="mt-2 h-11 w-full rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 outline-none transition focus:border-brand focus:ring-brand"
+                >
+                    <option value="all">All Ratings</option>
+                    <option value="5">5★</option>
+                    <option value="4">4★</option>
+                    <option value="3">3★</option>
+                    <option value="2">2★</option>
+                    <option value="1">1★</option>
+                </select>
                 <p class="mt-1 text-xs text-gray-500">Show reviews by star rating.</p>
             </div>
         </div>

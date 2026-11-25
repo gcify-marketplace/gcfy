@@ -131,12 +131,11 @@
                             </div>
                             <div>
                                 <x-input-label for="campus" value="Campus *" />
-                                <div class="mt-1">
-                                    <x-ui.select id="campus" name="campus" placeholder="Select campus" required :error="$errors->has('campus')">
-                                        <option value="Annex" @selected(old('campus', $user['campus'] ?? 'Annex') === 'Annex')>Annex</option>
-                                        <option value="Main" @selected(old('campus', $user['campus'] ?? '') === 'Main')>Main</option>
-                                    </x-ui.select>
-                                </div>
+                                <select id="campus" name="campus" required
+                                        class="mt-1 w-full h-11 rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                                    <option value="Annex" @selected(old('campus', $user['campus'] ?? 'Annex') === 'Annex')>Annex</option>
+                                    <option value="Main" @selected(old('campus', $user['campus'] ?? '') === 'Main')>Main</option>
+                                </select>
                                 <x-input-error :messages="$errors->get('campus')" class="mt-2" />
                             </div>
                             <div class="sm:col-span-2">
@@ -308,13 +307,12 @@
                 <x-checkout.step-card :number="3" title="Meet Up Location">
                     <x-input-label for="meetup_location" value="Select a campus meet-up spot" />
                     {{-- @change keeps meetupIndex in sync with the chosen spot (value submitted is the spot name). --}}
-                    <div class="mt-1">
-                        <x-ui.select id="meetup_location" name="meetup_location" @change="onMeetupChanged($event)" placeholder="Select a meet-up spot" :error="$errors->has('meetup_location')">
-                            @foreach ($meetupSpots as $index => $spot)
-                                <option value="{{ $spot['name'] }}" @selected($index === 0)>{{ $spot['name'] }}</option>
-                            @endforeach
-                        </x-ui.select>
-                    </div>
+                    <select id="meetup_location" name="meetup_location" @change="onMeetupChanged($event)"
+                            class="mt-1 w-full h-11 rounded-lg border-gray-300 text-sm transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand">
+                        @foreach ($meetupSpots as $index => $spot)
+                            <option value="{{ $spot['name'] }}" @selected($index === 0)>{{ $spot['name'] }}</option>
+                        @endforeach
+                    </select>
                     <x-input-error :messages="$errors->get('meetup_location')" class="mt-2" />
 
                     {{-- Map: same Google Maps embed pattern as the product listing form (satellite, no API key). --}}

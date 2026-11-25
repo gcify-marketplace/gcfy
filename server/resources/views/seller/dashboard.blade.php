@@ -20,7 +20,7 @@
         />
 
         {{-- Stats row --}}
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
             <x-ui.stat-card
                 label="Total Sales"
                 :value="'₱'.number_format($stats['sales'], 2)"
@@ -42,16 +42,16 @@
                 tone="green"
                 icon='<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 11-6 0"/></svg>'
             />
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <span class="text-xs sm:text-sm font-medium text-gray-500 sm:whitespace-nowrap">Low Stock Items</span>
-                    <div class="shrink-0 p-1.5 sm:p-2 rounded-xl bg-yellow-50 text-yellow-600">
+            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-gray-500 whitespace-nowrap">Low Stock Items</span>
+                    <div class="shrink-0 p-2 rounded-xl bg-yellow-50 text-yellow-600">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </div>
                 </div>
-                <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
-                    <span class="text-2xl sm:text-3xl font-black text-gray-900">{{ $lowStockCount }}</span>
-                    <a href="{{ route('seller.inventory') }}" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-brand hover:underline">
+                <div class="flex items-end justify-between gap-2">
+                    <span class="text-3xl font-black text-gray-900">{{ $lowStockCount }}</span>
+                    <a href="{{ route('seller.inventory') }}" class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-brand hover:underline">
                         View Details
                         <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
@@ -72,14 +72,14 @@
                     </x-slot>
                 </x-seller.section-heading>
                 <div class="relative mt-6 h-48 sm:h-56" role="img" aria-label="Area chart of completed sales, {{ $rangeLabel }}; total ₱{{ number_format($stats['sales'], 2) }}">
-                    <svg class="h-full w-full text-brand" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <svg class="h-full w-full" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                         <defs>
                             <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="currentColor" stop-opacity="0.25"/>
-                                <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+                                <stop offset="0%" stop-color="#0B5D34" stop-opacity="0.25"/>
+                                <stop offset="100%" stop-color="#0B5D34" stop-opacity="0.02"/>
                             </linearGradient>
                         </defs>
-                        <g class="text-gray-200" stroke="currentColor" stroke-width="1">
+                        <g stroke="#E5E7EB" stroke-width="1">
                             <line x1="44" y1="20" x2="560" y2="20"/>
                             <line x1="44" y1="58" x2="560" y2="58"/>
                             <line x1="44" y1="96" x2="560" y2="96"/>
@@ -87,7 +87,7 @@
                             <line x1="44" y1="172" x2="560" y2="172"/>
                         </g>
                         <polygon points="{{ $pointsAttr }} 520,172 56,172" fill="url(#salesFill)"/>
-                        <polyline points="{{ $pointsAttr }}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="{{ $pointsAttr }}" fill="none" stroke="#0B5D34" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                         <text x="38" y="20" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[20] }}</text>
                         <text x="38" y="58" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[58] }}</text>
                         <text x="38" y="96" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[96] }}</text>
@@ -98,11 +98,11 @@
                                 $tx = max(4, min($p['x'] - 66, 600 - 132 - 4));
                             @endphp
                             <g class="group/point">
-                                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" fill="currentColor"/>
+                                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" fill="#0B5D34"/>
                                 <title>{{ $p['date'] }} — ₱{{ number_format($p['sales']) }}</title>
                                 <g class="pointer-events-none opacity-0 transition-opacity duration-150 group-hover/point:opacity-100 group-focus/point:opacity-100">
-                                    <rect x="{{ $tx }}" y="{{ $p['y'] - 32 }}" width="132" height="21" rx="6" class="fill-gray-900"/>
-                                    <text x="{{ $p['x'] }}" y="{{ $p['y'] - 20.5 }}" text-anchor="middle" dominant-baseline="middle" class="fill-white" font-size="9" font-weight="600">{{ $p['date'] }} · ₱{{ number_format($p['sales']) }}</text>
+                                    <rect x="{{ $tx }}" y="{{ $p['y'] - 32 }}" width="132" height="21" rx="6" fill="#111827"/>
+                                    <text x="{{ $p['x'] }}" y="{{ $p['y'] - 20.5 }}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="9" font-weight="600">{{ $p['date'] }} · ₱{{ number_format($p['sales']) }}</text>
                                 </g>
                             </g>
                         @endforeach

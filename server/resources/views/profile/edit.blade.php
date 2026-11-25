@@ -5,55 +5,46 @@
 @endphp
 
 <x-main-layout>
-    <div class="py-12 min-h-screen relative"
-         x-data="{ bannerPickerOpen: false }"
-         @keydown.escape.window="bannerPickerOpen = false"
-         @click.outside="bannerPickerOpen = false"
-         @navbar-dropdown-opened.window="bannerPickerOpen = false"
-         @open-modal.window="bannerPickerOpen = false">
+    <div class="py-12 min-h-screen relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- Profile Header --}}
             <div class="relative mb-6">
-                <div class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner"
+                {{-- Banner Color Background with Hover Color Picker --}}
+                <div class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner group/banner"
                      style="background-color: {{ $user->banner_color ?? '#E5E7EB' }};">
 
-                    <button type="button"
-                            @click="bannerPickerOpen = !bannerPickerOpen"
-                            :aria-expanded="bannerPickerOpen"
-                            aria-label="Change banner color"
-                            class="absolute right-3 top-3 z-30 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-                        <span class="hidden sm:inline">Change banner color</span>
-                    </button>
-
-                    <div x-show="bannerPickerOpen" x-cloak @click.stop
-                         class="absolute right-3 top-14 z-30 rounded-xl bg-white p-3 shadow-xl ring-1 ring-black/5">
-                        <p class="text-[10px] font-bold text-gray-500 uppercase text-center px-2 mb-2">Change Banner Color</p>
-                        <div class="flex gap-2 flex-wrap justify-center">
-                            @php
-                                $bannerColors = [
-                                    ['name' => 'Red', 'color' => '#ef4444'],
-                                    ['name' => 'Blue', 'color' => '#3b82f6'],
-                                    ['name' => 'Green', 'color' => '#22c55e'],
-                                    ['name' => 'Yellow', 'color' => '#eab308'],
-                                    ['name' => 'Purple', 'color' => '#a855f7'],
-                                    ['name' => 'Gray', 'color' => '#6b7280'],
-                                ];
-                            @endphp
-                            @foreach($bannerColors as $c)
-                                <button type="button"
-                                        onclick="updateBannerColor('{{ $c['color'] }}'); Alpine.$data(this.closest('[x-data]')).bannerPickerOpen = false"
-                                        class="w-7 h-7 rounded-full border border-white shadow-sm hover:scale-125 transition-transform"
-                                        style="background-color: {{ $c['color'] }}"
-                                        title="{{ $c['name'] }}">
-                                </button>
-                            @endforeach
-                            <label class="w-7 h-7 rounded-full border border-white shadow-sm overflow-hidden relative flex items-center justify-center cursor-pointer bg-brand text-[8px] font-bold text-white" title="Custom color">
-                                <input type="color" onchange="updateBannerColor(this.value)"
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                                Custom
-                            </label>
+                    {{-- Discord-style Hover Overlay for Banner --}}
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover/banner:opacity-100 transition-opacity duration-200 rounded-t-3xl flex items-center justify-center z-40">
+                        <div class="bg-white rounded-xl p-2 shadow-xl flex flex-col gap-2 transition duration-200">
+                            <p class="text-[10px] font-bold text-gray-500 uppercase text-center px-2 mb-1">Change Banner Color</p>
+                            <div class="flex gap-2 flex-wrap justify-center">
+                                @php
+                                    $bannerColors = [
+                                        ['name' => 'Red', 'color' => '#ef4444'],
+                                        ['name' => 'Blue', 'color' => '#3b82f6'],
+                                        ['name' => 'Green', 'color' => '#22c55e'],
+                                        ['name' => 'Yellow', 'color' => '#eab308'],
+                                        ['name' => 'Purple', 'color' => '#a855f7'],
+                                        ['name' => 'Gray', 'color' => '#6b7280'],
+                                    ];
+                                @endphp
+                                @foreach($bannerColors as $c)
+                                    <button type="button"
+                                            onclick="updateBannerColor('{{ $c['color'] }}')"
+                                            class="w-6 h-6 rounded-full border border-white shadow-sm hover:scale-125 transition-transform"
+                                            style="background-color: {{ $c['color'] }}"
+                                            title="{{ $c['name'] }}">
+                                    </button>
+                                @endforeach
+                                <div class="relative group/picker">
+                                    <button type="button" class="w-6 h-6 rounded-full border border-white shadow-sm overflow-hidden relative">
+                                        <input type="color" onchange="updateBannerColor(this.value)"
+                                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        <div class="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-white">Custom</div>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -187,7 +178,7 @@
 
                             <div class="space-y-12">
                                 {{-- Account Status --}}
-                                <section id="account-status" class="scroll-mt-24">
+                                <section id="account-status" class="scroll-mt-8">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Status</h3>
                                     <div class="space-y-3">
                                         {{-- TODO(manual): populate account status from backend --}}
@@ -207,7 +198,7 @@
                                 </section>
 
                                 {{-- General Information --}}
-                                <section id="general" class="scroll-mt-24">
+                                <section id="general" class="scroll-mt-8">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">General Information</h3>
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <x-ui.input
@@ -227,12 +218,13 @@
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6m-8 4h6"></path></svg>
                                             Year Level
                                         </label>
-                                        <x-ui.select id="year-level" placeholder="Select Year Level" aria-label="Year Level">
-                                            <option value="1st Year">1st Year</option>
-                                            <option value="2nd Year">2nd Year</option>
-                                            <option value="3rd Year">3rd Year</option>
-                                            <option value="4th Year">4th Year</option>
-                                        </x-ui.select>
+                                        <select class="w-full px-0 py-2 border-0 border-b border-gray-300 bg-transparent focus:ring-0 focus:border-brand outline-none transition">
+                                            <option>Select Year Level</option>
+                                            <option>1st Year</option>
+                                            <option>2nd Year</option>
+                                            <option>3rd Year</option>
+                                            <option>4th Year</option>
+                                        </select>
                                     </div>
                                     <x-ui.input
                                         label="Age"
@@ -259,7 +251,7 @@
                                 </section>
 
                                 {{-- Security --}}
-                                <section id="security" class="scroll-mt-24">
+                                <section id="security" class="scroll-mt-8">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Security</h3>
                                     <div class="space-y-4">
                                     <x-ui.input
@@ -283,7 +275,7 @@
                                 </section>
 
                                 {{-- Account Overview --}}
-                                <section id="account-overview" class="scroll-mt-24">
+                                <section id="account-overview" class="scroll-mt-8">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Overview</h3>
                                     <div class="space-y-3">
                                         {{-- TODO(manual): populate account overview from backend --}}
@@ -436,7 +428,7 @@
                                 @endphp
 
                                  @foreach($notifCategories as $cat)
-                                    <x-ui.card :id="$cat['id']" class="p-6 scroll-mt-24" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                                    <x-ui.card class="p-6" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
                                         <div class="flex justify-between items-center mb-6">
                                             <h3 class="font-bold text-gray-900 text-lg">{{ $cat['title'] }}</h3>
                                             <span class="text-xs text-gray-400">{{ $cat['desc'] }}</span>

@@ -11,8 +11,8 @@
     }
 @endphp
 <footer class="bg-[#04120C] text-white">
-    <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 pt-12 pb-12 lg:pt-16 lg:pb-12">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] items-start gap-10 lg:gap-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
             {{-- Column 1: Brand + Socials --}}
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-block">
@@ -22,7 +22,7 @@
                     {{-- TODO(manual): replace with real tagline from config --}}
                     {{ config('app.name', 'GCfy') }} is a campus-exclusive marketplace for Gordon College students.
                 </p>
-                <div class="grid grid-cols-3 gap-3 pt-2 min-[340px]:flex min-[340px]:flex-wrap sm:grid sm:grid-cols-3 md:flex md:flex-wrap lg:grid lg:grid-cols-3 xl:flex xl:flex-wrap">
+                <div class="flex flex-wrap gap-3 pt-2">
                     @php
                         $socials = [
                             ['label' => 'TikTok', 'href' => '#', 'path' => 'M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2 6.34 6.34 0 009.49 21.5a6.34 6.34 0 006.34-6.34V8.87a8.18 8.18 0 004.76 1.52V6.94a4.84 4.84 0 01-1-.25z'],
@@ -124,9 +124,8 @@
                 </ul>
             </div>
             </div>
-        </div>
 
-        <div class="mt-8 mb-6 md:mb-7 pt-6 border-t border-white/10 flex flex-col items-center gap-3 text-center text-xs text-white/50 sm:flex-row sm:justify-between sm:text-left md:pr-16">
+        <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
             <p>&copy; {{ date('Y') }} {{ config('app.name', 'GCfy') }}. All rights reserved.</p>
             <p>Gordon College &middot; Olongapo City</p>
         </div>

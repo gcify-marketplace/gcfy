@@ -124,14 +124,16 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label for="stock-status-filter" class="whitespace-nowrap text-[11px] font-black uppercase tracking-wider text-gray-500">Filter by Stock Status</label>
-                    <div class="w-full md:w-56">
-                        <x-ui.select id="stock-status-filter" x-model="stockFilter" size="compact" placeholder="All" aria-label="Filter by stock status">
-                            <option value="all">All</option>
-                            <option value="in">In Stock</option>
-                            <option value="low">Low Stock</option>
-                            <option value="out">Out of Stock</option>
-                        </x-ui.select>
-                    </div>
+                    <select
+                        id="stock-status-filter"
+                        x-model="stockFilter"
+                        class="h-11 rounded-xl border border-gray-200 bg-white py-0 pl-4 pr-9 text-sm text-gray-700 outline-none focus:border-brand focus:ring-brand"
+                    >
+                        <option value="all">All</option>
+                        <option value="in">In Stock</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
                 </div>
             </div>
 
@@ -240,6 +242,7 @@
                 }
             }"
             x-on:open-bulk-stock-modal.window="open()"
+            x-on:close-bulk-stock-modal.window="requestClose()"
             class="contents"
         >
             <x-ui.modal max-width="max-w-lg" :sheet="false" labelledby="bulk-stock-title">

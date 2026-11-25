@@ -35,7 +35,7 @@
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/10 sm:bg-gradient-to-r sm:from-black/60 sm:via-black/30 sm:to-transparent"></div>
 
     {{-- Content --}}
-    <div class="mx-auto w-full px-4 py-8 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
+    <div class="mx-auto w-full px-4 py-10 sm:px-6 sm:py-24 lg:px-10 lg:py-28 xl:px-16">
         <div class="max-w-2xl">
             {{-- Headline --}}
             <h1 aria-label="Your campus, your market, your way." class="block font-extrabold uppercase tracking-tighter leading-[0.9] text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white drop-shadow-2xl">
@@ -58,23 +58,23 @@
             </h1>
 
             {{-- Paragraph --}}
-            <p class="mt-3 sm:mt-6 text-sm sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl">
+            <p class="mt-4 sm:mt-6 text-base sm:text-xl lg:text-2xl text-white/90 leading-relaxed max-w-2xl">
                 @foreach($paragraphLines as $line)
                     {{ $line }}<br>
                 @endforeach
             </p>
 
             {{-- Buttons --}}
-            <div class="mt-6 flex flex-col sm:flex-row gap-2.5 sm:gap-4">
+            <div class="mt-10 flex flex-col sm:flex-row gap-4">
                 {{-- Solid Green Button --}}
                 <a href="{{ $primaryCta['href'] }}"
-                   class="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-5 sm:px-7 py-2.5 sm:py-3 bg-brand hover:bg-brand/90 text-white text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl shadow-lg transition-colors text-center">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-green-600 hover:bg-green-500 text-white text-base font-semibold rounded-xl shadow-lg transition-colors text-center">
                     {{ $primaryCta['label'] }}
                 </a>
 
                 {{-- Outline White Button --}}
                 <a href="{{ $secondaryCta['href'] }}"
-                   class="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-5 sm:px-7 py-2.5 sm:py-3 border-2 border-white text-white text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors text-center">
+                   class="inline-flex min-h-[48px] items-center justify-center px-6 sm:px-8 py-3 sm:py-4 border-2 border-white text-white text-base font-semibold rounded-xl hover:bg-white/10 transition-colors text-center">
                     {{ $secondaryCta['label'] }}
                 </a>
             </div>

@@ -8,8 +8,6 @@
 ])
 
 @php
-    // TODO(backend): $unreadCount is kept for the real inbox API but unused here;
-    // the shared notifications component derives its own count from MockNotifications.
     $user = $user ?? auth()->user();
 @endphp
 
@@ -50,7 +48,7 @@
     {{-- Content column --}}
     <div class="lg:pl-72 xl:pl-80 flex min-h-screen flex-col">
         {{-- Top header --}}
-        <header class="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 sm:px-6 lg:px-8">
             <div class="flex min-w-0 items-center gap-2">
                 <button
                     type="button"
@@ -73,7 +71,12 @@
                     <input type="search" name="q" placeholder="Search products..." aria-label="Search products" class="h-10 w-56 rounded-full border border-gray-200 bg-gray-50 pl-9 pr-4 text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-brand xl:w-64">
                 </form>
 
-                <x-layout.notifications tone="light" />
+                <a href="{{ route('profile.edit', ['tab' => 'notifications']) }}" aria-label="Notifications{{ $unreadCount > 0 ? ', '.$unreadCount.' unread' : '' }}" class="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    @if($unreadCount > 0)
+                        <span aria-hidden="true" class="absolute right-1.5 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white ring-2 ring-white">{{ $unreadCount }}</span>
+                    @endif
+                </a>
 
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
                     <button

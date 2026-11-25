@@ -363,22 +363,6 @@ These items are wired to no-ops or hidden until a backend exists.
 | Products menu category links hit products.index?category=<label> - listing ignores the param | header.blade.php | category param no-ops | Wire category filter in ProductController::index |
 | Account menu: name + role shown; Orders/Saved hidden; Switch-to-Seller only for buyer/developer; My Store -> /vendor/1 for vendor; Seller Hub for seller/developer | header.blade.php | role-mapped | Real role column on users |
 
-## GC Campus Helpbot (components/support/helpbot.blade.php) - mock conversation
-
-| Item | Where | Marker | Needs |
-|---|---|---|---|
-| Greeting, fallback and out-of-scope replies, keyword matching | `app/Support/Mock/MockSupportBot.php` | `MOCK` header + `TODO(backend)` | Real support-bot endpoint; server-side FAQ/NLP; audit trail |
-| Client-side matcher mirror + 700ms typing delay | `resources/js/alpine/helpbot.js` | `TODO(backend)` | POST to the Laravel support-bot route; delete the mirror |
-| FAQ answers + suggested questions | `config('support.faqs')` | `TODO(backend)` in config | DB-backed FAQ content |
-| Handoff actions (Contact Us / Browse Help Center) | component + mock actions | relative routes | Real ticket/handoff creation |
-| Conversation state (messages, draft, error, retry) | Alpine only | no persistence | Decide history retention; no localStorage today |
-| Launcher + "Chat with Helpbot" button placement | support pages | inline | Confirm final placement with design |
-| No API key, no direct provider call, no `fetch()` | component + JS | covered by `SupportHelpbotTest` | Server-side provider integration |
-| Mobile sheet (`100dvh`, `.safe-bottom`) + keyboard behavior | component | inline | Device QA on iOS Safari / Android Chrome |
-| Back-to-top stacking (`--back-to-top-bottom`) | `layouts/base.blade.php` + component | inline | Keep default offsets on non-helpbot pages |
-| Known gap: minimized messenger bubbles can overlap the launcher on mobile | messenger dock | pre-existing | Fix messenger dock spacing/z-index separately |
-| Known gap: "Live Help Desk is Active" is a static claim | `support/customer-support.blade.php` | pre-existing | Real availability signal |
-
 ## Backend handoff — index
 
 See [data-contract.md](data-contract.md) for the **TODO(backend) Registry**. It lists every
