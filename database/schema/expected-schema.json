@@ -720,7 +720,7 @@
             "payment_mode": {
                 "type": "varchar(20)",
                 "nullable": false,
-                "default": "f2f"
+                "default": "cash"
             },
             "platform_fee_amount": {
                 "type": "decimal(10,2)",

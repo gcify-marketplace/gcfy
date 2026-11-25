@@ -363,7 +363,7 @@ CREATE TABLE orders (
   buyer_id            INT NOT NULL,
   store_id            INT NOT NULL,
   status              VARCHAR(20) NOT NULL DEFAULT 'to_pay',
-  payment_mode        VARCHAR(20) NOT NULL DEFAULT 'f2f',
+  payment_mode        VARCHAR(20) NOT NULL DEFAULT 'cash',
   platform_fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   placed_at           TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   completed_at        TIMESTAMP NULL DEFAULT NULL,
@@ -705,6 +705,7 @@ CREATE TABLE organizations (
   short_name       VARCHAR(100) NOT NULL,
   full_name        VARCHAR(255) NOT NULL,
   description      VARCHAR(1000) NULL,
+  cover_image      VARCHAR(255) NULL,
   adviser_name     VARCHAR(150) NULL,
   members_note     VARCHAR(150) NULL,
   CONSTRAINT fk_org_college FOREIGN KEY (college_id)
@@ -719,6 +720,8 @@ CREATE TABLE organization_events (
   organization_id  INT NOT NULL,
   name             VARCHAR(150) NOT NULL,
   event_date       DATE NULL,
+  description      VARCHAR(500) NULL,
+  thumbnail_path   VARCHAR(255) NULL,
   CONSTRAINT fk_oe_org FOREIGN KEY (organization_id)
     REFERENCES organizations (organization_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
@@ -796,14 +799,20 @@ INSERT INTO departments (department_id, college_id, name) VALUES
 INSERT INTO vendor_types (vendor_type_id, name) VALUES
 (1, 'Printing'),
 (2, 'Food'),
-(3, 'Retail');
+(3, 'Retail'),
+(4, '2nd Hand Items'),
+(5, 'Digital Products and Services'),
+(6, 'Electronics and Computer Parts'),
+(7, 'School-Partnered Vendors'),
+(8, 'School Books');
 
 -- 2.5 categories
 INSERT INTO categories (category_id, parent_id, name, kind) VALUES
 (1, NULL, 'Tech Items', 'merchandise'),
 (2, NULL, 'School Supplies', 'essential'),
 (3, NULL, 'School Uniform', 'merchandise'),
-(4, NULL, 'School Books', 'merchandise');
+(4, NULL, 'School Books', 'merchandise'),
+(5, NULL, 'Digital Services', 'service');
 
 -- 2.6 campus_safe_zones
 INSERT INTO campus_safe_zones (safe_zone_id, campus_id, name, is_active) VALUES
@@ -833,7 +842,15 @@ INSERT INTO users (user_id, first_name, last_name, email, email_verified_at, pas
 (17, 'Bookish', 'Corner', 'bookishcorner@vendors.gcfy.test', '2026-11-10 03:58:37', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-10 03:58:37', '2026-11-10 03:58:37', 'bookish_corner', NULL, '09180000017', 'vendor', NULL, 'Textbooks and academic literature supplier', NULL, 1, NULL, 0, 'active'),
 (18, 'Gadget', 'World', 'gadgetworld@vendors.gcfy.test', '2026-11-10 03:58:37', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-10 03:58:37', '2026-11-10 03:58:37', 'gadget_world', NULL, '09180000018', 'vendor', NULL, 'Electronic accessories supplier', NULL, 1, NULL, 0, 'active'),
 (19, 'Campus', 'Thrift', 'campus.thrift@gordoncollege.edu.ph', '2026-11-10 03:58:37', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-10 03:58:37', '2026-11-10 03:58:37', 'campus_thrift', '2022-00119', '09180000019', 'student', 4, 'Pre-loved student essentials marketplace', NULL, 1, 2, 0, 'active'),
-(20, 'John', 'Jacobo', '202510258@gordoncollege.edu.ph', NULL, '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-10 04:04:51', '2026-11-10 04:04:51', 'john_jacobo', '2025-10258', '09180000020', 'student', 1, 'BSIT Student', NULL, 1, 1, 0, 'pending');
+(20, 'John', 'Jacobo', '202510258@gordoncollege.edu.ph', NULL, '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-10 04:04:51', '2026-11-10 04:04:51', 'john_jacobo', '2025-10258', '09180000020', 'student', 1, 'BSIT Student', NULL, 1, 1, 0, 'pending'),
+(21, 'Mia', 'Santos', 'mia.santos@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'mia_santos_vendor', NULL, '+63917111111', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(22, 'Dianne', 'Cruz', 'designhub@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'dianne_cruz_vendor', NULL, '+63917100003', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(23, 'Marco', 'Reyes', 'techgear@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'marco_reyes_vendor', NULL, '+63917100004', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(24, 'Karen', 'Lim', 'printcopy@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'karen_lim_vendor', NULL, '+63917100005', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(25, 'Grace', 'Villanueva', 'thriftshop@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'grace_villanueva_vendor', NULL, '+63917100006', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(26, 'Paolo', 'Mendoza', 'edustore@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'paolo_mendoza_vendor', NULL, '+63917100007', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(27, 'Jose Ramon', 'Dela Cruz', 'creativeprints@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'jose_dela_cruz_vendor', NULL, '+63917100008', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active'),
+(28, 'Leo', 'Santos', 'gadgetrescue@example.com', '2026-11-25 00:00:00', '$2y$12$q7u.C/LrUb43ssrl67FUiuzC3insh3DAvpe1be9uayECLfdSMycMa', NULL, '2026-11-25 00:00:00', '2026-11-25 00:00:00', 'leo_santos_vendor', NULL, '+63917100009', 'vendor', NULL, NULL, NULL, 1, NULL, 0, 'active');
 
 -- 2.8 stores (mockup's 6 sellers / vendors)
 INSERT INTO stores (store_id, owner_user_id, store_name, description, default_meetup_zone_id, status, created_at, updated_at) VALUES
@@ -842,14 +859,32 @@ INSERT INTO stores (store_id, owner_user_id, store_name, description, default_me
 (3, 16, 'Uniform Center', 'Official uniforms, blazers, and lab gowns for Gordon College students.', 1, 'active', '2026-11-10 03:58:37', '2026-11-10 03:58:37'),
 (4, 17, 'Bookish Corner', 'Curated textbooks and reference materials across disciplines.', 1, 'active', '2026-11-10 03:58:37', '2026-11-10 03:58:37'),
 (5, 18, 'Gadget World', 'Student-friendly peripherals, power banks, and desk setups.', 1, 'active', '2026-11-10 03:58:37', '2026-11-10 03:58:37'),
-(6, 19, 'Campus Thrift', 'Pre-loved books, uniforms, and student essentials in great shape.', 1, 'active', '2026-11-10 03:58:37', '2026-11-10 03:58:37');
+(6, 19, 'Campus Thrift', 'Pre-loved books, uniforms, and student essentials in great shape.', 1, 'active', '2026-11-10 03:58:37', '2026-11-10 03:58:37'),
+(7, 3, 'GC MarketPlace', 'High-quality second hand items for Gordon College students. Verified physical meet up location for stock inspection & pickup.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(8, 21, 'Gordon College Bookstore', 'Affordable reviewers, textbooks and school supplies for CCS students. Pick-up only, no shipping.', 3, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(9, 22, 'Digital Design Hub', 'Design services, ID layouts and tarpaulin prints for student orgs. Turnaround in 2-3 days.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(10, 23, 'Campus Tech Gear', 'Second-hand laptops, peripherals and computer parts. Every unit is bench-tested before release.', 3, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(11, 24, 'GC Print & Copy', 'Campus print shop: soft binding, lamination, photocopying and print-to-order thesis files.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(12, 25, 'Student Thrift Shop', 'Pre-loved uniforms, PE shirts and department orgs shirts. All items washed and ready to wear.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(13, 26, 'EduStore Supplies', 'School-partnered school supplies store. Uniforms, reviewers and laboratory materials at student prices.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(14, 27, 'Creative Prints', 'Large-format printing, stickers, tarpaulins and org merch. Walk-in or online order, pick-up at campus.', 3, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00'),
+(15, 28, 'Gadget Rescue', 'Phone repair, laptop re-pasting, and pre-owned gadgets with 30-day shop warranty.', 1, 'active', '2026-11-25 00:00:00', '2026-11-25 00:00:00');
 
 -- 2.9 vendor_profiles (commercial vendors)
 INSERT INTO vendor_profiles (store_id, company_name, business_address, vendor_type_id) VALUES
 (2, 'EduStore Hub', 'Olongapo City', 3),
 (3, 'Uniform Center', 'Olongapo City', 3),
 (4, 'Bookish Corner', 'Olongapo City', 3),
-(5, 'Gadget World', 'Olongapo City', 3);
+(5, 'Gadget World', 'Olongapo City', 3),
+(7, 'GC MarketPlace', 'Olongapo City Sports Complex, Gordon College, Olongapo City, Zambales', 4),
+(8, 'Gordon College Bookstore', 'Annex Building, Gordon College, Olongapo City, Zambales', 8),
+(9, 'Digital Design Hub', 'Gordon College Main Campus, Olongapo City, Zambales', 5),
+(10, 'Campus Tech Gear', 'Annex Building, Gordon College, Olongapo City, Zambales', 6),
+(11, 'GC Print & Copy', 'Gordon College Main Campus, Olongapo City, Zambales', 7),
+(12, 'Student Thrift Shop', 'Gordon College Atrium, Olongapo City, Zambales', 4),
+(13, 'EduStore Supplies', 'Gordon College Main Campus, Olongapo City, Zambales', 7),
+(14, 'Creative Prints', 'Annex Building, Gordon College, Olongapo City, Zambales', 5),
+(15, 'Gadget Rescue', 'Gordon College Main Campus, Olongapo City, Zambales', 6);
 
 -- 2.10 products (the 12 mockup catalog products)
 INSERT INTO products (product_id, store_id, category_id, name, description, price, product_type, stock_count, low_stock_threshold, trade_mode, item_condition, course_code_tag, campus_availability, meetup_zone_id, security_deposit_amount, status, posted_at, updated_at) VALUES
@@ -864,7 +899,19 @@ INSERT INTO products (product_id, store_id, category_id, name, description, pric
 (9, 5, 1, 'Portable Power Bank 10k', 'Fast charging, dual USB ports, slim design for portability.', 600.00, 'physical', 10, 5, 'sale', 'brand_new', 'GEN003', 'main', 1, 0.00, 'active', '2026-10-17 16:00:00', '2026-11-10 03:58:37'),
 (10, 2, 2, 'Scientific Calculator FX-991', 'Advanced functions for engineering and science students.', 1100.00, 'physical', 10, 5, 'sale', 'annotated_good', 'ENG101', 'main', 1, 0.00, 'active', '2026-10-18 16:00:00', '2026-11-10 03:58:37'),
 (11, 5, 1, 'Ergonomic Laptop Stand', 'Adjustable aluminum stand to prevent neck strain.', 750.00, 'physical', 10, 5, 'sale', 'brand_new', 'GEN004', 'main', 1, 0.00, 'active', '2026-10-14 16:00:00', '2026-11-10 03:58:37'),
-(12, 2, 2, 'Architectural Drafting Set', 'Complete set including T-square, triangles, and compass.', 1800.00, 'physical', 0, 5, 'sale', 'annotated_good', 'ARC101', 'main', 1, 0.00, 'active', '2026-10-09 16:00:00', '2026-11-10 03:58:37');
+(12, 2, 2, 'Architectural Drafting Set', 'Complete set including T-square, triangles, and compass.', 1800.00, 'physical', 0, 5, 'sale', 'annotated_good', 'ARC101', 'main', 1, 0.00, 'active', '2026-10-09 16:00:00', '2026-11-10 03:58:37'),
+(101, 7, 5, 'Hardbound Thesis Printing', 'Premium hardbound binding with gold stamping. High-quality archival paper.', 450.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-09-12 09:00:00', '2026-11-25 00:00:00'),
+(102, 7, 5, 'Soft-bound Research Paper', 'Standard soft-bound binding for term papers and reports.', 120.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-09-25 09:00:00', '2026-11-25 00:00:00'),
+(201, 8, 3, 'Official School Uniform Set', 'Complete set including polo and slacks. High-quality fabric.', 1200.00, 'physical', 15, 5, 'sale', 'brand_new', 'Uniform', 'annex', 3, 0.00, 'active', '2026-08-30 09:00:00', '2026-11-25 00:00:00'),
+(202, 8, 3, 'CCS Department T-Shirt', 'Official CCS department shirt. Cotton blend, breathable.', 350.00, 'physical', 1, 5, 'sale', 'brand_new', 'Uniform', 'annex', 3, 0.00, 'active', '2026-07-14 09:00:00', '2026-11-25 00:00:00'),
+(301, 9, 5, 'Tarpaulin Layout & Print', 'High-resolution layout and print for events and orgs.', 800.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-10-05 09:00:00', '2026-11-25 00:00:00'),
+(302, 9, 5, 'ID Lace Custom Design', 'Customized Lanyard design and printing for organizations.', 150.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-09-18 09:00:00', '2026-11-25 00:00:00'),
+(401, 10, 1, 'Laptop Screen Replacement', 'Professional screen replacement for various laptop models.', 2500.00, 'physical', 15, 5, 'sale', 'brand_new', 'Tech Repair', 'annex', 3, 0.00, 'active', '2026-08-21 09:00:00', '2026-11-25 00:00:00'),
+(402, 10, 1, 'Refurbished Mechanical Keyboard', 'Cleaned and tested mechanical keyboard. Blue switches.', 1100.00, 'physical', 0, 5, 'sale', 'like_new', 'Tech Gear', 'annex', 3, 0.00, 'sold', '2026-10-09 09:00:00', '2026-11-25 00:00:00'),
+(501, 11, 5, 'Bulk Photocopying Service', 'Fast and affordable bulk copying for student reviewers.', 2.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-09-08 09:00:00', '2026-11-25 00:00:00'),
+(502, 11, 5, 'Lamination Service', 'High-quality lamination for IDs and important documents.', 25.00, 'service', 15, 5, 'sale', NULL, 'Printing & Document', 'main', 1, 0.00, 'active', '2026-08-11 09:00:00', '2026-11-25 00:00:00'),
+(601, 12, 3, 'Pre-loved PE Uniform', 'Cleaned PE uniform, slightly used. Medium size.', 200.00, 'physical', 15, 5, 'sale', 'annotated_good', 'Uniform', 'main', 1, 0.00, 'active', '2026-10-12 09:00:00', '2026-11-25 00:00:00'),
+(602, 12, 2, 'Used Drafting Set', 'Complete drafting set for architecture students.', 500.00, 'physical', 1, 5, 'sale', 'like_new', 'School Supplies', 'main', 1, 0.00, 'active', '2026-07-27 09:00:00', '2026-11-25 00:00:00');
 
 -- 2.11 product_images
 INSERT INTO product_images (image_id, product_id, path, is_primary, sort_order) VALUES
@@ -879,7 +926,19 @@ INSERT INTO product_images (image_id, product_id, path, is_primary, sort_order) 
 (9, 9, '/images/productList/product-card/powerbank.jpg', 1, 0),
 (10, 10, '/images/productList/product-card/calculator.jpg', 1, 0),
 (11, 11, '/images/productList/product-card/stand.jpg', 1, 0),
-(12, 12, '/images/productList/product-card/drafting.jpg', 1, 0);
+(12, 12, '/images/productList/product-card/drafting.jpg', 1, 0),
+(13, 101, '/images/vendor/products/thesis-hard.jpg', 1, 0),
+(14, 102, '/images/vendor/products/thesis-soft.jpg', 1, 0),
+(15, 201, '/images/vendor/products/uniform-set.jpg', 1, 0),
+(16, 202, '/images/vendor/products/ccs-shirt.jpg', 1, 0),
+(17, 301, '/images/vendor/products/tarp-print.jpg', 1, 0),
+(18, 302, '/images/vendor/products/id-lace.jpg', 1, 0),
+(19, 401, '/images/vendor/products/screen-fix.jpg', 1, 0),
+(20, 402, '/images/vendor/products/kb-refurb.jpg', 1, 0),
+(21, 501, '/images/vendor/products/copy-service.jpg', 1, 0),
+(22, 502, '/images/vendor/products/lamination.jpg', 1, 0),
+(23, 601, '/images/vendor/products/pe-thrift.jpg', 1, 0),
+(24, 602, '/images/vendor/products/draft-set.jpg', 1, 0);
 
 -- 2.12 carts
 INSERT INTO carts (cart_id, user_id, updated_at) VALUES
@@ -895,12 +954,12 @@ INSERT INTO cart_items (cart_item_id, cart_id, product_id, quantity, added_at) V
 
 -- 2.14 orders
 INSERT INTO orders (order_id, order_number, buyer_id, store_id, status, payment_mode, platform_fee_amount, placed_at, completed_at) VALUES
-(1, 'GC-2026-1101-0001', 7, 1, 'completed', 'f2f', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
-(2, 'GC-2026-1102-0002', 8, 2, 'completed', 'f2f', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
-(3, 'GC-2026-1103-0003', 10, 3, 'completed', 'f2f', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
-(4, 'GC-2026-1105-0004', 7, 4, 'pending_meetup', 'f2f', 0.00, '2026-11-10 11:58:37', NULL),
-(5, 'GC-2026-1107-0005', 10, 5, 'to_pay', 'f2f', 0.00, '2026-11-10 11:58:37', NULL),
-(6, 'GC-2026-1108-0006', 8, 5, 'cancelled', 'f2f', 0.00, '2026-11-10 11:58:37', NULL);
+(1, 'GC-2026-1101-0001', 7, 1, 'completed', 'cash', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
+(2, 'GC-2026-1102-0002', 8, 2, 'completed', 'cash', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
+(3, 'GC-2026-1103-0003', 10, 3, 'completed', 'cash', 0.00, '2026-11-10 11:58:37', '2026-11-10 03:58:37'),
+(4, 'GC-2026-1105-0004', 7, 4, 'pending_meetup', 'cash', 0.00, '2026-11-10 11:58:37', NULL),
+(5, 'GC-2026-1107-0005', 10, 5, 'to_pay', 'cash', 0.00, '2026-11-10 11:58:37', NULL),
+(6, 'GC-2026-1108-0006', 8, 5, 'cancelled', 'cash', 0.00, '2026-11-10 11:58:37', NULL);
 
 -- 2.15 order_items
 INSERT INTO order_items (order_item_id, order_id, product_id, quantity, unit_price, security_deposit_amount) VALUES
@@ -975,6 +1034,27 @@ INSERT INTO store_contacts (contact_id, store_id, contact_type, label, value) VA
 (4, 2, 'instagram', 'Official IG', 'instagram.com/craftcorner'),
 (5, 3, 'email', 'Customer Support', 'sales@campusthrift.ph');
 
+INSERT INTO store_contacts (contact_id, store_id, contact_type, label, value) VALUES
+(6, 7, 'phone', 'Samantha Manalac', '+63903944856'),
+(7, 7, 'phone', 'Samantha Manalac', '+63903944857'),
+(8, 7, 'email', 'Samantha Manalac', 'samanthalmanalac@example.com'),
+(9, 8, 'phone', 'Mia Santos', '+63917111111'),
+(10, 8, 'email', 'Mia Santos', 'mia.santos@example.com'),
+(11, 9, 'phone', 'Dianne Cruz', '+63917100003'),
+(12, 9, 'email', 'Dianne Cruz', 'designhub@example.com'),
+(13, 10, 'phone', 'Marco Reyes', '+63917100004'),
+(14, 10, 'email', 'Marco Reyes', 'techgear@example.com'),
+(15, 11, 'phone', 'Karen Lim', '+63917100005'),
+(16, 11, 'email', 'Karen Lim', 'printcopy@example.com'),
+(17, 12, 'phone', 'Grace Villanueva', '+63917100006'),
+(18, 12, 'email', 'Grace Villanueva', 'thriftshop@example.com'),
+(19, 13, 'phone', 'Paolo Mendoza', '+63917100007'),
+(20, 13, 'email', 'Paolo Mendoza', 'edustore@example.com'),
+(21, 14, 'phone', 'Jose Ramon Dela Cruz', '+63917100008'),
+(22, 14, 'email', 'Jose Ramon Dela Cruz', 'creativeprints@example.com'),
+(23, 15, 'phone', 'Leo Santos', '+63917100009'),
+(24, 15, 'email', 'Leo Santos', 'gadgetrescue@example.com');
+
 -- 2.23 store_images
 INSERT INTO store_images (store_image_id, store_id, image_type, path, sort_order) VALUES
 (1, 1, 'logo', '/images/vendor/logo-3.png', 0),
@@ -982,12 +1062,64 @@ INSERT INTO store_images (store_image_id, store_id, image_type, path, sort_order
 (3, 2, 'logo', '/images/vendor/logo-4.png', 0),
 (4, 3, 'logo', '/images/vendor/logo-5.png', 0);
 
+INSERT INTO store_images (store_image_id, store_id, image_type, path, sort_order) VALUES
+(5, 7, 'logo', 'images/landingPage/LOGO/gc.png', 0),
+(6, 7, 'banner', 'images/productList/productListBanner.jpg', 1),
+(7, 7, 'showcase', 'images/landingPage/LOGO/gc.png', 2),
+(8, 7, 'showcase', 'images/landingPage/gcBuilding.png', 3),
+(9, 7, 'showcase', 'images/landingPage/gcSchool.jpg', 4),
+(10, 8, 'logo', 'images/landingPage/LOGO/ccs.png', 0),
+(11, 8, 'banner', 'images/productList/productListBanner.jpg', 1),
+(12, 8, 'showcase', 'images/landingPage/gcBuilding.png', 2),
+(13, 8, 'showcase', 'images/landingPage/gcSchool.jpg', 3),
+(14, 9, 'logo', 'images/vendor/logo-3.png', 0),
+(15, 9, 'banner', 'images/productList/productListBanner.jpg', 1),
+(16, 9, 'showcase', 'images/landingPage/gcBuilding.png', 2),
+(17, 9, 'showcase', 'images/landingPage/gcSchool.jpg', 3),
+(18, 10, 'logo', 'images/vendor/logo-4.png', 0),
+(19, 10, 'banner', 'images/productList/productListBanner.jpg', 1),
+(20, 10, 'showcase', 'images/landingPage/gcSchool.jpg', 2),
+(21, 10, 'showcase', 'images/landingPage/gcBuilding.png', 3),
+(22, 11, 'logo', 'images/vendor/logo-5.png', 0),
+(23, 11, 'banner', 'images/productList/productListBanner.jpg', 1),
+(24, 11, 'showcase', 'images/landingPage/gcBuilding.png', 2),
+(25, 11, 'showcase', 'images/landingPage/gcSchool.jpg', 3),
+(26, 12, 'logo', 'images/vendor/logo-6.png', 0),
+(27, 12, 'banner', 'images/productList/productListBanner.jpg', 1),
+(28, 12, 'showcase', 'images/landingPage/gcSchool.jpg', 2),
+(29, 12, 'showcase', 'images/landingPage/gcBuilding.png', 3),
+(30, 13, 'logo', 'images/vendor/logo-7.png', 0),
+(31, 13, 'banner', 'images/productList/productListBanner.jpg', 1),
+(32, 13, 'showcase', 'images/landingPage/gcBuilding.png', 2),
+(33, 13, 'showcase', 'images/landingPage/gcSchool.jpg', 3),
+(34, 14, 'logo', 'images/vendor/logo-8.png', 0),
+(35, 14, 'banner', 'images/productList/productListBanner.jpg', 1),
+(36, 14, 'showcase', 'images/landingPage/gcSchool.jpg', 2),
+(37, 14, 'showcase', 'images/landingPage/gcBuilding.png', 3),
+(38, 15, 'logo', 'images/vendor/logo-9.png', 0),
+(39, 15, 'banner', 'images/productList/productListBanner.jpg', 1),
+(40, 15, 'showcase', 'images/landingPage/gcBuilding.png', 2),
+(41, 15, 'showcase', 'images/landingPage/gcSchool.jpg', 3);
+
 -- 2.24 payment_methods
 INSERT INTO payment_methods (payment_method_id, store_id, provider, account_name, account_number, is_default, created_at) VALUES
 (1, 1, 'gcash', 'Daniel Padilla', '09171234567', 1, '2026-11-01 08:00:00'),
 (2, 1, 'bank', 'Daniel Padilla', '123456789012', 0, '2026-11-01 08:30:00'),
-(3, 2, 'maya', 'Kathryn Bernardo', '09189876543', 1, '2026-11-02 09:00:00'),
-(4, 3, 'gcash', 'James Reid', '09195554321', 1, '2026-11-02 09:30:00');
+(3, 2, 'maya', 'Kathryn Bernardo', '09189876543', 0, '2026-11-02 09:00:00'),
+(4, 3, 'gcash', 'James Reid', '09195554321', 1, '2026-11-02 09:30:00'),
+(5, 2, 'gcash', 'EduStore Hub', '09171234567', 1, '2026-11-25 00:00:00'),
+(6, 4, 'gcash', 'Bookish Corner', '09180000017', 1, '2026-11-25 00:00:00'),
+(7, 5, 'gcash', 'Gadget World', '09180000018', 1, '2026-11-25 00:00:00'),
+(8, 6, 'gcash', 'Campus Thrift', '09180000019', 1, '2026-11-25 00:00:00'),
+(9, 7, 'gcash', 'GC MarketPlace', '+63903944856', 1, '2026-11-25 00:00:00'),
+(10, 8, 'gcash', 'Gordon College Bookstore', '+63917111111', 1, '2026-11-25 00:00:00'),
+(11, 9, 'gcash', 'Digital Design Hub', '+63917100003', 1, '2026-11-25 00:00:00'),
+(12, 10, 'gcash', 'Campus Tech Gear', '+63917100004', 1, '2026-11-25 00:00:00'),
+(13, 11, 'gcash', 'GC Print & Copy', '+63917100005', 1, '2026-11-25 00:00:00'),
+(14, 12, 'gcash', 'Student Thrift Shop', '+63917100006', 1, '2026-11-25 00:00:00'),
+(15, 13, 'gcash', 'EduStore Supplies', '+63917100007', 1, '2026-11-25 00:00:00'),
+(16, 14, 'gcash', 'Creative Prints', '+63917100008', 1, '2026-11-25 00:00:00'),
+(17, 15, 'gcash', 'Gadget Rescue', '+63917100009', 1, '2026-11-25 00:00:00');
 
 -- 2.25 payout_requests
 INSERT INTO payout_requests (payout_id, payment_method_id, amount, note, status, requested_at, processed_by, processed_at) VALUES
@@ -998,12 +1130,20 @@ INSERT INTO payout_requests (payout_id, payment_method_id, amount, note, status,
 -- 2.26 promotions
 INSERT INTO promotions (promotion_id, store_id, name, description, discount_percent, starts_at, ends_at, created_at) VALUES
 (1, 1, 'Midterm Tech Sale', '15% discount on audio gear and accessories', 15.00, '2026-11-01 00:00:00', '2026-11-30 23:59:59', '2026-11-01 08:00:00'),
-(2, 2, 'Uniform Bundle Promo', '10% discount on departmental blazers', 10.00, '2026-11-05 00:00:00', '2026-11-20 23:59:59', '2026-11-05 08:00:00');
+(2, 2, 'Uniform Bundle Promo', '10% discount on departmental blazers', 10.00, '2026-11-05 00:00:00', '2026-11-20 23:59:59', '2026-11-05 08:00:00'),
+(3, 4, 'Textbook week', '30% off Organic Chemistry 9th Ed.', 30.00, '2026-11-24 00:00:00', '2030-12-31 23:59:59', '2026-11-25 00:00:00'),
+(4, 5, 'Power up for finals', '25% off Portable Power Bank 10k', 25.00, '2026-11-24 00:00:00', '2030-12-31 23:59:59', '2026-11-25 00:00:00'),
+(5, 3, 'Uniform fitting days', '20% off Official College Blazer', 20.00, '2026-11-24 00:00:00', '2030-12-31 23:59:59', '2026-11-25 00:00:00'),
+(6, 2, 'Exam-ready calculators', '15% off Scientific Calculator FX-991', 15.00, '2026-11-24 00:00:00', '2030-12-31 23:59:59', '2026-11-25 00:00:00');
 
 -- 2.27 promotion_products (junction promotions <-> products)
 INSERT INTO promotion_products (promotion_product_id, promotion_id, product_id) VALUES
 (1, 1, 1),
-(2, 2, 3);
+(2, 2, 3),
+(3, 3, 4),
+(4, 4, 9),
+(5, 5, 3),
+(6, 6, 10);
 
 -- 2.28 vouchers
 INSERT INTO vouchers (voucher_id, store_id, code, title, discount_type, discount_value, min_purchase, usage_limit, starts_at, ends_at, created_at) VALUES
@@ -1040,7 +1180,12 @@ INSERT INTO notifications (notification_id, user_id, type, title, message, link_
 (1, 1, 'order', 'Order Placed', 'Your order GC-2026-1107-0001 has been received.', '/orders/1', 1, '2026-11-07 08:30:00'),
 (2, 14, 'order', 'New Order Received', 'You received a new order from Ana Reyes.', '/seller/orders', 1, '2026-11-07 08:30:00'),
 (3, 1, 'message', 'New Message', 'Tech Haven replied to your inquiry.', '/messages', 1, '2026-11-07 08:06:00'),
-(4, 14, 'message', 'New Inquiry', 'Carla Cruz sent a message about Wireless Mouse.', '/messages', 0, '2026-11-08 10:01:00');
+(4, 14, 'message', 'New Inquiry', 'Carla Cruz sent a message about Wireless Mouse.', '/messages', 0, '2026-11-08 10:01:00'),
+(5, 1, 'order', 'Order ready for meet-up', 'EduStore Hub confirmed your Mechanical Pencil Set. Meet at the agreed spot.', '/profile?tab=purchases', 0, '2026-11-25 00:00:00'),
+(6, 1, 'order', 'Order completed', 'Uniform Center marked your Official School Blazer as handed over. You can now leave a review.', '/profile?tab=purchases', 0, '2026-11-24 22:10:00'),
+(7, 1, 'message', 'New message from Gadget World', 'Gadget World asked about the pickup time for your Wireless Optical Mouse.', '/profile?tab=messages', 0, '2026-11-24 20:10:00'),
+(8, 1, 'system', 'Flash deals are live', 'Textbooks and calculators are on sale for a few hours. Check the home page.', '/', 1, '2026-11-24 00:10:00'),
+(9, 1, 'system', 'Welcome to GC Marketplace', 'Your Gordon College email is verified. Start browsing or post your first listing.', '/products', 1, '2026-11-22 00:10:00');
 
 -- 2.34 user_preferences (1:1 with users)
 INSERT INTO user_preferences (user_id, notify_orders, notify_low_stock, banner_color) VALUES
@@ -1405,6 +1550,45 @@ LEFT JOIN (
 ) pr ON s.store_id = pr.store_id
 ORDER BY s.store_id ASC;
 
+-- R13. Flash deals running now
+SELECT
+    p.promotion_id,
+    p.name AS promotion_name,
+    s.store_name,
+    pr.product_id,
+    pr.name AS product_name,
+    p.discount_percent,
+    p.starts_at,
+    p.ends_at
+FROM promotions p
+INNER JOIN promotion_products pp ON p.promotion_id = pp.promotion_id
+INNER JOIN products pr ON pp.product_id = pr.product_id
+INNER JOIN stores s ON p.store_id = s.store_id
+WHERE NOW() BETWEEN p.starts_at AND p.ends_at
+ORDER BY p.ends_at ASC;
+
+-- R14. Vendor count per vendor type, including types without vendors
+SELECT
+    vt.vendor_type_id,
+    vt.name AS vendor_type,
+    COUNT(vp.store_id) AS vendor_count
+FROM vendor_types vt
+LEFT JOIN vendor_profiles vp ON vt.vendor_type_id = vp.vendor_type_id
+GROUP BY vt.vendor_type_id, vt.name
+ORDER BY vt.name ASC;
+
+-- R15. Unread notifications per user
+SELECT
+    u.user_id,
+    u.first_name,
+    u.last_name,
+    COUNT(n.notification_id) AS unread_notification_count
+FROM notifications n
+INNER JOIN users u ON n.user_id = u.user_id
+WHERE n.is_read = 0
+GROUP BY u.user_id, u.first_name, u.last_name
+ORDER BY unread_notification_count DESC, u.user_id ASC;
+
 -- ---------------------------------------------------------------------
 -- 4. UPDATE / DELETE demos (run one at a time, then explain the result)
 -- ---------------------------------------------------------------------
@@ -1447,7 +1631,7 @@ WHERE order_number = 'GC-2026-1107-0005';
 -- +----------+-------------------+-----------+--------------+
 -- | order_id | order_number      | status    | payment_mode |
 -- +----------+-------------------+-----------+--------------+
--- |        5 | GC-2026-1107-0005 | cancelled | f2f          |
+-- |        5 | GC-2026-1107-0005 | cancelled | cash         |
 -- +----------+-------------------+-----------+--------------+
 
 -- Revert status back to 'to_pay':
