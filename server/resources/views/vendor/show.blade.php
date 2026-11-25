@@ -167,8 +167,8 @@
                                 @endif
                             @endif
                             @if ($isOwner)
-                                {{-- TODO(backend): wire to a real contact-edit form/endpoint. --}}
-                                <button type="button" @click="$dispatch('toast', { message: 'Contact editing is not connected yet.' })" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</button>
+                                {{-- Contacts are edited in Vendor Hub > Store Settings (store_contacts). --}}
+                                <a href="{{ route('vendor.store-settings') }}" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</a>
                             @elseif ($viewerRole === 'guest')
                                 <button type="button" @click="loginPrompt = true" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @else
@@ -189,7 +189,7 @@
                     <h3 class="text-lg font-bold text-gray-900">Product Section</h3>
                     <p class="text-sm text-gray-500">Explore active inventory and perform direct actions.</p>
                 </div>
-                {{-- TODO(backend): point to the vendor's own product listing route when it exists. --}}
+                {{-- /products?vendor={store_id} lists only this vendor's products (ProductController@index). --}}
                 <a href="{{ route('products.index', ['vendor' => $vendor['id'] ?? request()->route('id')]) }}" class="px-4 min-h-[44px] inline-flex items-center text-brand border border-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">VIEW VENDOR OTHER PRODUCTS</a>
             </div>
 

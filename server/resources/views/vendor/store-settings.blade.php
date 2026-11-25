@@ -1,25 +1,6 @@
-{{-- DUMMY DATA: remove when the controller passes $storeSettings. --}}
-@php
-    $storeSettings = [
-        'name' => 'Maya\'s Crafts',
-        'email' => 'hello@mayascrafts.ph',
-        'description' => 'Handmade ceramics, textiles, and small-batch goods from our Gordon College studio. Every order is packed with care and shipped within two days.',
-        'instagram' => '@mayascrafts',
-        'facebook' => 'facebook.com/mayascrafts',
-        'company' => 'Maya\'s Crafts Studio',
-        'address' => '12 Rizal Street, Olongapo City, Zambales 2200',
-        'contactPerson' => 'Maya Santos',
-        'secondContact' => '+63 917 555 8842',
-        'companyType' => 'Sole Proprietorship',
-        'campus' => 'Main',
-        'banner' => null,
-        'logo' => null,
-        'ecash' => [
-            ['id' => 1, 'name' => 'GCash', 'detail' => '0917 •••• 1234', 'connected' => true],
-        ],
-    ];
-@endphp
-
+{{-- $storeSettings and $vendorTypes come from Vendor\HubController@storeSettings (App\Support\VendorHub::storeSettings):
+     stores, vendor_profiles, store_contacts, store_images and payment_methods. "Save Changes" posts FormData
+     (with the logo / banner files) to /vendor/store-settings; e-wallets save right away (/store/payment-methods). --}}
 <x-layouts.vendor :title="'Store Settings'">
     <div
         x-data="{
@@ -33,6 +14,9 @@
             logoError: '',
             bannerDrag: false,
             logoDrag: false,
+            bannerFile: null,
+            logoFile: null,
+            saving: false,
 
             get logoInitial() {
                 const name = String(this.form.name || '').trim();
@@ -55,11 +39,13 @@
                     if (error) return;
                     this.releasePreview(this.bannerPreview, this.initialBanner);
                     this.bannerPreview = URL.createObjectURL(file);
+                    this.bannerFile = file;
                 } else {
                     this.logoError = error || '';
                     if (error) return;
                     this.releasePreview(this.logoPreview, this.initialLogo);
                     this.logoPreview = URL.createObjectURL(file);
+                    this.logoFile = file;
                 }
             },
             handleInput(event, target) {
@@ -72,11 +58,25 @@
                 this.processFile(files && files[0], target);
             },
             save() {
-                // TODO(backend): PATCH the store profile, branding uploads, and e-wallet list.
-                this.initial = JSON.parse(JSON.stringify(this.form));
-                this.initialBanner = this.bannerPreview;
-                this.initialLogo = this.logoPreview;
-                this.$dispatch('toast', { message: 'Store settings saved (local-only demo).' });
+                const data = new FormData();
+                ['name', 'email', 'description', 'instagram', 'facebook', 'company', 'address', 'contactPerson', 'secondContact', 'companyType', 'campus']
+                    .forEach((key) => data.append(key, this.form[key] == null ? '' : this.form[key]));
+                if (this.bannerFile) data.append('banner', this.bannerFile);
+                if (this.logoFile) data.append('logo', this.logoFile);
+
+                this.saving = true;
+                window.gcfyApi.send('POST', @js(route('vendor.store-settings.update')), data)
+                    .then((res) => {
+                        this.form = { ...res.storeSettings, ecash: this.form.ecash };
+                        this.initial = JSON.parse(JSON.stringify(this.form));
+                        this.initialBanner = this.bannerPreview;
+                        this.initialLogo = this.logoPreview;
+                        this.bannerFile = null;
+                        this.logoFile = null;
+                        this.$dispatch('toast', { message: res.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }))
+                    .finally(() => { this.saving = false; });
             },
             discard() {
                 this.releasePreview(this.bannerPreview, this.initialBanner);
@@ -86,20 +86,22 @@
                 this.logoPreview = this.initialLogo;
                 this.bannerError = '';
                 this.logoError = '';
+                this.bannerFile = null;
+                this.logoFile = null;
                 this.$dispatch('toast', { message: 'Changes discarded.' });
             },
-            addWallet(detail) {
-                const digits = String(detail.account || '').replace(/\D/g, '');
-                this.form.ecash.push({
-                    id: Date.now(),
-                    name: detail.provider,
-                    detail: '•••• ' + (digits.slice(-4) || '0000'),
-                    connected: true,
-                });
+            setWallets(methods) {
+                this.form.ecash = methods;
+                this.initial.ecash = JSON.parse(JSON.stringify(methods));
+            },
+            removeWallet(id) {
+                window.gcfyApi.send('DELETE', @js(url('/store/payment-methods')) + '/' + id)
+                    .then((res) => { this.setWallets(res.methods); this.$dispatch('toast', { message: 'E-wallet disconnected.' }); })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             }
         }"
-        x-on:open-remove-wallet-confirmed.window="form.ecash = form.ecash.filter((wallet) => wallet.id !== $event.detail.id); $dispatch('toast', { message: 'E-wallet disconnected.' })"
-        x-on:connect-wallet.window="addWallet($event.detail)"
+        x-on:open-remove-wallet-confirmed.window="removeWallet($event.detail.id)"
+        x-on:wallets-updated.window="setWallets($event.detail.methods)"
         class="space-y-6"
     >
         <x-seller.page-header
@@ -240,13 +242,13 @@
                     <x-text-input id="business-second-contact" type="text" class="mt-1 block w-full" x-model="form.secondContact" autocomplete="tel" />
                 </div>
                 <div>
-                    <x-input-label for="business-type" value="Company Type" />
+                    <x-input-label for="business-type" value="Vendor Type" />
                     <div class="mt-1">
-                        <x-ui.select id="business-type" x-model="form.companyType" placeholder="Select company type">
-                            <option value="Sole Proprietorship">Sole Proprietorship</option>
-                            <option value="Partnership">Partnership</option>
-                            <option value="Corporation">Corporation</option>
-                            <option value="Cooperative">Cooperative</option>
+                        <x-ui.select id="business-type" x-model="form.companyType" placeholder="Select vendor type">
+                            <option value="">Not set</option>
+                            @foreach ($vendorTypes as $typeId => $typeName)
+                                <option value="{{ $typeId }}">{{ $typeName }}</option>
+                            @endforeach
                         </x-ui.select>
                     </div>
                 </div>
@@ -320,9 +322,10 @@
             <button
                 type="button"
                 @click="save()"
-                class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2"
+                :disabled="saving"
+                class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50"
             >
-                Save Changes
+                <span x-text="saving ? 'Saving...' : 'Save Changes'">Save Changes</span>
             </button>
         </div>
 
@@ -338,9 +341,12 @@
         <div
             x-data="{
                 isOpen: false,
-                form: { provider: 'GCash', accountName: '', accountNumber: '' },
+                form: { provider: 'gcash', accountName: '', accountNumber: '' },
+                error: '',
+                sending: false,
                 open() {
-                    this.form = { provider: 'GCash', accountName: '', accountNumber: '' };
+                    this.form = { provider: 'gcash', accountName: '', accountNumber: '' };
+                    this.error = '';
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
                     this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
@@ -350,13 +356,20 @@
                     document.body.style.overflow = '';
                 },
                 connect() {
-                    this.$dispatch('connect-wallet', {
+                    this.sending = true;
+                    this.error = '';
+                    window.gcfyApi.send('POST', @js(route('store.payment-methods.store')), {
                         provider: this.form.provider,
-                        accountName: this.form.accountName,
-                        account: this.form.accountNumber,
-                    });
-                    this.$dispatch('toast', { message: 'E-wallet connected (local-only demo).' });
-                    this.requestClose();
+                        account_name: this.form.accountName,
+                        account_number: this.form.accountNumber,
+                    })
+                        .then((res) => {
+                            this.$dispatch('wallets-updated', { methods: res.methods });
+                            this.$dispatch('toast', { message: res.message });
+                            this.requestClose();
+                        })
+                        .catch((error) => { this.error = error.message; })
+                        .finally(() => { this.sending = false; });
                 },
                 trapFocus(e) {
                     if (! this.isOpen) return;
@@ -391,9 +404,9 @@
                         <x-input-label for="wallet-provider" value="E-wallet Provider" />
                         <div class="mt-1">
                             <x-ui.select id="wallet-provider" x-model="form.provider" placeholder="Select provider">
-                                <option value="GCash">GCash</option>
-                                <option value="Maya">Maya</option>
-                                <option value="ShopeePay">ShopeePay</option>
+                                @foreach (\App\Services\PayoutService::PROVIDERS as $providerKey => $providerLabel)
+                                    <option value="{{ $providerKey }}">{{ $providerLabel }}</option>
+                                @endforeach
                             </x-ui.select>
                         </div>
                     </div>
@@ -404,6 +417,7 @@
                     <div>
                         <x-input-label for="wallet-number" value="Account Number" />
                         <x-text-input id="wallet-number" type="text" inputmode="numeric" class="mt-1 block w-full" x-model="form.accountNumber" placeholder="09XX XXX XXXX" />
+                        <p x-show="error" x-cloak x-text="error" class="mt-2 text-xs font-semibold text-red-600" role="alert"></p>
                     </div>
                 </div>
 
@@ -412,7 +426,7 @@
                     <button
                         type="button"
                         @click="connect()"
-                        :disabled="! form.accountName.trim() || ! form.accountNumber.trim()"
+                        :disabled="sending || ! form.accountName.trim() || ! form.accountNumber.trim()"
                         class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                         Connect

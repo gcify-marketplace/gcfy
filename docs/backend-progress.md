@@ -179,6 +179,17 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 - [ ] When we replace a mock page, we keep their markup and only swap the data (same array shape), so they don't need to change their views
 - [ ] 2026-11-11 wiring (small markup additions only): profile "My Purchases" (real orders, To Meet Up filter, Cancel button), seller "Order Management" (real actions menu), product reviews (real form; shown only to buyers with a completed order), listing modal (Publish / Confirm Update now save; server errors show in the footer), product page (status banner; Mark as sold / Delete submit). New category "Digital Services" exists in the database
 - [ ] Ask before building: payment options (Cash / GCash / Card vs `f2f | online`), courier/shipping fee, product variations; they're in the UI but not in the design
+- [ ] 2026-11-25 TODO(backend) round (markup changes, all small):
+  - Seller promotions modal: Discount is a number (% off) and Duration is two date fields (Starts / Ends); "Applicable products" lists the store's real categories
+  - Seller settings: "Meet-up Campus" became "Default Meet-up Spot" (real campus safe zones); e-cash providers are GCash / Maya / Bank (no ShopeePay: `payment_methods.provider` is gcash | maya | bank); accounts show Default / Make default
+  - Payout modal: picks one of your real e-cash accounts; minimum ₱100
+  - Vendor promotions (promo codes): "Free shipping" type removed (no shipping in the core design)
+  - Vendor products: SKU is read-only (product code GC-00101, no SKU column); Category is a dropdown; "Image URL" became a photo upload
+  - Vendor inventory: Bulk Update Stock takes CSV only (no XLSX library) and "Download template" works
+  - Vendor store settings: "Company Type" became "Vendor Type" (`vendor_types`; there is no legal company-type column)
+  - Cart: Check Out links send the selected lines (`/checkout?items=...`); a "Remove code" link shows under an applied code
+  - Chat bubbles: the "Dummy conversation — not saved" pill is gone; attach / photo buttons say "not available yet"
+  - Shared helper `window.gcfyApi.send(method, url, body)` (resources/js/api.js) for every new form; use it for future fetch calls
 
 ---
 
@@ -194,6 +205,9 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 
 | Date | Commit | What changed |
 | --- | --- | --- |
+| 2026-11-25 | `820ad30` | Chat on real data: `conversations` / `messages` / `user_blocks`; Seller Hub + Vendor Hub inboxes, Message Seller opens the chat dock, 5-second polling, read / unread / block saved (362 tests) |
+| 2026-11-25 | `8351531` | Promo codes: cart box checks codes on the server, checkout saves `voucher_redemptions` (order total = subtotal - discount), Vendor Hub Promotions manages the store's `vouchers`, `GCFY10` / `GCMARKET20` seeded; checkout orders only the selected cart lines; real cart suggestions (357 tests) |
+| 2026-11-25 | `ece0588` | Seller Hub settings / payment methods / payout requests (+ `/admin/payouts`), seller promotions (promo price on product page, cart and checkout), Report Seller -> `store_reports` (+ `/admin/reports`), profile banner color + photo saved (350 tests) |
 | 2026-11-25 | `f4fb4a8` | Jarell's revert of the FrontPhase2-polish merge recorded but not applied (team kept Elijah's helpbot UI / mobile polish); `backend` ready for the PR into `main` (327 tests, Pint clean) |
 | 2026-11-25 | see `git log` | Helpbot fully on Google Gemini (`AI_PROVIDERS="gemini"` default, `.env.example` = Gemini setup); OpenRouter kept only as an optional commented-out backup |
 | 2026-11-25 | see `git log` | Helpbot AI moved from OpenRouter (account refused every model call) to Google Gemini: `AiChatClient`, `AI_*` settings, per-model fallback; tested live through `/support/helpbot` |

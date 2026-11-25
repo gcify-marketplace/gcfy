@@ -15,6 +15,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\StoreReportController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Vendor\HubController as VendorHubController;
 use App\Http\Controllers\Vendor\VoucherController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -59,21 +60,28 @@ Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
 
 // Vendor Hub (dashboard pages). MUST stay above the /vendor/{id} storefront
 // wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
-// TODO(backend): add a real vendor-ownership gate in middleware.
+// Every page shows the logged-in user's OWN store (VendorHub); there is no store id in these URLs.
 Route::middleware(['auth', 'verified', 'vendor.approved'])->prefix('vendor')->name('vendor.')->group(function () {
-    Route::view('/dashboard', 'vendor.dashboard')->name('dashboard');
-    Route::view('/products', 'vendor.products')->name('products');
-    Route::view('/inventory', 'vendor.inventory')->name('inventory');
-    Route::view('/orders', 'vendor.orders')->name('orders');
+    Route::get('/dashboard', [VendorHubController::class, 'dashboard'])->name('dashboard');
+    Route::get('/products', [VendorHubController::class, 'products'])->name('products');
+    Route::post('/products', [VendorHubController::class, 'saveProduct'])->name('products.store');
+    Route::post('/products/{product}', [VendorHubController::class, 'saveProduct'])->name('products.update');
+    Route::patch('/products/{product}/archive', [VendorHubController::class, 'archiveProduct'])->name('products.archive');
+    Route::get('/inventory', [VendorHubController::class, 'inventory'])->name('inventory');
+    Route::get('/inventory/template.csv', [VendorHubController::class, 'inventoryTemplate'])->name('inventory.template');
+    Route::post('/inventory/import', [VendorHubController::class, 'inventoryImport'])->middleware('throttle:10,1')->name('inventory.import');
+    Route::get('/orders', [VendorHubController::class, 'orders'])->name('orders');
     Route::get('/promotions', [VoucherController::class, 'index'])->name('promotions');
     Route::post('/promotions', [VoucherController::class, 'store'])->name('promotions.store');
     Route::put('/promotions/{voucher}', [VoucherController::class, 'update'])->name('promotions.update');
     Route::patch('/promotions/{voucher}/deactivate', [VoucherController::class, 'deactivate'])->name('promotions.deactivate');
     Route::get('/messages', [ChatController::class, 'inbox'])->name('messages');
-    Route::view('/reviews', 'vendor.reviews')->name('reviews');
-    Route::view('/payouts', 'vendor.payouts')->name('payouts');
-    Route::view('/store-settings', 'vendor.store-settings')->name('store-settings');
-    Route::view('/user-settings', 'vendor.user-settings')->name('user-settings');
+    Route::get('/reviews', [VendorHubController::class, 'reviews'])->name('reviews');
+    Route::get('/payouts', [VendorHubController::class, 'payouts'])->name('payouts');
+    Route::get('/store-settings', [VendorHubController::class, 'storeSettings'])->name('store-settings');
+    Route::post('/store-settings', [VendorHubController::class, 'saveStoreSettings'])->name('store-settings.update');
+    Route::get('/user-settings', [VendorHubController::class, 'userSettings'])->name('user-settings');
+    Route::patch('/user-settings', [VendorHubController::class, 'saveUserSettings'])->name('user-settings.update');
 });
 
 Route::get('/vendor/{id}', [VendorController::class, 'show'])->name('vendor.show');

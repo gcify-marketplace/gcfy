@@ -93,6 +93,9 @@ class OrderService
                     ]);
 
                     $product->decrement('stock_count', $line->quantity);
+                    if ($product->stock_count <= $product->low_stock_threshold) {
+                        NotificationService::lowStock($product);
+                    }
                 }
 
                 MeetupDetail::create([

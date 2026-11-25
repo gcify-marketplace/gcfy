@@ -1,100 +1,7 @@
-{{-- DUMMY DATA: remove when the controller passes $orders. --}}
+{{-- $orders (this vendor's store) come from Vendor\HubController@orders (App\Support\VendorHub::orders).
+     Status labels: to_pay = Pending, pending_meetup = Processing (ready for the meet-up), completed, cancelled.
+     The buttons call PATCH /orders/{id}/status (OrderStatusService checks every step). --}}
 @php
-    $orders = [
-        [
-            'id' => 'ORD-9482',
-            'customer' => 'Sarah Jenkins',
-            'date' => '2026-10-24',
-            'dateLabel' => 'Oct 24, 2026',
-            'amount' => 74.98,
-            'status' => 'Processing',
-            'fulfillment' => 'Unfulfilled',
-            'delivery' => [
-                'type' => 'Delivery',
-                'label' => 'Campus delivery',
-                'address' => 'Gordon College, Main Gate, Olongapo City',
-                'eta' => 'Est. arrival Oct 26, 2026',
-            ],
-            'items' => [
-                ['name' => 'Handcrafted Ceramic Mug', 'qty' => 2, 'price' => 24.99],
-                ['name' => 'Organic Cotton T-Shirt', 'qty' => 1, 'price' => 25.00],
-            ],
-        ],
-        [
-            'id' => 'ORD-9481',
-            'customer' => 'Michael Scott',
-            'date' => '2026-10-23',
-            'dateLabel' => 'Oct 23, 2026',
-            'amount' => 32.00,
-            'status' => 'Completed',
-            'fulfillment' => 'Shipped',
-            'delivery' => [
-                'type' => 'Delivery',
-                'label' => 'Courier delivery',
-                'address' => '12 Rizal Street, Olongapo City',
-                'eta' => 'Delivered Oct 23, 2026',
-            ],
-            'items' => [
-                ['name' => 'Digital Knitting Pattern', 'qty' => 1, 'price' => 32.00],
-            ],
-        ],
-        [
-            'id' => 'ORD-9483',
-            'customer' => 'Juan Dela Cruz',
-            'date' => '2026-10-22',
-            'dateLabel' => 'Oct 22, 2026',
-            'amount' => 120.00,
-            'status' => 'Pending',
-            'fulfillment' => 'Unfulfilled',
-            'delivery' => [
-                'type' => 'Pickup',
-                'label' => 'Campus meet-up',
-                'address' => 'Gordon College Library steps, Olongapo City',
-                'eta' => 'Meet-up Oct 25, 2026, 3:00 PM',
-            ],
-            'items' => [
-                ['name' => 'Vintage Leather Journal', 'qty' => 1, 'price' => 120.00],
-            ],
-        ],
-        [
-            'id' => 'ORD-9484',
-            'customer' => 'Ana Lopez',
-            'date' => '2026-10-21',
-            'dateLabel' => 'Oct 21, 2026',
-            'amount' => 45.50,
-            'status' => 'Processing',
-            'fulfillment' => 'Ready for pickup',
-            'delivery' => [
-                'type' => 'Pickup',
-                'label' => 'Campus meet-up',
-                'address' => 'Gordon College Cafeteria, Olongapo City',
-                'eta' => 'Ready since Oct 22, 2026',
-            ],
-            'items' => [
-                ['name' => 'Print-on-Demand Poster', 'qty' => 2, 'price' => 15.00],
-                ['name' => 'Hand-painted Tote Bag', 'qty' => 1, 'price' => 15.50],
-            ],
-        ],
-        [
-            'id' => 'ORD-9485',
-            'customer' => 'Carlos Villanueva',
-            'date' => '2026-10-20',
-            'dateLabel' => 'Oct 20, 2026',
-            'amount' => 18.00,
-            'status' => 'Cancelled',
-            'fulfillment' => 'Unfulfilled',
-            'delivery' => [
-                'type' => 'Delivery',
-                'label' => 'Campus delivery',
-                'address' => 'Gordon College, Dormitory B, Olongapo City',
-                'eta' => 'Cancelled by buyer',
-            ],
-            'items' => [
-                ['name' => 'Sticker Pack', 'qty' => 3, 'price' => 6.00],
-            ],
-        ],
-    ];
-
     $allowedStatuses = ['all', 'pending', 'processing', 'completed', 'cancelled'];
     $initialStatus = strtolower((string) request()->query('status', 'all'));
     if (! in_array($initialStatus, $allowedStatuses, true)) {
@@ -116,7 +23,8 @@
             fulfillment: @js($initialFulfillment),
             date: '',
             orders: @js($orders),
-            pendingCount: 5,
+            pendingCount: @js(collect($orders)->where('status', 'Pending')->count()),
+            busy: false,
             selectedId: null,
             isOpen: false,
             _prev: null,
@@ -178,25 +86,43 @@
                 if (order.status === 'Pending') this.pendingCount = Math.max(0, this.pendingCount - 1);
                 order.status = next;
             },
-            markProcessing() {
+            // Saves a status change: PATCH /orders/{orderId}/status (JSON). Resolves true when saved.
+            saveStatus(order, to) {
+                return window.gcfyApi.send('PATCH', @js(url('/orders')) + '/' + order.orderId + '/status', { status: to })
+                    .then((res) => { this.$dispatch('toast', { message: res.message }); return true; })
+                    .catch((error) => { this.$dispatch('toast', { message: error.message }); return false; });
+            },
+            async markProcessing() {
                 const order = this.selected;
-                if (!order) return;
-                this.setStatus(order, 'Processing');
-                this.$dispatch('toast', { message: order.id + ' marked as Processing.' });
+                if (!order || this.busy) return;
+                this.busy = true;
+                if (await this.saveStatus(order, 'pending_meetup')) {
+                    this.setStatus(order, 'Processing');
+                    order.fulfillment = 'Ready for pickup';
+                    order.delivery.eta = 'Waiting for the meet-up';
+                }
+                this.busy = false;
             },
             markShipped() {
-                const order = this.selected;
-                if (!order) return;
-                if (order.status !== 'Completed') this.setStatus(order, 'Processing');
-                order.fulfillment = order.delivery.type === 'Pickup' ? 'Ready for pickup' : 'Shipped';
-                this.$dispatch('toast', { message: order.id + ' marked as ' + order.fulfillment + '.' });
+                // Meet-up only: "Ready for pickup" is the same step as confirming the order.
+                return this.markProcessing();
             },
-            markCompleted() {
+            async markCompleted() {
                 const order = this.selected;
-                if (!order) return;
-                this.setStatus(order, 'Completed');
-                order.fulfillment = order.delivery.type === 'Pickup' ? 'Ready for pickup' : 'Shipped';
-                this.$dispatch('toast', { message: order.id + ' marked as Completed.' });
+                if (!order || this.busy) return;
+                this.busy = true;
+                // The flow is to_pay -> pending_meetup -> completed, so a Pending order is confirmed first.
+                let ok = true;
+                if (order.status === 'Pending') {
+                    ok = await this.saveStatus(order, 'pending_meetup');
+                    if (ok) this.setStatus(order, 'Processing');
+                }
+                if (ok && await this.saveStatus(order, 'completed')) {
+                    this.setStatus(order, 'Completed');
+                    order.fulfillment = 'Ready for pickup';
+                    order.delivery.eta = 'Completed';
+                }
+                this.busy = false;
             },
 
             clearFilters() {

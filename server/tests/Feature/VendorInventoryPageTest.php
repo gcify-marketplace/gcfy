@@ -30,7 +30,7 @@ class VendorInventoryPageTest extends TestCase
         $response->assertSee('Quick Adjust');
         $response->assertSee('Download template');
         $response->assertSee('STOCK_RULE', false);
-        $response->assertSee('MUG-CER-001');
-        $response->assertSee('Aisle 3, Shelf B');
+        // Real data (App\Support\VendorHub): this user has no store yet, so the mock rows are gone. VendorHubTest covers real rows.
+        $response->assertDontSee('MUG-CER-001');
     }
 }

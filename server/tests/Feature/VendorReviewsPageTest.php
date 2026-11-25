@@ -28,11 +28,9 @@ class VendorReviewsPageTest extends TestCase
         $response->assertSee('Total Reviews');
         $response->assertSee('Filter Ratings');
         $response->assertSee('All Ratings');
-        $response->assertSee('Jessica Taylor');
-        $response->assertSee('Robert Fox');
-        $response->assertSee('Aisha Rahman');
-        $response->assertSee('Marco Silva');
-        $response->assertSee('Rated 4.8 out of 5');
+        // Real data (App\Support\VendorHub): this user has no store yet, so the mock rows are gone. VendorHubTest covers real rows.
+        $response->assertDontSee('Jessica Taylor');
+        $response->assertSee('Rated 0 out of 5');
         $response->assertSee('No reviews match this filter');
         $response->assertSee('Edit reply');
         $response->assertSee('Reply to Review');

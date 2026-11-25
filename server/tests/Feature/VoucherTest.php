@@ -83,6 +83,12 @@ class VoucherTest extends TestCase
         $this->assertSame($order->fresh()->load('items', 'voucherRedemption')->total(), (float) StoreTransaction::where('order_id', $order->order_id)->value('amount'));
     }
 
+    public function test_empty_selection_gets_a_clear_message(): void
+    {
+        $this->actingAs($this->buyer)->postJson('/cart/voucher', ['code' => 'GCFY10'])
+            ->assertJsonValidationErrors(['code' => 'Select at least one item in your cart first.']);
+    }
+
     public function test_unknown_expired_and_limited_codes_are_refused(): void
     {
         $this->addToCart(2);

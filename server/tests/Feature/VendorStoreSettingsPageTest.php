@@ -40,7 +40,7 @@ class VendorStoreSettingsPageTest extends TestCase
         $response->assertSee('Business Address');
         $response->assertSee('Contact Person');
         $response->assertSee('Second Contact');
-        $response->assertSee('Company Type');
+        $response->assertSee('Vendor Type'); // vendor_profiles.vendor_type_id (no legal company-type column)
         $response->assertSee('Meet-up Campus');
         $response->assertSee('Connected E-wallet');
         $response->assertSee('Connect New E-wallet');

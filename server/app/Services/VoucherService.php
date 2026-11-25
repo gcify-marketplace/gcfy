@@ -67,6 +67,10 @@ class VoucherService
             $fail('You already used this code.');
         }
 
+        if ($lines === []) {
+            $fail('Select at least one item in your cart first.');
+        }
+
         $counted = $voucher->store_id === null ? $lines : array_values(array_filter($lines, fn ($l) => (int) $l['store_id'] === $voucher->store_id));
         if ($counted === []) {
             $fail('This code is only for items from '.($voucher->store?->store_name ?? 'another store').'.');

@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Notification;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
+use App\Models\UserPreference;
 
 /**
  * The header bell (table notifications, was app/Support/Mock/MockNotifications.php).
@@ -17,6 +19,11 @@ class NotificationService
 
     public static function notify(int $userId, string $type, string $title, string $message, ?string $link = null): void
     {
+        // Vendor Hub > User Settings: "Order updates" switch (user_preferences.notify_orders, default on).
+        if ($type === 'order' && UserPreference::where('user_id', $userId)->where('notify_orders', 0)->exists()) {
+            return;
+        }
+
         Notification::create([
             'user_id' => $userId,
             'type' => $type,
@@ -51,7 +58,26 @@ class NotificationService
         $order->loadMissing(['store', 'buyer']);
 
         self::notify($order->store->owner_user_id, 'order', 'New order '.$order->order_number,
-            $order->buyer->name.' placed an order ('.OrderService::PAYMENT_MODES[$order->payment_mode].').', '/seller/orders');
+            $order->buyer->name.' placed an order ('.OrderService::PAYMENT_MODES[$order->payment_mode].').',
+            $order->store->owner?->user_type === 'vendor' ? '/vendor/orders' : '/seller/orders');
+    }
+
+    /**
+     * Stock fell to the product's low_stock_threshold or below (after a sale).
+     * Only when the owner keeps "Low stock alerts" on (user_preferences.notify_low_stock, default on).
+     */
+    public static function lowStock(Product $product): void
+    {
+        $product->loadMissing('store.owner');
+        $owner = $product->store?->owner;
+        if ($owner === null || UserPreference::where('user_id', $owner->user_id)->where('notify_low_stock', 0)->exists()) {
+            return;
+        }
+
+        $left = $product->stock_count;
+        self::notify($owner->user_id, 'system', $left > 0 ? 'Low stock: '.$product->name : 'Sold out: '.$product->name,
+            $left > 0 ? "Only {$left} left. Restock it in Inventory." : 'No stock left. Restock it in Inventory to keep selling.',
+            $owner->user_type === 'vendor' ? '/vendor/inventory' : '/seller/inventory');
     }
 
     public static function orderStatusChanged(Order $order, User $by): void

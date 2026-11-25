@@ -1,62 +1,5 @@
-{{-- DUMMY DATA: remove when the controller passes $reviews and $summary. --}}
-@php
-    $summary = [
-        'average' => 4.8,
-        'total' => 184,
-    ];
-
-    $reviews = [
-        [
-            'id' => 1,
-            'name' => 'Jessica Taylor',
-            'initials' => 'JT',
-            'tone' => 'bg-rose-50 text-rose-700',
-            'rating' => 5,
-            'item' => 'Ceramic Mug',
-            'date' => 'Oct 22, 2026',
-            'comment' => 'The mug is beautifully made and the glaze looks even better in person. Packaging was secure and it arrived earlier than expected.',
-            'reply' => 'Thank you, Jessica! So glad you love the mug. Enjoy every sip!',
-            'draft' => '',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Robert Fox',
-            'initials' => 'RF',
-            'tone' => 'bg-blue-50 text-blue-700',
-            'rating' => 4,
-            'item' => 'Cotton T-Shirt',
-            'date' => 'Oct 20, 2026',
-            'comment' => 'Good quality cotton and the fit is true to size. Shipping took a little longer than I hoped, but worth the wait.',
-            'reply' => null,
-            'draft' => '',
-        ],
-        [
-            'id' => 3,
-            'name' => 'Aisha Rahman',
-            'initials' => 'AR',
-            'tone' => 'bg-amber-50 text-amber-700',
-            'rating' => 2,
-            'item' => 'Scented Soy Candle',
-            'date' => 'Oct 18, 2026',
-            'comment' => 'The candle arrived with a cracked lid and the scent was much lighter than I expected. I hope the packaging can be improved.',
-            'reply' => null,
-            'draft' => '',
-        ],
-        [
-            'id' => 4,
-            'name' => 'Marco Silva',
-            'initials' => 'MS',
-            'tone' => 'bg-emerald-50 text-emerald-700',
-            'rating' => 5,
-            'item' => 'Canvas Tote Bag',
-            'date' => 'Oct 15, 2026',
-            'comment' => 'Sturdy, roomy, and the print is crisp. I use it every day for class and it still looks brand new.',
-            'reply' => null,
-            'draft' => '',
-        ],
-    ];
-@endphp
-
+{{-- $reviews and $summary (average / total) come from Vendor\HubController@reviews (App\Support\VendorHub::reviews).
+     Replies save with POST /reviews/{id}/reply (only the store owner may reply). --}}
 <x-layouts.vendor :title="'Reviews'">
     <div
         x-data="{
@@ -89,10 +32,14 @@
                 const text = String(review.draft || '').trim();
                 if (! text) return;
                 const editing = !! review.reply;
-                review.reply = text;
-                review.draft = text;
-                this.openId = null;
-                this.$dispatch('toast', { message: editing ? 'Reply updated.' : 'Reply sent.' });
+                window.gcfyApi.send('POST', @js(url('/reviews')) + '/' + review.id + '/reply', { reply: text })
+                    .then(() => {
+                        review.reply = text;
+                        review.draft = text;
+                        this.openId = null;
+                        this.$dispatch('toast', { message: editing ? 'Reply updated.' : 'Reply sent.' });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             }
         }"
         class="space-y-6"

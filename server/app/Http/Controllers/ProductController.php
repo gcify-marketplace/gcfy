@@ -14,10 +14,14 @@ class ProductController extends Controller
      * Marketplace grid: every listing that isn't archived or a draft.
      * Same as: SELECT ... FROM products INNER JOIN stores ... WHERE status NOT IN ('archived','draft')
      */
-    public function index()
+    public function index(Request $request)
     {
+        // ?vendor={store_id}: "View vendor other products" on a vendor page shows only that store.
+        $storeId = (int) $request->query('vendor');
+
         $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
+            ->when($storeId > 0, fn ($q) => $q->where('store_id', $storeId))
             ->orderByDesc('posted_at')
             ->get();
 

@@ -1,14 +1,5 @@
-{{-- DUMMY DATA: remove when controller passes $products. --}}
-@php
-    $products = [
-        ['id' => 1, 'name' => 'Handcrafted Ceramic Mug', 'sku' => 'MUG-CER-001', 'type' => 'Physical', 'price' => 550.00, 'category' => 'Home & Decor', 'status' => 'Active', 'description' => 'A beautiful hand-thrown ceramic mug with a matte glaze.', 'image' => ''],
-        ['id' => 2, 'name' => 'Organic Cotton T-Shirt', 'sku' => 'TSH-ORG-002', 'type' => 'Physical', 'price' => 850.00, 'category' => 'Clothing', 'status' => 'Active', 'description' => 'Eco-friendly, 100% organic cotton tee in a classic fit.', 'image' => ''],
-        ['id' => 3, 'name' => 'Digital Knitting Pattern', 'sku' => 'DIG-PAT-009', 'type' => 'Digital', 'price' => 320.00, 'category' => 'Digital Services', 'status' => 'Archived', 'description' => 'A detailed PDF pattern for a cozy winter scarf.', 'image' => ''],
-        ['id' => 4, 'name' => 'Vintage Leather Journal', 'sku' => 'JRN-LTH-012', 'type' => 'Physical', 'price' => 1200.00, 'category' => 'School Supplies', 'status' => 'Active', 'description' => 'Hand-stitched leather journal with recycled paper.', 'image' => ''],
-        ['id' => 5, 'name' => 'Print-on-Demand Poster', 'sku' => 'POST-PRT-001', 'type' => 'Digital', 'price' => 150.00, 'category' => 'Digital Services', 'status' => 'Draft', 'description' => 'High-res digital poster for campus events.', 'image' => ''],
-    ];
-@endphp
-
+{{-- $products (this vendor's listings) and $categories come from Vendor\HubController@products (App\Support\VendorHub).
+     "SKU" is the product code GC-00101 (products has no SKU column). Saving posts FormData to /vendor/products. --}}
 <x-layouts.vendor :title="'My Products'">
     <x-seller.page-header
         title="My Products"
@@ -31,6 +22,8 @@
             modalMode: 'create',
             modalId: null,
             form: { name: '', sku: '', type: 'Physical', price: '', category: '', description: '', image: '' },
+            imageFile: null,
+            saving: false,
             errors: {},
 
             get totalCount() { return this.products.length; },
@@ -53,6 +46,7 @@
                 this.modalMode = 'create';
                 this.modalId = null;
                 this.form = { name: '', sku: '', type: 'Physical', price: '', category: '', description: '', image: '' };
+                this.imageFile = null;
                 this.errors = {};
                 this.$dispatch('open-product-modal');
             },
@@ -63,6 +57,7 @@
                 this.modalMode = 'edit';
                 this.modalId = id;
                 this.form = { ...product };
+                this.imageFile = null;
                 this.errors = {};
                 this.$dispatch('open-product-modal');
             },
@@ -70,41 +65,49 @@
             submit() {
                 const e = {};
                 if (!String(this.form.name).trim()) e.name = 'Give the product a name.';
-                if (!String(this.form.sku).trim()) {
-                    e.sku = 'SKU is required.';
-                } else {
-                    const duplicate = this.products.some((p) => p.sku.trim().toLowerCase() === String(this.form.sku).trim().toLowerCase() && p.id !== this.modalId);
-                    if (duplicate) e.sku = 'This SKU is already used. SKUs must be unique.';
-                }
                 const price = Number(this.form.price);
-                if (this.form.price === '' || !Number.isFinite(price) || price < 0) e.price = 'Enter a valid price (0 or more).';
+                if (this.form.price === '' || !Number.isFinite(price) || price <= 0) e.price = 'Enter a price greater than zero.';
+                if (!this.form.category) e.category = 'Choose a category.';
                 this.errors = e;
                 if (Object.keys(e).length > 0) return;
 
-                // TODO(backend): POST new products / PUT updates to the real endpoint; local-only for the scaffold.
-                if (this.modalMode === 'edit') {
-                    const index = this.products.findIndex((p) => p.id === this.modalId);
-                    if (index > -1) this.products[index] = { ...this.products[index], ...this.form, price };
-                    this.$dispatch('toast', { message: 'Product updated.' });
-                } else {
-                    const newId = Math.max(0, ...this.products.map((p) => p.id)) + 1;
-                    this.products.push({ ...this.form, price, id: newId, status: 'Active' });
-                    this.$dispatch('toast', { message: 'Product added.' });
-                }
-                this.$dispatch('close-product-modal');
+                const data = new FormData();
+                ['name', 'type', 'price', 'category', 'description'].forEach((key) => data.append(key, this.form[key] == null ? '' : this.form[key]));
+                if (this.imageFile) data.append('image', this.imageFile);
+                const url = this.modalMode === 'edit' ? @js(url('/vendor/products')) + '/' + this.modalId : @js(route('vendor.products.store'));
+
+                this.saving = true;
+                window.gcfyApi.send('POST', url, data)
+                    .then((res) => {
+                        const index = this.products.findIndex((p) => p.id === res.product.id);
+                        if (index > -1) this.products[index] = res.product;
+                        else this.products.unshift(res.product);
+                        this.$dispatch('toast', { message: res.message });
+                        this.$dispatch('close-product-modal');
+                    })
+                    .catch((error) => {
+                        const fe = error.errors || {};
+                        this.errors = { name: fe.name && fe.name[0], price: fe.price && fe.price[0], category: fe.category && fe.category[0], image: fe.image && fe.image[0] };
+                        if (!Object.values(this.errors).some(Boolean)) this.$dispatch('toast', { message: error.message });
+                    })
+                    .finally(() => { this.saving = false; });
             },
 
             archive(id) {
                 const product = this.products.find((p) => p.id === id);
                 if (!product) return;
-                product.status = 'Archived';
-                this.$dispatch('toast', { message: 'Product archived.' });
+                window.gcfyApi.send('PATCH', @js(url('/vendor/products')) + '/' + id + '/archive')
+                    .then((res) => {
+                        product.status = 'Archived';
+                        this.$dispatch('toast', { message: res.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             }
         }"
         x-on:confirm-archive-product-confirmed.window="archive($event.detail && $event.detail.id)"
         class="space-y-6"
     >
-        {{-- KPI tiles (live from the dummy list) --}}
+        {{-- KPI tiles (live from the product list) --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
             <x-seller.stat-card label="Total Products" :value="null" bind="totalCount" />
             <x-seller.stat-card label="Active Listing" :value="null" bind="activeCount" />
@@ -253,9 +256,9 @@
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="product-sku" class="mb-1 block text-sm font-bold text-gray-900">SKU <span class="text-red-500" aria-hidden="true">*</span></label>
-                            <input id="product-sku" type="text" x-model="form.sku" :class="errors.sku ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" placeholder="e.g. MUG-CER-001" class="w-full rounded-xl border border-gray-300 px-4 py-2.5 font-mono text-sm outline-none transition focus:border-brand focus:ring-brand">
-                            <p x-show="errors.sku" x-cloak x-text="errors.sku" class="mt-1 text-xs font-semibold text-red-600"></p>
+                            <label for="product-sku" class="mb-1 block text-sm font-bold text-gray-900">SKU</label>
+                            <input id="product-sku" type="text" x-model="form.sku" readonly placeholder="Assigned when you save" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 font-mono text-sm text-gray-500 outline-none">
+                            <p class="mt-1 text-xs text-gray-500">Product code used in the stock CSV.</p>
                         </div>
                         <div>
                             <label for="product-type" class="mb-1 block text-sm font-bold text-gray-900">Type</label>
@@ -272,8 +275,14 @@
                             <p x-show="errors.price" x-cloak x-text="errors.price" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                         <div>
-                            <label for="product-category" class="mb-1 block text-sm font-bold text-gray-900">Category</label>
-                            <input id="product-category" type="text" x-model="form.category" placeholder="e.g. Home & Decor" class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <label for="product-category" class="mb-1 block text-sm font-bold text-gray-900">Category <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <x-ui.select id="product-category" x-model="form.category" placeholder="Select a category">
+                                <option value="">Select a category</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category }}">{{ $category }}</option>
+                                @endforeach
+                            </x-ui.select>
+                            <p x-show="errors.category" x-cloak x-text="errors.category" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                     </div>
                     <div>
@@ -281,16 +290,16 @@
                         <textarea id="product-description" rows="3" x-model="form.description" placeholder="Tell buyers what this product is about." class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand"></textarea>
                     </div>
                     <div>
-                        <label for="product-image" class="mb-1 block text-sm font-bold text-gray-900">Image URL</label>
-                        <input id="product-image" type="text" x-model="form.image" placeholder="https://..." class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
-                        <p class="mt-1 text-xs text-gray-500">UI-only for now.</p>
-                        {{-- TODO(backend): real image upload + storage. --}}
+                        <label for="product-image" class="mb-1 block text-sm font-bold text-gray-900">Product photo</label>
+                        <input id="product-image" type="file" accept="image/png,image/jpeg,image/webp" @change="imageFile = $event.target.files[0] || null" class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:text-sm file:font-bold file:text-brand">
+                        <p class="mt-1 text-xs text-gray-500" x-text="form.image && !imageFile ? 'Leave empty to keep the current photo.' : 'JPG, PNG or WebP, up to 5 MB.'"></p>
+                        <p x-show="errors.image" x-cloak x-text="errors.image" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                 </div>
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="submit()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto" x-text="modalMode === 'edit' ? 'Save changes' : 'Add product'"></button>
+                    <button type="button" @click="submit()" :disabled="saving" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 sm:w-auto" x-text="saving ? 'Saving...' : (modalMode === 'edit' ? 'Save changes' : 'Add product')"></button>
                 </div>
             </x-ui.modal>
         </div>
