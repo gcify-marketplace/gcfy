@@ -12,8 +12,9 @@
       - filters: search / filter bar (bind to query and filter)
       - footer: pagination or other section footer
 
-    The component owns the Alpine state; send/typing is local-only for the scaffold.
-    TODO(backend): persist messages and blocking; the current behavior is demo-only.
+    The component owns the Alpine state. Rows come from ChatController@inbox (App\Services\ChatService):
+    sending saves to POST /messages/{id}, the open thread checks GET /messages/{id}?after= every 5 seconds,
+    and read / unread / block are saved (messages.read_at, user_blocks).
 --}}
 @props([
     'conversations' => [],
@@ -37,6 +38,9 @@
         get messages() { const row = this.selectedRow(); return row ? row.messages : []; },
         get name() { const row = this.selectedRow(); return row ? row.name : ''; },
         get avatar() { const row = this.selectedRow(); return row ? row.initials : ''; },
+        get conversationId() { return this.selectedId; },
+        init() { this.pollTimer = setInterval(() => { if (this.selectedId) this.pollThread(); }, 5000); },
+        destroy() { clearInterval(this.pollTimer); },
         selectedRow() { return this.rows.find((row) => row.id === this.selectedId) || null; },
         matches(row) {
             if (this.blocked.includes(String(row.id))) return false;
@@ -52,19 +56,27 @@
         },
         select(row) {
             this.selectedId = row.id;
+            this.notice = '';
+            if (row.unread) window.gcfyApi.send('POST', '/messages/' + row.id + '/read').catch(() => {});
             row.unread = false;
             this.$nextTick(() => this.scrollThread());
+            this.pollThread();
         },
         backToList() { this.selectedId = null; },
         toggleRead(row) {
             row.unread = !row.unread;
+            window.gcfyApi.send('POST', '/messages/' + row.id + (row.unread ? '/unread' : '/read')).catch(() => {});
             this.$dispatch('toast', { message: row.unread ? 'Conversation marked as unread.' : 'Conversation marked as read.' });
         },
         blockBuyer(id) {
             if (id == null) return;
-            this.blocked.push(String(id));
-            if (String(this.selectedId) === String(id)) this.selectedId = null;
-            this.$dispatch('toast', { message: 'Buyer blocked (local-only demo).' });
+            window.gcfyApi.send('POST', '/messages/' + id + '/block')
+                .then((data) => {
+                    this.blocked.push(String(id));
+                    if (String(this.selectedId) === String(id)) this.selectedId = null;
+                    this.$dispatch('toast', { message: data.message });
+                })
+                .catch((error) => this.$dispatch('toast', { message: error.message }));
         }
     }"
     x-on:open-block-buyer-confirmed.window="blockBuyer($event.detail && $event.detail.id)"
@@ -163,9 +175,7 @@
                             </x-slot>
                         </x-chat.header>
 
-                        {{-- TODO(backend): persist messages; sending is local-only for the scaffold. --}}
                         <div class="flex-1 min-h-0 space-y-2 overflow-y-auto bg-gray-50/60 px-3 py-3" x-ref="thread" aria-live="polite">
-                            <div class="mx-auto w-fit rounded-full bg-gray-100 px-3 py-1 text-[10px] text-gray-400">Dummy conversation — not saved.</div>
                             <template x-for="(m, i) in messages" :key="m.id">
                                 <x-chat.bubble />
                             </template>
@@ -193,7 +203,7 @@
     <x-ui.confirm-dialog
         event="open-block-buyer"
         title="Block this buyer?"
-        message="They will no longer be able to message you. This action is not persisted yet."
+        message="They will no longer be able to message you, and the conversation leaves your inbox."
         confirm-label="Block"
         :danger="true"
     />

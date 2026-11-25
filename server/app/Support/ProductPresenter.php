@@ -33,11 +33,19 @@ class ProductPresenter
             ->withStats();
     }
 
+    /** "storage/a.jpg" -> "/storage/a.jpg" (works in src="..." and in asset()); "" stays "". */
+    public static function src(?string $path): string
+    {
+        return $path === null || $path === '' || preg_match('#^(https?:)?//#', $path) ? (string) $path : '/'.ltrim($path, '/');
+    }
+
     public static function product(Product $product): array
     {
         $store = $product->store;
-        $images = $product->images->pluck('path')->all();
-        $primary = $product->images->firstWhere('is_primary', 1)?->path ?? ($images[0] ?? '');
+        // Root-relative paths ("/storage/...", "/images/..."): uploads are saved as "storage/...", which would
+        // otherwise resolve against the current page URL (e.g. /vendor/storage/...).
+        $images = $product->images->pluck('path')->map(fn ($path) => self::src($path))->all();
+        $primary = self::src($product->images->firstWhere('is_primary', 1)?->path) ?: ($images[0] ?? '');
 
         // Derived from reviews and completed orders (3NF: never stored). Loaded by query()->withStats().
         $ratingCount = (int) ($product->reviews_count ?? 0);
@@ -64,6 +72,7 @@ class ProductPresenter
             'seller' => $store?->store_name,
             // seller_id = the owner's user_id, so ViewerState can tell owner vs buyer.
             'seller_id' => $store?->owner_user_id,
+            'store_id' => $product->store_id,
             'seller_title' => $store ? self::sellerTitle($store) : null,
             'seller_reviews' => (int) ($store?->reviews_count ?? 0),
             'condition' => self::CONDITION_LABELS[$product->item_condition] ?? null,
@@ -107,7 +116,7 @@ class ProductPresenter
             'age' => null,
             'status' => $owner?->user_type === 'vendor' ? 'Partner Vendor' : 'Verified Student',
             'bio' => $store->description,
-            'banner_color' => null,
+            'banner_color' => $owner?->banner_color,
             'avatar' => $owner?->profile_photo_path,
         ];
     }

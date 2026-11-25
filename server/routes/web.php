@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HelpbotController;
 use App\Http\Controllers\LandingController;
@@ -12,7 +13,10 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\StoreReportController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Vendor\HubController as VendorHubController;
+use App\Http\Controllers\Vendor\VoucherController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,18 +60,28 @@ Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
 
 // Vendor Hub (dashboard pages). MUST stay above the /vendor/{id} storefront
 // wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
-// TODO(backend): add a real vendor-ownership gate in middleware.
+// Every page shows the logged-in user's OWN store (VendorHub); there is no store id in these URLs.
 Route::middleware(['auth', 'verified', 'vendor.approved'])->prefix('vendor')->name('vendor.')->group(function () {
-    Route::view('/dashboard', 'vendor.dashboard')->name('dashboard');
-    Route::view('/products', 'vendor.products')->name('products');
-    Route::view('/inventory', 'vendor.inventory')->name('inventory');
-    Route::view('/orders', 'vendor.orders')->name('orders');
-    Route::view('/promotions', 'vendor.promotions')->name('promotions');
-    Route::view('/messages', 'vendor.messages')->name('messages');
-    Route::view('/reviews', 'vendor.reviews')->name('reviews');
-    Route::view('/payouts', 'vendor.payouts')->name('payouts');
-    Route::view('/store-settings', 'vendor.store-settings')->name('store-settings');
-    Route::view('/user-settings', 'vendor.user-settings')->name('user-settings');
+    Route::get('/dashboard', [VendorHubController::class, 'dashboard'])->name('dashboard');
+    Route::get('/products', [VendorHubController::class, 'products'])->name('products');
+    Route::post('/products', [VendorHubController::class, 'saveProduct'])->name('products.store');
+    Route::post('/products/{product}', [VendorHubController::class, 'saveProduct'])->name('products.update');
+    Route::patch('/products/{product}/archive', [VendorHubController::class, 'archiveProduct'])->name('products.archive');
+    Route::get('/inventory', [VendorHubController::class, 'inventory'])->name('inventory');
+    Route::get('/inventory/template.csv', [VendorHubController::class, 'inventoryTemplate'])->name('inventory.template');
+    Route::post('/inventory/import', [VendorHubController::class, 'inventoryImport'])->middleware('throttle:10,1')->name('inventory.import');
+    Route::get('/orders', [VendorHubController::class, 'orders'])->name('orders');
+    Route::get('/promotions', [VoucherController::class, 'index'])->name('promotions');
+    Route::post('/promotions', [VoucherController::class, 'store'])->name('promotions.store');
+    Route::put('/promotions/{voucher}', [VoucherController::class, 'update'])->name('promotions.update');
+    Route::patch('/promotions/{voucher}/deactivate', [VoucherController::class, 'deactivate'])->name('promotions.deactivate');
+    Route::get('/messages', [ChatController::class, 'inbox'])->name('messages');
+    Route::get('/reviews', [VendorHubController::class, 'reviews'])->name('reviews');
+    Route::get('/payouts', [VendorHubController::class, 'payouts'])->name('payouts');
+    Route::get('/store-settings', [VendorHubController::class, 'storeSettings'])->name('store-settings');
+    Route::post('/store-settings', [VendorHubController::class, 'saveStoreSettings'])->name('store-settings.update');
+    Route::get('/user-settings', [VendorHubController::class, 'userSettings'])->name('user-settings');
+    Route::patch('/user-settings', [VendorHubController::class, 'saveUserSettings'])->name('user-settings.update');
 });
 
 Route::get('/vendor/{id}', [VendorController::class, 'show'])->name('vendor.show');
@@ -77,8 +91,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Profile header (banner color + avatar) - placeholder endpoints for frontend AJAX.
-    // TODO(backend): persist values to users.banner_color / users.avatar (needs migrations).
+    // Profile header: banner color -> user_preferences.banner_color, avatar -> users.profile_photo_path.
     Route::post('/profile/update-banner', [ProfileController::class, 'updateBanner'])->name('profile.update-banner');
     // Header bell (table notifications).
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
@@ -103,6 +116,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+    // Promo code box (vouchers; rules in VoucherService). Throttled so codes can't be guessed quickly.
+    Route::post('/cart/voucher', [CartController::class, 'applyVoucher'])->middleware('throttle:10,1')->name('cart.voucher.apply');
+    Route::delete('/cart/voucher', [CartController::class, 'removeVoucher'])->name('cart.voucher.remove');
 
     // Listings: create / edit (modal, FormData) and owner status buttons (rules in ListingService)
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
@@ -113,6 +129,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Product review (one per completed order; rules in ReviewService)
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');
+
+    // "Report Seller" -> store_reports (rules in StoreReportService; admins review them at /admin/reports)
+    Route::post('/stores/{store}/reports', [StoreReportController::class, 'store'])->middleware('throttle:5,1')->name('stores.reports.store');
+
+    // Buyer <-> store chat (conversations, messages, user_blocks; rules in ChatService)
+    Route::post('/messages/start', [ChatController::class, 'start'])->middleware('throttle:20,1')->name('messages.start');
+    Route::get('/messages/{conversation}', [ChatController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{conversation}', [ChatController::class, 'send'])->middleware('throttle:30,1')->name('messages.send');
+    Route::post('/messages/{conversation}/read', [ChatController::class, 'read'])->name('messages.read');
+    Route::post('/messages/{conversation}/unread', [ChatController::class, 'unread'])->name('messages.unread');
+    Route::post('/messages/{conversation}/block', [ChatController::class, 'block'])->name('messages.block');
 });
 
 Route::middleware('auth')->group(function () {

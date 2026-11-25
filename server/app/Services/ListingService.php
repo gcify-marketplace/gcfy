@@ -78,7 +78,9 @@ class ListingService
             } else {
                 $product->update($fields);
                 // Removed photos: delete their rows (kept ones stay with their order).
-                ProductImage::where('product_id', $product->product_id)->whereNotIn('path', $keptImages)->delete();
+                // Pages may show a path as "storage/x.jpg" or "/storage/x.jpg": both mean the same stored file.
+                $kept = array_merge(array_map(fn ($path) => ltrim($path, '/'), $keptImages), array_map(fn ($path) => '/'.ltrim($path, '/'), $keptImages));
+                ProductImage::where('product_id', $product->product_id)->whereNotIn('path', $kept)->delete();
             }
 
             $order = (int) $product->images()->max('sort_order');

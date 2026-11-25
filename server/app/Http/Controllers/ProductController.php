@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PromotionService;
 use App\Services\ReviewService;
 use App\Support\ProductPresenter;
 use App\Support\ViewerState;
@@ -13,10 +14,14 @@ class ProductController extends Controller
      * Marketplace grid: every listing that isn't archived or a draft.
      * Same as: SELECT ... FROM products INNER JOIN stores ... WHERE status NOT IN ('archived','draft')
      */
-    public function index()
+    public function index(Request $request)
     {
+        // ?vendor={store_id}: "View vendor other products" on a vendor page shows only that store.
+        $storeId = (int) $request->query('vendor');
+
         $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
+            ->when($storeId > 0, fn ($q) => $q->where('store_id', $storeId))
             ->orderByDesc('posted_at')
             ->get();
 
@@ -41,6 +46,14 @@ class ProductController extends Controller
             ->get();
 
         $presented = ProductPresenter::product($product);
+
+        // A running seller promotion lowers the price the buyer pays at checkout (PromotionService).
+        $percent = PromotionService::activeDiscounts([$product->product_id])[$product->product_id] ?? null;
+        if ($percent) {
+            $presented['original_price'] = $presented['price'];
+            $presented['price'] = PromotionService::price($presented['price'], $percent);
+            $presented['discount_percent'] = $percent;
+        }
 
         return view('products.show', [
             'product' => $presented,

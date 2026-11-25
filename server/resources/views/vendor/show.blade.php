@@ -61,7 +61,7 @@
                     @else
                         {{-- ROLE: guest / buyer / seller / vendor(other) / developer --}}
                         <button type="button"
-                            @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : 'window.dispatchEvent(new CustomEvent(\'open-chat\', { detail: { key: \'' . ($vendor['chatKey'] ?? 'samantha') . '\' } }))' }}"
+                            @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : 'window.dispatchEvent(new CustomEvent(\'open-chat\', { detail: { store: ' . (int) $vendor['id'] . ' } }))' }}"
                             class="flex items-center px-4 min-h-[44px] bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand/90 transition shadow-sm">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             Message Seller
@@ -167,12 +167,12 @@
                                 @endif
                             @endif
                             @if ($isOwner)
-                                {{-- TODO(backend): wire to a real contact-edit form/endpoint. --}}
-                                <button type="button" @click="$dispatch('toast', { message: 'Contact editing is not connected yet.' })" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</button>
+                                {{-- Contacts are edited in Vendor Hub > Store Settings (store_contacts). --}}
+                                <a href="{{ route('vendor.store-settings') }}" class="mt-3 inline-flex items-center justify-center w-full py-2 bg-white border border-brand text-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">Edit Contact</a>
                             @elseif ($viewerRole === 'guest')
                                 <button type="button" @click="loginPrompt = true" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @else
-                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { key: '{{ $vendor['chatKey'] ?? 'samantha' }}' } }))" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
+                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $vendor['id'] }} } }))" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @endif
                         </div>
                     @endforeach
@@ -189,7 +189,7 @@
                     <h3 class="text-lg font-bold text-gray-900">Product Section</h3>
                     <p class="text-sm text-gray-500">Explore active inventory and perform direct actions.</p>
                 </div>
-                {{-- TODO(backend): point to the vendor's own product listing route when it exists. --}}
+                {{-- /products?vendor={store_id} lists only this vendor's products (ProductController@index). --}}
                 <a href="{{ route('products.index', ['vendor' => $vendor['id'] ?? request()->route('id')]) }}" class="px-4 min-h-[44px] inline-flex items-center text-brand border border-brand text-xs font-bold rounded-lg hover:bg-brand hover:text-white transition">VIEW VENDOR OTHER PRODUCTS</a>
             </div>
 
@@ -246,20 +246,26 @@
                     </div>
 
                     @if ($key === 'report')
-                        {{-- TODO(backend): create a report record for moderators. --}}
-                        <label class="block text-xs font-semibold text-gray-700" for="vendor-report-reason">Reason</label>
-                        <x-ui.select id="vendor-report-reason" placeholder="Counterfeit / misleading listing">
-                            <option>Counterfeit / misleading listing</option>
-                            <option>No-show on meet up</option>
-                            <option>Inappropriate items</option>
-                            <option>Harassment</option>
-                            <option>Other</option>
-                        </x-ui.select>
-                        <label class="block text-xs font-semibold text-gray-700" for="vendor-report-details">Details (optional)</label>
-                        <textarea id="vendor-report-details" rows="3" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
-                        <div class="flex justify-end gap-2">
-                            <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
-                            <button type="button" @click="modal = ''; notice = 'Report submitted — demo only. A moderator will review it.'" class="px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition">Submit report</button>
+                        {{-- POST /stores/{id}/reports -> store_reports (StoreReportService); admins see it at /admin/reports. --}}
+                        <div x-data="{ reason: @js(\App\Services\StoreReportService::REASONS[0]), details: '', sending: false, error: '' }" class="space-y-4">
+                            <label class="block text-xs font-semibold text-gray-700" for="vendor-report-reason">Reason</label>
+                            <x-ui.select id="vendor-report-reason" x-model="reason" placeholder="Counterfeit / misleading listing">
+                                @foreach (\App\Services\StoreReportService::REASONS as $reason)
+                                    <option value="{{ $reason }}">{{ $reason }}</option>
+                                @endforeach
+                            </x-ui.select>
+                            <label class="block text-xs font-semibold text-gray-700" for="vendor-report-details">Details (optional)</label>
+                            <textarea id="vendor-report-details" rows="3" maxlength="500" x-model="details" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
+                            <p x-show="error" x-cloak x-text="error" class="text-xs font-semibold text-red-600"></p>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
+                                <button type="button" :disabled="sending"
+                                        @click="sending = true; error = ''; window.gcfyApi.send('POST', @js(route('stores.reports.store', $vendor['id'])), { reason: reason, details: details })
+                                            .then((data) => { modal = ''; details = ''; notice = data.message; })
+                                            .catch((e) => { error = e.message; })
+                                            .finally(() => { sending = false; })"
+                                        class="px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition disabled:opacity-50">Submit report</button>
+                            </div>
                         </div>
                     @endif
 

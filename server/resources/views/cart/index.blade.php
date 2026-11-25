@@ -7,12 +7,8 @@
         $initialError = $preview === 'error';
         $sellerGroups = collect($cartItems)->groupBy('seller_id');
         $sellerIdList = $sellerGroups->map(fn ($group) => $group->pluck('id')->values()->all())->all();
-        $suggestions = [
-            ['id' => 9, 'name' => 'Portable Power Bank 10k', 'price' => 600, 'image' => '/images/productList/product-card/powerbank.jpg', 'cta' => 'add'],
-            ['id' => 10, 'name' => 'Scientific Calculator FX-991', 'price' => 1100, 'image' => '/images/productList/product-card/calculator.jpg', 'cta' => 'add'],
-            ['id' => 11, 'name' => 'Ergonomic Laptop Stand', 'price' => 750, 'image' => '/images/productList/product-card/stand.jpg', 'cta' => 'view'],
-            ['id' => 12, 'name' => 'Architectural Drafting Set', 'price' => 1800, 'image' => '/images/productList/product-card/drafting.jpg', 'cta' => 'view'],
-        ];
+        // "You May Also Like": real active listings (CartController).
+        $suggestions = $suggestions ?? [];
     @endphp
 
     <div
@@ -26,10 +22,12 @@
             selected: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => ($i['availability'] ?? 'available') === 'available'])) }},
             removed: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
             liked: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
-            discountCode: '',
-            discountRate: 0,
-            discountMessage: '',
-            discountMessageClass: 'text-red-600',
+            // Promo code (vouchers): the server checks it (POST /cart/voucher) and checkout checks it again.
+            // voucher = { code, store_id, type: percent|fixed, value, min_purchase } so the total follows the selection.
+            voucher: @js($voucher ?? null),
+            discountCode: @js($voucher['code'] ?? ''),
+            discountMessage: @js(isset($voucher) ? 'Code applied: '.$voucher['title'].'.' : ''),
+            discountMessageClass: 'text-brand',
             format(value) { return '&#8369;' + Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2 }); },
             getItemStatus(id) { const item = this.items.find((i) => String(i.id) === String(id)); return item ? (item.availability || 'available') : 'unavailable'; },
             getItemPrice(id) { const item = this.items.find((i) => String(i.id) === String(id)); return item ? Number(item.price) : 0; },
@@ -41,7 +39,20 @@
             },
             get selectedCount() { return this.selectedIds.length; },
             get subtotal() { return this.selectedIds.reduce((sum, id) => sum + (Number(this.qty[id]) || 0) * this.getItemPrice(id), 0); },
-            get discountAmount() { return Math.round(this.subtotal * this.discountRate * 100) / 100; },
+            get voucherSubtotal() {
+                if (!this.voucher) return 0;
+                return this.selectedIds.reduce((sum, id) => {
+                    const item = this.items.find((i) => String(i.id) === String(id));
+                    if (!item || (this.voucher.store_id && String(item.seller_id) !== String(this.voucher.store_id))) return sum;
+                    return sum + (Number(this.qty[id]) || 0) * Number(item.price);
+                }, 0);
+            },
+            get discountAmount() {
+                const base = this.voucherSubtotal;
+                if (!this.voucher || base <= 0 || base < Number(this.voucher.min_purchase)) return 0;
+                const amount = this.voucher.type === 'percent' ? base * Number(this.voucher.value) / 100 : Number(this.voucher.value);
+                return Math.round(Math.min(amount, base) * 100) / 100;
+            },
             get total() { return Math.max(0, this.subtotal - this.discountAmount); },
             get allSelected() { return this.activeIds.length > 0 && this.activeIds.every((id) => this.selected[id]); },
             get lineTotal() { return this.activeIds.length; },
@@ -77,16 +88,29 @@
             },
             applyDiscount() {
                 const code = this.discountCode.trim().toUpperCase();
-                if (code === 'GCFY10') {
-                    this.discountRate = 0.10;
-                    this.discountMessage = 'Code applied: 10% off selected items.';
-                    this.discountMessageClass = 'text-brand';
-                } else {
-                    this.discountRate = 0;
-                    this.discountMessage = 'That code is not valid.';
-                    this.discountMessageClass = 'text-red-600';
+                if (!code) {
+                    if (this.voucher) this.removeDiscount();
+                    return;
                 }
-                // TODO(backend): validate codes server-side; never trust the client rate.
+                window.gcfyApi.send('POST', @js(route('cart.voucher.apply')), { code: code, cart_item_ids: this.selectedIds.map(Number) })
+                    .then((data) => {
+                        this.voucher = data.voucher;
+                        this.discountCode = data.voucher.code;
+                        this.discountMessage = data.message;
+                        this.discountMessageClass = 'text-brand';
+                    })
+                    .catch((error) => {
+                        this.voucher = null;
+                        this.discountMessage = error.status === 401 ? 'Log in to use a promo code.' : error.message;
+                        this.discountMessageClass = 'text-red-600';
+                    });
+            },
+            removeDiscount() {
+                window.gcfyApi.send('DELETE', @js(route('cart.voucher.remove'))).catch(() => {});
+                this.voucher = null;
+                this.discountCode = '';
+                this.discountMessage = 'Promo code removed.';
+                this.discountMessageClass = 'text-gray-500';
             }
         }"
         class="min-h-screen pb-28 lg:pb-12"
@@ -211,6 +235,7 @@
                                     <button type="button" @click="applyDiscount()" class="rounded-xl border border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-white">Apply</button>
                                 </div>
                                 <p x-show="discountMessage" x-text="discountMessage" :class="discountMessageClass" class="mt-1 text-xs font-medium" role="status"></p>
+                                <button type="button" x-show="voucher" x-cloak @click="removeDiscount()" class="mt-1 text-xs font-semibold text-gray-500 underline hover:text-gray-700">Remove code</button>
                             </div>
 
                             <div class="flex items-center justify-between text-sm text-gray-600">
@@ -223,9 +248,9 @@
                                 <span class="text-xl font-extrabold text-gray-900" x-text="format(total)"></span>
                             </div>
 
-                            {{-- Checkout (stub) --}}
-                            {{-- TODO(backend): checkout flow is undecided. Link is a stub; server must count only selected lines and reject owned items. --}}
+                            {{-- Checkout: the server recounts prices, stock and the promo code; it rejects your own listings (OrderService). --}}
                             <a
+                                :href="@js(route('checkout.index')) + '?items=' + selectedIds.join(',')"
                                 href="{{ route('checkout.index') }}"
                                 :aria-disabled="selectedCount === 0"
                                 :class="selectedCount === 0 ? 'pointer-events-none opacity-50' : 'hover:opacity-90'"
@@ -268,8 +293,9 @@
                     Selected (<span x-text="selectedCount"></span>)<br>
                     <span class="font-bold text-base" x-text="format(total)"></span>
                 </div>
-                {{-- TODO(backend): checkout flow undecided; this is a stub link. --}}
+                {{-- Checkout: totals are recomputed on the server (OrderService). --}}
                 <a
+                    :href="@js(route('checkout.index')) + '?items=' + selectedIds.join(',')"
                     href="{{ route('checkout.index') }}"
                     :aria-disabled="selectedCount === 0"
                     :class="selectedCount === 0 ? 'pointer-events-none opacity-50' : 'hover:bg-gray-100'"

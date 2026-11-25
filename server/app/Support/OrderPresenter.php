@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class OrderPresenter
 {
-    public const WITH = ['store.paymentMethods', 'buyer', 'items.product.images', 'meetup.safeZone'];
+    public const WITH = ['store.paymentMethods', 'buyer', 'items.product.images', 'meetup.safeZone', 'voucherRedemption.voucher'];
 
     /** Database status => the buyer page's filter keys (to-pay | to-ship | completed | cancelled). */
     public const BUYER_STATUS = [
@@ -89,6 +89,8 @@ class OrderPresenter
             'status' => self::BUYER_STATUS[$order->status] ?? $order->status,
             'status_label' => self::BUYER_LABEL[$order->status] ?? $order->status,
             'total' => $order->total(),
+            'discount' => $order->discount(),
+            'voucher' => $order->voucherRedemption?->voucher?->code,
             'image' => $image,
             'meetup' => $order->meetup?->safeZone?->name,
             'payment' => self::paymentLabel($order),
@@ -114,6 +116,8 @@ class OrderPresenter
             'status' => self::SELLER_STATUS[$order->status] ?? $order->status,
             'date' => $order->placed_at?->format('M j, Y'),
             'total' => $order->total(),
+            'discount' => $order->discount(),
+            'voucher' => $order->voucherRedemption?->voucher?->code,
             'meetup' => $order->meetup?->safeZone?->name,
             // Which buttons to show (same rules as the PATCH /orders/{order}/status route).
             'can' => collect(['pending_meetup', 'completed', 'cancelled'])

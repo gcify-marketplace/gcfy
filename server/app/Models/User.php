@@ -118,6 +118,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return Attribute::get(fn () => trim($this->first_name.' '.$this->last_name));
     }
 
+    /** Profile photo path on the public disk (users.profile_photo_path); the views read $user->avatar. */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn () => $this->profile_photo_path);
+    }
+
+    /** Profile banner color (user_preferences.banner_color); the views read $user->banner_color. */
+    protected function bannerColor(): Attribute
+    {
+        return Attribute::get(fn () => $this->preference?->banner_color);
+    }
+
     /**
      * The role the header and controllers read ($user->role).
      * Demo accounts keep their fixed role. Everyone else, from the core-draft columns:

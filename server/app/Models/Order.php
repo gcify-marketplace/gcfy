@@ -55,9 +55,27 @@ class Order extends Model
         return $this->hasOne(Review::class, 'order_id', 'order_id');
     }
 
-    /** Order total = SUM(quantity * unit_price). Calculated, never stored (3NF). */
+    /** Promo code used on this order (voucher_redemptions.order_id is UNIQUE: at most one). */
+    public function voucherRedemption(): HasOne
+    {
+        return $this->hasOne(VoucherRedemption::class, 'order_id', 'order_id');
+    }
+
+    /** Items subtotal = SUM(quantity * unit_price). Calculated, never stored (3NF). */
+    public function subtotal(): float
+    {
+        return round((float) $this->items->sum(fn (OrderItem $item) => $item->quantity * $item->unit_price), 2);
+    }
+
+    /** Promo code discount on this order (0 when none). */
+    public function discount(): float
+    {
+        return (float) ($this->voucherRedemption?->discount_amount ?? 0);
+    }
+
+    /** Order total = items subtotal - promo code discount. Calculated, never stored (3NF). */
     public function total(): float
     {
-        return (float) $this->items->sum(fn (OrderItem $item) => $item->quantity * $item->unit_price);
+        return max(0.0, round($this->subtotal() - $this->discount(), 2));
     }
 }

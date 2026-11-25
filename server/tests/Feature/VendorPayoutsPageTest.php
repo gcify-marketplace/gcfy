@@ -28,12 +28,13 @@ class VendorPayoutsPageTest extends TestCase
         $response->assertSee('Pending Payouts');
         $response->assertSee('Total Earnings');
         $response->assertSee('Payout Account');
-        $response->assertSee('₱48,750.00');
-        $response->assertSee('8842');
+        // Real data (App\Support\VendorHub): this user has no store yet, so the mock rows are gone. VendorHubTest covers real rows.
+        $response->assertSee('₱0.00');
+        $response->assertSee('Not set up yet');
         $response->assertSee('Payout History');
         $response->assertSee('Transaction Date');
-        $response->assertSee('PO-2048');
-        $response->assertSee('Showing 1–5 of 24 payouts');
+        $response->assertDontSee('PO-2048');
+        $response->assertSee('Showing 0 of 0 payouts');
         $response->assertSee('Request Payout');
         $response->assertSee('Confirm Payout');
         $response->assertSee('request-payout-title');

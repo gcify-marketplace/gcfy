@@ -13,8 +13,6 @@
     // student sellers have a personal profile.
     $sellerId = $seller['id'] ?? $product['seller_id'];
     $sellerProfileUrl = ($seller['status'] ?? null) === 'Partner Vendor' ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
-    // Chat key for the global messenger dock (dummy data; see docs/frontend-placeholders.md).
-    $chatContact = [1 => 'daniel', 2 => 'edustore'][(int) $sellerId] ?? 'daniel';
 @endphp
 
 <x-main-layout>
@@ -72,7 +70,12 @@
                         <span class="text-sm text-gray-500">Ratings: {{ $product['rating'] }}</span>
                         <x-ui.rating :value="$product['rating']" size="sm" />
                     </div>
-                    <p class="text-3xl font-black text-brand mb-4">&#8369;{{ number_format($product['price'], 2) }}</p>
+                    <p class="text-3xl font-black text-brand mb-4">&#8369;{{ number_format($product['price'], 2) }}
+                        @isset($product['original_price'])
+                            <span class="ml-2 align-middle text-base font-semibold text-gray-400 line-through">&#8369;{{ number_format($product['original_price'], 2) }}</span>
+                            <span class="ml-1 align-middle rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600">-{{ rtrim(rtrim(number_format($product['discount_percent'], 2), '0'), '.') }}%</span>
+                        @endisset
+                    </p>
                     <div class="flex flex-wrap gap-2 mb-4">
                         <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">{{ $product['tag'] }}</span>
                         <span class="px-2 py-1 bg-brand/10 text-brand text-xs font-bold rounded-full">{{ $product['availability'] }}</span>

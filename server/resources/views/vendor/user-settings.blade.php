@@ -1,10 +1,5 @@
-@php
-    $account = [
-        'name' => auth()->user()?->name ?? '',
-        'email' => auth()->user()?->email ?? '',
-    ];
-@endphp
-
+{{-- $account comes from Vendor\HubController@userSettings. Saving: PATCH /vendor/user-settings
+     (users name / email / password, user_preferences notify_orders / notify_low_stock). --}}
 <x-layouts.vendor :title="'User Settings'">
     <div
         x-data="{
@@ -14,11 +9,12 @@
                 currentPassword: '',
                 password: '',
                 passwordConfirmation: '',
-                notifyOrders: true,
-                notifyLowStock: true,
+                notifyOrders: @js($account['notifyOrders']),
+                notifyLowStock: @js($account['notifyLowStock']),
             },
             show: { current: false, password: false, confirmation: false },
             errors: {},
+            saving: false,
 
             toggle(field) {
                 this.show[field] = ! this.show[field];
@@ -51,14 +47,35 @@
             },
             saveAccount() {
                 if (! this.validate()) return;
-
-                // TODO(backend): submit name/email to the existing Breeze profile.update route and
-                // the password fields to password.update. This page is UI-only for now.
-                this.form.currentPassword = '';
-                this.form.password = '';
-                this.form.passwordConfirmation = '';
-                this.errors = {};
-                this.$dispatch('toast', { message: 'Account settings saved (local-only demo).' });
+                this.saving = true;
+                window.gcfyApi.send('PATCH', @js(route('vendor.user-settings.update')), {
+                    name: this.form.name,
+                    email: this.form.email,
+                    currentPassword: this.form.currentPassword,
+                    password: this.form.password,
+                    password_confirmation: this.form.passwordConfirmation,
+                    notifyOrders: !! this.form.notifyOrders,
+                    notifyLowStock: !! this.form.notifyLowStock,
+                })
+                    .then((res) => {
+                        this.form.currentPassword = '';
+                        this.form.password = '';
+                        this.form.passwordConfirmation = '';
+                        this.errors = {};
+                        this.$dispatch('toast', { message: res.message });
+                        if (res.redirect) setTimeout(() => { window.location.href = res.redirect; }, 1200);
+                    })
+                    .catch((error) => {
+                        const fe = error.errors || {};
+                        this.errors = {
+                            name: fe.name && fe.name[0],
+                            email: fe.email && fe.email[0],
+                            currentPassword: fe.currentPassword && fe.currentPassword[0],
+                            password: fe.password && fe.password[0],
+                        };
+                        if (! Object.values(this.errors).some(Boolean)) this.$dispatch('toast', { message: error.message });
+                    })
+                    .finally(() => { this.saving = false; });
             }
         }"
         class="space-y-6"

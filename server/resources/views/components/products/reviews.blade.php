@@ -17,6 +17,7 @@
      x-data="{
          reviews: @js($reviews),
          showAll: false,
+         freshId: null, // the list fade-in uses it; reviews come from the server, so none is new here
          rating: @js((int) old('rating', 0)),
          hoverRating: 0,
          comment: @js((string) old('comment', '')),

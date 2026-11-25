@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
+use App\Models\UserPreference;
 use App\Support\OrderPresenter;
 use App\Support\ProductPresenter;
 use Illuminate\Http\JsonResponse;
@@ -78,20 +79,17 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's banner color (placeholder - not persisted to DB yet).
-     * TODO(backend): persist $request->input('banner_color') to users.banner_color
-     * (requires migration adding banner_color column + User fillable).
-     */
+    /** Profile banner color -> user_preferences.banner_color (1:1 row, created on first save). */
     public function updateBanner(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'banner_color' => ['required', 'string', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
         ]);
 
-        $user = $request->user();
-
-        // TODO(backend): $user->banner_color = $validated['banner_color']; $user->save();
+        UserPreference::updateOrCreate(
+            ['user_id' => $request->user()->user_id],
+            ['banner_color' => $validated['banner_color']],
+        );
 
         return response()->json([
             'success' => true,
@@ -99,19 +97,22 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's avatar (placeholder - file stored, path not persisted to DB yet).
-     * TODO(backend): persist stored path to users.avatar (requires migration + User fillable).
-     */
+    /** Profile photo -> storage/app/public/avatars, path saved in users.profile_photo_path (old file removed). */
     public function updateAvatar(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'avatar' => ['required', 'image', 'max:2048'],
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $user = $request->user();
+        $old = $user->profile_photo_path;
         $path = $validated['avatar']->store('avatars', 'public');
 
-        // TODO(backend): $request->user()->avatar = $path; $request->user()->save();
+        $user->forceFill(['profile_photo_path' => $path])->save();
+
+        if ($old && str_starts_with($old, 'avatars/')) {
+            Storage::disk('public')->delete($old);
+        }
 
         return response()->json([
             'success' => true,

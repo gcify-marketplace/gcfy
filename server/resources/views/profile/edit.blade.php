@@ -377,6 +377,9 @@
                                                     <div>
                                                         <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
                                                         <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                        @if (! empty($order['discount']))
+                                                            <p class="text-[10px] font-semibold text-green-700">{{ $order['voucher'] }} -₱{{ number_format($order['discount'], 2) }}</p>
+                                                        @endif
                                                     </div>
                                                     @if ($order['can_cancel'])
                                                         {{-- Buyers may cancel while the order is still "To Pay" (OrderStatusService). --}}
@@ -548,13 +551,18 @@
             const formData = new FormData();
             formData.append('avatar', file);
 
-            await fetch('/profile/update-avatar', {
+            const response = await fetch('/profile/update-avatar', {
                 method: 'POST',
                 headers: {
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: formData
             });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                alert((body.errors && body.errors.avatar && body.errors.avatar[0]) || 'Could not save the photo. Use a JPG, PNG or WebP under 2 MB.');
+            }
         } catch (error) {
             console.error('Error uploading avatar:', error);
         }

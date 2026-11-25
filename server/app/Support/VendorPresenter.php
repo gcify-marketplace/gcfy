@@ -45,7 +45,6 @@ class VendorPresenter
             'category' => $profile?->vendorType?->name ?? 'Partner Vendor',
             'tags' => self::tags($store),
             // The chat dock is still a frontend mock keyed by name; this keeps the button working.
-            'chatKey' => strtolower(strtok((string) $store->owner?->first_name, ' ') ?: 'samantha'),
             'rating' => round((float) ($store->reviews_avg_rating ?? 0), 1),
             'review_count' => (int) ($store->reviews_count ?? 0),
             'banner_image' => $images->firstWhere('image_type', 'banner')?->path ?? 'images/productList/productListBanner.jpg',
