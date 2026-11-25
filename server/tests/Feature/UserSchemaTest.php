@@ -22,7 +22,7 @@ class UserSchemaTest extends TestCase
         $this->assertSame(['Main', 'Annex'], Campus::orderBy('campus_id')->pluck('name')->all());
         $this->assertSame('CCS', College::find(1)->code);
         $this->assertSame('College of Computer Studies', Department::find(1)->college->name);
-        $this->assertCount(1, College::find(2)->departments);
+        $this->assertCount(5, College::find(2)->departments);
     }
 
     public function test_user_belongs_to_campus_and_department(): void
@@ -32,7 +32,7 @@ class UserSchemaTest extends TestCase
         $user = User::factory()->create(['campus_id' => 2, 'department_id' => 1]);
 
         $this->assertSame('Annex', $user->campus->name);
-        $this->assertSame('Information Technology', $user->department->name);
+        $this->assertSame('BS Information Technology (BSIT)', $user->department->name);
         $this->assertTrue(Campus::find(2)->users->contains($user));
     }
 

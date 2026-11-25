@@ -206,6 +206,96 @@ class OrganizationRepository
                 'heading' => 'Rotaract Club of Gordon College',
                 'description' => 'The Rotaract Club of Gordon College is a youth service organization focused on community service and leadership development.',
             ],
+            'jma' => [
+                'college' => 'CBA',
+                'tab' => 'GC - JMA',
+                'heading' => 'GORDON COLLEGE JUNIOR MARKETING ASSOCIATION',
+                'description' => 'The Gordon College Junior Marketing Association develops progressive marketing professionals through brand strategy and market research.',
+            ],
+            'jfinex' => [
+                'college' => 'CBA',
+                'tab' => 'JFINEX',
+                'heading' => 'JUNIOR FINANCE EXECUTIVES - GORDON COLLEGE CHAPTER',
+                'description' => 'The Junior Finance Executives advances corporate financial planning, investment literacy, and banking principles.',
+            ],
+            'jpmap' => [
+                'college' => 'CBA',
+                'tab' => 'JPMAP',
+                'heading' => 'JUNIOR PEOPLE MANAGEMENT ASSOCIATION OF THE PHILIPPINES',
+                'description' => 'The Junior People Management Association of the Philippines empowers future HR leaders through organizational development.',
+            ],
+            'pscas' => [
+                'college' => 'CBA',
+                'tab' => 'PSCAS',
+                'heading' => 'PHILIPPINE SOCIETY OF CUSTOMS ADMINISTRATION STUDENTS',
+                'description' => 'The Philippine Society of Customs Administration Students fosters excellence in tariff laws, international trade, and customs brokerage.',
+            ],
+            'msc' => [
+                'college' => 'CAHS',
+                'tab' => 'MSC',
+                'heading' => 'MIDWIFERY STUDENT COUNCIL',
+                'description' => 'The Midwifery Student Council upholds maternal healthcare standards, clinical skills excellence, and community obstetrical outreach.',
+            ],
+            'nsc' => [
+                'college' => 'CAHS',
+                'tab' => 'NSC',
+                'heading' => 'NURSING STUDENT COUNCIL',
+                'description' => 'The Nursing Student Council promotes compassionate clinical care, patient safety, and medical missions.',
+            ],
+            'geym' => [
+                'college' => 'CEAS',
+                'tab' => 'GEYM',
+                'heading' => 'GUILD OF EDUCATORS FOR YOUNG MINDS',
+                'description' => 'The Guild of Educators for Young Minds pioneers early childhood and elementary pedagogy, child psychology, and progressive teaching methods.',
+            ],
+            'tm' => [
+                'college' => 'CEAS',
+                'tab' => 'Tribo ng Math',
+                'heading' => 'GORDON COLLEGE TRIBO NG MATH',
+                'description' => 'The Gordon College Tribo ng Math promotes mathematical inquiry, logic puzzles, pedagogical numeracy, and math olympiads.',
+            ],
+            'lells' => [
+                'college' => 'CEAS',
+                'tab' => 'LELLS',
+                'heading' => 'LEAGUE OF ENGLISH LANGUAGE AND LITERATURE STUDENTS',
+                'description' => 'The League of English Language and Literature Students enriches linguistic competency, literary criticism, and creative writing.',
+            ],
+            'smap' => [
+                'college' => 'CEAS',
+                'tab' => 'SMAP',
+                'heading' => 'SAMAHAN NG MGA MAG-AARAL SA ARALING PANLIPUNAN',
+                'description' => 'The Samahan ng mga Mag-aaral sa Araling Panlipunan promotes historical consciousness, civic responsibility, and social science instruction.',
+            ],
+            'ions' => [
+                'college' => 'CEAS',
+                'tab' => 'IONS',
+                'heading' => 'INTERACTIVE ORGANIZATION OF NATURAL SCIENCES',
+                'description' => 'The Interactive Organization of Natural Sciences advances research, scientific inquiry, biology, and chemistry education.',
+            ],
+            'ltsp' => [
+                'college' => 'CTHM',
+                'tab' => 'LTSP',
+                'heading' => 'LEAGUE OF TOURISM STUDENTS OF THE PHILIPPINES',
+                'description' => 'The League of Tourism Students of the Philippines champions sustainable tourism, tour guiding, and travel management.',
+            ],
+            'ssc' => [
+                'college' => 'OTHER',
+                'tab' => 'SSC',
+                'heading' => 'GORDON COLLEGE SUPREME STUDENT COUNCIL',
+                'description' => 'The Supreme Student Council is the highest governing student body of Gordon College representing all academic disciplines.',
+            ],
+            'samfil' => [
+                'college' => 'OTHER',
+                'tab' => 'Samahang Filipino',
+                'heading' => 'GORDON COLLEGE SAMAHANG FILIPINO',
+                'description' => 'The Gordon College Samahang Filipino is a college-wide cultural and literary society dedicated to Filipino language and heritage.',
+            ],
+            'adepts' => [
+                'college' => 'OTHER',
+                'tab' => 'GC ADEPTS',
+                'heading' => 'ART DISCIPLINE AND EFFERVESCENT P.E. TRUSTED STUDENTS',
+                'description' => 'The GC ADEPTS is dedicated to physical wellness, sportsmanship, performing arts, and wellness education across the campus.',
+            ],
         ];
     }
 }

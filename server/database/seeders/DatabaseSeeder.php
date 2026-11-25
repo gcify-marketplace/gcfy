@@ -83,5 +83,8 @@ class DatabaseSeeder extends Seeder
 
         // Sample orders (every status), reviews and ledger rows.
         $this->call(OrderSeeder::class);
+
+        // Student organizations, campus events, and college services.
+        $this->call(OrganizationSeeder::class);
     }
 }

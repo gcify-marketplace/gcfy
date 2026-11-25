@@ -129,10 +129,10 @@
 --        Services belong to the college (college_services), so they aren't repeated for every org.
 -- =====================================================================
 
-USE gcfy;
-
--- Disable foreign key checks during schema rebuild to allow clean drops and bulk inserts
+CREATE DATABASE IF NOT EXISTS gcfy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 0;
+
+USE gcfy;
 
 -- ---------------------------------------------------------------------
 -- 0. DROP the 39 tables (children first, otherwise MySQL refuses because
@@ -744,13 +744,53 @@ INSERT INTO campuses (campus_id, name) VALUES
 
 -- 2.2 colleges
 INSERT INTO colleges (college_id, code, name, description, banner_path) VALUES
-(1, 'CCS', 'College of Computer Studies', 'Center of excellence in computing sciences.', NULL),
-(2, 'CBA', 'College of Business and Accountancy', 'Center of excellence in business and accountancy.', NULL);
+(1, 'CCS', 'College of Computer Studies', 'Center of excellence in computing, information technology, and multimedia education.', NULL),
+(2, 'CBA', 'College of Business and Accountancy', 'Center of excellence in business management, accountancy, and customs administration.', NULL),
+(3, 'CAHS', 'College of Allied Health Studies', 'Center of excellence in nursing, midwifery, and allied health sciences.', NULL),
+(4, 'CEAS', 'College of Education, Arts, and Sciences', 'Center of excellence in teacher education, communication, arts, mathematics, and natural sciences.', NULL),
+(5, 'CHTM', 'College of Hospitality and Tourism Management', 'Center of excellence in hospitality operations, culinary arts, and tourism management.', NULL),
+(6, 'IGS', 'Institute of Graduate Studies', 'Advanced academic, management, and research graduate programs.', NULL),
+(7, 'NSTP', 'National Service Training Program', 'Civic welfare, literacy training, and community engagement for students.', NULL),
+(8, 'ODL-VTE', 'Open and Distance Learning / Vocational and Technical Education', 'Flexible distance learning and technical-vocational skills development.', NULL);
 
 -- 2.3 departments
 INSERT INTO departments (department_id, college_id, name) VALUES
-(1, 1, 'Information Technology'),
-(2, 2, 'Accountancy');
+-- CCS (1)
+(1, 1, 'BS Information Technology (BSIT)'),
+(3, 1, 'BS Computer Science (BSCS)'),
+(4, 1, 'BS Entertainment and Multimedia Computing (BSEMC)'),
+-- CBA (2)
+(2, 2, 'BS Accountancy'),
+(5, 2, 'BS Customs Administration'),
+(6, 2, 'BSBA – Financial Management'),
+(7, 2, 'BSBA – Human Resource Management'),
+(8, 2, 'BSBA – Marketing Management'),
+-- CAHS (3)
+(9, 3, 'BS Nursing'),
+(10, 3, 'BS Midwifery'),
+-- CEAS (4)
+(11, 4, 'BA Communication'),
+(12, 4, 'Bachelor of Culture and Arts Education'),
+(13, 4, 'Bachelor of Early Childhood Education'),
+(14, 4, 'Bachelor of Elementary Education'),
+(15, 4, 'Bachelor of Physical Education'),
+(16, 4, 'BSEd – English'),
+(17, 4, 'BSEd – Filipino'),
+(18, 4, 'BSEd – Mathematics'),
+(19, 4, 'BSEd – Science'),
+(20, 4, 'BSEd – Social Studies'),
+-- CHTM (5)
+(21, 5, 'BS Hospitality Management (BSHM)'),
+(22, 5, 'BS Tourism Management (BSTM)'),
+-- IGS (6)
+(23, 6, 'MA Education'),
+(24, 6, 'MA Nursing'),
+(25, 6, 'Master in Business Management'),
+(26, 6, 'Master in Public Administration'),
+-- NSTP (7)
+(27, 7, 'National Service Training Program (NSTP)'),
+-- ODL-VTE (8)
+(28, 8, 'Open and Distance Learning / Vocational and Technical Education');
 
 -- 2.4 vendor_types
 INSERT INTO vendor_types (vendor_type_id, name) VALUES
@@ -1024,23 +1064,96 @@ INSERT INTO support_tickets (ticket_id, user_id, name, email, sender_role, subje
 
 -- 2.37 organizations
 INSERT INTO organizations (organization_id, college_id, store_id, slug, short_name, full_name, description, adviser_name, members_note) VALUES
-(1, 1, 1, 'ccssc', 'CCSSC', 'College of Computer Studies Student Council', 'Official student council representing CCS students.', 'Prof. Alan Turing', 'Open to all BSIT and BSCS students'),
-(2, 2, 2, 'jma', 'JMA', 'Junior Marketing Association', 'Student organization for business and marketing majors.', 'Prof. Philip Kotler', 'Open to all CBA students'),
-(3, 1, NULL, 'acm', 'ACM GC', 'Association for Computing Machinery GC Student Chapter', 'Student chapter advancing computing as a science and profession.', 'Prof. Ada Lovelace', 'Open to all tech enthusiasts');
+-- College of Computer Studies (CCS - 1)
+(1, 1, 1, 'ccssc', 'CCSSC', 'College of Computer Studies Student Council', 'Official student council representing CCS students across IT, CS, and EMC programs.', 'Prof. Alan Turing', 'Open to all BSIT, BSCS, and BSEMC students'),
+(2, 1, NULL, 'gcccs-elites', 'ELITES', 'Empowered League of Information Technology Education Students', 'Academic organization advancing technical competence, networking, and IT education.', 'Prof. Dennis Ritchie', 'Open to all BSIT students'),
+(3, 1, NULL, 'gcccs-images', 'IMAGES', 'Innovative Multimedia Artists Guild of Empowered Students', 'Guild of creative developers focusing on game development, animation, and digital art.', 'Prof. Shigeru Miyamoto', 'Open to all BSEMC students'),
+(4, 1, NULL, 'gcccs-specs', 'SPECS', 'Society of Programming Enthusiasts in Computer Science', 'Programming society specializing in algorithms, data structures, and competitive coding.', 'Prof. Ada Lovelace', 'Open to all BSCS students'),
+-- College of Business and Accountancy (CBA - 2)
+(5, 2, 2, 'cbasc', 'CBASC', 'College of Business and Accountancy Student Council', 'Student council leading academic excellence and professional readiness in business and accounting.', 'Prof. Philip Kotler', 'All CBA students'),
+(6, 2, NULL, 'jma', 'GC - JMA', 'GC – Junior Marketing Association', 'Developing progressive marketing professionals through brand strategy and market research.', 'Prof. David Aaker', 'Open to Marketing majors'),
+(7, 2, NULL, 'jfinex', 'JFINEX', 'Junior Finance Executives – GC Chapter', 'Advancing corporate financial planning, investment literacy, and banking principles.', 'Prof. Benjamin Graham', 'Open to Financial Management majors'),
+(8, 2, NULL, 'jpmap', 'JPMAP', 'Junior People Management Association of the Philippines – GC Chapter', 'Empowering future HR leaders through organizational development and talent acquisition seminars.', 'Prof. Peter Drucker', 'Open to Human Resource Management majors'),
+(9, 2, NULL, 'jpia', 'JPIA', 'Junior Philippine Institute of Accountants – GC Chapter', 'Professional student affiliate upholding accounting standards and CPA licensure readiness.', 'Prof. Luca Pacioli', 'Open to BS Accountancy majors'),
+(10, 2, NULL, 'pscas', 'PSCAS', 'Philippine Society of Customs Administration Students – GC Chapter', 'Fostering excellence in tariff laws, international trade, and customs brokerage.', 'Atty. Victor Ramos', 'Open to BS Customs Administration majors'),
+-- College of Allied Health Studies (CAHS - 3)
+(11, 3, NULL, 'msc', 'MSC', 'Midwifery Student Council', 'Upholding maternal healthcare standards, clinical skills excellence, and community obstetrical outreach.', 'Prof. Teresa Morales, RM', 'Open to BS Midwifery majors'),
+(12, 3, NULL, 'nsc', 'NSC', 'Nursing Student Council', 'Promoting compassionate clinical care, patient safety, medical missions, and nursing licensure readiness.', 'Prof. Florence Nightingale, RN', 'Open to BS Nursing majors'),
+(13, 3, NULL, 'cahssc', 'CAHSSC', 'College of Allied Health Studies Student Council', 'Governing student council unifying nursing, midwifery, and medical health student programs.', 'Dr. Manuel Roxas, MD', 'All CAHS healthcare majors'),
+-- College of Education, Arts and Sciences (CEAS - 4)
+(14, 4, NULL, 'ceassc', 'CEASSC', 'College of Education, Arts and Sciences Student Council', 'Student council uniting future educators, scientists, communicators, and liberal arts scholars.', 'Dr. Maria Ramos', 'All CEAS majors'),
+(15, 4, NULL, 'geym', 'GEYM', 'Guild of Educators for Young Minds', 'Pioneering early childhood and elementary pedagogy, child psychology, and progressive teaching methods.', 'Prof. Jean Piaget', 'Open to Early Childhood and Elementary Education majors'),
+(16, 4, NULL, 'tm', 'TM', 'Gordon College Tribo ng Math', 'Promoting mathematical inquiry, logic puzzles, pedagogical numeracy, and math olympiads.', 'Prof. Euclid Tan', 'Open to BSEd Mathematics majors'),
+(17, 4, NULL, 'lells', 'LELLS', 'League of English Language and Literature Students', 'Enriching linguistic competency, classic and contemporary literary criticism, and creative writing.', 'Prof. William Shakespeare', 'Open to BSEd English majors'),
+(18, 4, NULL, 'smap', 'SMAP', 'Samahan ng mga Mag-aaral sa Araling Panlipunan', 'Promoting historical consciousness, civic responsibility, sociology, and social science instruction.', 'Prof. Jose Rizal', 'Open to BSEd Social Studies majors'),
+(19, 4, NULL, 'ions', 'IONS', 'Interactive Organization of Natura Sciences', 'Advancing research, scientific inquiry, environmental conservation, biology, and chemistry education.', 'Prof. Marie Curie', 'Open to BSEd Science majors and science enthusiasts'),
+-- College of Hospitality and Tourism Management (CHTM - 5)
+(20, 5, NULL, 'chtmsc', 'CHTMSC', 'CHTM Student Council', 'Governing student council leading tourism campaigns, culinary exhibitions, and hospitality leadership.', 'Chef Anton Cruz', 'All CHTM majors'),
+(21, 5, NULL, 'jahms', 'JAHMS', 'Junior Association of Hospitality Management Students', 'Specializing in hotel operations, culinary arts, front office management, and banquet service.', 'Chef Auguste Escoffier', 'Open to BS Hospitality Management majors'),
+(22, 5, NULL, 'ltsp', 'LTSP', 'League of Tourism Students of the Philippines – GC Chapter', 'Championing sustainable tourism, tour guiding, airline ticketing, and travel management.', 'Prof. Marco Polo', 'Open to BS Tourism Management majors'),
+-- College-wide / General (NULL)
+(23, NULL, NULL, 'ssc', 'SSC', 'Supreme Student Council', 'The highest governing student body of Gordon College representing all academic disciplines and student interests.', 'Prof. Mark Santos', 'All enrolled Gordon College students'),
+(24, NULL, NULL, 'rotaract', 'Rotaract Club', 'Rotaract Club of Gordon College', 'Youth service organization fostering leadership, community action, and civic responsibility.', 'Dr. Roberto Gomez', 'Open to all service-oriented students'),
+(25, NULL, NULL, 'samfil', 'Samahang Filipino', 'Gordon College Samahang Filipino', 'College-wide cultural and literary society dedicated to Filipino language, heritage, and national arts.', 'Prof. Lilia Mendoza', 'Open to all enthusiasts of Philippine culture'),
+(26, NULL, NULL, 'commsoc', 'Communication Society', 'Gordon College Communication Society', 'Premier student organization developing media literacy, journalism, public speaking, and broadcasting.', 'Prof. Christine Valenzuela', 'Open to Communication students and campus creators'),
+(27, NULL, NULL, 'adepts', 'GC ADEPTS', 'Art Discipline and Effervescent P.E. Trusted Students (GC ADEPTS)', 'Dedicated to physical wellness, sportsmanship, performing arts, and wellness education across the campus.', 'Coach Ferdinand Castro', 'Open to athletes, performers, and fitness advocates');
 
 -- 2.38 organization_events
 INSERT INTO organization_events (event_id, organization_id, name, event_date) VALUES
 (1, 1, 'CCS Tech Week 2026', '2026-11-25'),
 (2, 1, 'GCfy Hackathon & Coding Contest', '2026-12-05'),
-(3, 2, 'Student Entrepreneurs Trade Fair', '2026-11-28'),
-(4, 3, 'Open Source Workshop & Git Mastery', '2026-12-02');
+(3, 2, 'IT Networking Bootcamp & Cisco Workshop', '2026-12-10'),
+(4, 3, 'Pixel Odyssey: 3D Art & Game Design Showcase', '2026-12-12'),
+(5, 4, 'AlgoLeague: Algorithmic Problem Solving Sprint', '2026-12-08'),
+(6, 5, 'Student Entrepreneurs Trade Fair 2026', '2026-11-28'),
+(7, 6, 'Digital Brand Acceleration Summit', '2026-12-02'),
+(8, 7, 'FinTech & Capital Investment Forum', '2026-12-07'),
+(9, 8, 'Strategic People Operations Conference', '2026-12-09'),
+(10, 9, 'Mock CPA Board Examinations & Auditing Clinic', '2026-12-14'),
+(11, 10, 'Tariff Valuation & Customs Brokerage Forum', '2026-12-11'),
+(12, 11, 'Maternal Care & Newborn Clinical Skills Workshop', '2026-12-03'),
+(13, 12, 'Vital Signs & Emergency Triage Medical Simulation', '2026-12-06'),
+(14, 13, 'Community Health Outreach & Blood Donation Drive', '2026-12-15'),
+(15, 14, 'Pedagogy in the Digital Era Educators Colloquium', '2026-12-04'),
+(16, 15, 'Early Childhood Play-Based Learning Expo', '2026-12-08'),
+(17, 16, 'Math Olympiad & Sudoku Speed Challenge', '2026-12-01'),
+(18, 17, 'Literary Arts Festival & Spoken Word Night', '2026-12-07'),
+(19, 18, 'Philippine Heritage & Civic History Colloquium', '2026-12-13'),
+(20, 19, 'EcoScience Fair & Biodiversity Symposium', '2026-12-11'),
+(21, 20, 'Hospitality & Tourism Industry Leaders Forum', '2026-12-03'),
+(22, 21, 'Culinary Masters Cooking & Table Setting Expo', '2026-12-12'),
+(23, 22, 'Eco-Tourism Destinations & Tour Itinerary Showcase', '2026-12-09'),
+(24, 23, 'Gordon College University Week General Assembly', '2026-11-27'),
+(25, 24, 'Rotaract Coastal Clean-Up & Mangrove Planting', '2026-12-06'),
+(26, 25, 'Buwan ng Wika: Pagbasa at Pagsulat ng Sanaysay', '2026-12-02'),
+(27, 26, 'Campus Journalism & Broadcasting Workshop', '2026-12-14'),
+(28, 27, 'GC ADEPTS Inter-College Sports & Fitness Jam', '2026-12-16');
 
 -- 2.39 college_services
 INSERT INTO college_services (service_id, college_id, name) VALUES
+-- CCS (1)
 (1, 1, 'Computer Laboratory Printing & Thesis Binding Assistance'),
 (2, 1, 'Software Installation & Version Control Workshops'),
-(3, 2, 'Business Incubation & Pitch Deck Consultation'),
-(4, 2, 'Accounting Clinic & Financial Literacy Seminars');
+(3, 1, 'Hardware Diagnostics & Technical Consultation'),
+-- CBA (2)
+(4, 2, 'Business Incubation & Pitch Deck Consultation'),
+(5, 2, 'Accounting Clinic & Financial Literacy Seminars'),
+(6, 2, 'Tariff & Customs Declaration Advisory'),
+-- CAHS (3)
+(7, 3, 'Campus First Aid & Emergency Response Training'),
+(8, 3, 'Vital Signs Health Check & Clinical Screening'),
+(9, 3, 'Community Maternal Health Advisory'),
+-- CEAS (4)
+(10, 4, 'Peer Tutoring & Remedial Mathematics Assistance'),
+(11, 4, 'Speech Laboratory & Communication Coaching'),
+(12, 4, 'Lesson Plan & Visual Aid Development Workshop'),
+-- CHTM (5)
+(13, 5, 'Event Catering & Banquet Hospitality Services'),
+(14, 5, 'Tour Guiding & Itinerary Planning Assistance'),
+(15, 5, 'Barista & Food Preparation Demonstrations'),
+-- IGS (6)
+(16, 6, 'Graduate Research Methodology & Thesis Advisory'),
+(17, 6, 'Statistical Data Analysis & Journal Publication Clinic');
 
 -- ---------------------------------------------------------------------
 -- 3. REPORTS (what the database can answer)
