@@ -382,8 +382,8 @@ conversation and shows Try again.
 2. A FAQ question (`config('support.faqs')`) clicked or typed exactly: the FAQ answer (no AI).
 3. Anything else: an AI model (`AiChatClient`, OpenAI-compatible APIs), with a system prompt that
    lists how GC Marketplace really works (school email, vendor approval, cash or GCash, meet-ups,
-   order statuses, seller hub). Providers in `AI_PROVIDERS` are tried in order (default
-   `openrouter,gemini`), each with its own `*_API_KEY`, `*_URL`, `*_MODELS` and `*_REASONING_EFFORT`
+   order statuses, seller hub). The provider is **Google Gemini** (`AI_PROVIDERS="gemini"`,
+   the default). More providers can be listed and are tried in order, each with its own `*_API_KEY`, `*_URL`, `*_MODELS` and `*_REASONING_EFFORT`
    in `.env`; a provider without a key is skipped. So when one free tier is used up or refuses, the
    next answers. Gemini: `gemini-3.5-flash,gemini-flash-latest`, thinking `none`. OpenRouter: free
    models, fallback done by OpenRouter itself.

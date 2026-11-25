@@ -194,6 +194,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 
 | Date | Commit | What changed |
 | --- | --- | --- |
+| 2026-11-25 | see `git log` | Helpbot fully on Google Gemini (`AI_PROVIDERS="gemini"` default, `.env.example` = Gemini setup); OpenRouter kept only as an optional commented-out backup |
 | 2026-11-25 | see `git log` | Helpbot AI moved from OpenRouter (account refused every model call) to Google Gemini: `AiChatClient`, `AI_*` settings, per-model fallback; tested live through `/support/helpbot` |
 | 2026-11-25 | see `git log` | Mock data moved to the database (vendor directory: `VendorDirectorySeeder` + `VendorPresenter`; landing: `LandingPresenter` + `PromotionSeeder`; bell: `NotificationService` + read/dismiss routes; `/catalog`); payment mode cash / GCash; Helpbot on OpenRouter; Jarell round 3 in `JARELL_HANDOFF.md` (323 tests passing) |
 | 2026-11-25 | `e0abb04` | Jarell merged Elijah's `FrontPhase2-polish` (helpbot UI, mobile polish, organizations repository) into `backend` (311 tests passing) |

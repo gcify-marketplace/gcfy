@@ -8,7 +8,7 @@ use Throwable;
 /**
  * The helpbot's AI call, for OpenAI-compatible chat APIs (config services.ai).
  *
- * Providers in AI_PROVIDERS are tried in order (e.g. OpenRouter, then Gemini), and inside a provider
+ * Google Gemini by default. Providers in AI_PROVIDERS are tried in order, and inside a provider
  * its models in order, until one answers. So when one free tier is used up, the next one answers.
  *
  * Only the conversation text is sent, never the user's name, email or id. Returns null when every

@@ -35,9 +35,10 @@ return [
         ],
     ],
 
-    // GC Campus Helpbot AI (App\Services\Support\AiChatClient), any OpenAI-compatible chat API.
-    // AI_PROVIDERS lists the providers to try, in order (e.g. "openrouter,gemini": OpenRouter first,
-    // Gemini when OpenRouter fails or hits its limit). A provider without a key is skipped.
+    // GC Campus Helpbot AI (App\Services\Support\AiChatClient). Default and only active provider:
+    // Google Gemini (Google AI Studio free tier). AI_PROVIDERS can list more, tried in order
+    // (e.g. "gemini,openrouter"); a provider without a key is skipped. OpenRouter stays as an
+    // optional backup: it refused every request from our account (2026-11-25).
     // Each provider's models are tried in order too. Keys stay on the server; the browser never sees them.
     'ai' => [
         'providers' => array_values(array_filter(array_map('trim', explode(',', (string) env('AI_PROVIDERS', 'gemini'))))),
