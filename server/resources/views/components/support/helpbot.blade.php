@@ -197,7 +197,7 @@
                           class="max-h-[116px] min-h-[44px] w-full resize-none rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-base leading-6 text-gray-900 outline-none transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/30 sm:text-sm"></textarea>
                 <button type="submit"
                         :disabled="!canSend"
-                        :aria-disabled="!canSend"
+                        :aria-disabled="canSend ? 'false' : 'true'"
                         aria-disabled="true"
                         :class="canSend ? 'bg-brand text-white shadow-sm hover:bg-brand/90 focus-visible:ring-brand' : 'bg-gray-200 text-gray-500'"
                         class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 motion-reduce:transition-none active:scale-95 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"

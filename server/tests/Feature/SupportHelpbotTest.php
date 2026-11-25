@@ -102,7 +102,7 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringNotContainsString('bg-brand-light', $html);
         $this->assertStringContainsString('aria-label="Start over"', $html);
         $this->assertStringContainsString('@click="resetConversation()"', $html);
-        $this->assertStringContainsString(':aria-disabled="!canSend"', $html);
+        $this->assertStringContainsString(':aria-disabled="canSend ? \'false\' : \'true\'"', $html);
         $this->assertStringContainsString(':disabled="!canSend"', $html);
         $this->assertStringContainsString('maxlength="300"', $html);
         $this->assertStringContainsString('enterkeyhint="send"', $html);
