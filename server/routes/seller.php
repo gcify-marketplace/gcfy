@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Seller\HubController;
 use App\Http\Controllers\Seller\OrderController;
 use App\Http\Controllers\Seller\PromotionController;
@@ -15,7 +16,7 @@ Route::middleware(['auth', 'verified'])->prefix('seller')->name('seller.')->grou
     Route::post('/promotions', [PromotionController::class, 'store'])->name('promotions.store');
     Route::put('/promotions/{promotion}', [PromotionController::class, 'update'])->name('promotions.update');
     Route::patch('/promotions/{promotion}/deactivate', [PromotionController::class, 'deactivate'])->name('promotions.deactivate');
-    Route::view('/messages', 'seller.messages')->name('messages');
+    Route::get('/messages', [ChatController::class, 'inbox'])->name('messages');
     Route::get('/reviews', [HubController::class, 'reviews'])->name('reviews');
     Route::get('/payout', [HubController::class, 'payout'])->name('payout');
     Route::get('/settings', [HubController::class, 'settings'])->name('settings');

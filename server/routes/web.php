@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HelpbotController;
 use App\Http\Controllers\LandingController;
@@ -68,7 +69,7 @@ Route::middleware(['auth', 'verified', 'vendor.approved'])->prefix('vendor')->na
     Route::post('/promotions', [VoucherController::class, 'store'])->name('promotions.store');
     Route::put('/promotions/{voucher}', [VoucherController::class, 'update'])->name('promotions.update');
     Route::patch('/promotions/{voucher}/deactivate', [VoucherController::class, 'deactivate'])->name('promotions.deactivate');
-    Route::view('/messages', 'vendor.messages')->name('messages');
+    Route::get('/messages', [ChatController::class, 'inbox'])->name('messages');
     Route::view('/reviews', 'vendor.reviews')->name('reviews');
     Route::view('/payouts', 'vendor.payouts')->name('payouts');
     Route::view('/store-settings', 'vendor.store-settings')->name('store-settings');
@@ -123,6 +124,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // "Report Seller" -> store_reports (rules in StoreReportService; admins review them at /admin/reports)
     Route::post('/stores/{store}/reports', [StoreReportController::class, 'store'])->middleware('throttle:5,1')->name('stores.reports.store');
+
+    // Buyer <-> store chat (conversations, messages, user_blocks; rules in ChatService)
+    Route::post('/messages/start', [ChatController::class, 'start'])->middleware('throttle:20,1')->name('messages.start');
+    Route::get('/messages/{conversation}', [ChatController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{conversation}', [ChatController::class, 'send'])->middleware('throttle:30,1')->name('messages.send');
+    Route::post('/messages/{conversation}/read', [ChatController::class, 'read'])->name('messages.read');
+    Route::post('/messages/{conversation}/unread', [ChatController::class, 'unread'])->name('messages.unread');
+    Route::post('/messages/{conversation}/block', [ChatController::class, 'block'])->name('messages.block');
 });
 
 Route::middleware('auth')->group(function () {

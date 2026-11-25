@@ -64,6 +64,7 @@ class ProductPresenter
             'seller' => $store?->store_name,
             // seller_id = the owner's user_id, so ViewerState can tell owner vs buyer.
             'seller_id' => $store?->owner_user_id,
+            'store_id' => $product->store_id,
             'seller_title' => $store ? self::sellerTitle($store) : null,
             'seller_reviews' => (int) ($store?->reviews_count ?? 0),
             'condition' => self::CONDITION_LABELS[$product->item_condition] ?? null,

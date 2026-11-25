@@ -28,10 +28,10 @@
 </a>
 <button
     type="button"
-    @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { key: '{{ $chatContact ?? 'daniel' }}' } }))"
+    @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) ($product['store_id'] ?? 0) }}, product: {{ (int) $product['id'] }} } }))"
     class="w-full py-3 px-4 bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold text-center hover:bg-gray-200 transition"
 >
     Message Seller
 </button>
 <x-ui.button variant="outline" class="w-full py-3 rounded-xl">Reviews</x-ui.button>
-{{-- TODO(backend): wire message/add-to-cart/buy-now to real endpoints. --}}
+{{-- Add to Cart saves (POST /cart/items); Message Seller opens the chat dock with this store (POST /messages/start). --}}

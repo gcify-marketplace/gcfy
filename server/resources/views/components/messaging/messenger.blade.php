@@ -1,57 +1,14 @@
 {{-- Global Messenger-style dock. ONE instance, mounted once in layouts/main.blade.php. --}}
-{{-- Dummy conversations live in docs/frontend-placeholders.md. No backend; messages do not persist across refresh. --}}
+{{-- The logged-in user's conversations as a buyer (ChatService::buyerDock), keyed "c{conversation id}".
+     "Message Seller" buttons dispatch open-chat with { store, product }: the dock asks POST /messages/start
+     for the conversation (created on first use) and opens it. Messages save to the database (chat.js). --}}
 @php
-    // Dummy conversations (key = chat key). Names match the vendor dummy data.
-    $conversations = [
-        'samantha' => [
-            'id' => 'samantha',
-            'name' => 'Samantha Manalac',
-            'subtitle' => 'GC MarketPlace — primary seller',
-            'initials' => 'SM',
-            'messages' => [
-                ['id' => 1, 'from' => 'them', 'body' => 'Hi! Buds 2 Pro still available :)', 'time' => '9:14 AM'],
-                ['id' => 2, 'from' => 'me', 'body' => 'Yes po! Is 4PM meet-up at the Annex entrance okay?', 'time' => '9:16 AM'],
-                ['id' => 3, 'from' => 'them', 'body' => 'Sure, 4PM works. Bring the cash exactly ₱120 okay?', 'time' => '9:17 AM'],
-            ],
-        ],
-        'mia' => [
-            'id' => 'mia',
-            'name' => 'Mia Santos',
-            'subtitle' => 'Gordon College Bookstore',
-            'initials' => 'MS',
-            'messages' => [
-                ['id' => 1, 'from' => 'me', 'body' => 'Hi Mia! Is the Calculus Early Transcendentals still available?', 'time' => 'Yesterday'],
-                ['id' => 2, 'from' => 'them', 'body' => 'Yes po, 8th edition. Slightly used pero sulit pa rin.', 'time' => 'Yesterday'],
-                ['id' => 3, 'from' => 'them', 'body' => 'Meet up sabado morning at the Annex entrance?', 'time' => 'Yesterday'],
-            ],
-        ],
-        'daniel' => [
-            'id' => 'daniel',
-            'name' => 'Daniel Nacionales',
-            'subtitle' => 'Seller — Buds 2 Pro',
-            'initials' => 'DN',
-            'messages' => [
-                ['id' => 1, 'from' => 'them', 'body' => 'Hey! Buds are still in stock.', 'time' => 'Mon'],
-                ['id' => 2, 'from' => 'me', 'body' => 'Great. Pwede Saturday 10AM at the Oval gate?', 'time' => 'Mon'],
-                ['id' => 3, 'from' => 'them', 'body' => 'Sir okay lang yun. See you there!', 'time' => 'Mon'],
-            ],
-        ],
-        'edustore' => [
-            'id' => 'edustore',
-            'name' => 'EduStore Hub',
-            'subtitle' => 'Seller — school supplies',
-            'initials' => 'EH',
-            'messages' => [
-                ['id' => 1, 'from' => 'me', 'body' => 'Hi! Do you take orders in bulk for pencils?', 'time' => 'Tue'],
-                ['id' => 2, 'from' => 'them', 'body' => 'Yes po sir! 50 pcs and below, pwede.', 'time' => 'Tue'],
-            ],
-        ],
-    ];
+    $conversations = \App\Services\ChatService::buyerDock(auth()->user());
 @endphp
 
 <div id="messenger-root" class="contents"
      x-data="{
-         convos: @js($conversations),
+         convos: @js((object) $conversations),
          openChats: [],
          hidden: true,
 
@@ -71,8 +28,21 @@
          minimize(id) { const c = this.openChats.find(c => c.id === id); if (c) c.minimized = true; },
          restore(id) { const c = this.openChats.find(c => c.id === id); if (c) { c.minimized = false; this.bump(id); } },
          close(id) { this.openChats = this.openChats.filter(c => c.id !== id); },
+         startChat(storeId, productId) {
+             window.gcfyApi.send('POST', @js(route('messages.start')), { store_id: storeId, product_id: productId || null })
+                 .then((data) => {
+                     const key = 'c' + data.conversation.id;
+                     if (!this.convos[key]) this.convos[key] = data.conversation;
+                     this.openChat(key);
+                 })
+                 .catch((error) => alert(error.status === 401 ? 'Log in to message sellers.' : error.message));
+         },
          init() {
-             window.addEventListener('open-chat', (e) => this.openChat(e.detail?.key));
+             window.addEventListener('open-chat', (e) => {
+                 const detail = e.detail || {};
+                 if (detail.key && this.convos[detail.key]) this.openChat(detail.key);
+                 else if (detail.store) this.startChat(detail.store, detail.product);
+             });
          },
      }">
 
@@ -91,7 +61,9 @@
     <div class="fixed inset-0 z-[70] sm:inset-auto sm:bottom-4 sm:right-4 flex sm:flex-row-reverse sm:items-end gap-3 pointer-events-none">
         <template x-for="chat in openChats.filter(c => !c.minimized)" :key="chat.id">
             <section
-                x-data="{ ...chatBox(), messages: convos[chat.id].messages, name: convos[chat.id].name, avatar: convos[chat.id].initials, inputId: 'chat-draft-' + chat.id, showTimes: false, init() { this.$nextTick(() => this.scrollThread()); } }"
+                x-data="{ ...chatBox(), messages: convos[chat.id].messages, conversationId: convos[chat.id].conversationId, name: convos[chat.id].name, avatar: convos[chat.id].initials, inputId: 'chat-draft-' + chat.id, showTimes: false,
+                          init() { this.$nextTick(() => this.scrollThread()); this.pollThread(); this.pollTimer = setInterval(() => this.pollThread(), 5000); if (convos[chat.id].unread) { window.gcfyApi.send('POST', '/messages/' + this.conversationId + '/read').catch(() => {}); convos[chat.id].unread = false; } },
+                          destroy() { clearInterval(this.pollTimer); } }"
                 class="pointer-events-auto flex flex-col fixed inset-0 sm:static sm:inset-auto sm:w-[328px] sm:h-[455px] bg-white shadow-2xl ring-1 ring-gray-200 sm:rounded-t-xl overflow-hidden transition-opacity duration-150"
                 role="dialog"
                 :aria-label="'Chat with ' + convos[chat.id].name">
@@ -120,7 +92,7 @@
 
                 {{-- Messages --}}
                 <div class="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2 bg-white" :data-thread="chat.id" x-ref="thread" aria-live="polite">
-                    <div class="mx-auto w-fit rounded-full bg-gray-100 px-3 py-1 text-[10px] text-gray-400">Dummy conversation — not saved.</div>
+                    <div x-show="messages.length === 0" class="mx-auto w-fit rounded-full bg-gray-100 px-3 py-1 text-[10px] text-gray-400">Say hi and ask about the item.</div>
                     <template x-for="(m, i) in messages" :key="m.id">
                         <x-chat.bubble />
                     </template>

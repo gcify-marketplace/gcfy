@@ -35,7 +35,7 @@
             type="button"
             x-data="{ adding: false }"
             :disabled="adding"
-            @click="adding = true; window.gcfyCart.add({{ (int) $id }}).then((r) => { $dispatch('cart-added', { id: r.item.id, item: r.item }); window.location.reload(); }).catch((e) => { adding = false; $dispatch('toast', { message: e.message }); })"
+            @click="adding = true; window.gcfyCart.add({{ (int) $id }}).then((r) => { $dispatch('cart-added', { id: r.item.id, item: r.item }); window.location.reload(); }).catch((e) => { adding = false; alert(e.message); })"
             class="mt-3 w-full py-2 bg-brand/10 text-brand rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-brand hover:text-white transition-colors duration-200"
         >
             Add to Cart

@@ -61,7 +61,7 @@
                     @else
                         {{-- ROLE: guest / buyer / seller / vendor(other) / developer --}}
                         <button type="button"
-                            @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : 'window.dispatchEvent(new CustomEvent(\'open-chat\', { detail: { key: \'' . ($vendor['chatKey'] ?? 'samantha') . '\' } }))' }}"
+                            @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : 'window.dispatchEvent(new CustomEvent(\'open-chat\', { detail: { store: ' . (int) $vendor['id'] . ' } }))' }}"
                             class="flex items-center px-4 min-h-[44px] bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand/90 transition shadow-sm">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             Message Seller
@@ -172,7 +172,7 @@
                             @elseif ($viewerRole === 'guest')
                                 <button type="button" @click="loginPrompt = true" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @else
-                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { key: '{{ $vendor['chatKey'] ?? 'samantha' }}' } }))" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
+                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $vendor['id'] }} } }))" class="mt-3 w-full py-2 bg-brand text-white text-xs font-semibold rounded-lg hover:bg-brand/90 transition">Message Seller</button>
                             @endif
                         </div>
                     @endforeach

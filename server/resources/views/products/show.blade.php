@@ -13,8 +13,6 @@
     // student sellers have a personal profile.
     $sellerId = $seller['id'] ?? $product['seller_id'];
     $sellerProfileUrl = ($seller['status'] ?? null) === 'Partner Vendor' ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
-    // Chat key for the global messenger dock (dummy data; see docs/frontend-placeholders.md).
-    $chatContact = [1 => 'daniel', 2 => 'edustore'][(int) $sellerId] ?? 'daniel';
 @endphp
 
 <x-main-layout>
