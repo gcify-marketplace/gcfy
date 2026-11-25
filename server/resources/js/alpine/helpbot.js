@@ -28,16 +28,16 @@ export default function helpbot(payload = {}) {
 
         openPanel() {
             this.open = true;
-            this.$nextTick(() => {
+            window.setTimeout(() => {
                 this.scrollThread();
-                this.$refs.panel?.focus();
-            });
+                this.panelEl()?.focus({ preventScroll: true });
+            }, 50);
         },
 
         closePanel() {
             if (!this.open) return;
             this.open = false;
-            this.$nextTick(() => this.$refs.launcher?.focus());
+            window.setTimeout(() => this.launcherEl()?.focus({ preventScroll: true }), 50);
         },
 
         send() {
@@ -142,8 +142,20 @@ export default function helpbot(payload = {}) {
             }
         },
 
+        launcherEl() {
+            return document.querySelector('[data-helpbot-launcher]');
+        },
+
+        panelEl() {
+            return document.querySelector('[data-helpbot-panel]');
+        },
+
+        threadEl() {
+            return document.querySelector('[data-helpbot-thread]');
+        },
+
         scrollThread() {
-            const el = this.$refs.thread;
+            const el = this.threadEl();
             if (el) el.scrollTop = el.scrollHeight;
         },
     };

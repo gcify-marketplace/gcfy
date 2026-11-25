@@ -25,9 +25,14 @@
      @open-helpbot.window="openPanel()"
      @keydown.escape.window="closePanel()">
 
+    {{-- Teleport to <body> so the about-card's backdrop-filter cannot trap the fixed launcher/panel. --}}
+    <template x-teleport="body">
+        <div class="contents">
+
     {{-- Launcher --}}
     <button type="button"
             x-ref="launcher"
+            data-helpbot-launcher
             x-show="!open"
             x-cloak
             @click="openPanel()"
@@ -45,6 +50,7 @@
     <section x-show="open"
              x-cloak
              x-ref="panel"
+             data-helpbot-panel
              tabindex="-1"
              role="dialog"
              aria-modal="false"
@@ -73,6 +79,7 @@
 
         {{-- Conversation --}}
         <div x-ref="thread"
+             data-helpbot-thread
              class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-gray-50 px-4 py-4"
              aria-live="polite"
              aria-label="Conversation with GC Campus Helpbot">
@@ -146,4 +153,6 @@
             </button>
         </form>
     </section>
+        </div>
+    </template>
 </div>
