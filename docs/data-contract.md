@@ -380,12 +380,13 @@ conversation and shows Try again.
 
 1. Refund / scam / fraud / safety / delete-account words: fixed hand-off to Contact Us (no AI).
 2. A FAQ question (`config('support.faqs')`) clicked or typed exactly: the FAQ answer (no AI).
-3. Anything else: an AI model (`AiChatClient`, any OpenAI-compatible API; **Google Gemini's free
-   tier** since 2026-11-25), with a system prompt that lists how GC Marketplace really works (school
-   email, vendor approval, cash or GCash, meet-ups, order statuses, seller hub). Settings in `.env`:
-   `AI_API_KEY`, `AI_URL`, `AI_MODELS` (tried in order when one is busy or retired; default
-   `gemini-3.5-flash,gemini-flash-latest`), `AI_REASONING_EFFORT=none` (Gemini's thinking would
-   otherwise eat the reply). OpenRouter was dropped: every model call from our account was refused.
+3. Anything else: an AI model (`AiChatClient`, OpenAI-compatible APIs), with a system prompt that
+   lists how GC Marketplace really works (school email, vendor approval, cash or GCash, meet-ups,
+   order statuses, seller hub). Providers in `AI_PROVIDERS` are tried in order (default
+   `openrouter,gemini`), each with its own `*_API_KEY`, `*_URL`, `*_MODELS` and `*_REASONING_EFFORT`
+   in `.env`; a provider without a key is skipped. So when one free tier is used up or refuses, the
+   next answers. Gemini: `gemini-3.5-flash,gemini-flash-latest`, thinking `none`. OpenRouter: free
+   models, fallback done by OpenRouter itself.
 4. AI off (no key) or failing: the old keyword matcher (FAQ, related articles, fallback).
 
 Privacy: only the message text and the earlier turns go to the AI provider, never the user's

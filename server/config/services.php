@@ -35,20 +35,29 @@ return [
         ],
     ],
 
-    // GC Campus Helpbot AI (App\Services\Support\AiChatClient). Any OpenAI-compatible chat API:
-    // Google Gemini (current), OpenRouter, Groq... The key stays on the server; the browser never sees it.
-    // AI_MODELS is a comma-separated list, tried in order when a model is busy, retired or slow.
-    // No key = the helpbot answers from the FAQ only. The old OPENROUTER_* names still work.
+    // GC Campus Helpbot AI (App\Services\Support\AiChatClient), any OpenAI-compatible chat API.
+    // AI_PROVIDERS lists the providers to try, in order (e.g. "openrouter,gemini": OpenRouter first,
+    // Gemini when OpenRouter fails or hits its limit). A provider without a key is skipped.
+    // Each provider's models are tried in order too. Keys stay on the server; the browser never sees them.
     'ai' => [
-        'key' => env('AI_API_KEY', env('OPENROUTER_API_KEY')),
-        'url' => env('AI_URL', env('OPENROUTER_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')),
-        'models' => array_values(array_filter(array_map('trim', explode(',', (string) env(
-            'AI_MODELS',
-            env('OPENROUTER_MODELS', 'gemini-3.5-flash,gemini-flash-latest')
-        ))))),
-        // Gemini "thinks" before answering and that counts against the token budget: "none" keeps
-        // replies fast and complete. Empty = don't send the setting (e.g. for OpenRouter).
-        'reasoning_effort' => env('AI_REASONING_EFFORT', 'none'),
+        'providers' => array_values(array_filter(array_map('trim', explode(',', (string) env('AI_PROVIDERS', 'gemini'))))),
         'timeout' => (int) env('AI_TIMEOUT', 20),
+
+        'gemini' => [
+            // AI_API_KEY / AI_URL / AI_MODELS / AI_REASONING_EFFORT are the older names (still read).
+            'key' => env('GEMINI_API_KEY', env('AI_API_KEY')),
+            'url' => env('GEMINI_URL', env('AI_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')),
+            'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('GEMINI_MODELS', env('AI_MODELS', 'gemini-3.5-flash,gemini-flash-latest')))))),
+            // Gemini "thinks" first and that eats the reply budget: none = fast, complete answers.
+            'reasoning_effort' => env('GEMINI_REASONING_EFFORT', env('AI_REASONING_EFFORT', 'none')),
+        ],
+
+        'openrouter' => [
+            'key' => env('OPENROUTER_API_KEY'),
+            'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+            // OpenRouter gets the whole list in one request and does the fallback itself.
+            'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('OPENROUTER_MODELS', 'google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free'))))),
+            'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT'),
+        ],
     ],
 ];
