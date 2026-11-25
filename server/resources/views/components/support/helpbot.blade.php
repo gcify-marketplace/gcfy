@@ -73,6 +73,14 @@
                 </p>
             </div>
             <button type="button"
+                    @click="resetConversation()"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200 motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    aria-label="Start over">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8 8 0 11-2.34-5.66M20 4v6h-6" />
+                </svg>
+            </button>
+            <button type="button"
                     @click="closePanel()"
                     class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-colors duration-200 motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     aria-label="Close helpbot">
@@ -152,24 +160,36 @@
         </div>
 
         {{-- Composer --}}
-        <form @submit.prevent="send()" class="safe-bottom flex shrink-0 items-center gap-2 border-t border-gray-100 bg-white px-3 pb-3 pt-2">
+        <form @submit.prevent="send()" class="shrink-0 border-t border-gray-100 bg-white px-3 pt-2">
             <label for="helpbot-input" class="sr-only">Ask the GC Campus Helpbot</label>
-            <input id="helpbot-input"
-                   x-ref="input"
-                   x-model="draft"
-                   @keydown="onKeydown($event)"
-                   type="text"
-                   autocomplete="off"
-                   placeholder="Ask about meetups, verified sellers..."
-                   class="min-h-[44px] w-full rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/30" />
-            <button type="submit"
-                    :disabled="!draft.trim() || typing"
-                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition-all duration-200 motion-reduce:transition-none hover:bg-brand/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                    aria-label="Send message">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-            </button>
+            <div x-show="remaining <= 50" x-cloak class="px-1 pb-1 text-right text-[11px] font-medium text-gray-600">
+                <span x-text="remaining"></span> characters left
+            </div>
+            <div class="safe-bottom flex items-end gap-2 pb-3">
+                <textarea id="helpbot-input"
+                          data-helpbot-input
+                          x-ref="input"
+                          x-model="draft"
+                          @input="resizeComposer()"
+                          @keydown="onKeydown($event)"
+                          rows="1"
+                          enterkeyhint="send"
+                          autocomplete="off"
+                          maxlength="300"
+                          placeholder="Ask about accounts, orders, or meetups"
+                          class="max-h-[116px] min-h-[44px] w-full resize-none rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-base leading-6 text-gray-900 outline-none transition-colors duration-200 motion-reduce:transition-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/30 sm:text-sm"></textarea>
+                <button type="submit"
+                        :disabled="!canSend"
+                        :aria-disabled="!canSend"
+                        aria-disabled="true"
+                        :class="canSend ? 'bg-brand text-white shadow-sm hover:bg-brand/90 focus-visible:ring-brand' : 'bg-gray-200 text-gray-500'"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 motion-reduce:transition-none active:scale-95 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                        aria-label="Send message">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
+                </button>
+            </div>
         </form>
 
         {{-- Footnote --}}

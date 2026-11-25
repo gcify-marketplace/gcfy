@@ -94,4 +94,31 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringContainsString('markSuggestionUsed(question)', $js);
         $this->assertStringContainsString('usedSuggestions: []', $js);
     }
+
+    public function test_composer_and_header_have_the_requested_states(): void
+    {
+        $html = view('components.support.helpbot')->render();
+
+        $this->assertStringNotContainsString('bg-brand-light', $html);
+        $this->assertStringContainsString('aria-label="Start over"', $html);
+        $this->assertStringContainsString('@click="resetConversation()"', $html);
+        $this->assertStringContainsString(':aria-disabled="!canSend"', $html);
+        $this->assertStringContainsString(':disabled="!canSend"', $html);
+        $this->assertStringContainsString('maxlength="300"', $html);
+        $this->assertStringContainsString('enterkeyhint="send"', $html);
+        $this->assertStringContainsString('text-base leading-6', $html);
+        $this->assertStringContainsString('x-show="remaining <= 50"', $html);
+        $this->assertStringContainsString('Ask about accounts, orders, or meetups', $html);
+    }
+
+    public function test_alpine_handles_send_state_growth_and_reset(): void
+    {
+        $js = file_get_contents(base_path('resources/js/alpine/helpbot.js'));
+
+        $this->assertStringContainsString('get canSend()', $js);
+        $this->assertStringContainsString('get remaining()', $js);
+        $this->assertStringContainsString('resizeComposer()', $js);
+        $this->assertStringContainsString('resetConversation()', $js);
+        $this->assertStringContainsString('typingTimer', $js);
+    }
 }
