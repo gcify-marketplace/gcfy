@@ -43,6 +43,7 @@ class CartService
     {
         $product = $line->product;
         $available = $product->status === 'active' && $product->stock_count > 0;
+        $percent = PromotionService::activeDiscounts([$product->product_id])[$product->product_id] ?? null;
 
         return [
             'id' => $line->cart_item_id,
@@ -51,7 +52,8 @@ class CartService
             'shop' => $product->store->store_name,
             'seller_id' => $product->store_id,   // the cart groups lines by store (one order per store)
             'product_id' => $product->product_id,
-            'price' => (float) $product->price,
+            'price' => PromotionService::price((float) $product->price, $percent), // promo price while a promotion runs
+            'original_price' => (float) $product->price,
             'qty' => $line->quantity,
             'stock' => $product->stock_count,
             'availability' => $available ? 'available' : 'unavailable',

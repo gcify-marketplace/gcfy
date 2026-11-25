@@ -12,6 +12,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\StoreReportController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -77,8 +78,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Profile header (banner color + avatar) - placeholder endpoints for frontend AJAX.
-    // TODO(backend): persist values to users.banner_color / users.avatar (needs migrations).
+    // Profile header: banner color -> user_preferences.banner_color, avatar -> users.profile_photo_path.
     Route::post('/profile/update-banner', [ProfileController::class, 'updateBanner'])->name('profile.update-banner');
     // Header bell (table notifications).
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
@@ -113,6 +113,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Product review (one per completed order; rules in ReviewService)
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');
+
+    // "Report Seller" -> store_reports (rules in StoreReportService; admins review them at /admin/reports)
+    Route::post('/stores/{store}/reports', [StoreReportController::class, 'store'])->middleware('throttle:5,1')->name('stores.reports.store');
 });
 
 Route::middleware('auth')->group(function () {

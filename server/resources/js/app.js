@@ -12,9 +12,11 @@ import chat from './alpine/chat';
 import helpbot from './alpine/helpbot';
 import './page-transition';
 import cartApi from './cartApi';
+import api from './api';
 
 window.Alpine = Alpine;
 window.gcfyCart = cartApi;
+window.gcfyApi = api;
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('support', {

@@ -2,22 +2,10 @@
     <x-slot name="title">Promotions</x-slot>
 
     @php
-        // DUMMY DATA: remove when controller passes $promotions.
-        $promotions = [
-            ['id' => 1, 'name' => 'Apertura Welcome Deal', 'description' => 'A warm welcome offer for new and returning students.', 'status' => 'Active', 'discount' => '100 % Off', 'products' => 'All School Supplies', 'duration' => 'Nov 9 - Dec 21 2026'],
-            ['id' => 2, 'name' => 'Hoodie Bundle Week', 'description' => 'Save more when you grab two campus hoodies.', 'status' => 'Active', 'discount' => '20 % Off', 'products' => 'School Uniform', 'duration' => 'Nov 10 - Nov 17 2026'],
-            ['id' => 3, 'name' => 'Tech Clearance', 'description' => 'Limited-time discount on selected tech items.', 'status' => 'Scheduled', 'discount' => '15 % Off', 'products' => 'Tech Items', 'duration' => 'Nov 18 - Nov 25 2026'],
-            ['id' => 4, 'name' => 'Notebook Fest', 'description' => 'Stock up on school supplies for finals week.', 'status' => 'Scheduled', 'discount' => '10 % Off', 'products' => 'School Supplies', 'duration' => 'Nov 20 - Nov 30 2026'],
-            ['id' => 5, 'name' => 'Preloved Picks', 'description' => 'Extra savings on preloved campus finds.', 'status' => 'Scheduled', 'discount' => '25 % Off', 'products' => 'All Categories', 'duration' => 'Dec 1 - Dec 15 2026'],
-            ['id' => 6, 'name' => 'Foundation Day Flash Sale', 'description' => 'One-day deals to celebrate Foundation Day.', 'status' => 'Expired', 'discount' => '30 % Off', 'products' => 'All Categories', 'duration' => 'Oct 12 - Oct 12 2026'],
-            ['id' => 7, 'name' => 'Midterm Madness', 'description' => 'Midterm week markdowns on school essentials.', 'status' => 'Expired', 'discount' => '20 % Off', 'products' => 'School Supplies', 'duration' => 'Oct 1 - Oct 8 2026'],
-            ['id' => 8, 'name' => 'Weekend Gadget Drop', 'description' => 'Weekend-only price cuts on student tech.', 'status' => 'Expired', 'discount' => '15 % Off', 'products' => 'Tech Items', 'duration' => 'Sep 20 - Sep 22 2026'],
-        ];
-        $promotionStats = ['total' => 38, 'active' => 12, 'scheduled' => 4, 'expired' => 29];
+        // $promotions, $promotionStats, $productScopes come from Seller\PromotionController (App\Services\PromotionService).
+        // Status (Active / Scheduled / Expired) is computed from the promotion dates.
         $initialStatuses = collect($promotions)->pluck('status', 'id')->all();
-        $promotionPayloads = collect($promotions)->mapWithKeys(fn ($promotion) => [
-            $promotion['id'] => collect($promotion)->only(['name', 'description', 'discount', 'products', 'duration'])->all(),
-        ])->all();
+        $promotionPayloads = collect($promotions)->mapWithKeys(fn ($promotion) => [$promotion['id'] => $promotion['form']])->all();
     @endphp
 
     <div
@@ -40,8 +28,12 @@
             },
             deactivate(id) {
                 if (id == null) return;
-                this.statuses[id] = 'Expired';
-                this.$dispatch('toast', { message: 'Promotion deactivated.' });
+                window.gcfyApi.send('PATCH', @js(url('/seller/promotions')) + '/' + id + '/deactivate')
+                    .then((data) => {
+                        this.statuses[id] = 'Expired';
+                        this.$dispatch('toast', { message: data.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             }
         }"
         x-on:open-deactivate-promotion-confirmed.window="deactivate($event.detail && $event.detail.id)"
@@ -153,7 +145,7 @@
         <x-ui.confirm-dialog
             event="open-deactivate-promotion"
             title="Deactivate this promotion?"
-            message="Buyers will no longer see this offer. You can create a new promotion anytime."
+            message="The promotion ends now and buyers pay the regular price again. You can create a new promotion anytime."
             confirm-label="Deactivate"
             :danger="true"
         />
@@ -164,13 +156,15 @@
                 isOpen: false,
                 editingId: null,
                 promotionsById: @js($promotionPayloads),
-                form: { name: '', description: '', discount: '', products: '', duration: '' },
+                form: { name: '', description: '', discount: '', products: '', starts_on: '', ends_on: '' },
                 errors: {},
+                saving: false,
+                today() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); },
                 open(event) {
                     const id = event && event.detail ? event.detail.id : null;
                     this.editingId = id;
                     const existing = id != null ? this.promotionsById[id] : null;
-                    this.form = existing ? { ...existing } : { name: '', description: '', discount: '', products: '', duration: '' };
+                    this.form = existing ? { ...existing } : { name: '', description: '', discount: '', products: '', starts_on: this.today(), ends_on: '' };
                     this.errors = {};
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
@@ -183,14 +177,32 @@
                 save() {
                     const e = {};
                     if (!String(this.form.name).trim()) e.name = 'Give the promotion a name.';
-                    if (!String(this.form.discount).trim()) e.discount = 'Add a discount, e.g. 20 % Off.';
+                    const discount = Number(this.form.discount);
+                    if (!Number.isFinite(discount) || discount < 1 || discount > 90) e.discount = 'Enter a discount from 1 to 90 (%).';
                     if (!this.form.products) e.products = 'Choose which products this applies to.';
-                    if (!String(this.form.duration).trim()) e.duration = 'Add a duration, e.g. Nov 9 - Dec 21 2026.';
+                    if (!this.form.starts_on || !this.form.ends_on) e.duration = 'Pick a start and an end date.';
+                    else if (this.form.ends_on < this.form.starts_on) e.duration = 'The end date cannot be before the start date.';
                     this.errors = e;
                     if (Object.keys(e).length > 0) return;
-                    // TODO(backend): POST the promotion to the real endpoint; local-only for the scaffold.
-                    this.requestClose();
-                    this.$dispatch('toast', { message: 'Promotion saved (local-only demo).' });
+                    this.saving = true;
+                    const url = this.editingId ? @js(url('/seller/promotions')) + '/' + this.editingId : @js(route('seller.promotions.store'));
+                    window.gcfyApi.send(this.editingId ? 'PUT' : 'POST', url, { ...this.form, discount: discount })
+                        .then((data) => {
+                            this.requestClose();
+                            this.$dispatch('toast', { message: data.message });
+                            setTimeout(() => window.location.reload(), 700);
+                        })
+                        .catch((error) => {
+                            const fe = error.errors || {};
+                            this.errors = {
+                                name: fe.name && fe.name[0],
+                                discount: fe.discount && fe.discount[0],
+                                products: fe.products && fe.products[0],
+                                duration: (fe.starts_on && fe.starts_on[0]) || (fe.ends_on && fe.ends_on[0]),
+                            };
+                            if (!Object.values(this.errors).some(Boolean)) this.$dispatch('toast', { message: error.message });
+                        })
+                        .finally(() => { this.saving = false; });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -232,34 +244,38 @@
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="promotion-discount" class="mb-1 block text-sm font-bold text-gray-900">Discount <span class="text-red-500" aria-hidden="true">*</span></label>
-                            <input id="promotion-discount" type="text" x-model="form.discount" placeholder="e.g. 20 % Off" :class="errors.discount ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            <label for="promotion-discount" class="mb-1 block text-sm font-bold text-gray-900">Discount (% off) <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <input id="promotion-discount" type="number" min="1" max="90" step="1" x-model="form.discount" placeholder="e.g. 20" :class="errors.discount ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
                             <p x-show="errors.discount" x-cloak x-text="errors.discount" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                         <div>
                             <label for="promotion-products" class="mb-1 block text-sm font-bold text-gray-900">Applicable products <span class="text-red-500" aria-hidden="true">*</span></label>
                             <x-ui.select id="promotion-products" x-model="form.products" x-bind:aria-invalid="!!errors.products" placeholder="Select a category">
                                 <option value="">Select a category</option>
-                                <option value="All Categories">All Categories</option>
-                                <option value="All School Supplies">All School Supplies</option>
-                                <option value="School Supplies">School Supplies</option>
-                                <option value="School Uniform">School Uniform</option>
-                                <option value="Tech Items">Tech Items</option>
-                                <option value="School Books">School Books</option>
+                                @foreach ($productScopes as $scope)
+                                    <option value="{{ $scope }}">{{ $scope }}</option>
+                                @endforeach
                             </x-ui.select>
                             <p x-show="errors.products" x-cloak x-text="errors.products" class="mt-1 text-xs font-semibold text-red-600"></p>
                         </div>
                     </div>
                     <div>
-                        <label for="promotion-duration" class="mb-1 block text-sm font-bold text-gray-900">Promotion duration <span class="text-red-500" aria-hidden="true">*</span></label>
-                        <input id="promotion-duration" type="text" x-model="form.duration" placeholder="e.g. Nov 9 - Dec 21 2026" :class="errors.duration ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <span class="mb-1 block text-sm font-bold text-gray-900">Promotion duration <span class="text-red-500" aria-hidden="true">*</span></span>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <label class="block text-xs font-semibold text-gray-600" for="promotion-start">Starts
+                                <input id="promotion-start" type="date" x-model="form.starts_on" :class="errors.duration ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            </label>
+                            <label class="block text-xs font-semibold text-gray-600" for="promotion-end">Ends
+                                <input id="promotion-end" type="date" x-model="form.ends_on" :min="form.starts_on" :class="errors.duration ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                            </label>
+                        </div>
                         <p x-show="errors.duration" x-cloak x-text="errors.duration" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                 </div>
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="save()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto">Save promotion</button>
+                    <button type="button" @click="save()" :disabled="saving" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 sm:w-auto" x-text="saving ? 'Saving...' : 'Save promotion'">Save promotion</button>
                 </div>
             </x-ui.modal>
         </div>

@@ -246,20 +246,26 @@
                     </div>
 
                     @if ($key === 'report')
-                        {{-- TODO(backend): create a report record for moderators. --}}
-                        <label class="block text-xs font-semibold text-gray-700" for="vendor-report-reason">Reason</label>
-                        <x-ui.select id="vendor-report-reason" placeholder="Counterfeit / misleading listing">
-                            <option>Counterfeit / misleading listing</option>
-                            <option>No-show on meet up</option>
-                            <option>Inappropriate items</option>
-                            <option>Harassment</option>
-                            <option>Other</option>
-                        </x-ui.select>
-                        <label class="block text-xs font-semibold text-gray-700" for="vendor-report-details">Details (optional)</label>
-                        <textarea id="vendor-report-details" rows="3" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
-                        <div class="flex justify-end gap-2">
-                            <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
-                            <button type="button" @click="modal = ''; notice = 'Report submitted — demo only. A moderator will review it.'" class="px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition">Submit report</button>
+                        {{-- POST /stores/{id}/reports -> store_reports (StoreReportService); admins see it at /admin/reports. --}}
+                        <div x-data="{ reason: @js(\App\Services\StoreReportService::REASONS[0]), details: '', sending: false, error: '' }" class="space-y-4">
+                            <label class="block text-xs font-semibold text-gray-700" for="vendor-report-reason">Reason</label>
+                            <x-ui.select id="vendor-report-reason" x-model="reason" placeholder="Counterfeit / misleading listing">
+                                @foreach (\App\Services\StoreReportService::REASONS as $reason)
+                                    <option value="{{ $reason }}">{{ $reason }}</option>
+                                @endforeach
+                            </x-ui.select>
+                            <label class="block text-xs font-semibold text-gray-700" for="vendor-report-details">Details (optional)</label>
+                            <textarea id="vendor-report-details" rows="3" maxlength="500" x-model="details" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
+                            <p x-show="error" x-cloak x-text="error" class="text-xs font-semibold text-red-600"></p>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
+                                <button type="button" :disabled="sending"
+                                        @click="sending = true; error = ''; window.gcfyApi.send('POST', @js(route('stores.reports.store', $vendor['id'])), { reason: reason, details: details })
+                                            .then((data) => { modal = ''; details = ''; notice = data.message; })
+                                            .catch((e) => { error = e.message; })
+                                            .finally(() => { sending = false; })"
+                                        class="px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition disabled:opacity-50">Submit report</button>
+                            </div>
                         </div>
                     @endif
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PromotionService;
 use App\Services\ReviewService;
 use App\Support\ProductPresenter;
 use App\Support\ViewerState;
@@ -41,6 +42,14 @@ class ProductController extends Controller
             ->get();
 
         $presented = ProductPresenter::product($product);
+
+        // A running seller promotion lowers the price the buyer pays at checkout (PromotionService).
+        $percent = PromotionService::activeDiscounts([$product->product_id])[$product->product_id] ?? null;
+        if ($percent) {
+            $presented['original_price'] = $presented['price'];
+            $presented['price'] = PromotionService::price($presented['price'], $percent);
+            $presented['discount_percent'] = $percent;
+        }
 
         return view('products.show', [
             'product' => $presented,

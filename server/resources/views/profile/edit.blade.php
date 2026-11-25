@@ -548,13 +548,18 @@
             const formData = new FormData();
             formData.append('avatar', file);
 
-            await fetch('/profile/update-avatar', {
+            const response = await fetch('/profile/update-avatar', {
                 method: 'POST',
                 headers: {
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: formData
             });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                alert((body.errors && body.errors.avatar && body.errors.avatar[0]) || 'Could not save the photo. Use a JPG, PNG or WebP under 2 MB.');
+            }
         } catch (error) {
             console.error('Error uploading avatar:', error);
         }

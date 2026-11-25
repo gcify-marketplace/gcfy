@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 // Checkout: turns the buyer's cart into orders, following the core design.
 //   - one order per store (a cart with two stores becomes two orders)
-//   - order_items.unit_price = the product's price right now (snapshot)
+//   - order_items.unit_price = the product's price right now (snapshot), after a running promotion
 //   - products.stock_count goes down by the quantity bought
 //   - one meetup_details row per order (the chosen safe zone)
 //   - the cart is emptied
@@ -61,6 +61,9 @@ class OrderService
                 }
             }
 
+            // Running seller promotions (promotions + promotion_products): best % per product.
+            $discounts = PromotionService::activeDiscounts($products->keys()->all());
+
             $orders = collect();
 
             // One order per store.
@@ -81,7 +84,8 @@ class OrderService
                         'order_id' => $order->order_id,
                         'product_id' => $product->product_id,
                         'quantity' => $line->quantity,
-                        'unit_price' => $product->price, // snapshot of the agreed price
+                        // snapshot of the agreed price (promo price while a promotion runs)
+                        'unit_price' => PromotionService::price((float) $product->price, $discounts[$product->product_id] ?? null),
                     ]);
 
                     $product->decrement('stock_count', $line->quantity);

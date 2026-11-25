@@ -107,7 +107,7 @@ class ProductPresenter
             'age' => null,
             'status' => $owner?->user_type === 'vendor' ? 'Partner Vendor' : 'Verified Student',
             'bio' => $store->description,
-            'banner_color' => null,
+            'banner_color' => $owner?->banner_color,
             'avatar' => $owner?->profile_photo_path,
         ];
     }

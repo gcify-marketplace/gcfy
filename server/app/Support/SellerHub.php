@@ -2,11 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\CampusSafeZone;
 use App\Models\Order;
+use App\Models\PayoutRequest;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Store;
 use App\Models\StoreTransaction;
+use App\Services\PayoutService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -361,25 +364,51 @@ class SellerHub
             'type' => ['sale' => 'Sales', 'fee' => 'Fee', 'payout' => 'Payout', 'adjustment' => 'Adjustment'][$t->type] ?? ucfirst($t->type),
             'status' => 'Completed',
             'amount' => (float) $t->amount,
-        ])->all();
+        ]);
+
+        // Payout requests not paid yet are listed too (status Pending / Approved / Failed); paid ones
+        // are already in the ledger as a negative "payout" row.
+        $requests = $store === null ? collect() : PayoutRequest::with('paymentMethod')
+            ->whereHas('paymentMethod', fn ($q) => $q->where('store_id', $store->store_id))
+            ->where('status', '!=', 'paid')->orderByDesc('payout_id')->get()
+            ->map(fn (PayoutRequest $p) => [
+                'id' => 'po-'.$p->payout_id,
+                'date' => $p->requested_at?->format('M j, Y'),
+                'ref' => 'PO-'.$p->payout_id,
+                'description' => 'Payout Request',
+                'detail' => (PayoutService::PROVIDERS[$p->paymentMethod->provider] ?? $p->paymentMethod->provider).' '.PayoutService::mask($p->paymentMethod->account_number),
+                'type' => 'Payout',
+                'status' => PayoutService::STATUS_LABELS[$p->status] ?? ucfirst($p->status),
+                'amount' => -1 * (float) $p->amount,
+            ]);
 
         $byType = fn (string $type) => (float) $rows->where('type', $type)->sum('amount');
 
         return [
-            'transactions' => $transactions,
+            'transactions' => $requests->concat($transactions)->values()->all(),
             'payoutStats' => [
-                'available' => max(0, (float) $rows->sum('amount')),
+                'available' => PayoutService::available($store),
                 'fees' => abs($byType('fee')),
                 'earnings' => $byType('sale'),
-                'method' => 'Not set up yet', // payment_methods is a Part B table (Jarell)
+                'method' => PayoutService::defaultLabel($store) ?? 'Not set up yet',
             ],
             'tabCounts' => [
-                'all' => $rows->count(),
+                'all' => $rows->count() + $requests->count(),
                 'sales' => $rows->where('type', 'sale')->count(),
                 'fee' => $rows->where('type', 'fee')->count(),
-                'payout' => $rows->where('type', 'payout')->count(),
+                'payout' => $rows->where('type', 'payout')->count() + $requests->count(),
             ],
+            'methods' => PayoutService::methods($store),
+            'minPayout' => PayoutService::MIN_PAYOUT,
         ];
+    }
+
+    /** Active campus safe zones for meet-up dropdowns: [id => "Main · Library Lobby"]. */
+    public static function meetupZones(): array
+    {
+        return CampusSafeZone::with('campus')->where('is_active', 1)->orderBy('campus_id')->orderBy('safe_zone_id')->get()
+            ->mapWithKeys(fn (CampusSafeZone $z) => [$z->safe_zone_id => trim(($z->campus?->name ? $z->campus->name.' · ' : '').$z->name)])
+            ->all();
     }
 
     private static function itemsLabel(Collection $items): string
