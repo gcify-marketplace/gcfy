@@ -121,4 +121,34 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringContainsString('resetConversation()', $js);
         $this->assertStringContainsString('typingTimer', $js);
     }
+
+    public function test_panel_wires_viewport_scroll_lock_and_jump_button(): void
+    {
+        $html = view('components.support.helpbot')->render();
+
+        $this->assertStringContainsString('aria-label="GC Campus Helpbot"', $html);
+        $this->assertStringContainsString(':style="panelStyle"', $html);
+        $this->assertStringContainsString('@scroll="onThreadScroll()"', $html);
+        $this->assertStringContainsString('x-show="unread"', $html);
+        $this->assertStringContainsString('@click="jumpToLatest()"', $html);
+        $this->assertStringContainsString('@open-helpbot.window="openPanel($event)"', $html);
+        $this->assertStringContainsString('safe-top', $html);
+        $this->assertStringContainsString('safe-bottom', $html);
+    }
+
+    public function test_alpine_manages_viewport_scroll_and_focus(): void
+    {
+        $js = file_get_contents(base_path('resources/js/alpine/helpbot.js'));
+
+        $this->assertStringContainsString('get panelStyle()', $js);
+        $this->assertStringContainsString('bindViewport()', $js);
+        $this->assertStringContainsString('unbindViewport()', $js);
+        $this->assertStringContainsString('window.visualViewport', $js);
+        $this->assertStringContainsString('lockBodyScroll()', $js);
+        $this->assertStringContainsString('unlockBodyScroll()', $js);
+        $this->assertStringContainsString('isTouchDevice()', $js);
+        $this->assertStringContainsString('isNearBottom()', $js);
+        $this->assertStringContainsString('jumpToLatest()', $js);
+        $this->assertStringContainsString('this.opener', $js);
+    }
 }

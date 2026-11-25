@@ -12,6 +12,12 @@ export default function helpbot(payload = {}) {
         lastQuestion: '',
         typingTimer: null,
         usedSuggestions: [],
+        opener: null,
+        viewportHeight: 0,
+        viewportHandlers: null,
+        bodyOverflow: null,
+        atBottom: true,
+        unread: false,
         nextId: 1,
         payload,
 
@@ -53,19 +59,41 @@ export default function helpbot(payload = {}) {
             return 300 - this.draft.length;
         },
 
-        openPanel() {
+        get panelStyle() {
+            if (!this.open || !this.isMobile() || !this.viewportHeight) return {};
+
+            return {
+                height: `${this.viewportHeight}px`,
+                maxHeight: `${this.viewportHeight}px`,
+            };
+        },
+
+        openPanel(event) {
+            this.opener = document.activeElement || this.launcherEl();
             this.open = true;
+            this.atBottom = true;
+            this.unread = false;
+            this.bindViewport();
+            if (this.isMobile()) this.lockBodyScroll();
+
             window.setTimeout(() => {
                 this.resizeComposer();
                 this.scrollThread();
-                this.panelEl()?.focus({ preventScroll: true });
+                const target = this.isTouchDevice() ? this.panelEl() : this.inputEl();
+                target?.focus({ preventScroll: true });
             }, 50);
         },
 
         closePanel() {
             if (!this.open) return;
             this.open = false;
-            window.setTimeout(() => this.launcherEl()?.focus({ preventScroll: true }), 50);
+            this.unbindViewport();
+            this.unlockBodyScroll();
+            this.unread = false;
+
+            const opener = this.opener && this.opener.isConnected ? this.opener : this.launcherEl();
+            this.opener = null;
+            window.setTimeout(() => opener?.focus({ preventScroll: true }), 50);
         },
 
         send() {
@@ -84,7 +112,8 @@ export default function helpbot(payload = {}) {
             this.markSuggestionUsed(question);
             this.messages.push({ id: this.nextId++, from: 'me', body: question, actions: [], time: this.nowTime() });
             this.typing = true;
-            this.scrollThread();
+            this.unread = false;
+            this.$nextTick(() => this.scrollThread());
 
             this.typingTimer = window.setTimeout(() => this.respond(question), Number(this.payload.typingDelayMs) || 0);
         },
@@ -105,10 +134,7 @@ export default function helpbot(payload = {}) {
                 this.error = 'Something went wrong. Please try again.';
             } finally {
                 this.typing = false;
-                this.$nextTick(() => {
-                    this.resizeComposer();
-                    this.scrollThread();
-                });
+                this.handleNewMessage();
             }
         },
 
@@ -128,6 +154,8 @@ export default function helpbot(payload = {}) {
             this.lastQuestion = '';
             this.draft = '';
             this.usedSuggestions = [];
+            this.unread = false;
+            this.atBottom = true;
             this.messages = [];
             this.nextId = 1;
             this.messages.push({
@@ -141,6 +169,79 @@ export default function helpbot(payload = {}) {
                 this.resizeComposer();
                 this.scrollThread();
             });
+        },
+
+        handleNewMessage() {
+            this.$nextTick(() => {
+                this.resizeComposer();
+                if (this.isNearBottom()) this.scrollThread();
+                else this.unread = true;
+            });
+        },
+
+        onThreadScroll() {
+            this.atBottom = this.isNearBottom();
+            if (this.atBottom) this.unread = false;
+        },
+
+        isNearBottom() {
+            const el = this.threadEl();
+            if (!el) return true;
+
+            return el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        },
+
+        jumpToLatest() {
+            this.unread = false;
+            this.atBottom = true;
+            this.$nextTick(() => this.scrollThread());
+        },
+
+        isMobile() {
+            return window.innerWidth < 640;
+        },
+
+        isTouchDevice() {
+            return this.isMobile() || window.matchMedia('(pointer: coarse)').matches;
+        },
+
+        lockBodyScroll() {
+            if (this.bodyOverflow !== null) return;
+            this.bodyOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+        },
+
+        unlockBodyScroll() {
+            if (this.bodyOverflow === null) return;
+            document.body.style.overflow = this.bodyOverflow;
+            this.bodyOverflow = null;
+        },
+
+        bindViewport() {
+            this.unbindViewport();
+            if (!window.visualViewport) return;
+
+            const handler = () => {
+                this.viewportHeight = Math.floor(window.visualViewport.height);
+            };
+
+            handler();
+            this.viewportHandlers = { resize: handler, scroll: handler };
+            window.visualViewport.addEventListener('resize', handler);
+            window.visualViewport.addEventListener('scroll', handler);
+            window.addEventListener('resize', handler);
+        },
+
+        unbindViewport() {
+            if (!this.viewportHandlers) return;
+
+            const { resize, scroll } = this.viewportHandlers;
+            if (window.visualViewport) {
+                window.visualViewport.removeEventListener('resize', resize);
+                window.visualViewport.removeEventListener('scroll', scroll);
+            }
+            window.removeEventListener('resize', resize);
+            this.viewportHandlers = null;
         },
 
         match(text) {

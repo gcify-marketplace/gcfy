@@ -22,7 +22,7 @@
 
 <div class="contents"
      x-data="helpbot(@js($bot))"
-     @open-helpbot.window="openPanel()"
+     @open-helpbot.window="openPanel($event)"
      @keydown.escape.window="closePanel()">
 
     {{-- Teleport to <body> so the about-card's backdrop-filter cannot trap the fixed launcher/panel. --}}
@@ -54,7 +54,8 @@
              tabindex="-1"
              role="dialog"
              aria-modal="false"
-             aria-labelledby="helpbot-title"
+             aria-label="GC Campus Helpbot"
+             :style="panelStyle"
              x-transition:enter="transition duration-200 ease-out motion-reduce:transition-none"
              x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-0 sm:scale-95"
              x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
@@ -91,11 +92,14 @@
         </header>
 
         {{-- Conversation --}}
-        <div x-ref="thread"
-             data-helpbot-thread
-             class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-gray-50 px-4 py-4"
-             aria-live="polite"
-             aria-label="Conversation with GC Campus Helpbot">
+        <div class="relative min-h-0 flex-1">
+            <div x-ref="thread"
+                 data-helpbot-thread
+                 @scroll="onThreadScroll()"
+                 tabindex="0"
+                 class="absolute inset-0 space-y-3 overflow-y-auto overscroll-contain bg-gray-50 px-4 py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
+                 aria-live="polite"
+                 aria-label="Conversation with GC Campus Helpbot">
             <template x-for="message in messages" :key="message.id">
                 <div class="flex w-full flex-col" :class="message.from === 'me' ? 'items-end' : 'items-start'">
                     <div class="flex w-full gap-2" :class="message.from === 'me' ? 'justify-end' : 'justify-start'">
@@ -138,6 +142,19 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-gray-500 motion-safe:animate-bounce [animation-delay:240ms]"></span>
                 </span>
             </div>
+            </div>
+
+            <button type="button"
+                    x-show="unread"
+                    x-cloak
+                    @click="jumpToLatest()"
+                    class="absolute bottom-3 left-1/2 z-10 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-1 rounded-full border border-brand/20 bg-white px-3 text-[13px] font-bold text-brand shadow-lg transition-opacity duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    aria-label="Jump to latest message">
+                New message
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m-6-6 6 6 6-6" />
+                </svg>
+            </button>
         </div>
 
         {{-- Suggested strip stays above the composer; only unused questions remain. --}}
