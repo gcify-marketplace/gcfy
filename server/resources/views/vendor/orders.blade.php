@@ -104,7 +104,7 @@
                 this.busy = false;
             },
             markShipped() {
-                // Meet-up only: "Ready for pickup" is the same step as confirming the order.
+                // Meet-up only: Ready for pickup is the same step as confirming the order.
                 return this.markProcessing();
             },
             async markCompleted() {

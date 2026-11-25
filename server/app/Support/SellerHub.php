@@ -61,7 +61,7 @@ class SellerHub
 
     public static function listing(Product $p): array
     {
-        $images = $p->images->pluck('path')->all();
+        $images = $p->images->pluck('path')->map(fn ($path) => ProductPresenter::src($path))->all();
 
         return [
             'id' => $p->product_id,
@@ -78,7 +78,7 @@ class SellerHub
             'tag' => $p->course_code_tag ?: ($p->category?->name ?? 'Other'),
             'posted' => $p->posted_at?->format('M j, Y'),
             'description' => (string) $p->description,
-            'image' => $p->images->firstWhere('is_primary', 1)?->path ?? ($images[0] ?? null),
+            'image' => ProductPresenter::src($p->images->firstWhere('is_primary', 1)?->path) ?: ($images[0] ?? null),
             'images' => $images,
             'sold' => (int) ($p->sold_qty ?? 0),
             'location' => match ($p->meetupZone?->campus_id) {

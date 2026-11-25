@@ -33,11 +33,19 @@ class ProductPresenter
             ->withStats();
     }
 
+    /** "storage/a.jpg" -> "/storage/a.jpg" (works in src="..." and in asset()); "" stays "". */
+    public static function src(?string $path): string
+    {
+        return $path === null || $path === '' || preg_match('#^(https?:)?//#', $path) ? (string) $path : '/'.ltrim($path, '/');
+    }
+
     public static function product(Product $product): array
     {
         $store = $product->store;
-        $images = $product->images->pluck('path')->all();
-        $primary = $product->images->firstWhere('is_primary', 1)?->path ?? ($images[0] ?? '');
+        // Root-relative paths ("/storage/...", "/images/..."): uploads are saved as "storage/...", which would
+        // otherwise resolve against the current page URL (e.g. /vendor/storage/...).
+        $images = $product->images->pluck('path')->map(fn ($path) => self::src($path))->all();
+        $primary = self::src($product->images->firstWhere('is_primary', 1)?->path) ?: ($images[0] ?? '');
 
         // Derived from reviews and completed orders (3NF: never stored). Loaded by query()->withStats().
         $ratingCount = (int) ($product->reviews_count ?? 0);

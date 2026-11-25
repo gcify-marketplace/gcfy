@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\ProductPresenter;
 use Illuminate\Validation\ValidationException;
 
 // Cart logic in one place: carts (1 per user) and cart_items (junction carts <-> products).
@@ -58,7 +59,7 @@ class CartService
             'stock' => $product->stock_count,
             'availability' => $available ? 'available' : 'unavailable',
             'delivery' => false,                 // delivery is not in the core design (open decision)
-            'image' => $product->images->first()?->path ?? '',
+            'image' => ProductPresenter::src($product->images->first()?->path),
             'url' => route('products.show', $product->product_id),
             'added' => $line->added_at?->getTimestamp() ?? $line->cart_item_id,
         ];
