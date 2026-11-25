@@ -1,6 +1,7 @@
 <?php
 
 // MOCK: remove when the backend provides a real support bot endpoint.
+// TODO(backend): serve payload()/replyTo() from a real support bot endpoint; keep the contract in docs/data-contract.md.
 
 namespace App\Support\Mock;
 
