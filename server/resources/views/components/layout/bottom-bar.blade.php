@@ -19,7 +19,7 @@
             <a
                 href="{{ $tab['href'] ?? route($tab['route']) }}"
                 @if($tab['match']) aria-current="page" @endif
-                class="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors {{ $tab['match'] ? 'text-brand' : 'text-gray-500 hover:text-gray-900' }}"
+                class="flex min-h-[44px] flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors {{ $tab['match'] ? 'rounded-xl bg-brand/10 text-brand' : 'text-gray-500 hover:text-gray-900' }}"
             >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $tab['icon'] }}"/></svg>
                 {{ $tab['label'] }}
