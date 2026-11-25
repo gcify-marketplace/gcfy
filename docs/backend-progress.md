@@ -205,6 +205,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 
 | Date | Commit | What changed |
 | --- | --- | --- |
+| 2026-11-25 | `b50d9bf` | Full test round: 375 automated tests, 83-step end-to-end run on a fresh `gcfy_e2e` database, headless Chrome on 44 pages (0 JS errors after fixes). Fixed: Vendor Orders Alpine break, reviews `freshId`, Add New Product button scope, relative upload image paths |
 | 2026-11-25 | `7908e92` | Vendor Hub on real data (dashboard, products + photo upload, inventory + CSV import / template, orders status buttons, reviews reply, payouts, store settings, user settings); order / low-stock bells follow user_preferences; `/products?vendor=` filter (372 tests, live smoke test: all pages 200) |
 | 2026-11-25 | `820ad30` | Chat on real data: `conversations` / `messages` / `user_blocks`; Seller Hub + Vendor Hub inboxes, Message Seller opens the chat dock, 5-second polling, read / unread / block saved (362 tests) |
 | 2026-11-25 | `8351531` | Promo codes: cart box checks codes on the server, checkout saves `voucher_redemptions` (order total = subtotal - discount), Vendor Hub Promotions manages the store's `vouchers`, `GCFY10` / `GCMARKET20` seeded; checkout orders only the selected cart lines; real cart suggestions (357 tests) |
