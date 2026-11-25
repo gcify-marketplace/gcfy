@@ -1,6 +1,9 @@
-// Mock GC Campus Helpbot conversation.
-// TODO(backend): replace the local matcher with a POST to the support bot endpoint;
-// keep this file responsible only for rendering and session state.
+// GC Campus Helpbot widget. Answers come from POST /support/helpbot (HelpbotController);
+// this file only renders the conversation and keeps its state.
+
+function newConversationId() {
+    return window.crypto?.randomUUID?.() || `c-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export default function helpbot(payload = {}) {
     return {
@@ -10,7 +13,8 @@ export default function helpbot(payload = {}) {
         typing: false,
         error: '',
         lastQuestion: '',
-        typingTimer: null,
+        request: null,
+        conversationId: newConversationId(),
         usedSuggestions: [],
         opener: null,
         viewportHeight: 0,
@@ -115,40 +119,65 @@ export default function helpbot(payload = {}) {
             this.unread = false;
             this.$nextTick(() => this.scrollThread());
 
-            this.typingTimer = window.setTimeout(() => this.respond(question), Number(this.payload.typingDelayMs) || 0);
+            this.respond(question);
         },
 
-        respond(question) {
-            this.typingTimer = null;
+        async respond(question) {
+            const controller = new AbortController();
+            this.request = controller;
 
             try {
-                const result = this.match(question);
+                const response = await fetch(this.payload.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || this.payload.csrfToken || '',
+                    },
+                    body: JSON.stringify({ message: question, conversation_id: this.conversationId }),
+                    signal: controller.signal,
+                });
+
+                if (response.status === 429) {
+                    this.error = 'You are sending messages too fast. Please wait a minute and try again.';
+                    return;
+                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const result = await response.json();
+                if (this.request !== controller) return; // conversation was reset meanwhile
+
                 this.messages.push({
                     id: this.nextId++,
                     from: 'bot',
-                    body: result.reply,
-                    actions: result.actions || [],
+                    body: String(result.reply || ''),
+                    actions: Array.isArray(result.actions) ? result.actions : [],
                     time: this.nowTime(),
                 });
             } catch (e) {
+                if (e.name === 'AbortError') return;
                 this.error = 'Something went wrong. Please try again.';
             } finally {
-                this.typing = false;
-                this.handleNewMessage();
+                if (this.request === controller) {
+                    this.request = null;
+                    this.typing = false;
+                    this.handleNewMessage();
+                }
             }
         },
 
         retry() {
-            if (!this.lastQuestion) return;
+            if (!this.lastQuestion || this.typing) return;
             this.error = '';
             this.typing = true;
             this.scrollThread();
-            this.typingTimer = window.setTimeout(() => this.respond(this.lastQuestion), Number(this.payload.typingDelayMs) || 0);
+            this.respond(this.lastQuestion);
         },
 
         resetConversation() {
-            if (this.typingTimer) window.clearTimeout(this.typingTimer);
-            this.typingTimer = null;
+            if (this.request) this.request.abort();
+            this.request = null;
+            this.conversationId = newConversationId();
             this.typing = false;
             this.error = '';
             this.lastQuestion = '';
@@ -244,65 +273,6 @@ export default function helpbot(payload = {}) {
             this.viewportHandlers = null;
         },
 
-        match(text) {
-            const normalized = this.normalize(text);
-
-            if (!normalized) return this.fallback();
-
-            const outOfScope = (this.payload.outOfScopeKeywords || []).find((keyword) => normalized.includes(keyword));
-            if (outOfScope) {
-                return {
-                    reply: this.payload.outOfScopeReply,
-                    actions: [this.payload.actions.contact],
-                    handoff: true,
-                };
-            }
-
-            const faqs = this.payload.faqs || [];
-            const exact = faqs.find((faq) => faq.question.trim().toLowerCase() === String(text).trim().toLowerCase());
-            if (exact) return { reply: exact.answer, actions: [], handoff: false };
-
-            let best = null;
-            let bestScore = 0;
-
-            faqs.forEach((faq) => {
-                const score = (faq.keywords || []).filter((keyword) => normalized.includes(keyword)).length;
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = faq;
-                }
-            });
-
-            if (best) return { reply: best.answer, actions: [], handoff: false };
-
-            const related = this.relatedMatch(normalized);
-            if (related.length) {
-                return { reply: this.payload.relatedReply, actions: related, handoff: false };
-            }
-
-            return this.fallback();
-        },
-
-        relatedMatch(normalized) {
-            return (this.payload.relatedArticles || [])
-                .map((entry) => ({
-                    entry,
-                    score: (entry.terms || []).filter((term) => normalized.includes(term)).length,
-                }))
-                .filter((match) => match.score > 0)
-                .sort((a, b) => b.score - a.score)
-                .slice(0, 2)
-                .map((match) => ({ label: match.entry.label, href: match.entry.href }));
-        },
-
-        fallback() {
-            return {
-                reply: this.payload.fallbackReply,
-                actions: Object.values(this.payload.actions || {}),
-                handoff: true,
-            };
-        },
-
         markSuggestionUsed(question) {
             const match = (this.payload.quickReplies || []).find(
                 (suggestion) => suggestion.toLowerCase() === String(question).trim().toLowerCase()
@@ -315,14 +285,6 @@ export default function helpbot(payload = {}) {
 
         nowTime() {
             return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        },
-
-        normalize(text) {
-            return String(text)
-                .toLowerCase()
-                .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
         },
 
         onKeydown(event) {

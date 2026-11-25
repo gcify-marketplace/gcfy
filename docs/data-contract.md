@@ -38,17 +38,9 @@ All TODO(backend) comments found in the frontend, grouped by file. The backend t
 
 - 60: TODO(backend): replace with real listing image paths when images exist.
 
-### app/Support/Mock/MockSupportBot.php (1)
-
-- 4: TODO(backend): serve payload()/replyTo() from a real support bot endpoint; keep the contract in docs/data-contract.md.
-
 ### config/support.php (1)
 
 - 3: TODO(backend): replace with DB-backed data.
-
-### resources/js/alpine/helpbot.js (1)
-
-- 2: TODO(backend): replace the local matcher with a POST to the support bot endpoint; keep this file responsible only for rendering and session state.
 
 ### resources/js/alpine/miniCart.js (1)
 
@@ -361,54 +353,43 @@ for this check.
 
 ## Support chatbot (GC Campus Helpbot)
 
-Frontend-only mock on Customer Support and Help Center. Guests and signed-in
-users see the same widget; there are no role-specific actions. The conversation
-is Alpine state only (not persisted) and nothing is sent to a third party yet.
+**Live (backend, 2026-11-25).** The widget on Customer Support and Help Center posts to the
+server; guests and signed-in users get the same bot.
 
-### Proposed request
+### Request
 
-`POST /support/helpbot` (route not implemented)
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `message` | string | yes | Trimmed user text; reject empty. Server enforces a max length. |
-| `conversation_id` | string | no | Opaque id if the backend wants multi-turn context. The mock has no id. |
-
-The browser sends only these fields. The backend resolves the authenticated user
-itself and never trusts a role or id sent by the client. Any model-provider API
-key stays server-side; the browser never calls a provider directly.
-
-### Proposed response
+`POST /support/helpbot` (`HelpbotController`, CSRF token required, `throttle:10,1`)
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `reply` | string | yes | Plain text; the view renders it with `x-text` (no HTML). |
-| `suggestions` | array<string> | no | Follow-up questions. The mock uses the three `config('support.faqs')` questions. |
-| `handoff` | bool | no | True when the bot cannot help (account, payment, safety, unknown). |
-| `actions` | array<{label, href}> | no | Relative links only. The mock offers Contact Us and Help Center. |
+| `message` | string | yes | Trimmed user text, max 300 characters (422 otherwise). |
+| `conversation_id` | string | no | The widget makes a new random id on load and on "Start over". The server keeps the last 6 turns of that conversation in the session, so the browser never resends history. |
 
-### Error and state behavior
+### Response
 
-- While waiting, the widget shows a typing indicator; the send button is
-  disabled for empty drafts and while a reply is pending.
-- On network/4xx/5xx failure, keep the conversation and show an inline error
-  with a Try again action. Do not silently drop the message.
-- The frontend does not retry automatically; one user-initiated retry at a time.
-- Server-side: rate-limit per user/session, cap message length, and validate the
-  payload. Do not log message text by default.
-- Personal data: message retention, redaction, and deletion are backend and
-  compliance decisions; the frontend stores no message text in localStorage.
+| Field | Type | Notes |
+|---|---|---|
+| `reply` | string | Plain text (markdown removed); render with `x-text`. |
+| `handoff` | bool | True when a person should take over (account, refund, scam, safety, unknown). |
+| `actions` | array<{label, href}> | Relative links: Contact Us on hand-off, otherwise up to 2 Help Center articles. |
 
-### Mock source
+429 = too many messages (the widget shows "wait a minute"); any other error keeps the
+conversation and shows Try again.
 
-- Copy and keyword matching: `app/Support/Mock/MockSupportBot.php` (keywords
-  live only here; FAQ answers come from `config('support.faqs')`).
-- Client mirror: `resources/js/alpine/helpbot.js` (replaced by the endpoint).
-- Related guide links are derived read-only from `config('support.articles')` and
-  `config('support.topics')`; the mock stores no copy of that text and returns at
-  most two article links when no FAQ answer matches.
-- Out-of-scope messages (legal, payment, refund, safety, scams) hand off to
-  Contact Us; unknown messages fall back to Help Center + Contact Us.
+### How the answer is chosen (`app/Services/Support/HelpbotService.php`)
+
+1. Refund / scam / fraud / safety / delete-account words: fixed hand-off to Contact Us (no AI).
+2. A FAQ question (`config('support.faqs')`) clicked or typed exactly: the FAQ answer (no AI).
+3. Anything else: an AI model through **OpenRouter** (`OpenRouterClient`), with a system prompt
+   that lists how GC Marketplace really works (school email, vendor approval, cash or GCash,
+   meet-ups, order statuses, seller hub). Free models, tried in order: `OPENROUTER_MODELS`
+   in `.env` (default `google/gemma-4-31b-it:free`, `nvidia/nemotron-3.5-lightning:free`,
+   `openrouter/free`).
+4. AI off (no key) or failing: the old keyword matcher (FAQ, related articles, fallback).
+
+Privacy: only the message text and the earlier turns go to OpenRouter, never the user's
+name, email or id. Message text is not logged. The API key is only in `.env` on the server.
+Check the setup with `php artisan gcfy:helpbot-test "your question"`.
 
 ## Questions for backend team
 

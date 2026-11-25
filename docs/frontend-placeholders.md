@@ -367,8 +367,6 @@ These items are wired to no-ops or hidden until a backend exists.
 
 | Item | Where | Marker | Needs |
 |---|---|---|---|
-| Greeting, fallback and out-of-scope replies, keyword matching | `app/Support/Mock/MockSupportBot.php` | `MOCK` header + `TODO(backend)` | Real support-bot endpoint; server-side FAQ/NLP; audit trail |
-| Client-side matcher mirror + 700ms typing delay | `resources/js/alpine/helpbot.js` | `TODO(backend)` | POST to the Laravel support-bot route; delete the mirror |
 | FAQ answers + suggested questions | `config('support.faqs')` | `TODO(backend)` in config | DB-backed FAQ content |
 | Handoff actions (Contact Us / Browse Help Center) | component + mock actions | relative routes | Real ticket/handoff creation |
 | Conversation state (messages, draft, error, retry) | Alpine only | no persistence | Decide history retention; no localStorage today |

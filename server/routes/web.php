@@ -3,6 +3,7 @@
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HelpbotController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\OrderStatusController;
@@ -29,6 +30,8 @@ Route::get('/support/help-center', [SupportController::class, 'helpCenter'])->na
 Route::get('/support/customer-support', [SupportController::class, 'customerSupport'])->name('support.customer-support');
 Route::get('/support/contact', [SupportController::class, 'contact'])->name('support.contact');
 Route::post('/support/contact', [SupportController::class, 'send'])->name('support.contact.send');
+// GC Campus Helpbot: guests too, max 10 messages a minute per user / IP (free AI models are rate-limited).
+Route::post('/support/helpbot', HelpbotController::class)->middleware('throttle:10,1')->name('support.helpbot');
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::view('/organizations', 'organization.index')->name('organizations.index');
@@ -113,7 +116,6 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-// Role based route files
 require __DIR__.'/buyer.php';
 require __DIR__.'/seller.php';
 require __DIR__.'/admin.php';

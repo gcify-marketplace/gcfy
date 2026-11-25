@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    // GC Campus Helpbot (HelpbotService). The key stays on the server; the browser never sees it.
+    // OPENROUTER_MODELS is a comma-separated list: OpenRouter tries them in order (fallback when
+    // a free model is busy or rate-limited). No key = the helpbot answers from the FAQ only.
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+        'models' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'OPENROUTER_MODELS',
+            'google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free'
+        ))))),
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 25),
+    ],
+
 ];

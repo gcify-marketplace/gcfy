@@ -1,5 +1,5 @@
 @php
-    $bot = \App\Support\Mock\MockSupportBot::payload();
+    $bot = app(\App\Services\Support\HelpbotService::class)->payload() + ["csrfToken" => csrf_token()];
 @endphp
 
 @once

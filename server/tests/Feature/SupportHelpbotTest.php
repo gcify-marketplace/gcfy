@@ -119,7 +119,7 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringContainsString('get remaining()', $js);
         $this->assertStringContainsString('resizeComposer()', $js);
         $this->assertStringContainsString('resetConversation()', $js);
-        $this->assertStringContainsString('typingTimer', $js);
+        $this->assertStringContainsString('this.request.abort()', $js, 'Start over cancels the pending reply');
     }
 
     public function test_panel_wires_viewport_scroll_lock_and_jump_button(): void
@@ -152,12 +152,14 @@ class SupportHelpbotTest extends TestCase
         $this->assertStringContainsString('this.opener', $js);
     }
 
-    public function test_alpine_mirrors_related_article_fallback(): void
+    public function test_alpine_asks_the_server_instead_of_matching_in_the_browser(): void
     {
         $js = file_get_contents(base_path('resources/js/alpine/helpbot.js'));
 
-        $this->assertStringContainsString('relatedMatch(normalized)', $js);
-        $this->assertStringContainsString('this.payload.relatedArticles', $js);
-        $this->assertStringContainsString('this.payload.relatedReply', $js);
+        $this->assertStringContainsString('fetch(this.payload.endpoint', $js);
+        $this->assertStringContainsString('X-CSRF-TOKEN', $js);
+        $this->assertStringContainsString('conversation_id', $js);
+        $this->assertStringContainsString('response.status === 429', $js);
+        $this->assertStringNotContainsString('relatedMatch(', $js);
     }
 }
