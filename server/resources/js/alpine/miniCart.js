@@ -51,9 +51,10 @@ export default function miniCart(items) {
                 const others = this.items.filter((item) => item.id !== detail.item.id);
                 this.items = [...others, detail.item];
             }
+            window.clearTimeout(this._highlightTimer);
             this.lastAdded = detail.id ?? null;
-            this.openPanel();
-            setTimeout(() => { this.lastAdded = null; }, 2000);
+            base.openPanel.call(this);
+            this._highlightTimer = window.setTimeout(() => { this.lastAdded = null; }, 2000);
         },
     };
 }

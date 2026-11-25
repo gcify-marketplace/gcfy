@@ -174,19 +174,26 @@
     </div>
 
     @if ($canManageListing)
-        <x-ui.confirm-dialog
-            event="open-mark-sold"
-            title="Mark this listing as sold?"
-            message="Buyers will no longer be able to purchase it."
-            confirm-label="Mark as sold"
-        />
-        <x-ui.confirm-dialog
-            event="open-delete-listing"
-            title="Delete this listing?"
-            message="This can't be undone."
-            confirm-label="Delete listing"
-            :danger="true"
-        />
+        {{-- TODO(backend): swap the demo toasts for the real mark-as-sold / archive endpoints. --}}
+        <div x-data="{}"
+             x-on:open-mark-sold-confirmed.window="$dispatch('toast', { message: 'Listing marked as sold (local-only demo).' })"
+             x-on:open-delete-listing-confirmed.window="$dispatch('toast', { message: 'Listing deleted (local-only demo).' })"
+             class="contents">
+            <x-ui.confirm-dialog
+                event="open-mark-sold"
+                title="Mark this listing as sold?"
+                message="Buyers will no longer be able to purchase it."
+                confirm-label="Mark as sold"
+            />
+            <x-ui.confirm-dialog
+                event="open-delete-listing"
+                title="Delete this listing?"
+                message="This can't be undone."
+                confirm-label="Delete listing"
+                :danger="true"
+            />
+        </div>
+        <x-seller.toast />
         <x-products.listing-form-modal mode="edit" :listing="$product" :can-manage-listing="$canManageListing" />
 
         {{-- The two confirm dialogs above submit these (ListingController@updateStatus). "Delete" archives the

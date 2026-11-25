@@ -25,8 +25,16 @@
     const SAFETY_MS = 8000;     // never keep the leaving buffer up longer than this
     const MAX_COVER_MS = 3000;  // hard cap for the covered state on a new page
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return; // no fades, no dots, no cover
+
+    let armTimer = null;
+    const cancelArm = () => {
+        if (armTimer !== null) {
+            window.clearTimeout(armTimer);
+            armTimer = null;
+        }
+    };
 
     // Arrival: if covered, fade the overlay away after DOMContentLoaded and the first paint.
     const arrive = () => {
@@ -48,6 +56,7 @@
 
     // Arm the buffer: only if navigation stalls past BUFFER_MS does the overlay show.
     const show = () => {
+        armTimer = null;
         overlay.style.transitionDuration = FADE_MS + 'ms';
         overlay.classList.replace('opacity-0', 'opacity-100');
         if (dots) dots.classList.replace('opacity-0', 'opacity-100');
@@ -57,7 +66,14 @@
             sessionStorage.removeItem('gcfy-leaving');
         }, SAFETY_MS);
     };
-    const arm = () => { window.setTimeout(show, BUFFER_MS); };
+    // Re-check on the next tick: a later listener may still call preventDefault().
+    const arm = (event) => {
+        cancelArm();
+        window.setTimeout(() => {
+            if (event && event.defaultPrevented) return;
+            armTimer = window.setTimeout(show, BUFFER_MS);
+        }, 0);
+    };
 
     // Internal link clicks.
     document.addEventListener('click', (event) => {
@@ -71,19 +87,23 @@
         try { url = new URL(link.href, window.location.href); } catch (e) { return; }
         if (url.origin !== window.location.origin) return;
         if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return; // hash-only
-        arm();
+        arm(event);
     });
 
     // Page-navigating form submits (Alpine preventDefault forms are ignored).
     document.addEventListener('submit', (event) => {
         if (event.defaultPrevented) return;
         if (event.target.closest('[data-no-transition]')) return;
-        arm();
+        arm(event);
     });
+
+    // Once the old page starts unloading, its pending buffer is irrelevant.
+    window.addEventListener('pagehide', cancelArm);
 
     // Back/forward from the browser cache: drop overlay and cover instantly.
     window.addEventListener('pageshow', (event) => {
         if (event.persisted) {
+            cancelArm();
             document.documentElement.classList.remove('gcfy-covered');
             overlay.classList.replace('opacity-100', 'opacity-0');
             if (dots) dots.classList.replace('opacity-100', 'opacity-0');

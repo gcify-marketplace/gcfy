@@ -17,7 +17,7 @@
         {{-- Sort Dropdown --}}
         <div class="relative" x-data="{ open: false }">
             <button @click="open = !open"
-                    class="flex items-center justify-between w-full sm:w-auto px-4 py-2 bg-[#D9EED5] text-gray-900 rounded-lg text-sm font-medium hover:opacity-90 transition">
+                    class="flex items-center justify-between w-full sm:w-auto px-4 py-2 bg-brand-100 text-brand rounded-lg text-sm font-medium hover:bg-brand-200 transition">
                 <span x-text="'Sort by: ' + sortOption"></span>
                 <svg class="w-4 h-4 ml-2" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transition: transform 0.2s"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>

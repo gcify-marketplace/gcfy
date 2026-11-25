@@ -90,6 +90,7 @@
                     <div class="flex items-center gap-4">
                         <button @click="currentPage--"
                                 x-show="currentPage > 1"
+                                x-cloak
                                 class="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all active:scale-95 shadow-sm flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                             Previous
@@ -97,7 +98,8 @@
 
                         <button @click="currentPage++"
                                 x-show="filteredProducts.length > (currentPage * 9)"
-                                class="px-6 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand-light transition-all active:scale-95 shadow-md flex items-center gap-2">
+                                x-cloak
+                                class="px-6 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand/90 transition-all active:scale-95 shadow-md flex items-center gap-2">
                             Next Products
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>

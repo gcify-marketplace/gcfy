@@ -18,7 +18,7 @@
         @for ($copy = 0; $copy < 4; $copy++)
             <div class="flex items-center gap-6" @if ($copy > 0) aria-hidden="true" @endif>
                 @foreach ($items as $item)
-                    <div class="flex shrink-0 cursor-default items-center gap-3 rounded-full border border-white/7 bg-white/[0.04] px-5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    <div class="flex shrink-0 cursor-default items-center gap-3 rounded-full border border-white/[0.07] bg-white/[0.04] px-5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand-light shadow-[0_0_8px_rgba(160,255,172,0.15)] sm:h-8 sm:w-8">
                             @switch($item['icon'])
                                 @case('headset')

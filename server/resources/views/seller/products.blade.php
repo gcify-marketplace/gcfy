@@ -31,8 +31,13 @@
                 return String(name).toLowerCase().includes(needle) || String(category).toLowerCase().includes(needle);
             },
             matches(row) {
-                if (this.archived[row.id]) return false;
-                if (this.status !== 'all' && String(row.status).toLowerCase() !== this.status) return false;
+                const isArchived = !!this.archived[row.id];
+                if (this.status === 'archived') {
+                    if (!isArchived) return false;
+                } else {
+                    if (isArchived) return false;
+                    if (this.status !== 'all' && String(row.status).toLowerCase() !== this.status) return false;
+                }
                 if (this.type !== 'all' && row.category !== this.type) return false;
                 return this.matchesQuery(row.name, row.category);
             },
@@ -64,7 +69,7 @@
 
         {{-- Archive notice --}}
         <p x-show="archivedCount > 0" x-cloak class="flex items-center gap-3 rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-800" role="status">
-            <span x-text="archivedCount"></span>&nbsp;listing(s) archived on this page.
+            <span x-text="archivedCount"></span>&nbsp;listing(s) archived — view them with the "Archived" filter.
             <button type="button" @click="restoreAll()" class="ml-auto rounded-lg border border-yellow-300 px-3 py-1 text-xs font-bold text-yellow-800 hover:bg-yellow-100">Restore all</button>
         </p>
 
@@ -75,6 +80,7 @@
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
                 <option value="sold">Sold</option>
+                <option value="archived">Archived</option>
             </x-seller.select>
             <x-seller.select model="type" aria-label="Filter by type">
                 <option value="all">All product types</option>
@@ -115,7 +121,10 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ $listing['category'] }}</td>
-                                <td class="px-6 py-4"><x-ui.status-badge :status="$listing['status']" /></td>
+                                <td class="px-6 py-4">
+                                    <span x-show="!archived[{{ $listing['id'] }}]"><x-ui.status-badge :status="$listing['status']" /></span>
+                                    <span x-show="archived[{{ $listing['id'] }}]" x-cloak class="inline-flex rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600">Archived</span>
+                                </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex items-center gap-4">
                                         {{-- Edit opens the listing modal (saves via POST /listings/{id}); Archive submits the form below. --}}
@@ -126,7 +135,8 @@
                                             <input type="hidden" name="return" value="back">
                                         </form>
                                         <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit</button>
-                                        <button type="button" @click="$dispatch('open-archive-listing', { id: {{ $listing['id'] }} })" data-archive="{{ $listing['id'] }}" class="text-sm font-bold text-red-600 hover:underline">Archive</button>
+                                        <button type="button" x-show="!archived[{{ $listing['id'] }}]" @click="$dispatch('open-archive-listing', { id: {{ $listing['id'] }} })" data-archive="{{ $listing['id'] }}" class="text-sm font-bold text-red-600 hover:underline">Archive</button>
+                                        <button type="button" x-show="archived[{{ $listing['id'] }}]" x-cloak @click="archived[{{ $listing['id'] }}] = false" class="text-sm font-bold text-brand hover:underline">Restore</button>
                                     </div>
                                 </td>
                             </tr>

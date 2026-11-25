@@ -47,14 +47,14 @@
       @endforeach
     </div>
 
-    <div class="mt-16 flex flex-col gap-6 border-t border-white/8 pt-8 lg:flex-row lg:items-center lg:justify-between">
+    <div class="mt-16 flex flex-col gap-6 border-t border-white/[0.08] pt-8 lg:flex-row lg:items-center lg:justify-between">
       <div class="max-w-xl">
         <h3 class="text-xl font-bold text-white">Have textbooks, dorm gear, or electronics to sell fast?</h3>
         <p class="mt-2 text-sm text-white/70">List a limited-time discount in minutes and reach verified Gordon College students first.</p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row">
         <a
-          @auth href="#" @else href="{{ route('login') }}" @endauth
+          @auth href="{{ route('seller.dashboard') }}" @else href="{{ route('login') }}" @endauth
           class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-black hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black text-center"
         >
           List a Discounted Flash Deal

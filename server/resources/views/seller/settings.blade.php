@@ -62,15 +62,11 @@
                 </div>
                 <div>
                     <label for="meetup-campus" class="mb-1.5 block text-sm font-bold text-gray-900">Meet-up Campus</label>
-                    <select
-                        id="meetup-campus"
-                        x-model="campus"
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand"
-                    >
+                    <x-ui.select id="meetup-campus" x-model="campus" placeholder="Select a campus">
                         <option value="Gordon College Main Campus">Gordon College Main Campus</option>
                         <option value="Gordon College Annex Campus">Gordon College Annex Campus</option>
                         <option value="Olongapo City Campus">Olongapo City Campus</option>
-                    </select>
+                    </x-ui.select>
                 </div>
             </div>
         </section>
@@ -201,11 +197,11 @@
                 <div class="space-y-4 p-6">
                     <div>
                         <label for="ecash-provider" class="mb-1.5 block text-sm font-bold text-gray-900">E-Cash Provider</label>
-                        <select id="ecash-provider" x-model="form.provider" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
+                        <x-ui.select id="ecash-provider" x-model="form.provider" placeholder="Select provider">
                             <option value="GCash">GCash</option>
                             <option value="Maya">Maya</option>
                             <option value="ShopeePay">ShopeePay</option>
-                        </select>
+                        </x-ui.select>
                     </div>
                     <div>
                         <label for="ecash-name" class="mb-1.5 block text-sm font-bold text-gray-900">Account Name</label>

@@ -7,7 +7,7 @@
         </div>
         <div class="mt-6 flex items-center gap-3">
             <button type="button" @click="save()" class="bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold rounded-lg px-5 py-2.5 transition">Save Preferences</button>
-            <span x-show="saved" x-transition.opacity.duration.300ms class="text-sm text-gray-500">Preferences saved</span>
+            <span x-show="saved" x-cloak x-transition.opacity.duration.300ms class="text-sm text-gray-500">Preferences saved</span>
         </div>
         <p class="text-xs text-gray-400 mt-4">{{-- TODO: persist server-side (backend team) --}}</p>
     </div>

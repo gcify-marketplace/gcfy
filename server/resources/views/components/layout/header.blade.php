@@ -122,7 +122,6 @@
         'vendor' => [
             ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => route('vendor.show', $ownVendorId ?? 1), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
             ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => route('vendor.store-settings'), 'match' => $urlMatch('vendor.store-settings'), 'icon' => 'edit'],
-            ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'admin' => [
             ['label' => 'Admin Dashboard', 'desc' => 'Reports, user accounts and orders', 'href' => route('admin.home'), 'match' => $urlMatch('admin.*'), 'icon' => 'chart'],
@@ -154,17 +153,18 @@
         },
     }"
     @scroll.window.throttle.100ms="scrolled = window.scrollY > 8"
+    @keydown.escape.window="mobileSearchOpen = false"
     aria-label="Main navigation"
     :class="scrolled ? 'shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]' : ''"
-    class="w-full bg-brand text-white transition-shadow duration-200"
+    class="relative w-full bg-brand text-white border-b border-white/10 transition-shadow duration-200 motion-reduce:transition-none"
 >
     <div class="w-full px-4 sm:px-6 lg:px-10 xl:px-16 h-14 lg:h-20 flex items-center gap-2 lg:gap-4">
 
         {{-- Logo Block --}}
         <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="GCfy home">
             {{-- Mobile: shield-only crop (full horizontal logo is too wide for a compact bar) --}}
-            <span class="flex items-center overflow-hidden lg:hidden" style="width: calc(2.25rem * 112 / 118); aspect-ratio: 112/118;">
-                <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GC MarketPlace" class="h-9 w-auto max-w-none object-left object-contain">
+            <span class="flex items-center overflow-hidden lg:hidden" style="width: calc(2rem * 112 / 118); aspect-ratio: 112/118;">
+                <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GC MarketPlace" class="h-8 w-auto max-w-none object-left object-contain">
             </span>
             {{-- Desktop: unchanged full logo --}}
             <img src="{{ asset('images/landingPage/GCfy Logo white.png') }}" alt="GCfy Logo" class="hidden h-14 w-auto shrink-0 lg:block">
@@ -235,16 +235,16 @@
         </form>
 
         {{-- Auth / User Controls --}}
-        <div class="flex items-center gap-2 ml-auto">
+        <div class="flex items-center gap-1.5 ml-auto">
             @if($role === 'guest')
                 {{-- ROLE: guest --}}
-                <a href="{{ route('login') }}?redirect={{ urlencode(request()->fullUrl()) }}" aria-label="Cart" title="Log in to view your cart" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <a href="{{ route('login') }}?redirect={{ urlencode(request()->fullUrl()) }}" aria-label="Cart" title="Log in to view your cart" class="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                     </svg>
                 </a>
                 <a href="{{ route('login') }}" class="hidden sm:block px-3 py-2 text-sm font-medium hover:text-white/80 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Log in</a>
-                <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-medium bg-white text-brand rounded-full hover:bg-gray-100 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Register</a>
+                <a href="{{ route('register') }}" class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white text-brand rounded-full hover:bg-gray-100 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Register</a>
             @endif
 
             @if($role !== 'guest')
@@ -257,7 +257,7 @@
                     <span class="text-xs bg-white/20 px-2 py-0.5 rounded font-medium">Seller Mode</span>
                 @endif
 
-                <x-dropdown align="right" width="80" panel-class="absolute right-0 mt-2 w-72 rounded-xl border border-gray-100 bg-white shadow-lg z-50 overflow-hidden max-w-[calc(100vw-1rem)]">
+                <x-dropdown align="right" width="80" panel-class="fixed right-2 top-14 left-auto mt-2 w-[min(17rem,calc(100vw-1.5rem))] origin-top-right rounded-2xl border border-gray-100 bg-white shadow-2xl ring-1 ring-black/5 z-50 sm:absolute sm:right-0 sm:top-auto">
                     <x-slot name="trigger">
                         <button
                             type="button"
@@ -265,10 +265,10 @@
                             aria-haspopup="true"
                             aria-label="Account menu"
                             title="{{ $account['label'] }}{{ $userName ? ' - '.$userName : '' }}"
-                            class="flex h-10 items-center gap-2 rounded-full pl-1 pr-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white xl:h-10 xl:w-auto xl:justify-start xl:gap-2 xl:pl-1 xl:pr-2"
                         >
                             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
-                                <svg class="h-6 w-6 {{ $account['icon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <svg class="h-5 w-5 {{ $account['icon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
                                 </svg>
                             </span>
@@ -342,13 +342,13 @@
         {{-- Mobile Search Toggle --}}
         <button
             type="button"
-            @click="mobileSearchOpen = !mobileSearchOpen"
+            @click="mobileSearchOpen = !mobileSearchOpen; if (mobileSearchOpen) $nextTick(() => $refs.mobileSearchInput?.focus())"
             :aria-expanded="mobileSearchOpen.toString()"
             aria-controls="mobile-search-bar"
             aria-label="Search"
-            class="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
+            class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
         >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </button>
 
         {{-- Mobile Menu Button --}}
@@ -360,9 +360,9 @@
             aria-haspopup="true"
             aria-controls="mobile-menu-panel"
             aria-label="Toggle menu"
-            class="rounded-md p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
+            class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
         >
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
         </button>
@@ -373,16 +373,16 @@
         id="mobile-search-bar"
         x-show="mobileSearchOpen"
         x-cloak
-        x-transition:enter="transition ease-out duration-150"
+        x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"
         x-transition:enter-start="opacity-0 -translate-y-2"
         x-transition:enter-end="opacity-100 translate-y-0"
-        x-transition:leave="transition ease-in duration-100"
-        class="border-t border-white/10 bg-brand lg:hidden"
+        x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none"
+        class="absolute inset-x-0 top-full z-50 border-t border-white/10 bg-brand/95 backdrop-blur shadow-xl sm:rounded-b-2xl lg:hidden"
     >
-        <form method="GET" action="{{ route('products.index') }}" role="search" class="flex items-center gap-2 px-4 py-3">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Search products, services..." aria-label="Search products" class="h-11 w-full rounded-2xl border border-white/20 bg-white/10 px-4 text-base text-white placeholder:text-white/60 outline-none focus:ring-2 focus:ring-white/50">
+        <form method="GET" action="{{ route('products.index') }}" role="search" class="flex items-center gap-2 px-4 py-2">
+            <input x-ref="mobileSearchInput" type="search" name="q" value="{{ request('q') }}" placeholder="Search products, services..." aria-label="Search products" class="h-11 w-full rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-white/60 outline-none focus:ring-2 focus:ring-white/50">
             <button type="submit" aria-label="Search" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 transition-colors hover:bg-white/30"><svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></button>
-            <button type="button" @click="mobileSearchOpen = false" aria-label="Close search" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/20"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+            <button type="button" @click="mobileSearchOpen = false" aria-label="Close search" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </form>
     </div>
 
@@ -398,31 +398,32 @@
         @keydown.escape.window="mobileOpen = false; $nextTick(() => $refs.hamburger?.focus())"
         :inert="!mobileOpen"
         :aria-hidden="(!mobileOpen).toString()"
-        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
         x-transition:enter-start="opacity-0 translate-x-full"
         x-transition:enter-end="opacity-100 translate-x-0"
-        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave="transition ease-in duration-150 motion-reduce:transition-none"
         x-transition:leave-start="opacity-100 translate-x-0"
         x-transition:leave-end="opacity-0 translate-x-full"
-        class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] flex-col overflow-y-auto bg-brand text-white shadow-2xl lg:hidden"
+        class="fixed inset-y-0 right-0 z-50 flex w-[88vw] max-w-sm flex-col overflow-y-auto rounded-l-2xl border-l border-white/10 bg-gradient-to-b from-neutral-950 via-neutral-900 to-brand text-white shadow-2xl lg:hidden"
         x-ref="mobilePanel"
     >
-        <div class="flex items-center justify-between p-4">
-            <span class="text-sm font-black uppercase tracking-widest text-white/70">Menu</span>
+        <div aria-hidden="true" class="pointer-events-none absolute -right-20 top-16 h-64 w-64 rounded-full bg-brand-light/20 blur-3xl"></div>
+        <div class="flex items-center justify-between px-4 py-3">
+            <span class="text-xs font-black uppercase tracking-[0.25em] text-white/70">Menu</span>
             <button
                 type="button"
                 @click="mobileOpen = false; $nextTick(() => $refs.hamburger?.focus())"
                 aria-label="Close menu"
-                class="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
         {{-- Role chip --}}
-        <div class="flex items-center gap-3 px-4 pb-4">
-            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
-                <svg class="h-6 w-6 {{ $account['icon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+        <div class="flex items-center gap-3 px-4 pb-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+                <svg class="h-5 w-5 {{ $account['icon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
             </span>
             <span class="min-w-0">
                 <span class="block truncate text-sm font-bold">{{ $userName ?: 'Guest' }}</span>
@@ -431,39 +432,51 @@
         </div>
 
         {{-- Search --}}
-        <form method="GET" action="{{ route('products.index') }}" class="relative px-4 pb-4" role="search">
+        <form method="GET" action="{{ route('products.index') }}" class="relative px-4 pb-3" role="search">
             <input
                 type="search"
                 name="q"
                 value="{{ request('q') }}"
                 placeholder="{{ $searchPlaceholder }}"
                 aria-label="Search products"
-                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-white placeholder:text-white/60 outline-none focus:ring-2 focus:ring-white/50"
+                class="h-11 w-full rounded-xl border border-white/20 bg-white/10 pl-10 pr-4 text-sm text-white placeholder:text-white/60 outline-none focus:ring-2 focus:ring-white/50"
             >
             <button type="submit" aria-label="Search" class="absolute left-7 top-1/2 -translate-y-1/2 text-white/70">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </button>
         </form>
 
         {{-- Accordion sections --}}
         <div class="flex-1 space-y-1 px-2">
             @foreach($navItems as $item)
-                @php $isActive = $item['active']; @endphp
+                @php
+                    $isActive = $item['active'];
+                    $navIcon = match ($item['label']) {
+                        'Products' => 'products',
+                        'Vendors' => 'store-front',
+                        'Organizations' => 'building',
+                        'About Us' => 'info',
+                        default => 'all',
+                    };
+                @endphp
                 <div x-data="{ submenu: false }" class="rounded-xl">
                     <div class="flex items-center justify-between">
                         <a
                             href="{{ $item['href'] }}"
                             @if($isActive) aria-current="page" @endif
-                            class="flex-1 rounded-lg px-3 py-3 text-base font-semibold transition-colors {{ $isActive ? 'text-white bg-white/15' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
-                        >{{ $item['label'] }}</a>
+                            class="flex min-h-[44px] flex-1 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors {{ $isActive ? 'text-white bg-white/15' : 'text-white/90 hover:bg-white/10 hover:text-white' }}"
+                        >
+                            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icons[$navIcon] }}"/></svg>
+                            <span>{{ $item['label'] }}</span>
+                        </a>
                         <button
                             type="button"
                             @click="submenu = !submenu"
                             :aria-expanded="submenu.toString()"
                             :aria-label="'Toggle ' + @js($item['label']) + ' submenu'"
-                            class="rounded-lg p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
-                            <svg :class="submenu ? 'rotate-180' : ''" class="h-5 w-5 transition-transform duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg>
+                            <svg :class="submenu ? 'rotate-180' : ''" class="h-4 w-4 transition-transform duration-200 ease-out" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg>
                         </button>
                     </div>
                     <div x-show="submenu" x-cloak class="mb-1 ml-3 space-y-0.5 border-l-2 border-white/15 pl-2">
@@ -481,24 +494,26 @@
         </div>
 
         {{-- Mobile auth block --}}
-        <div class="border-t border-white/10 p-4">
+        <div class="safe-bottom border-t border-white/10 p-4">
             @if($role === 'guest')
                 <a href="{{ route('login') }}" @click="mobileOpen = false" class="block rounded-full border border-white/30 py-3 text-center font-medium transition-colors hover:bg-white/10">Log in</a>
                 <a href="{{ route('register') }}" @click="mobileOpen = false" class="mt-2 block rounded-full bg-white py-3 text-center font-bold text-brand transition-colors hover:bg-gray-100">Register</a>
             @else
                 <div class="mb-2 flex items-center justify-around">
-                    <a href="{{ route('profile.edit', ['tab' => 'notifications']) }}" @click="mobileOpen = false" class="flex flex-col items-center gap-1 rounded-lg p-2 opacity-80 transition-opacity hover:opacity-100" aria-label="Notifications">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <a href="{{ route('profile.edit', ['tab' => 'notifications']) }}" @click="mobileOpen = false" class="flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-lg p-1 opacity-80 transition-opacity hover:opacity-100" aria-label="Notifications">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                         <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Bell</span>
                     </a>
-                    <a href="{{ route('cart.index') }}" @click="mobileOpen = false" class="flex flex-col items-center gap-1 rounded-lg p-2 opacity-80 transition-opacity hover:opacity-100" aria-label="Cart">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <a href="{{ route('cart.index') }}" @click="mobileOpen = false" class="flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-lg p-1 opacity-80 transition-opacity hover:opacity-100" aria-label="Cart">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Cart</span>
                     </a>
-                    <a href="{{ route('profile.edit') }}" @click="mobileOpen = false" class="flex flex-col items-center gap-1 rounded-lg p-2 opacity-80 transition-opacity hover:opacity-100" aria-label="Profile">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Profile</span>
-                    </a>
+                    @if($accountRole !== 'vendor')
+                        <a href="{{ route('profile.edit') }}" @click="mobileOpen = false" class="flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-lg p-1 opacity-80 transition-opacity hover:opacity-100" aria-label="Profile">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider opacity-90">Profile</span>
+                        </a>
+                    @endif
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

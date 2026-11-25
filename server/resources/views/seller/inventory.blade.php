@@ -62,11 +62,13 @@
             subtitle="Track your stock levels and update product availability."
         />
 
-        {{-- KPI tiles (computed live from the table) --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            <x-seller.stat-card label="Total Inventory" :value="null" bind="totalUnits" unit="items" />
-            <x-seller.stat-card label="Low Stock Count" :value="null" bind="lowCount" unit="items" tone="warning" />
+        {{-- Summary tiles (computed live from the table) --}}
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 sm:gap-6">
+            <x-seller.stat-card label="Total SKU" :value="count($sellerListings)" unit="items" />
+            <x-seller.stat-card label="Total Units" :value="null" bind="totalUnits" unit="items" />
+            <x-seller.stat-card label="Low Stock Alerts" :value="null" bind="lowCount" unit="items" tone="warning" />
             <x-seller.stat-card label="Out of Stock" :value="null" bind="outCount" unit="items" tone="danger" />
+            <x-seller.stat-card label="Fully Stocked" :value="null" bind="inCount" unit="items" tone="green" />
         </div>
 
         {{-- Toolbar --}}
@@ -130,11 +132,8 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <div class="inline-flex items-center gap-4">
-                                        {{-- Both jobs open the editor for now; the full listing form owns stock and status. --}}
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Stock Count</button>
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Status</button>
-                                    </div>
+                                    {{-- Stock is edited inline above; this opens the full listing editor. --}}
+                                    <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Details</button>
                                 </td>
                             </tr>
                         @endforeach
@@ -146,37 +145,6 @@
                 <button type="button" @click="query = ''; stockFilter = 'all'; tag = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
             </div>
             <x-seller.pagination summary="Showing {{ count($sellerListings) }} of {{ count($sellerListings) }} products" :pages="[1]" :current="1" />
-        </div>
-
-        {{-- Summary tiles --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-blue-50 text-blue-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Total SKU</p>
-                    <p class="text-lg font-bold text-gray-900">{{ count($sellerListings) }} Items</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-red-50 text-red-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Low Stock Alerts</p>
-                    <p class="text-lg font-bold text-gray-900"><span x-text="lowCount"></span> Items</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-green-50 text-green-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Fully Stocked</p>
-                    <p class="text-lg font-bold text-gray-900"><span x-text="inCount"></span> Items</p>
-                </div>
-            </div>
         </div>
     </div>
 </x-seller-layout>

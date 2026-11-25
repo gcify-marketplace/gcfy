@@ -28,7 +28,7 @@
         >
             @foreach($categories as $cat)
                 <a href="{{ route('products.index', ['category' => $cat['name']]) }}"
-                   class="group rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition shrink-0 w-[calc(50%-0.5rem)] md:w-[calc(25%-0.75rem)] snap-start" style="background-color: #D9EED5;">
+                   class="group rounded-xl shadow-sm border border-gray-100 bg-brand-100 overflow-hidden hover:shadow-md transition shrink-0 w-[calc(50%-0.5rem)] md:w-[calc(25%-0.75rem)] snap-start">
                     <div class="aspect-square bg-gray-200 flex items-center justify-center relative overflow-hidden">
                         <img src="{{ $cat['image'] }}" alt="{{ $cat['name'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition duration-300">
                     </div>
