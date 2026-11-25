@@ -1,7 +1,7 @@
 {{--
     Cart Suggestion Card
     Usage: <x-cart.suggestion-card id="9" :image="$p['image']" :name="$p['name']" :price="$p['price']" :href="'/products/'.$p['id']" cta="add" />
-    cta: 'add' (dispatch the cart-added stub event) | 'view' (link to the product page)
+    cta: 'add' (POST /cart/items, then reload the cart) | 'view' (link to the product page)
 --}}
 @props(['image' => null, 'name' => null, 'price' => null, 'cta' => 'add', 'href' => null, 'id' => null])
 
@@ -30,10 +30,12 @@
             View
         </a>
     @else
-        {{-- TODO(backend): send a real add-to-cart request; currently a local stub. --}}
+        {{-- Saves to the cart (POST /cart/items); the page reloads so the new line shows in the list. --}}
         <button
             type="button"
-            @click="$dispatch('cart-added', { id: {{ $id ?? 'null' }} })"
+            x-data="{ adding: false }"
+            :disabled="adding"
+            @click="adding = true; window.gcfyCart.add({{ (int) $id }}).then((r) => { $dispatch('cart-added', { id: r.item.id, item: r.item }); window.location.reload(); }).catch((e) => { adding = false; $dispatch('toast', { message: e.message }); })"
             class="mt-3 w-full py-2 bg-brand/10 text-brand rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-brand hover:text-white transition-colors duration-200"
         >
             Add to Cart

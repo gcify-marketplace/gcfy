@@ -377,6 +377,9 @@
                                                     <div>
                                                         <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
                                                         <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                        @if (! empty($order['discount']))
+                                                            <p class="text-[10px] font-semibold text-green-700">{{ $order['voucher'] }} -₱{{ number_format($order['discount'], 2) }}</p>
+                                                        @endif
                                                     </div>
                                                     @if ($order['can_cancel'])
                                                         {{-- Buyers may cancel while the order is still "To Pay" (OrderStatusService). --}}

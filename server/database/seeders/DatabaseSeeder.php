@@ -87,6 +87,9 @@ class DatabaseSeeder extends Seeder
         // Running promotions (the landing page Flash Deals).
         $this->call(PromotionSeeder::class);
 
+        // Promo codes: GCFY10 (platform) and GCMARKET20 (vendor store 7).
+        $this->call(VoucherSeeder::class);
+
         // Sample bell notifications for buyer@test.com.
         $this->call(NotificationSeeder::class);
 

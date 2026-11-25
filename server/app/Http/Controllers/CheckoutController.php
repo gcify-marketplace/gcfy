@@ -6,6 +6,7 @@ use App\Models\Campus;
 use App\Models\CampusSafeZone;
 use App\Services\CartService;
 use App\Services\OrderService;
+use App\Services\VoucherService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,9 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
+    /** Session key: the cart lines the buyer selected before "Check Out". */
+    public const SELECTED_KEY = 'checkout_items';
+
     /** Payment choices shown on the page (values = OrderService::PAYMENT_MODES keys). */
     private const PAYMENT_OPTIONS = [
         ['value' => 'cash', 'label' => 'Cash on Meet-up'],
@@ -24,9 +28,18 @@ class CheckoutController extends Controller
     {
         $user = $request->user()->loadMissing('campus');
 
-        // The order summary = the buyer's available cart lines (same keys the view used before).
+        // The cart's "Check Out" sends the selected lines (?items=3,5); they are kept in the session until
+        // the order is placed. No list = every available line.
+        if ($request->has('items')) {
+            $ids = array_values(array_filter(array_map('intval', explode(',', (string) $request->query('items')))));
+            $request->session()->put(self::SELECTED_KEY, $ids ?: null);
+        }
+        $selected = $request->session()->get(self::SELECTED_KEY);
+
+        // The order summary = the buyer's available (selected) cart lines (same keys the view used before).
         $items = collect(CartService::items($user))
             ->where('availability', 'available')
+            ->when($selected !== null, fn ($lines) => $lines->whereIn('id', $selected))
             ->map(fn (array $line) => [
                 'id' => $line['id'],
                 'name' => $line['name'],
@@ -41,12 +54,16 @@ class CheckoutController extends Controller
 
         $subtotal = array_sum(array_map(fn (array $i) => $i['price'] * $i['quantity'], $items));
 
+        // Promo code applied in the cart (session). Checked again here; an invalid one is dropped.
+        $voucher = VoucherService::sessionQuote($request, $selected);
+
         return view('checkout.index', [
             'order' => [
                 'items' => $items,
                 'shipping_fee' => 0, // PLACEHOLDER: delivery/shipping is not in the core design (meet-up only)
-                'gc_discount' => 0,  // PLACEHOLDER: discounts are not in the core design
-                'total' => $subtotal,
+                'gc_discount' => $voucher['discount'] ?? 0, // promo code (vouchers)
+                'voucher_code' => $voucher['code'] ?? null,
+                'total' => $subtotal - ($voucher['discount'] ?? 0),
             ],
             'user' => [
                 'name' => $user->name,
@@ -85,7 +102,9 @@ class CheckoutController extends Controller
 
         // Totals, prices and stock are all recomputed on the server; the page's numbers are not trusted.
         try {
-            $orders = OrderService::placeFromCart($user, $validated['payment_mode'], $zone);
+            $orders = OrderService::placeFromCart($user, $validated['payment_mode'], $zone,
+                $request->session()->get(VoucherService::SESSION_KEY), $request->session()->get(self::SELECTED_KEY));
+            $request->session()->forget([VoucherService::SESSION_KEY, self::SELECTED_KEY]);
         } catch (ValidationException $e) {
             // e.g. empty cart or not enough stock: show the reason at the top of the page.
             return redirect()->route('checkout.index')->with('status', $e->errors()['cart'][0] ?? $e->getMessage());

@@ -1,49 +1,13 @@
-{{-- DUMMY DATA: remove when the controller passes $promotions and $stats. --}}
 @php
-    $promotions = [
-        [
-            'id' => 1,
-            'code' => 'AUTUMN20',
-            'title' => '20% OFF Storewide',
-            'type' => 'percentage',
-            'value' => 20,
-            'minPurchase' => 50.00,
-            'startDate' => '2026-10-01',
-            'endDate' => '2026-11-15',
-            'ongoing' => false,
-            'usageLimit' => 100,
-            'usageCount' => 87,
-            'discountGranted' => 1820.00,
-        ],
-        [
-            'id' => 2,
-            'code' => 'FREESHIP',
-            'title' => 'Free Shipping Code',
-            'type' => 'free_shipping',
-            'value' => null,
-            'minPurchase' => 50.00,
-            'startDate' => '2026-09-01',
-            'endDate' => null,
-            'ongoing' => true,
-            'usageLimit' => null,
-            'usageCount' => 255,
-            'discountGranted' => 590.00,
-        ],
-    ];
-
-    $stats = [
-        'usage' => 342,
-        'discount' => 2410.00,
-    ];
-
-    $nextPromotionId = collect($promotions)->max('id') + 1;
+    // $promotions (the store's promo codes that have not ended) and $stats (all-time usage) come from
+    // Vendor\VoucherController (App\Services\VoucherService). Codes are saved in the vouchers table.
 @endphp
 
 <x-layouts.vendor :title="'Promotions'">
     <div
         x-data="{
             promotions: @js($promotions),
-            nextId: @js($nextPromotionId),
+            saving: false,
             isOpen: false,
             editingId: null,
             errors: {},
@@ -167,8 +131,12 @@
             deactivate(id) {
                 const index = this.promotions.findIndex((promo) => promo.id === id);
                 if (index === -1) return;
-                const [removed] = this.promotions.splice(index, 1);
-                this.$dispatch('toast', { message: removed.code + ' has been deactivated.' });
+                window.gcfyApi.send('PATCH', @js(url('/vendor/promotions')) + '/' + id + '/deactivate')
+                    .then((data) => {
+                        this.promotions.splice(this.promotions.findIndex((promo) => promo.id === id), 1);
+                        this.$dispatch('toast', { message: data.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             },
             save() {
                 const e = {};
@@ -187,7 +155,7 @@
 
                 const type = this.form.type;
                 let value = null;
-                if (type !== 'free_shipping') {
+                {
                     const numeric = Number(this.form.value);
                     if (this.form.value === '' || this.form.value === null || ! Number.isFinite(numeric) || numeric <= 0) {
                         e.value = 'Enter a discount value greater than 0.';
@@ -246,16 +214,22 @@
                     usageLimit: usageLimit,
                 };
 
-                if (this.editingId != null) {
-                    const promo = this.promotions.find((row) => row.id === this.editingId);
-                    if (promo) Object.assign(promo, payload);
-                    this.$dispatch('toast', { message: 'Promotion updated.' });
-                } else {
-                    this.promotions.push({ ...payload, id: this.nextId++, usageCount: 0, discountGranted: 0 });
-                    this.$dispatch('toast', { message: 'Promotion created.' });
-                }
-
-                this.requestClose();
+                // Saved in the vouchers table; the server checks everything again (unique code, dates, limits).
+                this.saving = true;
+                const url = this.editingId != null ? @js(url('/vendor/promotions')) + '/' + this.editingId : @js(route('vendor.promotions.store'));
+                window.gcfyApi.send(this.editingId != null ? 'PUT' : 'POST', url, payload)
+                    .then((data) => {
+                        this.promotions = data.promotions;
+                        this.$dispatch('toast', { message: data.message });
+                        this.requestClose();
+                    })
+                    .catch((error) => {
+                        const fe = error.errors || {};
+                        const first = (key) => (fe[key] ? fe[key][0] : undefined);
+                        this.errors = { code: first('code'), title: first('title'), value: first('value'), minPurchase: first('minPurchase'), startDate: first('startDate'), endDate: first('endDate'), usageLimit: first('usageLimit') };
+                        if (!Object.values(this.errors).some(Boolean)) this.$dispatch('toast', { message: error.message });
+                    })
+                    .finally(() => { this.saving = false; });
             }
         }"
         x-on:open-deactivate-promotion-confirmed.window="deactivate($event.detail && $event.detail.id)"
@@ -383,11 +357,10 @@
                         <x-ui.select id="promo-type" x-model="form.type" placeholder="Percentage">
                             <option value="percentage">Percentage</option>
                             <option value="fixed">Fixed amount</option>
-                            <option value="free_shipping">Free shipping</option>
                         </x-ui.select>
                     </div>
 
-                    <div x-show="form.type !== 'free_shipping'" x-cloak>
+                    <div>
                         <label for="promo-value" class="mb-1 block text-sm font-bold text-gray-900" x-text="form.type === 'fixed' ? 'Discount value (₱)' : 'Discount value (%)'"></label>
                         <input
                             id="promo-value"
@@ -479,7 +452,7 @@
                 </button>
                 <div class="flex flex-col-reverse gap-2 sm:ml-auto sm:flex-row">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="save()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto">Save promotion</button>
+                    <button type="button" @click="save()" :disabled="saving" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 sm:w-auto" x-text="saving ? 'Saving...' : 'Save promotion'">Save promotion</button>
                 </div>
             </div>
         </x-ui.modal>

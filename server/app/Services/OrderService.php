@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 //   - order_items.unit_price = the product's price right now (snapshot), after a running promotion
 //   - products.stock_count goes down by the quantity bought
 //   - one meetup_details row per order (the chosen safe zone)
+//   - a promo code (voucher) applied in the cart is checked again and saved on one order
 //   - the cart is emptied
 // Everything runs in ONE database transaction: if any step fails, nothing is saved.
 class OrderService
@@ -33,11 +34,14 @@ class OrderService
      *
      * @throws ValidationException
      */
-    public static function placeFromCart(User $buyer, string $payment, CampusSafeZone $zone): Collection
+    /**
+     * @param  int[]|null  $onlyCartItemIds  the lines selected in the cart (null = all lines); the others stay in the cart
+     */
+    public static function placeFromCart(User $buyer, string $payment, CampusSafeZone $zone, ?string $voucherCode = null, ?array $onlyCartItemIds = null): Collection
     {
-        return DB::transaction(function () use ($buyer, $payment, $zone) {
+        return DB::transaction(function () use ($buyer, $payment, $zone, $voucherCode, $onlyCartItemIds) {
             $cart = Cart::where('user_id', $buyer->user_id)->first();
-            $lines = $cart ? $cart->items()->get() : collect();
+            $lines = $cart ? $cart->items()->when($onlyCartItemIds !== null, fn ($q) => $q->whereIn('cart_item_id', $onlyCartItemIds))->get() : collect();
 
             if ($lines->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
@@ -101,8 +105,17 @@ class OrderService
                 NotificationService::orderPlaced($order);
             }
 
-            // Empty the cart.
-            $cart->items()->delete();
+            // Promo code: checked again here (dates, usage limit, minimum) and saved on one order.
+            if ($voucherCode !== null && $voucherCode !== '') {
+                try {
+                    VoucherService::redeem($buyer, $voucherCode, $orders);
+                } catch (ValidationException $e) {
+                    throw ValidationException::withMessages(['cart' => 'Promo code '.strtoupper($voucherCode).': '.$e->errors()['code'][0].' Remove it in your cart to continue.']);
+                }
+            }
+
+            // Remove the ordered lines from the cart (unselected lines stay).
+            $cart->items()->whereIn('cart_item_id', $lines->pluck('cart_item_id'))->delete();
 
             return $orders;
         });

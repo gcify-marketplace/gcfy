@@ -264,7 +264,7 @@
                             </div>
                             @if ($order['gc_discount'] > 0)
                                 <div class="flex justify-between text-sm text-brand">
-                                    <span class="font-medium">GC Discount</span>
+                                    <span class="font-medium">Promo code{{ $order['voucher_code'] ? ' '.$order['voucher_code'] : '' }}</span>
                                     <span class="font-bold">-₱<span x-text="format(discount)"></span></span>
                                 </div>
                             @endif

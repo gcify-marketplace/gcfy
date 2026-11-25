@@ -98,7 +98,7 @@
                                 </button>
                                 <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
                                     {{-- Real actions: PATCH /orders/{order}/status (rules in OrderStatusService). --}}
-                                    <p class="px-4 py-2 text-xs text-gray-500">Total <span class="font-bold text-gray-900">₱{{ number_format($order['total'], 2) }}</span>@if ($order['meetup'])<br>Meet-up: {{ $order['meetup'] }}@endif</p>
+                                    <p class="px-4 py-2 text-xs text-gray-500">Total <span class="font-bold text-gray-900">₱{{ number_format($order['total'], 2) }}</span>@if (! empty($order['discount'])) <span class="text-green-700">(code {{ $order['voucher'] }} -₱{{ number_format($order['discount'], 2) }})</span>@endif @if ($order['meetup'])<br>Meet-up: {{ $order['meetup'] }}@endif</p>
                                     @if ($order['can']['pending_meetup'])
                                         <form method="POST" action="{{ route('orders.status', $order['order_id']) }}">
                                             @csrf
