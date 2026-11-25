@@ -46,7 +46,8 @@ class OpenRouterClient
 
         try {
             $response = Http::withToken(config('services.openrouter.key'))
-                ->withHeaders(['X-Title' => 'GC Marketplace Helpbot'])
+                // Optional attribution headers (names from the OpenRouter quickstart, 2026-11).
+                ->withHeaders(['HTTP-Referer' => config('app.url'), 'X-OpenRouter-Title' => 'GC Marketplace Helpbot'])
                 ->timeout(config('services.openrouter.timeout'))
                 ->acceptJson()
                 ->post($url, $body);
