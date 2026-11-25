@@ -35,17 +35,20 @@ return [
         ],
     ],
 
-    // GC Campus Helpbot (HelpbotService). The key stays on the server; the browser never sees it.
-    // OPENROUTER_MODELS is a comma-separated list: OpenRouter tries them in order (fallback when
-    // a free model is busy or rate-limited). No key = the helpbot answers from the FAQ only.
-    'openrouter' => [
-        'key' => env('OPENROUTER_API_KEY'),
-        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+    // GC Campus Helpbot AI (App\Services\Support\AiChatClient). Any OpenAI-compatible chat API:
+    // Google Gemini (current), OpenRouter, Groq... The key stays on the server; the browser never sees it.
+    // AI_MODELS is a comma-separated list, tried in order when a model is busy, retired or slow.
+    // No key = the helpbot answers from the FAQ only. The old OPENROUTER_* names still work.
+    'ai' => [
+        'key' => env('AI_API_KEY', env('OPENROUTER_API_KEY')),
+        'url' => env('AI_URL', env('OPENROUTER_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')),
         'models' => array_values(array_filter(array_map('trim', explode(',', (string) env(
-            'OPENROUTER_MODELS',
-            'google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free'
+            'AI_MODELS',
+            env('OPENROUTER_MODELS', 'gemini-3.5-flash,gemini-flash-latest')
         ))))),
-        'timeout' => (int) env('OPENROUTER_TIMEOUT', 25),
+        // Gemini "thinks" before answering and that counts against the token budget: "none" keeps
+        // replies fast and complete. Empty = don't send the setting (e.g. for OpenRouter).
+        'reasoning_effort' => env('AI_REASONING_EFFORT', 'none'),
+        'timeout' => (int) env('AI_TIMEOUT', 20),
     ],
-
 ];

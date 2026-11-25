@@ -380,14 +380,15 @@ conversation and shows Try again.
 
 1. Refund / scam / fraud / safety / delete-account words: fixed hand-off to Contact Us (no AI).
 2. A FAQ question (`config('support.faqs')`) clicked or typed exactly: the FAQ answer (no AI).
-3. Anything else: an AI model through **OpenRouter** (`OpenRouterClient`), with a system prompt
-   that lists how GC Marketplace really works (school email, vendor approval, cash or GCash,
-   meet-ups, order statuses, seller hub). Free models, tried in order: `OPENROUTER_MODELS`
-   in `.env` (default `google/gemma-4-31b-it:free`, `nvidia/nemotron-3.5-lightning:free`,
-   `openrouter/free`).
+3. Anything else: an AI model (`AiChatClient`, any OpenAI-compatible API; **Google Gemini's free
+   tier** since 2026-11-25), with a system prompt that lists how GC Marketplace really works (school
+   email, vendor approval, cash or GCash, meet-ups, order statuses, seller hub). Settings in `.env`:
+   `AI_API_KEY`, `AI_URL`, `AI_MODELS` (tried in order when one is busy or retired; default
+   `gemini-3.5-flash,gemini-flash-latest`), `AI_REASONING_EFFORT=none` (Gemini's thinking would
+   otherwise eat the reply). OpenRouter was dropped: every model call from our account was refused.
 4. AI off (no key) or failing: the old keyword matcher (FAQ, related articles, fallback).
 
-Privacy: only the message text and the earlier turns go to OpenRouter, never the user's
+Privacy: only the message text and the earlier turns go to the AI provider, never the user's
 name, email or id. Message text is not logged. The API key is only in `.env` on the server.
 Check the setup with `php artisan gcfy:helpbot-test "your question"`.
 

@@ -2,12 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Services\Support\AiChatClient;
 use App\Services\Support\HelpbotService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-// GC Campus Helpbot: rules + FAQ first, then the AI (OpenRouter, faked here), then the keyword fallback.
+// GC Campus Helpbot: rules + FAQ first, then the AI (faked here), then the keyword fallback.
 class HelpbotServiceTest extends TestCase
 {
     private const FALLBACK = "I'm not sure about that one yet. Browse the Help Center for campus guides, or contact the support team for help with your account or order.";
@@ -15,7 +16,13 @@ class HelpbotServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.openrouter.key' => null]); // AI off unless a test turns it on
+        // Fixed settings so the tests don't depend on .env. AI off unless a test turns it on.
+        config([
+            'services.ai.key' => null,
+            'services.ai.url' => 'https://openrouter.ai/api/v1/chat/completions',
+            'services.ai.models' => ['model-a:free', 'model-b:free'],
+            'services.ai.reasoning_effort' => null,
+        ]);
         Http::preventStrayRequests();
     }
 
@@ -26,7 +33,7 @@ class HelpbotServiceTest extends TestCase
 
     private function aiAnswers(string $text): void
     {
-        config(['services.openrouter.key' => 'test-key']);
+        config(['services.ai.key' => 'test-key']);
         Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => $text]]]])]);
     }
 
@@ -90,7 +97,7 @@ class HelpbotServiceTest extends TestCase
 
     public function test_payload_has_the_faq_chips_and_a_relative_endpoint_but_no_key(): void
     {
-        config(['services.openrouter.key' => 'secret-key']);
+        config(['services.ai.key' => 'secret-key']);
         $payload = $this->bot()->payload();
 
         $this->assertSame(array_column(config('support.faqs'), 'question'), $payload['quickReplies']);
@@ -117,8 +124,8 @@ class HelpbotServiceTest extends TestCase
             $messages = $request['messages'];
 
             return $request->hasHeader('Authorization', 'Bearer test-key')
-                && $request['model'] === config('services.openrouter.models')[0]
-                && $request['models'] === config('services.openrouter.models')
+                && $request['model'] === config('services.ai.models')[0]
+                && $request['models'] === config('services.ai.models')
                 && $messages[0]['role'] === 'system'
                 && str_contains($messages[0]['content'], 'Gordon College')
                 && str_contains($messages[0]['content'], 'GCash')
@@ -150,12 +157,45 @@ class HelpbotServiceTest extends TestCase
 
     public function test_ai_failure_falls_back_to_the_keyword_answers(): void
     {
-        config(['services.openrouter.key' => 'test-key']);
+        config(['services.ai.key' => 'test-key']);
         Http::fake(['openrouter.ai/*' => Http::response(['error' => ['message' => 'rate limited']], 429)]);
 
         $result = $this->bot()->reply('Is GCfy free for students?');
 
         $this->assertSame(config('support.faqs.1.answer'), $result['reply']);
+    }
+
+    public function test_gemini_style_api_gets_one_model_at_a_time_and_skips_busy_ones(): void
+    {
+        config([
+            'services.ai.key' => 'gemini-key',
+            'services.ai.url' => 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+            'services.ai.models' => ['gemini-busy', 'gemini-ok'],
+            'services.ai.reasoning_effort' => 'none',
+        ]);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push([['error' => ['code' => 503, 'message' => 'high demand']]], 503)
+            ->push(['model' => 'gemini-ok', 'choices' => [['message' => ['content' => 'Pwede! Cash or GCash.']]]]),
+        ]);
+
+        $client = app(AiChatClient::class);
+        $this->assertSame('Pwede! Cash or GCash.', $client->chat([['role' => 'user', 'content' => 'gcash?']]));
+        $this->assertSame('gemini-ok', $client->lastModel);
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $r) => $r['model'] === 'gemini-busy' && ! isset($r['models']) && $r['reasoning_effort'] === 'none');
+        Http::assertSent(fn (Request $r) => $r['model'] === 'gemini-ok');
+    }
+
+    public function test_a_wrong_key_does_not_try_every_model(): void
+    {
+        config(['services.ai.key' => 'bad', 'services.ai.url' => 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions']);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([['error' => ['message' => 'API key not valid']]], 400)]);
+
+        $client = app(AiChatClient::class);
+        $this->assertNull($client->chat([['role' => 'user', 'content' => 'hi']]));
+        $this->assertStringContainsString('API key not valid', $client->lastError);
+        Http::assertSentCount(1);
     }
 
     // ---- the endpoint ----

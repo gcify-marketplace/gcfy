@@ -8,7 +8,7 @@ namespace App\Services\Support;
  * Order of answering, cheapest and safest first:
  *   1. Safety / account / money words -> fixed hand-off to Contact Us (no AI).
  *   2. A FAQ question clicked or typed exactly -> the FAQ answer (no AI).
- *   3. Anything else -> the AI model through OpenRouter, with the GC Marketplace facts below.
+ *   3. Anything else -> the AI model (AiChatClient: Google Gemini now), with the GC Marketplace facts below.
  *   4. AI off or failing -> the old keyword matcher (FAQ / Help Center links / hand-off).
  *
  * FAQ questions and answers come from config('support.faqs'); articles from config('support.articles').
@@ -64,7 +64,7 @@ class HelpbotService
         'vendor-shop-guidelines' => ['seller-payouts'],
     ];
 
-    public function __construct(private OpenRouterClient $ai) {}
+    public function __construct(private AiChatClient $ai) {}
 
     /** What the widget needs on page load (no matching rules: the server answers now). */
     public function payload(): array
