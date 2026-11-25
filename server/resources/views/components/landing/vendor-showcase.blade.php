@@ -96,10 +96,9 @@
                 <div class="flex aspect-[4/5] items-center justify-center rounded-lg bg-stone-100 text-brand">
                   <x-landing.vendor-icon :name="$vendor['category']" class="h-16 w-16" />
                 </div>
-                <a href="{{ route('vendors.index') }}" class="mt-2 block rounded-lg bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <a href="{{ isset($vendor['id']) ? route('vendor.show', $vendor['id']) : route('vendors.index') }}" class="mt-2 block rounded-lg bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   Visit storefront
                 </a>
-                {{-- TODO(backend): link directly to each vendor's storefront once real vendor records exist --}}
               </div>
             @endforeach
 
@@ -140,7 +139,7 @@
             {{-- Meet on campus card in normal flow --}}
             <div class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3 shadow-xl backdrop-blur-sm">
               <span class="inline-block rounded bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white">Meet on campus</span>
-              {{-- TODO(backend): #GC IDs are demo order numbers; replace with real meetup data. --}}
+              {{-- Latest meet-up order numbers (LandingPresenter::meetups). --}}
               <ul class="mt-2 space-y-1.5">
                 @foreach ($meetups as $code)
                   <li class="flex items-center gap-2 text-[11px] text-white/70">

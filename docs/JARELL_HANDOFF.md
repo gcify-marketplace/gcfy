@@ -202,3 +202,16 @@ and the seeders named below. Keep the ids so the links keep working.
 
 - Platform fee % → negative `fee` rows in `store_transactions`.
 - "Reserved" products: there's no column for it; today a reserved item is shown as in stock (1 left). If the team wants the label, we'd add `products.status = 'reserved'` (no new table).
+
+### 5. Organizations page (added 2026-11-25, needed before it can use your tables)
+
+The organization pages (`/organizations/{slug}`) still read `storage/app/organizations.json`
+(`OrganizationRepository`, from Elijah's frontend). Your `organizations`, `organization_events` and
+`college_services` tables already have the rows (`OrganizationSeeder`), but the page also lets an admin
+upload a cover image and give each event a description and a thumbnail. Please add, then John switches
+the repository to your tables:
+
+| Table | Column to add |
+|---|---|
+| `organizations` | `cover_image VARCHAR(255) NULL` |
+| `organization_events` | `description VARCHAR(500) NULL`, `thumbnail_path VARCHAR(255) NULL` |
