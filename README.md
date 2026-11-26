@@ -123,5 +123,5 @@ The mobile-first pass is in place. Desktop behavior is unchanged.
 - Contact “Help” in the footer is now “Help” and is the only copy change in the frontend pass.
 - Data contract and TODO(backend) registry live in [docs/data-contract.md](docs/data-contract.md).
 - Component map, role model and other frontend notes live in [docs/frontend-guide.md](docs/frontend-guide.md).
-- `php artisan test` stays green (145/145 on this branch).
+- `php artisan test` stays green (394/394 on the `backend` branch, 2026-11-26).
 - Safe-area insets and mobile carousel/scrollbar utilities are in `resources/css/app.css`.

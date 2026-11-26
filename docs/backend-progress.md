@@ -6,8 +6,8 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 **Legend:** `[x]` done · `[ ]` to do · `[~]` started · `[?]` waiting on a decision
 
 **Branch in progress:** `backend` (from `main` 99dc36b; replaces `feature/users-table-pk`, whose clean commits were cherry-picked in)
-**Next up:** buyer purchases (profile order cards) + seller "Orders" page on real data, then logging out suspended users, then listing create/edit and the review form. Plan: `docs/BACKEND_PLAN.md`. Page-by-page frontend status: see "Frontend ↔ backend map" below.
-**Last updated:** 2026-11-10
+**Next up:** open the PR `backend` -> `main`; after merging everyone runs `php artisan migrate:fresh --seed` (Part C changed the schema). Then deployment (`docs/deployment.md`). Page-by-page status: "Final modules" table below.
+**Last updated:** 2026-11-26
 
 ---
 
@@ -33,6 +33,24 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 
 ---
 
+## Final modules (2026-11-26): end-to-end status per module
+
+| Module | Status | Where |
+| --- | --- | --- |
+| User Identity & Behavior | Done: school-email register + verification, vendor approval, suspend / close account (deleted when no history, otherwise `status = closed`), profile photo + banner, notifications tab, chats tab, **wishlist saved in `wishlist_items`** (hearts + profile tab), login `?redirect=` back to the page | `AccountService`, `WishlistService`, profile tabs |
+| Attention Engineering / Campaigns | Done: seller promotions (% off listings, Flash Deals on home), store promo codes (Vendor Hub), **platform campaign codes by admins** (`/admin/vouchers`, `vouchers.store_id NULL`), notification bell | `PromotionService`, `VoucherService`, `Admin\MarketplaceController` |
+| Merchant / Store / Products / Catalog | Done: stores, listings CRUD + photos, vendor directory, **server-side search `?q=`** (name, description, course code, category, store, tag), **admin categories + listing moderation** (`/admin/catalog`), organizations **on the database** | `ProductController@index`, `OrganizationRepository` |
+| Warehouse / Inventory & Supply Chain | Done: stock per listing, decrement at checkout, back on cancel / refund, low-stock bell, CSV bulk stock update + template | `VendorHub`, `InventoryImportService` |
+| Promo-Coupons & Shopping Cart | Done: cart in DB, promo codes checked on the server, selected-lines checkout, one order per store | `CartService`, `VoucherService` |
+| Payments & Order & Scheduling | Done: cash / GCash recorded, order flow `to_pay -> pending_meetup -> completed`, buyer "Order received", **platform fee 5% after 10 free orders** (`orders.platform_fee_amount` + `fee` ledger rows), payouts, **meet-up date/time at checkout + reschedule** | `FeeService`, `MeetupService`, `config/gcfy.php` |
+| Logistics / Delivery / Last mile | Done (meet-up only, decided 2026-11-26): campus safe zones (**admin can add / hide**), scheduled hand-off, order tracking timeline on both sides, no shipping fee (checkout says "Free campus meet-up") | `MeetupService`, `OrderPresenter::timeline` |
+| Returns & Refunds | Done: buyer asks within 7 days of completion, seller approves / rejects (note), item returned -> refunded: `refund` + `fee_reversal` ledger rows, stock back, `orders.status = refunded`; admins decide disputes at `/admin/returns` | `ReturnService`, table `order_returns` (Part C) |
+| Customer Support | Done: contact form -> `support_tickets` (guests too), admin inbox `/admin/support` (answer by e-mail + bell, close), "Your support tickets" on the Contact page, help-center guide pages `/support/articles/{slug}`, Gemini helpbot, Report Seller -> `/admin/reports` | `SupportService`, `Admin\CustomerCareController` |
+| System Admin & Lifecycle | Done: admin dashboard (R1–R7 + platform fees, open returns, open tickets), users (approve / suspend / activate, `closed` filter), orders, payouts, reports, returns, support, catalog, promo codes | `routes/admin.php` |
+
+Still outside the code (team / deployment): real e-mail sending needs the project Gmail App Password in each `.env`; image storage on the cloud host; deployment itself (`docs/deployment.md`); demo accounts and the developer-only `?as=` preview stay for the presentation (local only).
+
+---
 ## Running it locally (from `server/`)
 
 1. Start XAMPP → MySQL.
@@ -61,8 +79,9 @@ Update it after every step: tick the box, add the commit, move the "Next up" poi
 - [x] `users.status` (agreed 2026-11-10): students/faculty need the school email and become active after verification; outside vendors may use any email and stay pending until an admin approves; admins can suspend/activate
 - [?] Payment options: the UI shows Cash / GCash / Card; the draft has `f2f | online`
 - [?] Real money or only a recorded payment status
-- [?] Platform fee % (placeholder 0.00, after a store's first 10 completed orders) and where the setting is stored
-- [?] Delivery/courier + shipping fee + "GC discount" (in the UI, not in the draft)
+- [x] Platform fee (2026-11-26): 5% of each completed order after a store's first 10 completed orders; set in `config/gcfy.php` (`GCFY_PLATFORM_FEE_PERCENT`, `GCFY_FEE_FREE_ORDERS`)
+- [x] Delivery (2026-11-26): meet-up only, no courier or shipping fee; the buyer picks a safe zone + date/time, either side reschedules
+- [x] Returns & refunds + organization columns (2026-11-26): small Part C in `gcfy.sql` (`order_returns`, 3 nullable columns), 40 tables / 63 FKs
 - [?] Product variations (e.g. "Black", "Medium"; in the UI, not in the draft)
 - [?] Cart stored in tables (`carts`, `cart_items`, as in the draft) or in the session
 - [x] Who writes the schema: Jarell, in `database/schema/gcfy.sql` (the website runs it). Keep the `USE gcfy;` line and the `-- 2. SAMPLE DATA` heading
@@ -205,6 +224,7 @@ Frontend state: every teammate branch (`feature/seller-dashboard-optimization`, 
 
 | Date | Commit | What changed |
 | --- | --- | --- |
+| 2026-11-26 | see `git log` | Final modules: platform fee (10 free orders, then 5%), meet-up date/time + reschedule + tracking timeline, buyer "Order received", Returns & Refunds (Part C `order_returns`), support tickets + admin inbox + guide pages, wishlist in DB, server-side search, login `?redirect=`, organizations on the database, admin catalog / safe zones / listing moderation / platform promo codes, account close, profile notifications + messages tabs; fixed Vendor Orders fake KPI numbers and the seller Orders payment filter (394 tests, headless Chrome 62 + 3 pages with 0 JS errors) |
 | 2026-11-25 | `b50d9bf` | Full test round: 375 automated tests, 83-step end-to-end run on a fresh `gcfy_e2e` database, headless Chrome on 44 pages (0 JS errors after fixes). Fixed: Vendor Orders Alpine break, reviews `freshId`, Add New Product button scope, relative upload image paths |
 | 2026-11-25 | `7908e92` | Vendor Hub on real data (dashboard, products + photo upload, inventory + CSV import / template, orders status buttons, reviews reply, payouts, store settings, user settings); order / low-stock bells follow user_preferences; `/products?vendor=` filter (372 tests, live smoke test: all pages 200) |
 | 2026-11-25 | `820ad30` | Chat on real data: `conversations` / `messages` / `user_blocks`; Seller Hub + Vendor Hub inboxes, Message Seller opens the chat dock, 5-second polling, read / unread / block saved (362 tests) |
