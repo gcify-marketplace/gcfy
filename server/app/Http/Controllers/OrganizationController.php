@@ -126,9 +126,21 @@ class OrganizationController extends Controller
         return back()->with('success', 'Organization updated.');
     }
 
+    /** Adds one event row (organization_events). */
     public function storeEvent(Request $request, string $organization)
     {
         Gate::authorize('manage-organizations');
+        abort_if($this->organizations->findBySlug($organization) === null, 404);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'event_date' => ['nullable', 'date'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $this->organizations->addEvent($organization, $data['name'], $data['description'] ?? null, $data['event_date'] ?? null,
+            $request->hasFile('thumbnail') ? $request->file('thumbnail')->store('organizations/events', 'public') : null);
 
         return back()->with('success', 'Event created.');
     }

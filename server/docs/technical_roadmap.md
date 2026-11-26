@@ -5,7 +5,7 @@
 ---
 
 ## 1. Core Architecture & Tech Stack
-- **Framework:** Laravel 11 / Blade / Tailwind CSS v3 / Alpine.js.
+- **Framework:** Laravel 13 / Blade / Tailwind CSS v3 / Alpine.js.
 - **Root Directory:** `server/`
 - **Environment Logic:**
     - `local` environment enables developer tools (e.g., Role Switcher FAB).
@@ -46,7 +46,7 @@ There are three distinct "Profile" types that must not be confused:
 ## 4. Feature Logic & Complexities
 
 ### 4.1 The "Seller Hub" (Vendor Experience)
-- **Mock Layer:** Currently uses `app/Support/Mock/MockSellerListings.php` to simulate data.
+- **Data:** every page reads MySQL (the mock layer `app/Support/Mock/` was removed on 2026-11-25).
 - **Product Listing:** Uses a high-fidelity modal with a multi-step form.
 - **Inventory Management:** Implements a "Quantity Stepper" for real-time stock updates.
 
@@ -74,6 +74,6 @@ There are three distinct "Profile" types that must not be confused:
 
 ## 6. Future Roadmap (The "Hardening" Phase)
 - [ ] **Migration:** Implement `banner_color`, `avatar`, and `seller_mode` in the `users` table.
-- [ ] **Persistence:** Replace `MockSellerListings` with Eloquent models.
+- [x] **Persistence:** Eloquent models for all 40 tables (Jarell's `database/schema/gcfy.sql`).
 - [ ] **Role Enforcement:** Transition "Seller Mode" from a session flag to a database-backed role.
 - [ ] **Order Lifecycle:** Build the backend logic for Order $\rightarrow$ Payment $\rightarrow$ Delivery $\rightarrow$ Completion.

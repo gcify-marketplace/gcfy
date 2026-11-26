@@ -215,3 +215,37 @@ the repository to your tables:
 |---|---|
 | `organizations` | `cover_image VARCHAR(255) NULL` |
 | `organization_events` | `description VARCHAR(500) NULL`, `thumbnail_path VARCHAR(255) NULL` |
+
+**Done 2026-11-26 (Part C, see below):** John added these columns as `cover_path` (not `cover_image`) plus the
+two event columns, and the organization pages now read your tables.
+
+## Round 4 (2026-11-26): Part C, 1 table + 3 columns added to `gcfy.sql`
+
+For the final modules (Returns & Refunds, organization pages) John added a small **Part C** to your script,
+in your style. **40 tables / 63 FKs** now. Please read it so you can explain it; change anything you like.
+
+| What | Where in `gcfy.sql` | Why |
+|---|---|---|
+| `order_returns` table (1.40) | after `college_services`; DROP list; sample row 2.40 | A buyer asks to return a completed order; the seller (or an admin) approves / rejects, then marks it refunded |
+| `organizations.cover_path` | inside 1.37 | Cover photo on the org page |
+| `organization_events.description`, `thumbnail_path` | inside 1.38 | Event card text and photo |
+
+`order_returns` design (cardinality lines #62 and #63 in DESIGN FIRST):
+
+- `order_id` is **NOT NULL UNIQUE**: 1:1 with `orders` (one return request per order), like `voucher_redemptions.order_id`.
+- `resolved_by` -> `users` (NULL until the seller or an admin decides), like `store_reports.resolved_by`.
+- Status: `requested -> approved -> refunded`, or `requested -> rejected` (VARCHAR(20) with the values in a comment).
+- `refund_amount` is a **snapshot on purpose** (what was actually refunded), like `order_items.unit_price`.
+- The money itself is **not** stored here: a refund adds a negative `refund` row to `store_transactions`
+  (and a positive `fee_reversal` row when a platform fee had been charged). Balances stay derived (3NF).
+
+Other values the website now writes (no column changes):
+
+- `orders.status` can be `refunded` (after a return is refunded).
+- `orders.platform_fee_amount`: 0.00 for a store's first 10 completed orders, then 5% of the order total
+  (team decision 2026-11-26), with a negative `fee` row in `store_transactions`.
+- `users.status` can be `closed` (the owner deleted an account that has history; the rows stay because of RESTRICT).
+- `meetup_details.scheduled_at` and `notes` are now filled (buyer picks a date/time at checkout; either side can reschedule).
+
+Report ideas for your R-section: returns per status (`GROUP BY status`), refunded amount per store
+(`store_transactions WHERE type = 'refund'`), platform fee earned (`SUM(orders.platform_fee_amount)`).

@@ -18,15 +18,28 @@ class ProductController extends Controller
     {
         // ?vendor={store_id}: "View vendor other products" on a vendor page shows only that store.
         $storeId = (int) $request->query('vendor');
+        // ?q= header search: name, description, course code, category, store or tag (LIKE, case-insensitive collation).
+        $search = trim((string) $request->query('q', ''));
+        // ?category= is applied in the page (Alpine) so the category buttons can switch without reloading.
 
         $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
             ->when($storeId > 0, fn ($q) => $q->where('store_id', $storeId))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%'.addcslashes(mb_substr($search, 0, 100), '%_\\').'%';
+                $q->where(fn ($w) => $w->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('course_code_tag', 'like', $like)
+                    ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like))
+                    ->orWhereHas('store', fn ($st) => $st->where('store_name', 'like', $like))
+                    ->orWhereHas('tags', fn ($t) => $t->where('name', 'like', $like)));
+            })
             ->orderByDesc('posted_at')
             ->get();
 
         return view('products.index', [
             'products' => ProductPresenter::products($products),
+            'search' => $search,
         ]);
     }
 

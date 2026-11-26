@@ -36,10 +36,11 @@ class OrderService
      */
     /**
      * @param  int[]|null  $onlyCartItemIds  the lines selected in the cart (null = all lines); the others stay in the cart
+     * @param  array{at?: \DateTimeInterface|null, notes?: string|null}  $meetup  preferred meet-up time + note (MeetupService)
      */
-    public static function placeFromCart(User $buyer, string $payment, CampusSafeZone $zone, ?string $voucherCode = null, ?array $onlyCartItemIds = null): Collection
+    public static function placeFromCart(User $buyer, string $payment, CampusSafeZone $zone, ?string $voucherCode = null, ?array $onlyCartItemIds = null, array $meetup = []): Collection
     {
-        return DB::transaction(function () use ($buyer, $payment, $zone, $voucherCode, $onlyCartItemIds) {
+        return DB::transaction(function () use ($buyer, $payment, $zone, $voucherCode, $onlyCartItemIds, $meetup) {
             $cart = Cart::where('user_id', $buyer->user_id)->first();
             $lines = $cart ? $cart->items()->when($onlyCartItemIds !== null, fn ($q) => $q->whereIn('cart_item_id', $onlyCartItemIds))->get() : collect();
 
@@ -78,7 +79,7 @@ class OrderService
                     'store_id' => $storeId,
                     'status' => 'to_pay',
                     'payment_mode' => array_key_exists($payment, self::PAYMENT_MODES) ? $payment : 'cash',
-                    'platform_fee_amount' => 0, // PLACEHOLDER: fee % undecided (after the 10-order trial)
+                    'platform_fee_amount' => 0, // set when the order completes (FeeService: 10 free orders, then 5%)
                 ]);
 
                 foreach ($storeLines as $line) {
@@ -102,6 +103,8 @@ class OrderService
                     'order_id' => $order->order_id,
                     'premise_type' => 'school_premise',
                     'safe_zone_id' => $zone->safe_zone_id,
+                    'scheduled_at' => $meetup['at'] ?? null,
+                    'notes' => isset($meetup['notes']) && $meetup['notes'] !== '' ? mb_substr($meetup['notes'], 0, 500) : null,
                 ]);
 
                 $orders->push($order->load('items'));

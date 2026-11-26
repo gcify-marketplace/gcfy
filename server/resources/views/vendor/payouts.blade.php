@@ -123,6 +123,8 @@
             </x-slot>
         </x-seller.page-header>
 
+        <x-seller.fee-note />
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             <x-seller.stat-card label="Available Balance" :value="'₱'.number_format($balances['available'], 2)" bind="availableLabel" tone="green" />
             <x-seller.stat-card label="Pending Payouts" :value="'₱'.number_format($balances['pending'], 2)" bind="pendingLabel" tone="warning" />

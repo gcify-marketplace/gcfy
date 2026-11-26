@@ -1,4 +1,4 @@
-{{-- TODO(backend): honor ?redirect= on the login route so guests return to this page after signing in. --}}
+{{-- Login links carry ?redirect= (AuthenticatedSessionController@create) so guests come back to this page. --}}
 <a href="{{ route('login') }}?redirect={{ urlencode(request()->fullUrl()) }}"
    class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95">
     Add to Cart

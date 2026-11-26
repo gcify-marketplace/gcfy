@@ -17,7 +17,7 @@ class LogOutSuspendedUser
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->status === 'suspended') {
+        if (in_array($request->user()?->status, ['suspended', 'closed'], true)) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

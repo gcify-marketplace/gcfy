@@ -13,6 +13,7 @@
             ['label' => 'Active Listings', 'value' => $summary['products'], 'subtext' => 'Products for sale', 'tone' => 'default', 'icon' => $icons['box']],
             ['label' => 'Orders', 'value' => $summary['orders'], 'subtext' => $summary['open_orders'].' still open', 'tone' => 'default', 'icon' => $icons['bag']],
             ['label' => 'Completed Sales', 'value' => number_format($summary['sales'], 2), 'unit' => '₱', 'subtext' => 'From completed orders', 'tone' => 'brand', 'icon' => $icons['money']],
+            ['label' => 'Platform Fees', 'value' => number_format($summary['fees'], 2), 'unit' => '₱', 'subtext' => $summary['open_returns'].' open returns · '.$summary['open_tickets'].' open tickets', 'tone' => 'brand', 'icon' => $icons['money']],
         ];
         $money = ['total_sales', 'balance', 'order_total'];
     @endphp
@@ -25,7 +26,7 @@
         </x-seller.page-header>
 
         {{-- KPI Stats --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($stats as $stat)
                 <x-seller.stat-card
                     :label="$stat['label']"

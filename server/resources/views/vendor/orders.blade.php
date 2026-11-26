@@ -2,7 +2,7 @@
      Status labels: to_pay = Pending, pending_meetup = Processing (ready for the meet-up), completed, cancelled.
      The buttons call PATCH /orders/{id}/status (OrderStatusService checks every step). --}}
 @php
-    $allowedStatuses = ['all', 'pending', 'processing', 'completed', 'cancelled'];
+    $allowedStatuses = ['all', 'pending', 'processing', 'completed', 'cancelled', 'refunded'];
     $initialStatus = strtolower((string) request()->query('status', 'all'));
     if (! in_array($initialStatus, $allowedStatuses, true)) {
         $initialStatus = 'all';
@@ -53,6 +53,7 @@
                     Processing: 'border-blue-200 bg-blue-100 text-blue-700',
                     Completed: 'border-green-200 bg-green-100 text-green-700',
                     Cancelled: 'border-red-200 bg-red-100 text-red-700',
+                    Refunded: 'border-orange-200 bg-orange-100 text-orange-700',
                 };
                 return tones[status] || 'border-gray-200 bg-gray-100 text-gray-700';
             },
@@ -73,12 +74,18 @@
                     ];
                 }
                 const shipLabel = order.delivery.type === 'Pickup' ? 'Ready for pickup' : 'Shipped';
-                return [
+                const finished = ['Completed', 'Refunded'].includes(order.status);
+                const steps = [
                     { label: 'Order placed', done: true, tone: 'brand' },
-                    { label: 'Processing', done: ['Processing', 'Completed'].includes(order.status), tone: 'brand' },
-                    { label: shipLabel, done: ['Shipped', 'Ready for pickup'].includes(order.fulfillment) || order.status === 'Completed', tone: 'brand' },
-                    { label: 'Completed', done: order.status === 'Completed', tone: 'brand' },
+                    { label: 'Processing', done: ['Processing', 'Completed', 'Refunded'].includes(order.status), tone: 'brand' },
+                    { label: shipLabel + (order.meetupWhen ? ' (' + order.meetupWhen + ')' : ''), done: ['Shipped', 'Ready for pickup'].includes(order.fulfillment) || finished, tone: 'brand' },
+                    { label: 'Completed', done: finished, tone: 'brand' },
                 ];
+                if (order.return) {
+                    steps.push({ label: 'Return requested: ' + order.return.reason, done: true, tone: 'danger' });
+                    if (order.return.status !== 'requested') steps.push({ label: order.return.label, done: true, tone: order.return.status === 'rejected' ? 'brand' : 'danger' });
+                }
+                return steps;
             },
 
             setStatus(order, next) {
@@ -171,11 +178,18 @@
             subtitle="View incoming purchases and fulfillment status."
         />
 
+        @if (session('status'))
+            <div role="status" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session('error') }}</div>
+        @endif
+
         {{-- KPI tiles --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            <x-seller.stat-card label="Total Orders" value="1,248" unit="Orders" />
+            <x-seller.stat-card label="Total Orders" :value="number_format(count($orders))" unit="Orders" />
             <x-seller.stat-card label="Pending Orders" :value="null" bind="pendingCount" unit="Orders" tone="amber" />
-            <x-seller.stat-card label="Total Order Revenue" value="₱42,300.00" tone="green" />
+            <x-seller.stat-card label="Total Order Revenue" :value="'₱'.number_format(collect($orders)->where('status', 'Completed')->sum('amount'), 2)" tone="green" />
         </div>
 
         <x-seller.filter-bar>
@@ -186,6 +200,7 @@
                 <option value="processing">Processing</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="refunded">Refunded</option>
             </x-seller.select>
             <x-seller.select model="fulfillment" aria-label="Filter by fulfillment status">
                 <option value="all">All Fulfillment</option>
@@ -320,6 +335,49 @@
                             <p class="mt-1 text-sm font-bold text-gray-900" x-text="selected.delivery.label"></p>
                             <p class="text-sm text-gray-600" x-text="selected.delivery.address"></p>
                             <p class="mt-1 text-xs text-gray-500" x-text="selected.delivery.eta"></p>
+                            <p x-show="selected.meetupNotes" class="mt-2 text-xs text-gray-600" x-text="'Buyer note: ' + selected.meetupNotes"></p>
+                            <p class="mt-1 text-xs text-gray-500" x-show="selected.fee > 0" x-text="'Platform fee: ' + money(selected.fee)"></p>
+
+                            {{-- Reschedule: PATCH /orders/{id}/meetup (MeetupService) --}}
+                            <form x-show="selected.canReschedule" method="POST" :action="@js(url('/orders')) + '/' + selected.orderId + '/meetup'" class="mt-3 grid grid-cols-1 gap-2 border-t border-gray-100 pt-3 sm:grid-cols-3">
+                                @csrf
+                                @method('PATCH')
+                                <select name="meetup_location" aria-label="Meet-up place" class="rounded-lg border-gray-300 text-xs">
+                                    @foreach ($orderForms['spots'] as $spot)
+                                        <option value="{{ $spot }}" :selected="selected.meetupPlace === @js($spot)">{{ $spot }}</option>
+                                    @endforeach
+                                </select>
+                                <input type="date" name="meetup_date" required aria-label="Meet-up date" :value="selected.meetupDate" min="{{ now()->toDateString() }}" max="{{ now()->addDays($orderForms['days'])->toDateString() }}" class="rounded-lg border-gray-300 text-xs">
+                                <select name="meetup_time" required aria-label="Meet-up time" class="rounded-lg border-gray-300 text-xs">
+                                    @foreach ($orderForms['slots'] as $value => $label)
+                                        <option value="{{ $value }}" :selected="selected.meetupTime === @js($value)">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="sm:col-span-3 rounded-lg border border-brand px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand hover:text-white">Save meet-up time</button>
+                            </form>
+                        </div>
+
+                        {{-- Return / refund request (order_returns; PATCH /returns/{id}, ReturnService) --}}
+                        <div x-show="selected.return" class="rounded-2xl border border-orange-200 bg-orange-50/40 p-4">
+                            <p class="text-[11px] font-black uppercase tracking-wider text-orange-700" x-text="selected.return ? selected.return.label : ''"></p>
+                            <p class="mt-1 text-sm font-bold text-gray-900" x-text="selected.return ? selected.return.reason : ''"></p>
+                            <p class="text-sm text-gray-600" x-text="selected.return && selected.return.details ? selected.return.details : ''"></p>
+                            <p class="mt-1 text-xs text-gray-500" x-show="selected.return && selected.return.seller_note" x-text="selected.return ? 'Your note: ' + selected.return.seller_note : ''"></p>
+                            <form x-show="selected.return && selected.return.status === 'requested'" method="POST" :action="selected.return ? @js(url('/returns')) + '/' + selected.return.id : '#'" class="mt-3 space-y-2">
+                                @csrf
+                                @method('PATCH')
+                                <input type="text" name="seller_note" maxlength="255" placeholder="Note to the buyer (required to reject)" class="w-full rounded-lg border-gray-300 text-xs">
+                                <div class="flex gap-2">
+                                    <button type="submit" name="action" value="approve" class="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand/90">Approve return</button>
+                                    <button type="submit" name="action" value="reject" class="flex-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">Reject</button>
+                                </div>
+                            </form>
+                            <form x-show="selected.return && selected.return.status === 'approved'" method="POST" :action="selected.return ? @js(url('/returns')) + '/' + selected.return.id : '#'" class="mt-3" onsubmit="return confirm('Refund the order total? Only after you got the item back.')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="action" value="refund">
+                                <button type="submit" class="w-full rounded-lg bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-700">Item returned: mark refunded</button>
+                            </form>
                         </div>
 
                         <div>

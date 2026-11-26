@@ -7,6 +7,9 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\UserPreference;
+use App\Services\AccountService;
+use App\Services\ChatService;
+use App\Services\WishlistService;
 use App\Support\OrderPresenter;
 use App\Support\ProductPresenter;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +61,20 @@ class ProfileController extends Controller
             'purchaseOrders' => $purchases = OrderPresenter::forBuyer($user)->get()
                 ->map(fn ($order) => OrderPresenter::buyerCard($order, $user))->all(),
             'totalPurchases' => count($purchases),
+            // Purchase card forms: reschedule (MeetupService) and return request (ReturnService).
+            'orderForms' => OrderPresenter::forms(),
+            // Notification tab (table notifications), Messages tab (buyer chats), Wishlist tab (wishlist_items).
+            'profileNotifications' => $user->gcfyNotifications()->orderByDesc('notification_id')->limit(50)->get()
+                ->map(fn ($n) => [
+                    'group' => match ($n->type) {
+                        'promotion' => 'promotion', 'order' => 'orders', default => 'updates'
+                    },
+                    'title' => $n->title, 'message' => $n->message, 'href' => $n->link_url,
+                    'time' => $n->created_at?->format('M j, g:i A'), 'read' => (int) $n->is_read === 1,
+                ])->all(),
+            'profileChats' => array_values(ChatService::buyerDock($user)),
+            'wishlist' => ProductPresenter::products(ProductPresenter::query()
+                ->whereIn('product_id', WishlistService::ids($user))->get()),
         ]);
     }
 
@@ -147,13 +164,16 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Deleted when there is no history, otherwise closed (records kept). Rules in AccountService.
+        // Checked first (open orders refuse it), then log out BEFORE deleting: logout() saves the
+        // remember token, which would insert a deleted user again.
+        AccountService::assertCanClose($user);
         Auth::logout();
-
-        $user->delete();
+        $result = AccountService::close($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        return Redirect::to('/')->with('status', $result === 'deleted' ? 'Your account was deleted.' : 'Your account was closed. Your past orders stay on record.');
     }
 }

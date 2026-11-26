@@ -359,9 +359,9 @@ class SellerHub
             'id' => $t->transaction_id,
             'date' => $t->transacted_at?->format('M j, Y'),
             'ref' => $t->order?->order_number ?? 'TX-'.str_pad((string) $t->transaction_id, 6, '0', STR_PAD_LEFT),
-            'description' => ['sale' => 'Order Payment', 'fee' => 'Platform Fee', 'payout' => 'Payout', 'adjustment' => 'Adjustment'][$t->type] ?? ucfirst($t->type),
+            'description' => ['sale' => 'Order Payment', 'fee' => 'Platform Fee', 'payout' => 'Payout', 'adjustment' => 'Adjustment', 'refund' => 'Refund to buyer', 'fee_reversal' => 'Platform fee returned'][$t->type] ?? ucfirst($t->type),
             'detail' => $t->order ? self::itemsLabel($t->order->items) : $t->description,
-            'type' => ['sale' => 'Sales', 'fee' => 'Fee', 'payout' => 'Payout', 'adjustment' => 'Adjustment'][$t->type] ?? ucfirst($t->type),
+            'type' => ['sale' => 'Sales', 'fee' => 'Fee', 'payout' => 'Payout', 'adjustment' => 'Adjustment', 'refund' => 'Refund', 'fee_reversal' => 'Fee'][$t->type] ?? ucfirst($t->type),
             'status' => 'Completed',
             'amount' => (float) $t->amount,
         ]);

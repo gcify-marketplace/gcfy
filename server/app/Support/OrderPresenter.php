@@ -2,10 +2,13 @@
 
 namespace App\Support;
 
+use App\Models\CampusSafeZone;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\MeetupService;
 use App\Services\OrderService;
 use App\Services\OrderStatusService;
+use App\Services\ReturnService;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -15,7 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class OrderPresenter
 {
-    public const WITH = ['store.paymentMethods', 'buyer', 'items.product.images', 'meetup.safeZone', 'voucherRedemption.voucher'];
+    public const WITH = ['store.paymentMethods', 'buyer', 'items.product.images', 'meetup.safeZone', 'voucherRedemption.voucher', 'orderReturn'];
 
     /** Database status => the buyer page's filter keys (to-pay | to-ship | completed | cancelled). */
     public const BUYER_STATUS = [
@@ -23,6 +26,7 @@ class OrderPresenter
         'pending_meetup' => 'to-ship',
         'completed' => 'completed',
         'cancelled' => 'cancelled',
+        'refunded' => 'returns',
     ];
 
     /** Database status => the seller page's labels (Pending | Processing | Completed | Cancelled). */
@@ -31,6 +35,7 @@ class OrderPresenter
         'pending_meetup' => 'Processing',
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
+        'refunded' => 'Refunded',
     ];
 
     /** Shown on the buyer cards. */
@@ -39,6 +44,7 @@ class OrderPresenter
         'pending_meetup' => 'To Meet Up',
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
+        'refunded' => 'Refunded',
     ];
 
     public static function paymentLabel(Order $order): string
@@ -98,6 +104,13 @@ class OrderPresenter
             'gcash' => self::gcashAccount($order),
             'placed' => $order->placed_at?->format('M j, Y'),
             'can_cancel' => OrderStatusService::canChange($viewer, $order, 'cancelled'),
+            // "Order received": the buyer confirms the hand-off (pending_meetup -> completed).
+            'can_receive' => OrderStatusService::canChange($viewer, $order, 'completed'),
+        ] + self::shared($order, $viewer) + [
+            'can_return' => ReturnService::canRequest($viewer, $order),
+            'return_deadline' => $order->status === 'completed' ? ReturnService::deadline($order)?->format('M j') : null,
+            // Returns tab: requested / approved / rejected returns stay visible there too.
+            'has_return' => $order->orderReturn !== null,
         ];
     }
 
@@ -122,6 +135,65 @@ class OrderPresenter
             // Which buttons to show (same rules as the PATCH /orders/{order}/status route).
             'can' => collect(['pending_meetup', 'completed', 'cancelled'])
                 ->mapWithKeys(fn ($to) => [$to => OrderStatusService::canChange($viewer, $order, $to)])->all(),
+        ] + self::shared($order, $viewer);
+    }
+
+    /**
+     * Keys both order pages use: meet-up time / note, reschedule right, return request and the timeline.
+     */
+    public static function shared(Order $order, User $viewer): array
+    {
+        $meetup = $order->meetup;
+
+        return [
+            'meetup_when' => MeetupService::label($meetup?->scheduled_at),
+            'meetup_date' => $meetup?->scheduled_at?->format('Y-m-d'),
+            'meetup_time' => $meetup?->scheduled_at?->format('H:i'),
+            'meetup_notes' => $meetup?->notes,
+            'can_reschedule' => MeetupService::canReschedule($viewer, $order),
+            'return' => ReturnService::present($order->orderReturn),
+            'timeline' => self::timeline($order),
         ];
+    }
+
+    /** Order tracking steps: [label, date or null, done]. */
+    public static function timeline(Order $order): array
+    {
+        $return = $order->orderReturn;
+        $fmt = fn ($t) => $t?->format('M j, g:i A');
+        $steps = [
+            ['label' => 'Order placed', 'at' => $fmt($order->placed_at), 'done' => true],
+        ];
+
+        if ($order->status === 'cancelled') {
+            $steps[] = ['label' => 'Cancelled', 'at' => null, 'done' => true];
+
+            return $steps;
+        }
+
+        $steps[] = ['label' => 'Seller confirmed the meet-up', 'at' => null, 'done' => in_array($order->status, ['pending_meetup', 'completed', 'refunded'], true)];
+        $steps[] = ['label' => 'Meet-up'.($order->meetup?->scheduled_at ? ' '.MeetupService::label($order->meetup->scheduled_at) : ''), 'at' => $order->meetup?->safeZone?->name, 'done' => in_array($order->status, ['completed', 'refunded'], true)];
+        $steps[] = ['label' => 'Completed', 'at' => $fmt($order->completed_at), 'done' => in_array($order->status, ['completed', 'refunded'], true)];
+
+        if ($return) {
+            $steps[] = ['label' => 'Return requested: '.$return->reason, 'at' => $fmt($return->requested_at), 'done' => true];
+            if ($return->status !== 'requested') {
+                $steps[] = ['label' => ReturnService::LABELS[$return->status], 'at' => $fmt($return->resolved_at), 'done' => true];
+            }
+        }
+
+        return $steps;
+    }
+
+    /** Options for the reschedule / return forms on both order pages. */
+    public static function forms(): array
+    {
+        return once(fn () => [
+            'reasons' => ReturnService::REASONS,
+            'slots' => MeetupService::slots(),
+            'spots' => CampusSafeZone::where('is_active', 1)->orderBy('safe_zone_id')->pluck('name')->all(),
+            'days' => (int) config('gcfy.meetup_days_ahead'),
+            'window' => ReturnService::windowDays(),
+        ]);
     }
 }

@@ -18,7 +18,7 @@ class OrganizationEvent extends Model
     // No updated_at column; created/sent/saved times are filled by the database DEFAULT CURRENT_TIMESTAMP.
     public $timestamps = false;
 
-    protected $fillable = ['organization_id', 'name', 'event_date'];
+    protected $fillable = ['organization_id', 'name', 'event_date', 'description', 'thumbnail_path'];
 
     protected function casts(): array
     {

@@ -83,10 +83,10 @@
                   @submit="placing = true">
                 @csrf {{-- backend lead: action posts to checkout.store --}}
 
-                {{-- ============ Card 1: Shipping Information ============ --}}
+                {{-- ============ Card 1: Buyer Information (GCfy has no shipping: every order is a campus meet-up) ============ --}}
                 {{-- order-1 keeps it first on mobile; on lg it takes the left 2/3 column. --}}
                 <div class="order-1 lg:col-span-2 lg:col-start-1 lg:row-start-1 self-start">
-                <x-checkout.step-card :number="1" title="Shipping Information">
+                <x-checkout.step-card :number="1" title="Buyer Information">
                     @if ($profileComplete)
                         {{-- ROLE: verified buyer --}}
                         {{-- State A: profile already complete, read-only rows. --}}
@@ -101,8 +101,8 @@
                                 <dd class="text-sm font-semibold text-gray-900">{{ $user['campus'] }} Campus</dd>
                             </div>
                             <div class="flex items-center justify-between gap-4 py-3">
-                                <dt class="text-xs font-bold uppercase tracking-wider text-gray-400">Delivery Location</dt>
-                                <dd class="text-sm font-semibold text-gray-900 truncate">{{ $user['delivery_location'] }}</dd>
+                                <dt class="text-xs font-bold uppercase tracking-wider text-gray-400">Hand-off</dt>
+                                <dd class="text-sm font-semibold text-gray-900 truncate">Campus meet-up (no shipping)</dd>
                             </div>
                         </dl>
                         <div class="mt-4 flex justify-end">
@@ -139,11 +139,7 @@
                                 </div>
                                 <x-input-error :messages="$errors->get('campus')" class="mt-2" />
                             </div>
-                            <div class="sm:col-span-2">
-                                <x-input-label for="delivery_location" value="Delivery Location" />
-                                <x-text-input id="delivery_location" name="delivery_location" type="text" class="mt-1 w-full" :value="old('delivery_location', $user['delivery_location'] ?? '')" placeholder="e.g. Annex Building, Room 204" />
-                                <x-input-error :messages="$errors->get('delivery_location')" class="mt-2" />
-                            </div>
+                            <p class="sm:col-span-2 text-xs text-gray-500">Hand-off: campus meet-up at a safe zone (no shipping). Pick the spot and time below.</p>
                         </div>
                     @endif
                 </x-checkout.step-card>
@@ -259,8 +255,8 @@
                                 <span class="font-medium transition-colors duration-500 motion-reduce:transition-none" :class="flashSubtotal ? 'text-brand' : 'text-gray-900'">₱<span x-text="format(subtotal)"></span></span>
                             </div>
                             <div class="flex justify-between text-sm">
-                                <span class="text-gray-500">Shipping Fee</span>
-                                <span class="font-medium text-gray-900">₱<span x-text="format(shippingFee)"></span></span>
+                                <span class="text-gray-500">Hand-off</span>
+                                <span class="font-medium text-green-700">Free campus meet-up</span>
                             </div>
                             @if ($order['gc_discount'] > 0)
                                 <div class="flex justify-between text-sm text-brand">
@@ -305,7 +301,7 @@
 
                 {{-- ============ Card 4: Meet Up Location ============ --}}
                 <div class="order-4 lg:col-span-2 lg:col-start-1 lg:row-start-3 self-start">
-                <x-checkout.step-card :number="3" title="Meet Up Location">
+                <x-checkout.step-card :number="3" title="Meet-up Place and Time">
                     <x-input-label for="meetup_location" value="Select a campus meet-up spot" />
                     {{-- @change keeps meetupIndex in sync with the chosen spot (value submitted is the spot name). --}}
                     <div class="mt-1">
@@ -343,6 +339,33 @@
                             Open in Maps
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         </a>
+                    </div>
+
+                    {{-- Preferred meet-up time -> meetup_details.scheduled_at (MeetupService). The seller confirms or reschedules it. --}}
+                    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-input-label for="meetup_date" value="Preferred date" />
+                            <input id="meetup_date" name="meetup_date" type="date" value="{{ old('meetup_date', now()->addDay()->toDateString()) }}"
+                                   min="{{ now()->toDateString() }}" max="{{ now()->addDays($meetupDays)->toDateString() }}"
+                                   class="mt-1 w-full min-h-[44px] rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                            <x-input-error :messages="$errors->get('meetup_date')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="meetup_time" value="Preferred time" />
+                            <select id="meetup_time" name="meetup_time" class="mt-1 w-full min-h-[44px] rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">
+                                @foreach ($meetupSlots as $value => $label)
+                                    <option value="{{ $value }}" @selected(old('meetup_time', '10:00') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('meetup_time')" class="mt-2" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <x-input-label for="meetup_notes" value="Note for the seller (optional)" />
+                            <textarea id="meetup_notes" name="meetup_notes" rows="2" maxlength="500" placeholder="e.g. I'll wear a blue CCS shirt; I'm free after 3 PM"
+                                      class="mt-1 w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand">{{ old('meetup_notes') }}</textarea>
+                            <x-input-error :messages="$errors->get('meetup_notes')" class="mt-2" />
+                        </div>
+                        <p class="sm:col-span-2 text-xs text-gray-500">Meet-ups happen on campus between {{ \Illuminate\Support\Arr::first($meetupSlots) }} and {{ \Illuminate\Support\Arr::last($meetupSlots) }}. The seller confirms the time, and either of you can reschedule from your orders page.</p>
                     </div>
                 </x-checkout.step-card>
                 </div>

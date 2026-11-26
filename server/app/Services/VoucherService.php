@@ -231,11 +231,12 @@ class VoucherService
     }
 
     /** @param  array{code:string, title:string, type:string, value:float, minPurchase:float, startDate:string, endDate:?string, ongoing:bool, usageLimit:?int}  $data */
-    public static function save(Store $store, array $data, ?Voucher $voucher = null): Voucher
+    /** $store = null: a platform-wide code (vouchers.store_id NULL), created by an admin. */
+    public static function save(?Store $store, array $data, ?Voucher $voucher = null): Voucher
     {
-        $voucher ??= new Voucher(['store_id' => $store->store_id]);
+        $voucher ??= new Voucher(['store_id' => $store?->store_id]);
         $voucher->fill([
-            'store_id' => $store->store_id,
+            'store_id' => $store?->store_id,
             'code' => strtoupper(trim($data['code'])),
             'title' => trim($data['title']),
             'discount_type' => self::TYPES[$data['type']],

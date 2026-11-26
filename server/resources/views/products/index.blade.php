@@ -50,8 +50,15 @@
                 <x-products.product-filters />
             </aside>
             <main class="flex-1">
+                @if ($search ?? '')
+                    {{-- Header search (?q=), filtered on the server by ProductController@index. --}}
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm">
+                        <p class="text-gray-600">{{ count($products) }} {{ \Illuminate\Support\Str::plural('result', count($products)) }} for <span class="font-bold text-gray-900">“{{ $search }}”</span></p>
+                        <a href="{{ route('products.index') }}" class="text-xs font-bold text-brand hover:underline">Clear search</a>
+                    </div>
+                @endif
                 @if (empty($products))
-                    <x-ui.empty-state title="No listings yet" message="Check back later for new items." />
+                    <x-ui.empty-state :title="($search ?? '') ? 'No matches' : 'No listings yet'" :message="($search ?? '') ? 'Try another word, a course code, or a store name.' : 'Check back later for new items.'" />
                 @else
                     <x-products.product-toolbar />
                 <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

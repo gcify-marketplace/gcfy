@@ -16,8 +16,8 @@ class Order extends Model
     // placed_at / completed_at are set by the database default and by the status flow.
     public $timestamps = false;
 
-    /** Allowed order statuses, in flow order: to_pay -> pending_meetup -> completed (or cancelled). */
-    public const STATUSES = ['to_pay', 'pending_meetup', 'completed', 'cancelled'];
+    /** Allowed order statuses: to_pay -> pending_meetup -> completed (or cancelled); completed -> refunded (returns). */
+    public const STATUSES = ['to_pay', 'pending_meetup', 'completed', 'cancelled', 'refunded'];
 
     protected $fillable = ['order_number', 'buyer_id', 'store_id', 'status', 'payment_mode', 'platform_fee_amount', 'completed_at'];
 
@@ -53,6 +53,12 @@ class Order extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class, 'order_id', 'order_id');
+    }
+
+    /** Return / refund request (order_returns.order_id is UNIQUE: at most one). */
+    public function orderReturn(): HasOne
+    {
+        return $this->hasOne(OrderReturn::class, 'order_id', 'order_id');
     }
 
     /** Promo code used on this order (voucher_redemptions.order_id is UNIQUE: at most one). */

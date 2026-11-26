@@ -51,11 +51,12 @@
                 <option value="completed">Completed</option>
                 <option value="pending">Pending</option>
                 <option value="cancelled">Cancelled</option>
+                <option value="refunded">Refunded</option>
             </x-seller.select>
             <x-seller.select model="payment" aria-label="Filter by payment mode">
                 <option value="all">All Payment Modes</option>
-                <option value="online">Online</option>
-                <option value="f2f">F2F</option>
+                <option value="cash">Cash</option>
+                <option value="gcash">GCash</option>
             </x-seller.select>
         </x-seller.filter-bar>
 
@@ -77,6 +78,7 @@
                             <p class="text-sm font-bold text-gray-900">{{ $order['id'] }}</p>
                             <p class="text-xs text-gray-500">{{ $order['customer'] }}</p>
                             <p class="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-400">{{ $order['date'] }}</p>
+                            <x-orders.seller-panel :order="$order" />
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $order['product'] }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $order['payment'] }}</td>

@@ -27,12 +27,12 @@ use RuntimeException;
 use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
-// The website's tables come from Jarell's database/schema/gcfy.sql (39 tables, 61 FKs).
+// The website's tables come from Jarell's database/schema/gcfy.sql (40 tables, 63 FKs).
 class GcfySchemaTest extends TestCase
 {
     use RefreshDatabase, SeedsCatalog;
 
-    public function test_the_database_has_jarells_39_tables_and_61_foreign_keys(): void
+    public function test_the_database_has_jarells_40_tables_and_63_foreign_keys(): void
     {
         $db = DB::connection()->getDatabaseName();
         $tables = collect(DB::select('SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?', [$db]))->pluck('t');
@@ -40,10 +40,10 @@ class GcfySchemaTest extends TestCase
         foreach (GcfySchema::tables() as $table) {
             $this->assertContains($table, $tables, "table {$table} from gcfy.sql is missing");
         }
-        $this->assertCount(39, GcfySchema::tables());
+        $this->assertCount(40, GcfySchema::tables());
 
         $fks = DB::select('SELECT UPDATE_RULE AS u, DELETE_RULE AS d FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ?', [$db]);
-        $this->assertCount(61, $fks);
+        $this->assertCount(63, $fks);
         foreach ($fks as $fk) {
             $this->assertSame(['CASCADE', 'RESTRICT'], [$fk->u, $fk->d]);
         }
@@ -53,7 +53,7 @@ class GcfySchemaTest extends TestCase
     {
         $statements = GcfySchema::statements();
 
-        $this->assertCount(78, $statements); // 39 DROP + 39 CREATE, no INSERT / SELECT / UPDATE
+        $this->assertCount(80, $statements); // 40 DROP + 40 CREATE, no INSERT / SELECT / UPDATE
         foreach ($statements as $s) {
             $this->assertMatchesRegularExpression('/^(CREATE|DROP) TABLE/i', $s);
         }
