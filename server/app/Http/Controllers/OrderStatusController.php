@@ -33,13 +33,13 @@ class OrderStatusController extends Controller
                 throw $e; // 422 with the reason (Vendor Hub orders page)
             }
 
-            return back()->with('error', $e->errors()['status'][0]);
+            return $this->backTo($request)->with('error', $e->errors()['status'][0]);
         }
 
         if ($request->expectsJson()) {
             return response()->json(['status' => $order->status, 'message' => "Order {$order->order_number} is now ".str_replace('_', ' ', $order->status).'.']);
         }
 
-        return back()->with('status', "Order {$order->order_number} is now ".str_replace('_', ' ', $order->status).'.');
+        return $this->backTo($request)->with('status', "Order {$order->order_number} is now ".str_replace('_', ' ', $order->status).'.');
     }
 }

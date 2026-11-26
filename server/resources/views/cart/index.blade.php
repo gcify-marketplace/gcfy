@@ -21,7 +21,7 @@
             qty: {{ json_encode(collect($cartItems)->pluck('qty', 'id')->map(fn ($v) => (int) $v)) }},
             selected: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => ($i['availability'] ?? 'available') === 'available'])) }},
             removed: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
-            liked: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => false])) }},
+            liked: {{ json_encode(collect($cartItems)->mapWithKeys(fn ($i) => [$i['id'] => in_array($i['product_id'] ?? 0, \App\Services\WishlistService::ids(auth()->user()), true)])) }},
             // Promo code (vouchers): the server checks it (POST /cart/voucher) and checkout checks it again.
             // voucher = { code, store_id, type: percent|fixed, value, min_purchase } so the total follows the selection.
             voucher: @js($voucher ?? null),

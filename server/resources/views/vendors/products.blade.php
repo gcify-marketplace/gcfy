@@ -1,7 +1,7 @@
 {{-- $products, $vendorsById, $vendorCategories, $productCategories, $conditions, $locations come from VendorController::products (VendorPresenter). --}}
 
 <x-main-layout>
-    <div x-data="vendorProductsPage(@js($products), @js($vendorsById), @js($ownedVendorId), @js(auth()->check()), @js(auth()->id()))"
+    <div x-data="vendorProductsPage(@js($products), @js($vendorsById), @js($ownedVendorId), @js(auth()->check()), @js(auth()->id()), @js(\App\Services\WishlistService::ids(auth()->user())))"
          data-owned-vendor="{{ $ownedVendorId ?? '' }}"
          class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
 
@@ -278,7 +278,7 @@
 
     <script>
         document.addEventListener('alpine:init', () => {
-            Alpine.data('vendorProductsPage', (products, vendorsById, ownedVendorId, isAuthenticated, userId) => ({
+            Alpine.data('vendorProductsPage', (products, vendorsById, ownedVendorId, isAuthenticated, userId, savedIds = []) => ({
                 products,
                 vendorsById,
                 ownedVendorId,
@@ -295,12 +295,9 @@
                 _noticeTimer: null,
                 isLg: true,
 
-                get wishlistKey() {
-                    return 'gcfy_saved_vendor_products_' + (this.userId ?? 'guest');
-                },
-
                 init() {
-                    this.savedProducts = new Set(JSON.parse(window.localStorage?.getItem(this.wishlistKey) || '[]'));
+                    // Saved hearts come from the database (wishlist_items via WishlistService).
+                    this.savedProducts = new Set(savedIds);
                     const lg = window.matchMedia('(min-width: 1024px)');
                     this.isLg = lg.matches;
                     lg.addEventListener?.('change', (e) => { this.isLg = e.matches; this.filterPanelOpen = false; });
@@ -402,10 +399,15 @@
                         window.location.href = '/login?redirect=' + encodeURIComponent(target);
                         return;
                     }
-                    if (this.savedProducts.has(id)) this.savedProducts.delete(id);
-                    else this.savedProducts.add(id);
-                    window.localStorage?.setItem(this.wishlistKey, JSON.stringify([...this.savedProducts]));
-                    this.notice = this.savedProducts.has(id) ? 'Saved to your wishlist.' : 'Removed from your wishlist.';
+                    // POST /wishlist/{product} toggles the wishlist_items row; the server answers with the new state.
+                    window.gcfyApi.send('POST', '/wishlist/' + id)
+                        .then((res) => {
+                            const next = new Set(this.savedProducts);
+                            if (res.saved) next.add(id); else next.delete(id);
+                            this.savedProducts = next;
+                            this.notice = res.message;
+                        })
+                        .catch((error) => { this.notice = error.message || 'Could not update your wishlist.'; });
                     window.clearTimeout(this._noticeTimer);
                     this._noticeTimer = window.setTimeout(() => { this.notice = ''; }, 1800);
                 },

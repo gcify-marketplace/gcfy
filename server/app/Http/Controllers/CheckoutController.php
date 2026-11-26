@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Campus;
 use App\Models\CampusSafeZone;
 use App\Services\CartService;
+use App\Services\MeetupService;
 use App\Services\OrderService;
 use App\Services\VoucherService;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,8 @@ class CheckoutController extends Controller
             'profileComplete' => filled($user->phone) && $user->campus_id !== null,
             'meetupSpots' => self::meetupSpots(),
             'paymentOptions' => self::PAYMENT_OPTIONS,
+            'meetupSlots' => MeetupService::slots(),
+            'meetupDays' => (int) config('gcfy.meetup_days_ahead'),
         ]);
     }
 
@@ -90,7 +93,7 @@ class CheckoutController extends Controller
             // Only asked when the profile is missing them (State B of the page).
             'phone' => [$profileComplete ? 'nullable' : 'required', 'string', 'max:30'],
             'campus' => [$profileComplete ? 'nullable' : 'required', Rule::exists('campuses', 'name')],
-        ]);
+        ] + MeetupService::rules());
 
         if (! $profileComplete) {
             $user->phone = $validated['phone'];
@@ -99,11 +102,13 @@ class CheckoutController extends Controller
         }
 
         $zone = CampusSafeZone::where('name', $validated['meetup_location'])->firstOrFail();
+        // Preferred meet-up time (optional; the seller can confirm or reschedule it).
+        $meetup = ['at' => MeetupService::when($validated['meetup_date'] ?? null, $validated['meetup_time'] ?? null), 'notes' => $validated['meetup_notes'] ?? null];
 
         // Totals, prices and stock are all recomputed on the server; the page's numbers are not trusted.
         try {
             $orders = OrderService::placeFromCart($user, $validated['payment_mode'], $zone,
-                $request->session()->get(VoucherService::SESSION_KEY), $request->session()->get(self::SELECTED_KEY));
+                $request->session()->get(VoucherService::SESSION_KEY), $request->session()->get(self::SELECTED_KEY), $meetup);
             $request->session()->forget([VoucherService::SESSION_KEY, self::SELECTED_KEY]);
         } catch (ValidationException $e) {
             // e.g. empty cart or not enough stock: show the reason at the top of the page.
@@ -114,7 +119,7 @@ class CheckoutController extends Controller
 
         return redirect()
             ->route('checkout.index')
-            ->with('status', "Order placed! Tracking number(s): {$numbers}. Meet the seller at {$zone->name}.");
+            ->with('status', "Order placed! Tracking number(s): {$numbers}. Meet the seller at {$zone->name}".($meetup['at'] ? ' on '.MeetupService::label($meetup['at']) : '').'. Track it in My Purchases.');
     }
 
     /** Active safe zones, in the shape the meet-up picker uses. */

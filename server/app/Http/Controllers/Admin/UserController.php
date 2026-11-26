@@ -30,7 +30,7 @@ class UserController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($status, ['pending', 'active', 'suspended'], true), fn ($q) => $q->where('status', $status))
+            ->when(in_array($status, ['pending', 'active', 'suspended', 'closed'], true), fn ($q) => $q->where('status', $status))
             ->orderBy('user_id')
             ->paginate(15)
             ->withQueryString();

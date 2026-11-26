@@ -118,6 +118,10 @@ class AdminReports
             'sales' => $one("SELECT COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS value
                              FROM orders o INNER JOIN order_items oi ON oi.order_id = o.order_id
                              WHERE o.status = 'completed'"),
+            // Platform fee earned (FeeService), minus fees given back on refunds.
+            'fees' => $one("SELECT COALESCE(SUM(platform_fee_amount), 0) AS value FROM orders WHERE status = 'completed'"),
+            'open_returns' => $one("SELECT COUNT(*) AS value FROM order_returns WHERE status IN ('requested', 'approved')"),
+            'open_tickets' => $one("SELECT COUNT(*) AS value FROM support_tickets WHERE status = 'open'"),
         ];
     }
 }

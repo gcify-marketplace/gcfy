@@ -185,6 +185,19 @@ class OrganizationSeeder extends Seeder
                 'description' => 'Dedicated to physical wellness, sportsmanship, performing arts, and wellness education across the campus.',
                 'adviser_name' => 'Coach Ferdinand Castro', 'members_note' => 'Open to athletes, performers, and fitness advocates',
             ],
+            // Linked from the /organizations page (Elijah's list), added 2026-11-26 so every card opens a real row.
+            [
+                'organization_id' => 28, 'college_id' => 3, 'store_id' => null, 'slug' => 'nso', 'short_name' => 'NSO',
+                'full_name' => 'CAHS Nursing Student Organization',
+                'description' => 'The CAHS Nursing Student Organization supports nursing students through skills training, community health activities, and peer review.',
+                'adviser_name' => null, 'members_note' => 'Open to BS Nursing students',
+            ],
+            [
+                'organization_id' => 29, 'college_id' => null, 'store_id' => null, 'slug' => 'forefront', 'short_name' => 'The Forefront',
+                'full_name' => 'Gordon College The Forefront',
+                'description' => 'The Gordon College Forefront is the official student publication of Gordon College, delivering news and features to the student body.',
+                'adviser_name' => null, 'members_note' => 'Writers, editors and photojournalists',
+            ],
         ];
 
         foreach ($organizations as $org) {

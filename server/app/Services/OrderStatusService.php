@@ -12,10 +12,12 @@ use Illuminate\Validation\ValidationException;
 //                                   to_pay or pending_meetup -> cancelled
 // Who may do what:
 //   - seller (store owner): to_pay -> pending_meetup (payment received / meet-up set), pending_meetup -> completed
-//   - buyer: may cancel while the order is still to_pay
+//   - buyer: may cancel while the order is still to_pay; may confirm "Order received" (pending_meetup -> completed)
 //   - admin: any allowed step (oversight)
 // Side effects:
-//   - completed: completed_at is set and a "sale" row is added to store_transactions (the ledger)
+//   - completed: completed_at is set, a "sale" row is added to store_transactions (the ledger), and after the
+//     store's free trial a negative "fee" row + orders.platform_fee_amount (FeeService)
+//   - refunded: only through ReturnService (Returns & Refunds), never from this route
 //   - cancelled: the stock goes back to the products
 class OrderStatusService
 {
@@ -25,6 +27,7 @@ class OrderStatusService
         'pending_meetup' => ['completed', 'cancelled'],
         'completed' => [],
         'cancelled' => [],
+        'refunded' => [],
     ];
 
     public static function canChange(User $user, Order $order, string $to): bool
@@ -41,7 +44,9 @@ class OrderStatusService
         $isBuyer = $order->buyer_id === $user->user_id;
 
         return match ($to) {
-            'pending_meetup', 'completed' => $isSeller,
+            'pending_meetup' => $isSeller,
+            // The hand-off happened: either side may confirm it.
+            'completed' => $isSeller || $isBuyer,
             'cancelled' => $isSeller || ($isBuyer && $order->status === 'to_pay'),
             default => false,
         };
@@ -71,7 +76,19 @@ class OrderStatusService
                     'description' => "Sale {$order->order_number}",
                     'amount' => $order->total(),
                 ]);
-                // PLACEHOLDER: a negative "fee" row would go here once the platform fee % is decided.
+
+                // Platform fee (FeeService): 0 during the store's first completed orders, then a % of the total.
+                $fee = FeeService::forOrder($order);
+                $order->platform_fee_amount = $fee;
+                if ($fee > 0) {
+                    StoreTransaction::create([
+                        'store_id' => $order->store_id,
+                        'type' => 'fee',
+                        'order_id' => $order->order_id,
+                        'description' => 'Platform fee '.FeeService::percentLabel()." {$order->order_number}",
+                        'amount' => -$fee,
+                    ]);
+                }
             }
 
             if ($to === 'cancelled') {

@@ -32,6 +32,8 @@
             </x-slot>
         </x-seller.page-header>
 
+        <x-seller.fee-note />
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
             <x-seller.stat-card label="Available to Withdraw" :value="'₱'.number_format($payoutStats['available'], 2)" tone="brand" subtext="Ready for Payout" />
             <x-seller.stat-card label="Total Fees Paid" :value="'₱'.number_format($payoutStats['fees'], 2)" subtext="Fees Paid" />

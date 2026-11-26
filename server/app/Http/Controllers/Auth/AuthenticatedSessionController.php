@@ -14,8 +14,20 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // ?redirect=/products/12: a guest who pressed "Log in" on a page comes back to it afterwards.
+        // Only same-site paths are kept (no open redirect to another website).
+        $to = (string) $request->query('redirect', '');
+        $parts = parse_url($to);
+        if ($parts !== false && ! str_contains($to, '\\')) {
+            $host = $parts['host'] ?? null;
+            $path = ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+            if (($host === null && str_starts_with($to, '/') && ! str_starts_with($to, '//')) || $host === $request->getHost()) {
+                $request->session()->put('url.intended', url($path));
+            }
+        }
+
         return view('auth.login');
     }
 

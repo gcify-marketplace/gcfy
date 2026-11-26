@@ -12,6 +12,7 @@ use App\Models\VendorProfile;
 use App\Models\VendorType;
 use App\Services\InventoryImportService;
 use App\Services\ListingService;
+use App\Support\OrderPresenter;
 use App\Support\VendorHub;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -139,7 +140,7 @@ class HubController extends Controller
 
     public function orders(Request $request): View
     {
-        return view('vendor.orders', ['orders' => VendorHub::orders($request->user()->store)]);
+        return view('vendor.orders', ['orders' => VendorHub::orders($request->user()->store), 'orderForms' => OrderPresenter::forms()]);
     }
 
     public function reviews(Request $request): View

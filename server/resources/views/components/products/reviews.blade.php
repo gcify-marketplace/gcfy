@@ -164,7 +164,7 @@
         <div class="mt-6 bg-gray-50 border border-gray-100 rounded-2xl p-6 text-center">
             <p class="text-sm font-semibold text-gray-900">Log in to write a review</p>
             <p class="text-xs text-gray-500 mt-1">Share your experience to help other Gordon College students.</p>
-            <a href="{{ route('login') }}" class="mt-4 inline-flex items-center min-h-[44px] px-6 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand/90 active:scale-95 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Log in</a>
+            <a href="{{ route('login') }}?redirect={{ urlencode(request()->getRequestUri().'#reviews') }}" class="mt-4 inline-flex items-center min-h-[44px] px-6 rounded-xl bg-brand text-white text-xs font-bold hover:bg-brand/90 active:scale-95 transition-all duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Log in</a>
         </div>
     @endguest
 </div>

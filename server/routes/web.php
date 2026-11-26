@@ -8,6 +8,8 @@ use App\Http\Controllers\HelpbotController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OrderMeetupController;
+use App\Http\Controllers\OrderReturnController;
 use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProductController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\SupportController;
 use App\Http\Controllers\Vendor\HubController as VendorHubController;
 use App\Http\Controllers\Vendor\VoucherController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/about', 'about.index')->name('about');
@@ -34,7 +37,8 @@ Route::view('/copyright', 'about.copyright')->name('about.copyright');
 Route::get('/support/help-center', [SupportController::class, 'helpCenter'])->name('support.help-center');
 Route::get('/support/customer-support', [SupportController::class, 'customerSupport'])->name('support.customer-support');
 Route::get('/support/contact', [SupportController::class, 'contact'])->name('support.contact');
-Route::post('/support/contact', [SupportController::class, 'send'])->name('support.contact.send');
+Route::post('/support/contact', [SupportController::class, 'send'])->middleware('throttle:5,1')->name('support.contact.send');
+Route::get('/support/articles/{slug}', [SupportController::class, 'article'])->name('support.article');
 // GC Campus Helpbot: guests too, max 10 messages a minute per user / IP (free AI models are rate-limited).
 Route::post('/support/helpbot', HelpbotController::class)->middleware('throttle:10,1')->name('support.helpbot');
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -112,6 +116,11 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::middleware(['auth', 'verified'])->group(function () {
     // Order status flow (buyer / seller / admin; rules in OrderStatusService)
     Route::patch('/orders/{order}/status', OrderStatusController::class)->name('orders.status');
+    // Meet-up date / time / place (logistics, rules in MeetupService)
+    Route::patch('/orders/{order}/meetup', OrderMeetupController::class)->name('orders.meetup');
+    // Returns & Refunds (order_returns, rules in ReturnService)
+    Route::post('/orders/{order}/return', [OrderReturnController::class, 'store'])->middleware('throttle:10,1')->name('orders.return');
+    Route::patch('/returns/{return}', [OrderReturnController::class, 'update'])->name('returns.update');
 
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
@@ -126,6 +135,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/listings/{product}/status', [ListingController::class, 'updateStatus'])->name('listings.status');
     Route::patch('/listings/{product}/stock', [ListingController::class, 'updateStock'])->name('listings.stock');
     Route::post('/reviews/{review}/reply', [ReviewController::class, 'reply'])->name('reviews.reply');
+
+    // Wishlist hearts (wishlist_items; WishlistService)
+    Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->middleware('throttle:60,1')->name('wishlist.toggle');
 
     // Product review (one per completed order; rules in ReviewService)
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');

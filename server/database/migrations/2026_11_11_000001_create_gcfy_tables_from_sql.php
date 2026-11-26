@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The gcfy database comes from Jarell's hand-written SQL script: database/schema/gcfy.sql
- * (39 tables, 61 foreign keys, ON UPDATE CASCADE ON DELETE RESTRICT).
+ * (40 tables, 63 foreign keys, ON UPDATE CASCADE ON DELETE RESTRICT).
  *
  * This migration runs that file's sections 0 + 1 (DROP TABLE + CREATE TABLE) exactly as written.
  * To change a table: edit gcfy.sql (Jarell), then everyone runs  php artisan migrate:fresh --seed

@@ -107,6 +107,7 @@ class ChatService
         return [
             'id' => $c->conversation_id,
             'conversationId' => $c->conversation_id,
+            'storeId' => $c->store_id,
             'name' => $name,
             'initials' => mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : '')),
             'tone' => self::TONES[$c->conversation_id % count(self::TONES)],

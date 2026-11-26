@@ -125,6 +125,7 @@
                                 $tabs = [
                                     ['key' => 'settings', 'label' => 'Settings', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.072 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
                                     ['key' => 'purchases', 'label' => 'Purchases', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
+                                    ['key' => 'wishlist', 'label' => 'Wishlist', 'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'],
                                     ['key' => 'notifications', 'label' => 'Notification', 'icon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
                                     ['key' => 'messages', 'label' => 'Messages', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
                                 ];
@@ -313,9 +314,10 @@
                                 'to-ship' => 'bg-blue-50 text-blue-700 border-blue-200',
                                 'completed' => 'bg-green-50 text-green-700 border-green-200',
                                 'cancelled' => 'bg-gray-100 text-gray-600 border-gray-200',
+                                'returns' => 'bg-orange-50 text-orange-700 border-orange-200',
                             ];
                         @endphp
-                        <div class="space-y-6" x-data="{ filter: @js(in_array(request('status'), ['to-pay', 'to-ship', 'completed', 'cancelled'], true) ? request('status') : 'all') }">
+                        <div class="space-y-6" x-data="{ filter: @js(in_array(request('status'), ['to-pay', 'to-ship', 'completed', 'cancelled', 'returns'], true) ? request('status') : 'all') }">
                             @if (session('status') && request('tab') === 'purchases')
                                 <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
                             @endif
@@ -343,11 +345,15 @@
                                             <button type="button" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
                                                 Completed ({{ collect($orders)->where('status','completed')->count() }})
                                             </button>
+                                            <button type="button" @click="filter = 'returns'" :class="filter === 'returns' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                                Returns ({{ collect($orders)->where('has_return', true)->count() }})
+                                            </button>
                                         </div>
                                     </div>
                                     <div class="grid grid-cols-1 gap-4">
                                         @forelse($orders as $order)
-                                            <div class="flex items-center gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group" x-show="filter === 'all' || filter === '{{ $order['status'] }}'" x-transition>
+                                            <div class="p-4 border border-gray-100 rounded-2xl hover:bg-gray-50/50 transition" x-show="filter === 'all' || filter === '{{ $order['status'] }}'{{ $order['has_return'] ? " || filter === 'returns'" : '' }}" x-transition>
+                                            <div class="flex items-center gap-4 group">
                                                 <div class="h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100">
                                                     <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="Product">
                                                 </div>
@@ -369,7 +375,10 @@
                                                             <p class="text-xs text-gray-500">Send GCash to: <span class="text-gray-700 font-bold">{{ $order['gcash']['name'] }} · {{ $order['gcash']['number'] }}</span></p>
                                                         @endif
                                                         @if ($order['meetup'])
-                                                            <p class="text-xs text-gray-500">Meet-up: <span class="text-gray-700 font-bold">{{ $order['meetup'] }}</span></p>
+                                                            <p class="text-xs text-gray-500">Meet-up: <span class="text-gray-700 font-bold">{{ $order['meetup'] }}{{ $order['meetup_when'] ? ' · '.$order['meetup_when'] : '' }}</span></p>
+                                                        @endif
+                                                        @if ($order['meetup_notes'])
+                                                            <p class="text-xs text-gray-500">Note: <span class="text-gray-700">{{ $order['meetup_notes'] }}</span></p>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -386,11 +395,22 @@
                                                         <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Cancel order {{ $order['order_number'] }}?')">
                                                             @csrf
                                                             @method('PATCH')
-                                                            <input type="hidden" name="status" value="cancelled">
+                                                            <input type="hidden" name="status" value="cancelled"><input type="hidden" name="_return" value="/profile?tab=purchases">
                                                             <button type="submit" class="rounded-lg border border-red-200 px-3 py-1 text-xs font-bold text-red-700 transition hover:bg-red-50">Cancel order</button>
                                                         </form>
                                                     @endif
+                                                    @if ($order['can_receive'])
+                                                        {{-- The buyer confirms the hand-off happened (completes the order). --}}
+                                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Confirm you received order {{ $order['order_number'] }}?')">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="completed"><input type="hidden" name="_return" value="/profile?tab=purchases">
+                                                            <button type="submit" class="rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white transition hover:bg-brand/90">Order received</button>
+                                                        </form>
+                                                    @endif
                                                 </div>
+                                            </div>
+                                            <x-orders.buyer-panel :order="$order" :forms="$orderForms" />
                                             </div>
                                         @empty
                                             <x-ui.empty-state title="No purchases yet" message="Items you buy will appear here." />
@@ -423,10 +443,10 @@
                                     <div x-ref="wrap" class="relative inline-flex gap-1 p-1 bg-gray-100 rounded-xl">
                                         <span class="absolute top-1 bottom-1 rounded-lg bg-white shadow-sm transition-all duration-300 ease-out pointer-events-none"
                                               :style="`transform: translateX(${highlight.x}px); width: ${highlight.w}px`"></span>
-                                        <button x-ref="b0" @click="set(0, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">All (0)</button>
-                                        <button x-ref="b1" @click="set(1, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Promotion (0)</button>
-                                        <button x-ref="b2" @click="set(2, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Updates (0)</button>
-                                        <button x-ref="b3" @click="set(3, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Orders (0)</button>
+                                        <button x-ref="b0" @click="set(0, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">All ({{ count($profileNotifications ?? []) }})</button>
+                                        <button x-ref="b1" @click="set(1, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Promotion ({{ collect($profileNotifications ?? [])->where('group', 'promotion')->count() }})</button>
+                                        <button x-ref="b2" @click="set(2, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Updates ({{ collect($profileNotifications ?? [])->where('group', 'updates')->count() }})</button>
+                                        <button x-ref="b3" @click="set(3, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Orders ({{ collect($profileNotifications ?? [])->where('group', 'orders')->count() }})</button>
                                     </div>
                                 </div>
                             </x-ui.card>
@@ -450,21 +470,28 @@
                                         </div>
 
                                         <div class="space-y-4">
-                                            {{-- Notification Item --}}
-                                            <div class="flex items-center justify-between p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group">
-                                                <div class="flex items-center gap-4">
-                                                    <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors">
+                                            {{-- Notification items: table notifications (newest 50), grouped by type. --}}
+                                            @forelse (collect($profileNotifications ?? [])->where('group', $cat['id']) as $note)
+                                            <div class="flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group {{ $note['read'] ? '' : 'bg-brand/5' }}">
+                                                <div class="flex items-center gap-4 min-w-0">
+                                                    <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors shrink-0">
                                                         <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $cat['icon'] }}"></path>
                                                         </svg>
                                                     </div>
-                                                    <div>
-                                                        <p class="font-bold text-gray-900">{{-- TODO(manual): notification title --}}</p>
-                                                        <p class="text-sm text-gray-500">{{-- TODO(manual): notification description --}}</p>
+                                                    <div class="min-w-0">
+                                                        <p class="font-bold text-gray-900 truncate">{{ $note['title'] }}</p>
+                                                        <p class="text-sm text-gray-500">{{ $note['message'] }}</p>
+                                                        <p class="text-xs text-gray-400">{{ $note['time'] }}</p>
                                                     </div>
                                                 </div>
-                                                <button class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</button>
+                                                @if ($note['href'])
+                                                    <a href="{{ $note['href'] }}" class="shrink-0 px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
+                                                @endif
                                             </div>
+                                            @empty
+                                                <p class="text-sm text-gray-400">Nothing here yet.</p>
+                                            @endforelse
                                         </div>
                                     </x-ui.card>
                                 @endforeach
@@ -479,18 +506,51 @@
                                 <p class="text-gray-500">Compilation of Messages</p>
                             </x-ui.card>
                             <x-ui.card class="p-6 space-y-4">
-                                <div class="flex items-center justify-between p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition cursor-pointer">
-                                    <div class="flex items-center gap-4">
-                                        <div class="h-12 w-12 rounded-full bg-gray-200 shrink-0"></div>
-                                        <div>
-                                            <p class="font-bold text-gray-900">{{-- TODO(manual): conversation name --}}</p>
-                                            <p class="text-sm text-gray-500">{{-- TODO(manual): last message preview --}}</p>
+                                {{-- Your chats with stores (conversations); a click opens the chat dock (open-chat event). --}}
+                                @forelse ($profileChats ?? [] as $chat)
+                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $chat['storeId'] }} } }))" class="w-full text-left flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition">
+                                    <div class="flex items-center gap-4 min-w-0">
+                                        <div class="h-12 w-12 rounded-full shrink-0 flex items-center justify-center text-sm font-bold {{ $chat['tone'] }}">{{ $chat['initials'] }}</div>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-gray-900 truncate">{{ $chat['name'] }}</p>
+                                            <p class="text-sm text-gray-500 truncate">{{ $chat['preview'] }}</p>
                                         </div>
                                     </div>
-                                    <div class="text-right">
-                                        <p class="text-xs text-gray-400">11:00PM</p>
-                                        <p class="text-xs text-brand font-bold">Seen</p>
+                                    <div class="text-right shrink-0">
+                                        <p class="text-xs text-gray-400">{{ $chat['date'] }}</p>
+                                        <p class="text-xs font-bold {{ $chat['unread'] ? 'text-brand' : 'text-gray-400' }}">{{ $chat['unread'] ? 'New' : 'Seen' }}</p>
                                     </div>
+                                </button>
+                                @empty
+                                    <x-ui.empty-state title="No messages yet" message="Use Message Seller on a product or store page to start a chat." />
+                                @endforelse
+                            </x-ui.card>
+                        </div>
+                    </div>
+                    <div x-show="tab === 'wishlist'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                        <div class="space-y-6">
+                            <x-ui.card class="p-8">
+                                <h2 class="text-2xl font-bold text-gray-900">Wishlist</h2>
+                                <p class="text-gray-500">Items you saved with the heart button</p>
+                            </x-ui.card>
+                            <x-ui.card class="p-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @forelse ($wishlist ?? [] as $saved)
+                                    <div class="flex items-center gap-4 p-3 border border-gray-100 rounded-2xl">
+                                        <img src="{{ $saved['image'] ?: asset('images/products/placeholder.jpg') }}" alt="" class="h-16 w-16 rounded-xl object-cover bg-gray-100" loading="lazy">
+                                        <div class="min-w-0 flex-1">
+                                            <a href="{{ route('products.show', $saved['id']) }}" class="block font-bold text-gray-900 truncate hover:text-brand">{{ $saved['name'] }}</a>
+                                            <p class="text-sm font-bold text-brand">₱{{ number_format($saved['price'], 2) }}</p>
+                                        </div>
+                                        <form method="POST" action="{{ route('wishlist.toggle', $saved['id']) }}">
+                                            @csrf
+                                            <input type="hidden" name="_return" value="/profile?tab=wishlist">
+                                            <button type="submit" class="rounded-lg border border-gray-200 px-3 py-1 text-xs font-bold text-gray-600 hover:bg-gray-50">Remove</button>
+                                        </form>
+                                    </div>
+                                @empty
+                                    <div class="sm:col-span-2"><x-ui.empty-state title="Your wishlist is empty" message="Tap the heart on a product to save it here." /></div>
+                                @endforelse
                                 </div>
                             </x-ui.card>
                         </div>

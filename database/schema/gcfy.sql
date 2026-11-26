@@ -2,11 +2,14 @@
 -- GCIFY database (gcfy) - hand-written SQL script
 -- Owner: Jarell (Fundamentals of Database Systems)
 --
--- This script builds the whole gcfy database by hand: 39 tables, 61 foreign keys.
+-- This script builds the whole gcfy database by hand: 40 tables, 63 foreign keys.
 --   PART A (1.1-1.18)  the 18 core tables (from gcify_core_draft.sql). The website already uses these.
 --   PART B (1.19-1.39) 21 tables the current frontend pages need (chat, notifications, wishlist,
 --                      promotions, vouchers, payouts, reports, organizations, ...). Column lists are
 --                      given below, because there is no draft for them yet.
+--   PART C (1.40)      added 2026-11-26 for the final modules: order_returns (Returns & Refunds),
+--                      plus 3 nullable columns: organizations.cover_path,
+--                      organization_events.description and organization_events.thumbnail_path.
 -- In the style taught in class:
 --   x_id INT AUTO_INCREMENT PRIMARY KEY, inline UNIQUE, NOT NULL, DEFAULT,
 --   CONSTRAINT fk_x FOREIGN KEY (c) REFERENCES t (pk) ON UPDATE CASCADE ON DELETE RESTRICT
@@ -119,6 +122,10 @@
 --     promotions <-> products (promotion_products).
 --  ** user_blocks is a junction between users and users (a SELF M:N): two FKs to the same table.
 --
+-- PART C: Returns & Refunds (#62-#63)
+-- 62  order_returns.order_id            -> orders              fk_ret_order            1:1    NOT NULL, UNIQUE (one return per order)
+-- 63  order_returns.resolved_by         -> users               fk_ret_resolver         1:M    NULL (seller or admin who decided)
+--
 -- Normalization notes for Part B:
 --   1NF  tags, store contacts and store images are rows, not "tag1, tag2" / "facebook, instagram" columns.
 --   3NF  payout_requests has NO store_id: the store is found through payment_methods.store_id.
@@ -127,6 +134,8 @@
 --        voucher_redemptions.discount_amount is a snapshot on purpose (like order_items.unit_price).
 --        support_tickets.name/email are kept on purpose: guests (user_id NULL) have no users row.
 --        Services belong to the college (college_services), so they aren't repeated for every org.
+--   Part C order_returns.refund_amount is a snapshot on purpose (what was actually refunded).
+--        The refund itself is a row in store_transactions (type 'refund'), like every money movement.
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS gcfy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -135,11 +144,13 @@ SET FOREIGN_KEY_CHECKS = 0;
 USE gcfy;
 
 -- ---------------------------------------------------------------------
--- 0. DROP the 39 tables (children first, otherwise MySQL refuses because
+-- 0. DROP the 40 tables (children first, otherwise MySQL refuses because
 --    another table's FOREIGN KEY still points to the parent)
 --    Laravel's own tables (sessions, cache, jobs, migrations, password_reset_tokens) are left alone.
 -- ---------------------------------------------------------------------
--- Part B first (they are children of Part A tables)
+-- Part C first (child of orders / users)
+DROP TABLE IF EXISTS order_returns;
+-- Part B (they are children of Part A tables)
 DROP TABLE IF EXISTS college_services;
 DROP TABLE IF EXISTS organization_events;
 DROP TABLE IF EXISTS organizations;
@@ -707,6 +718,7 @@ CREATE TABLE organizations (
   description      VARCHAR(1000) NULL,
   adviser_name     VARCHAR(150) NULL,
   members_note     VARCHAR(150) NULL,
+  cover_path       VARCHAR(255) NULL,                     -- Part C: cover photo on the org page
   CONSTRAINT fk_org_college FOREIGN KEY (college_id)
     REFERENCES colleges (college_id) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_org_store FOREIGN KEY (store_id)
@@ -719,6 +731,8 @@ CREATE TABLE organization_events (
   organization_id  INT NOT NULL,
   name             VARCHAR(150) NOT NULL,
   event_date       DATE NULL,
+  description      VARCHAR(500) NULL,                     -- Part C: event card text
+  thumbnail_path   VARCHAR(255) NULL,                     -- Part C: event card photo
   CONSTRAINT fk_oe_org FOREIGN KEY (organization_id)
     REFERENCES organizations (organization_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
@@ -730,6 +744,30 @@ CREATE TABLE college_services (
   name        VARCHAR(100) NOT NULL,
   CONSTRAINT fk_cs_college FOREIGN KEY (college_id)
     REFERENCES colleges (college_id) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- ---------------------------------------------------------------------
+-- PART C: Returns & Refunds (1.40). Same rules as Part A and B.
+-- ---------------------------------------------------------------------
+
+-- 1.40 order_returns (buyer "Return / Refund" on a completed order; seller or admin decides)
+--   Flow: requested -> approved -> refunded,  or  requested -> rejected
+--   The refund money is a negative 'refund' row in store_transactions (the ledger), never an edit.
+CREATE TABLE order_returns (
+  return_id      INT AUTO_INCREMENT PRIMARY KEY,
+  order_id       INT NOT NULL UNIQUE,                     -- -> orders.order_id (1:1: one return per order)
+  reason         VARCHAR(60) NOT NULL,                    -- e.g. 'Item not as described'
+  details        VARCHAR(500) NULL,
+  status         VARCHAR(20) NOT NULL DEFAULT 'requested', -- requested | approved | rejected | refunded
+  seller_note    VARCHAR(255) NULL,
+  refund_amount  DECIMAL(10,2) NOT NULL DEFAULT 0.00,     -- snapshot, set when refunded
+  requested_at   TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_by    INT NULL,                                -- -> users.user_id (seller or admin)
+  resolved_at    TIMESTAMP NULL,
+  CONSTRAINT fk_ret_order FOREIGN KEY (order_id)
+    REFERENCES orders (order_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_ret_resolver FOREIGN KEY (resolved_by)
+    REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 -- ---------------------------------------------------------------------
@@ -1154,6 +1192,10 @@ INSERT INTO college_services (service_id, college_id, name) VALUES
 -- IGS (6)
 (16, 6, 'Graduate Research Methodology & Thesis Advisory'),
 (17, 6, 'Statistical Data Analysis & Journal Publication Clinic');
+
+-- 2.40 order_returns (Part C): a buyer asks to return completed order 1
+INSERT INTO order_returns (return_id, order_id, reason, details, status, requested_at) VALUES
+(1, 1, 'Item not as described', 'The cover has a tear that was not in the photos.', 'requested', '2026-11-12 09:00:00');
 
 -- ---------------------------------------------------------------------
 -- 3. REPORTS (what the database can answer)
@@ -1580,7 +1622,7 @@ WHERE TABLE_SCHEMA = 'gcfy' AND TABLE_NAME IN (
     'carts','cart_items','orders','order_items','meetup_details','reviews','store_transactions'
 );
 
--- Count ALL tables across Part A and Part B (Expected: exactly 39 tables):
+-- Count ALL tables across Parts A, B and C (Expected: exactly 40 tables):
 SELECT COUNT(*) AS total_database_tables 
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = 'gcfy' AND TABLE_NAME IN (
@@ -1590,10 +1632,11 @@ WHERE TABLE_SCHEMA = 'gcfy' AND TABLE_NAME IN (
     'tags','product_tags','wishlist_items','store_contacts','store_images','payment_methods',
     'payout_requests','promotions','promotion_products','vouchers','voucher_redemptions',
     'conversations','messages','user_blocks','notifications','user_preferences',
-    'store_reports','support_tickets','organizations','organization_events','college_services'
+    'store_reports','support_tickets','organizations','organization_events','college_services',
+    'order_returns'
 );
 
--- Count referential constraints (foreign keys) across the entire database (Expected: exactly 61 foreign keys):
+-- Count referential constraints (foreign keys) across the entire database (Expected: exactly 63 foreign keys):
 SELECT COUNT(*) AS total_foreign_keys 
 FROM information_schema.REFERENTIAL_CONSTRAINTS 
 WHERE CONSTRAINT_SCHEMA = 'gcfy';

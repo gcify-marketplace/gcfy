@@ -3,13 +3,22 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\OrganizationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class OrgCustomizeTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
+
+    // Organization pages read the organizations tables (OrganizationRepository); stores 1 and 2 are org shops.
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(OrganizationSeeder::class);
+    }
 
     private function actingAdmin()
     {

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Table organizations (Part B of Jarell's database/schema/gcfy.sql).
@@ -18,7 +19,12 @@ class Organization extends Model
     // No updated_at column; created/sent/saved times are filled by the database DEFAULT CURRENT_TIMESTAMP.
     public $timestamps = false;
 
-    protected $fillable = ['college_id', 'store_id', 'slug', 'short_name', 'full_name', 'description', 'adviser_name', 'members_note'];
+    protected $fillable = ['college_id', 'store_id', 'slug', 'short_name', 'full_name', 'description', 'adviser_name', 'members_note', 'cover_path'];
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(OrganizationEvent::class, 'organization_id', 'organization_id');
+    }
 
     public function store(): BelongsTo
     {

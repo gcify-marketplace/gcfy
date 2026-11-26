@@ -10,7 +10,9 @@ use App\Models\Store;
 use App\Models\StoreContact;
 use App\Models\StoreTransaction;
 use App\Models\User;
+use App\Services\MeetupService;
 use App\Services\PayoutService;
+use App\Services\ReturnService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 class VendorHub
 {
     /** Vendor-facing order labels for the core order statuses. */
-    public const STATUS_LABELS = ['to_pay' => 'Pending', 'pending_meetup' => 'Processing', 'completed' => 'Completed', 'cancelled' => 'Cancelled'];
+    public const STATUS_LABELS = ['to_pay' => 'Pending', 'pending_meetup' => 'Processing', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded'];
 
     private const TONES = ['bg-rose-50 text-rose-700', 'bg-blue-50 text-blue-700', 'bg-amber-50 text-amber-700', 'bg-emerald-50 text-emerald-700', 'bg-violet-50 text-violet-700'];
 
@@ -120,7 +122,7 @@ class VendorHub
             return [];
         }
 
-        return Order::with(['buyer', 'items.product', 'meetup.safeZone.campus', 'voucherRedemption'])
+        return Order::with(['buyer', 'items.product', 'meetup.safeZone.campus', 'voucherRedemption', 'orderReturn'])
             ->where('store_id', $store->store_id)->orderByDesc('order_id')->get()
             ->map(function (Order $o) {
                 $zone = $o->meetup?->safeZone;
@@ -143,10 +145,20 @@ class VendorHub
                         'eta' => match ($o->status) {
                             'completed' => 'Completed '.($o->completed_at?->format('M j, Y') ?? ''),
                             'cancelled' => 'Cancelled',
-                            'pending_meetup' => 'Waiting for the meet-up',
+                            'pending_meetup' => $o->meetup?->scheduled_at ? 'Meet-up '.MeetupService::label($o->meetup->scheduled_at) : 'Waiting for the meet-up',
+                            'refunded' => 'Returned and refunded',
                             default => 'Waiting for payment / confirmation',
                         },
                     ],
+                    // Meet-up schedule + return request (MeetupService / ReturnService); forms post to /orders/{id}/meetup and /returns/{id}.
+                    'meetupWhen' => MeetupService::label($o->meetup?->scheduled_at),
+                    'meetupPlace' => $zone?->name,
+                    'meetupDate' => $o->meetup?->scheduled_at?->format('Y-m-d') ?? now()->addDay()->toDateString(),
+                    'meetupTime' => $o->meetup?->scheduled_at?->format('H:i') ?? '10:00',
+                    'meetupNotes' => $o->meetup?->notes,
+                    'canReschedule' => in_array($o->status, ['to_pay', 'pending_meetup'], true),
+                    'fee' => (float) $o->platform_fee_amount,
+                    'return' => ReturnService::present($o->orderReturn),
                     'items' => $o->items->map(fn (OrderItem $i) => [
                         'name' => $i->product?->name ?? 'Removed product',
                         'qty' => $i->quantity,
