@@ -114,8 +114,11 @@ class ProductPresenter
             'title' => self::sellerTitle($store),
             'reviews' => (int) ($store->reviews_count ?? $store->reviews()->count()),
             'age' => null,
+            // From Profile > Settings (users.department_id / year_level): "BS Information Technology (BSIT) · Year 3"
+            'program' => $store->vendorProfile ? null : (trim(($owner?->department?->name ?? '').($owner?->year_level ? ' · Year '.$owner->year_level : ''), ' ·') ?: null),
             'status' => $owner?->user_type === 'vendor' ? 'Partner Vendor' : 'Verified Student',
-            'bio' => $store->description,
+            // The owner's own biography (Profile > Settings), falling back to the store description.
+            'bio' => $owner?->bio ?: $store->description,
             'banner_color' => $owner?->banner_color,
             'avatar' => $owner?->profile_photo_path,
         ];

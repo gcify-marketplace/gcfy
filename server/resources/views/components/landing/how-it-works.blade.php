@@ -15,7 +15,6 @@
 
         {{-- Steps Grid --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            {{-- TODO(manual): replace dummy steps copy/images with final Figma content. --}}
 
             @foreach($steps as $step)
                 <div x-data="reveal" data-reveal-delay="{{ $loop->index * 100 }}" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="bg-white rounded-2xl md:rounded-3xl p-5 md:p-8 flex flex-col text-left shadow-2xl transition-all duration-300 ease-out hover:-translate-y-2">
@@ -32,8 +31,11 @@
                         @if (file_exists(public_path($step['img'])))
                             <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" loading="lazy" decoding="async" class="w-full h-48 object-cover rounded-xl shadow-inner ring-1 ring-gray-200 bg-gray-100">
                         @else
-                            {{-- TODO(manual): image {{ $step['img'] }} (step screenshot, landscape) --}}
-                            <div class="w-full h-48 rounded-xl shadow-inner bg-gray-700 flex items-center justify-center text-gray-400 text-sm">TODO: image</div>
+                            {{-- No screenshot yet ({{ $step['img'] }}): a branded panel instead of an empty box. --}}
+                            <div class="w-full h-48 rounded-xl bg-gradient-to-br from-brand/90 to-brand/60 flex flex-col items-center justify-center text-white" aria-hidden="true">
+                                <span class="text-6xl font-black opacity-90">{{ $step['id'] }}</span>
+                                <span class="mt-1 text-xs font-bold uppercase tracking-widest opacity-80">{{ $step['title'] }}</span>
+                            </div>
                         @endif
                     </div>
                 </div>

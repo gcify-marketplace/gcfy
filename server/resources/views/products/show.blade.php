@@ -18,6 +18,9 @@
 <x-main-layout>
     <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8">
+        @if (session('error'))
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
+        @endif
         @if (session('status'))
             <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
         @endif
@@ -177,10 +180,12 @@
     </div>
 
     @if ($canManageListing)
-        {{-- TODO(backend): swap the demo toasts for the real mark-as-sold / archive endpoints. --}}
+        {{-- Mark as sold / Delete (= archive): PATCH /listings/{id}/status (ListingController, owner only). --}}
+        <form id="listing-mark-sold" method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden">@csrf @method('PATCH')<input type="hidden" name="status" value="sold"></form>
+        <form id="listing-archive" method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden">@csrf @method('PATCH')<input type="hidden" name="status" value="archived"></form>
         <div x-data="{}"
-             x-on:open-mark-sold-confirmed.window="$dispatch('toast', { message: 'Listing marked as sold (local-only demo).' })"
-             x-on:open-delete-listing-confirmed.window="$dispatch('toast', { message: 'Listing deleted (local-only demo).' })"
+             x-on:open-mark-sold-confirmed.window="document.getElementById('listing-mark-sold').submit()"
+             x-on:open-delete-listing-confirmed.window="document.getElementById('listing-archive').submit()"
              class="contents">
             <x-ui.confirm-dialog
                 event="open-mark-sold"

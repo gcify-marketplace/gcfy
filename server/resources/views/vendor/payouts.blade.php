@@ -173,7 +173,7 @@
             <x-seller.pagination :summary="'Showing '.count($payouts).' of '.count($payouts).' payouts'" :pages="[1]" :current="1" />
         </section>
 
-        {{-- Request Payout modal (UI only). --}}
+        {{-- Request Payout modal (saves to the server). --}}
         <x-ui.modal max-width="max-w-lg" :sheet="false" labelledby="request-payout-title">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                 <h2 id="request-payout-title" class="text-lg font-bold text-gray-900">Request Payout</h2>

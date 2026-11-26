@@ -22,10 +22,16 @@
         Add to Cart
     </button>
 @endif
-<a href="{{ route('checkout.index') }}"
-   class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95">
-    Buy Now
-</a>
+{{-- Buy Now: POST /buy-now/{id} adds the item and opens checkout with only this item selected. --}}
+@unless ($soldOut)
+<form method="POST" action="{{ route('buy-now', (int) $product['id']) }}" class="w-full" x-data="{ going: false }" @submit="going = true">
+    @csrf
+    <button type="submit" :disabled="going"
+        class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95 disabled:opacity-70">
+        <span x-text="going ? 'Opening checkout…' : 'Buy Now'">Buy Now</span>
+    </button>
+</form>
+@endunless
 <button
     type="button"
     @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) ($product['store_id'] ?? 0) }}, product: {{ (int) $product['id'] }} } }))"
@@ -33,5 +39,5 @@
 >
     Message Seller
 </button>
-<x-ui.button variant="outline" class="w-full py-3 rounded-xl">Reviews</x-ui.button>
+<a href="#reviews" class="w-full py-3 rounded-xl border border-gray-300 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">Reviews</a>
 {{-- Add to Cart saves (POST /cart/items); Message Seller opens the chat dock with this store (POST /messages/start). --}}

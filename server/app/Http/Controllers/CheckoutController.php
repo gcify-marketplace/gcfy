@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Campus;
 use App\Models\CampusSafeZone;
+use App\Models\CartItem;
 use App\Services\CartService;
 use App\Services\MeetupService;
 use App\Services\OrderService;
@@ -105,10 +106,32 @@ class CheckoutController extends Controller
         // Preferred meet-up time (optional; the seller can confirm or reschedule it).
         $meetup = ['at' => MeetupService::when($validated['meetup_date'] ?? null, $validated['meetup_time'] ?? null), 'notes' => $validated['meetup_notes'] ?? null];
 
+        // The summary's quantity steppers and Remove buttons: lines[cart_item_id] = quantity for every line still shown.
+        // They are saved to the cart first, so the order matches what the buyer saw.
+        $selected = $request->session()->get(self::SELECTED_KEY);
+        if ($request->has('lines')) {
+            $lines = $request->validate(['lines' => ['array'], 'lines.*' => ['integer', 'min:1', 'max:999']])['lines'] ?? [];
+            if ($lines === []) {
+                return redirect()->route('checkout.index')->with('status', 'You removed every item. Add something to your cart first.');
+            }
+            $owned = CartItem::with('product')->whereIn('cart_item_id', array_keys($lines))
+                ->whereHas('cart', fn ($q) => $q->where('user_id', $user->user_id))->get();
+            try {
+                foreach ($owned as $line) {
+                    if ((int) $lines[$line->cart_item_id] !== (int) $line->quantity) {
+                        CartService::update($line, (int) $lines[$line->cart_item_id]);
+                    }
+                }
+            } catch (ValidationException $e) {
+                return redirect()->route('checkout.index')->with('status', collect($e->errors())->flatten()->first());
+            }
+            $selected = $owned->pluck('cart_item_id')->map(fn ($id) => (int) $id)->all();
+        }
+
         // Totals, prices and stock are all recomputed on the server; the page's numbers are not trusted.
         try {
             $orders = OrderService::placeFromCart($user, $validated['payment_mode'], $zone,
-                $request->session()->get(VoucherService::SESSION_KEY), $request->session()->get(self::SELECTED_KEY), $meetup);
+                $request->session()->get(VoucherService::SESSION_KEY), $selected, $meetup);
             $request->session()->forget([VoucherService::SESSION_KEY, self::SELECTED_KEY]);
         } catch (ValidationException $e) {
             // e.g. empty cart or not enough stock: show the reason at the top of the page.

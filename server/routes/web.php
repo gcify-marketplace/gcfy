@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BuyNowController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ChatController;
@@ -123,6 +124,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/returns/{return}', [OrderReturnController::class, 'update'])->name('returns.update');
 
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+    // Buy Now: add to cart + open checkout with only this line selected
+    Route::post('/buy-now/{product}', BuyNowController::class)->name('buy-now');
     Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
     Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
     // Promo code box (vouchers; rules in VoucherService). Throttled so codes can't be guessed quickly.

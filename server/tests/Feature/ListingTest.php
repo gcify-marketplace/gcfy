@@ -130,11 +130,11 @@ class ListingTest extends TestCase
         $this->assertSame('sold', Product::find(1)->status);
 
         $this->actingAs($owner)->patch('/listings/1/status', ['status' => 'archived'])
-            ->assertRedirect(route('profile.edit', ['tab' => 'listings']));
+            ->assertRedirect(route('profile.show', 1));
         $this->assertSame('archived', Product::find(1)->status);
         $this->assertNotNull(Product::find(1), 'the row is kept (orders point to it)');
 
-        $this->get('/u/'.Product::find(1)->store_id)->assertDontSee($name);
+        $this->get('/u/'.Product::find(1)->store_id)->assertViewHas('listings', fn ($listings) => ! collect($listings)->pluck('name')->contains($name));
     }
 
     public function test_the_product_page_gives_the_owner_the_real_edit_data(): void

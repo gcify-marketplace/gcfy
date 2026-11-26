@@ -44,7 +44,7 @@ class ListingController extends Controller
 
         // From the product page (which disappears once archived) go to My Listings; from the Seller Hub, stay.
         return $status === 'archived' && $request->input('return') !== 'back'
-            ? redirect()->route('profile.edit', ['tab' => 'listings'])->with('status', "\"{$product->name}\" was removed from the marketplace.")
+            ? redirect()->route('profile.show', $product->store_id)->with('status', "\"{$product->name}\" was removed from the marketplace.")
             : back()->with('status', "\"{$product->name}\" is now {$status}.");
     }
 

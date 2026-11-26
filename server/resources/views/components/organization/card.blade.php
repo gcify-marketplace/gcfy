@@ -37,10 +37,9 @@
                 View Products and Services
             </a>
         @else
-            <button type="button"
-                    class="mt-2 inline-block text-left text-[11px] font-medium underline underline-offset-2 {{ $link }}">
-                View Products and Services
-            </button>
+            <span class="mt-2 inline-block text-left text-[11px] font-medium opacity-70 {{ $link }}">
+                Shop coming soon
+            </span>
         @endif
     </div>
 </article>

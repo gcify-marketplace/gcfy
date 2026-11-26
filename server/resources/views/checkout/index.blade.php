@@ -82,6 +82,10 @@
                   }"
                   @submit="placing = true">
                 @csrf {{-- backend lead: action posts to checkout.store --}}
+                {{-- The lines still shown and their quantities (the server saves them before ordering). --}}
+                <template x-for="item in items.filter((i) => !removed[i.id])" :key="'line-' + item.id">
+                    <input type="hidden" :name="'lines[' + item.id + ']'" :value="qty[item.id]">
+                </template>
 
                 {{-- ============ Card 1: Buyer Information (GCfy has no shipping: every order is a campus meet-up) ============ --}}
                 {{-- order-1 keeps it first on mobile; on lg it takes the left 2/3 column. --}}

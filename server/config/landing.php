@@ -88,19 +88,19 @@ return [
     'partner_row' => [
         'heading' => 'Sell everywhere people shop. Online and in person. Across campus and on social.',
         'linkLabel' => 'Explore Now >',
-        'linkHref' => '#',
+        'linkHref' => '/products',
         'cards' => [
             0 => [
                 'image' => 'images/landingPage/gcSchool.jpg',
-                'alt' => '[School building alt]',
+                'alt' => 'Gordon College campus building',
             ],
             1 => [
                 'image' => 'images/landingPage/online-shopping-1.jpg',
-                'alt' => '[Phone shopping alt]',
+                'alt' => 'Student shopping on a phone',
             ],
             2 => [
                 'image' => 'images/landingPage/image3.png',
-                'alt' => '[Website screenshot alt]',
+                'alt' => 'GC Marketplace website',
             ],
         ],
     ],

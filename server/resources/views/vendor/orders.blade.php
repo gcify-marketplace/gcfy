@@ -283,7 +283,7 @@
             </x-slot>
         </x-seller.data-table>
 
-        {{-- Order details modal (UI only). --}}
+        {{-- Order details modal (saves to the server). --}}
         <x-ui.modal max-width="max-w-3xl" :sheet="false" labelledby="order-details-title">
             <template x-if="selected">
                 <div class="flex flex-col">

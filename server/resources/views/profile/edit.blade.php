@@ -86,11 +86,10 @@
                     <div class="flex-1 pt-4">
                         <h1 class="text-3xl font-bold text-gray-900 tracking-tight">{{ $user->name ?? '' }}</h1>
                         <div class="flex flex-wrap items-center gap-3 mt-1">
-                            <p class="text-gray-600 font-medium">{{ !empty($user->age) ? $user->age.' Years Old' : '' }}</p>
-                            @if(!empty($user->age))
-                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
-                            @endif
-                            <p class="text-brand font-bold text-lg">{{ $user->status ?? '' }}</p>
+                            @if ($user->username)<p class="text-gray-600 font-medium">&#64;{{ $user->username }}</p><span class="w-1 h-1 bg-gray-300 rounded-full"></span>@endif
+                            <p class="text-gray-600 font-medium">{{ $user->department?->name ?? ucfirst($user->user_type) }}{{ $user->year_level ? ' · Year '.$user->year_level : '' }}</p>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                            <p class="text-brand font-bold text-lg capitalize">{{ $user->campus ? $user->campus->name.' Campus' : $user->status }}</p>
                         </div>
                         <div class="mt-4">
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Biography</p>
@@ -187,107 +186,149 @@
                             </div>
 
                             <div class="space-y-12">
-                                {{-- Account Status --}}
+                                {{-- Account Status (users.user_type / users.status / email_verified_at) --}}
                                 <section id="account-status" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Status</h3>
                                     <div class="space-y-3">
-                                        {{-- TODO(manual): populate account status from backend --}}
                                         <div class="flex justify-between py-2 border-b border-gray-50">
-                                            <span class="text-gray-600">Account Contributor</span>
-                                            <span class="font-bold text-gray-900">{{ $user->role ?? '' }}</span>
+                                            <span class="text-gray-600">Account Type</span>
+                                            <span class="font-bold text-gray-900 capitalize">{{ $user->user_type }}{{ $user->store ? ' · seller' : '' }}</span>
                                         </div>
                                         <div class="flex justify-between py-2 border-b border-gray-50">
                                             <span class="text-gray-600">Affiliation</span>
-                                            <span class="font-bold text-gray-900">{{ $user->status ?? '' }}</span>
+                                            <span class="font-bold text-gray-900 text-right">{{ $user->department?->college?->code ?? 'Gordon College' }}{{ $user->department ? ' · '.$user->department->name : '' }}</span>
                                         </div>
                                         <div class="flex justify-between py-2">
                                             <span class="text-gray-600">Status</span>
-                                            <span class="font-bold text-gray-900">{{ $user->email_verified_at ? 'Verified' : '' }}</span>
+                                            <span class="font-bold {{ $user->status === 'active' ? 'text-green-700' : 'text-amber-700' }} capitalize">{{ $user->status }}{{ $user->email_verified_at ? ' · email verified' : ' · email not verified' }}</span>
                                         </div>
                                     </div>
                                 </section>
 
-                                {{-- General Information --}}
+                                {{-- General Information: PATCH /profile (ProfileUpdateRequest, real users columns) --}}
                                 <section id="general" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">General Information</h3>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <x-ui.input
-                                        label="Username"
-                                        name="name"
-                                        value="{{ $user->name }}"
-                                        icon="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                                    />
-                                    <x-ui.input
-                                        label="Birthday"
-                                        name="birthday"
-                                        type="date"
-                                        icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                    />
-                                    <div class="space-y-1">
-                                        <label class="text-sm font-medium text-gray-700 flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6m-8 4h6"></path></svg>
-                                            Year Level
-                                        </label>
-                                        <x-ui.select id="year-level" placeholder="Select Year Level" aria-label="Year Level">
-                                            <option value="1st Year">1st Year</option>
-                                            <option value="2nd Year">2nd Year</option>
-                                            <option value="3rd Year">3rd Year</option>
-                                            <option value="4th Year">4th Year</option>
-                                        </x-ui.select>
-                                    </div>
-                                    <x-ui.input
-                                        label="Age"
-                                        name="age"
-                                        type="number"
-                                        value="{{ $user->age }}"
-                                        icon="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"
-                                    />
-                                    <x-ui.input
-                                        label="Phone Number"
-                                        name="phone"
-                                        icon="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                    />
-                                    <x-ui.input
-                                        label="Program"
-                                        name="program"
-                                        icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                                    />
-                                </div>
-                                    <div class="mt-8 flex gap-3">
-                                        <button class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition active:scale-95">Save Changes</button>
-                                        <button class="px-6 py-2 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition active:scale-95">Discard</button>
-                                    </div>
+                                    @if (session('status') === 'profile-updated')
+                                        <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Profile saved. Your public seller profile shows the new details too.</div>
+                                    @endif
+                                    @if ($errors->any() && ! $errors->updatePassword->any() && ! $errors->userDeletion->any())
+                                        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">Please fix the highlighted fields.</div>
+                                    @endif
+                                    <form method="POST" action="{{ route('profile.update') }}" id="profile-general-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <x-input-label for="first_name" value="First Name *" />
+                                                <x-text-input id="first_name" name="first_name" class="mt-1 w-full" :value="old('first_name', $user->first_name)" required maxlength="80" />
+                                                <x-input-error :messages="$errors->get('first_name')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="last_name" value="Last Name *" />
+                                                <x-text-input id="last_name" name="last_name" class="mt-1 w-full" :value="old('last_name', $user->last_name)" required maxlength="80" />
+                                                <x-input-error :messages="$errors->get('last_name')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="username" value="Username" />
+                                                <x-text-input id="username" name="username" class="mt-1 w-full" :value="old('username', $user->username)" maxlength="60" placeholder="e.g. ana_reyes" />
+                                                <x-input-error :messages="$errors->get('username')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="phone" value="Phone Number" />
+                                                <x-text-input id="phone" name="phone" type="tel" class="mt-1 w-full" :value="old('phone', $user->phone)" maxlength="30" placeholder="0917 123 4567" />
+                                                <x-input-error :messages="$errors->get('phone')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="department_id" value="Program" />
+                                                <select id="department_id" name="department_id" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ($departments->groupBy(fn ($d) => $d->college?->code ?? 'Other') as $college => $list)
+                                                        <optgroup label="{{ $college }}">
+                                                            @foreach ($list as $dept)
+                                                                <option value="{{ $dept->department_id }}" @selected((string) old('department_id', $user->department_id) === (string) $dept->department_id)>{{ $dept->name }}</option>
+                                                            @endforeach
+                                                        </optgroup>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('department_id')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="year_level" value="Year Level" />
+                                                <select id="year_level" name="year_level" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ([1 => '1st Year', 2 => '2nd Year', 3 => '3rd Year', 4 => '4th Year', 5 => '5th Year'] as $value => $label)
+                                                        <option value="{{ $value }}" @selected((string) old('year_level', $user->year_level) === (string) $value)>{{ $label }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('year_level')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="campus_id" value="Campus" />
+                                                <select id="campus_id" name="campus_id" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ($campuses as $campus)
+                                                        <option value="{{ $campus->campus_id }}" @selected((string) old('campus_id', $user->campus_id) === (string) $campus->campus_id)>{{ $campus->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('campus_id')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="student_id_number" value="Student / Employee ID" />
+                                                <x-text-input id="student_id_number" name="student_id_number" class="mt-1 w-full" :value="old('student_id_number', $user->student_id_number)" maxlength="50" placeholder="e.g. 202310123" />
+                                                <x-input-error :messages="$errors->get('student_id_number')" class="mt-1" />
+                                            </div>
+                                            <div class="md:col-span-2">
+                                                <x-input-label for="bio" value="Biography" />
+                                                <textarea id="bio" name="bio" rows="3" maxlength="500" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Tell buyers a little about yourself">{{ old('bio', $user->bio) }}</textarea>
+                                                <x-input-error :messages="$errors->get('bio')" class="mt-1" />
+                                            </div>
+                                        </div>
+                                        <div class="mt-8 flex gap-3">
+                                            <button type="submit" class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition active:scale-95">Save Changes</button>
+                                            <a href="{{ route('profile.edit', ['tab' => 'settings']) }}" class="px-6 py-2 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition active:scale-95">Discard</a>
+                                        </div>
+                                    </form>
                                 </section>
 
-                                {{-- Security --}}
+                                {{-- Security: email is the verified school email (read-only); PUT /password changes the password --}}
                                 <section id="security" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Security</h3>
-                                    <div class="space-y-4">
-                                    <x-ui.input
-                                        label="Email Address"
-                                        name="email"
-                                        type="email"
-                                        value="{{ $user->email }}"
-                                        readonly
-                                        icon="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                        class="text-gray-500 cursor-not-allowed"
-                                    />
-                                    <x-ui.input
-                                        label="Password"
-                                        name="password"
-                                        type="password"
-                                        placeholder="Enter New Password"
-                                        icon="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                    />
-                                    <button class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition active:scale-95">Change Password</button>
-                                </div>
+                                    @if (session('status') === 'password-updated')
+                                        <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Password changed.</div>
+                                    @endif
+                                    <div class="mb-4">
+                                        <x-input-label for="account_email" value="Email Address" />
+                                        <x-text-input id="account_email" type="email" class="mt-1 w-full bg-gray-50 text-gray-500 cursor-not-allowed" :value="$user->email" readonly />
+                                        <p class="mt-1 text-xs text-gray-400">Your verified email is your login and cannot be changed here.</p>
+                                    </div>
+                                    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="_return" value="/profile?tab=settings#security">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <x-input-label for="current_password" value="Current Password" />
+                                                <x-text-input id="current_password" name="current_password" type="password" class="mt-1 w-full" autocomplete="current-password" required />
+                                                <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="new_password" value="New Password" />
+                                                <x-text-input id="new_password" name="password" type="password" class="mt-1 w-full" autocomplete="new-password" required />
+                                                <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="password_confirmation" value="Confirm New Password" />
+                                                <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 w-full" autocomplete="new-password" required />
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition active:scale-95">Change Password</button>
+                                    </form>
                                 </section>
 
-                                {{-- Account Overview --}}
+                                {{-- Account Overview (derived counts) --}}
                                 <section id="account-overview" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Overview</h3>
                                     <div class="space-y-3">
-                                        {{-- TODO(manual): populate account overview from backend --}}
                                         <div class="flex justify-between py-2 border-b border-gray-50">
                                             <span class="text-gray-600">Member Since</span>
                                             <span class="font-bold text-gray-900">{{ $user->created_at?->format('F Y') ?? '' }}</span>
@@ -297,10 +338,27 @@
                                             <span class="font-bold text-gray-900">{{ $totalPurchases ?? 0 }}</span>
                                         </div>
                                         <div class="flex justify-between py-2">
-                                            <span class="text-gray-600">Total Product Rated</span>
+                                            <span class="text-gray-600">Total Products Rated</span>
                                             <span class="font-bold text-gray-900">{{ $totalRated ?? 0 }}</span>
                                         </div>
                                     </div>
+                                </section>
+
+                                {{-- Delete / close account (AccountService: deleted without history, otherwise closed) --}}
+                                <section id="delete-account" class="scroll-mt-24" x-data="{ confirming: {{ $errors->userDeletion->any() ? 'true' : 'false' }} }">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-2">Delete Account</h3>
+                                    <p class="text-sm text-gray-500">Finish or cancel your open orders first. If you have past orders, reviews or chats, your account is closed instead (the records stay for the sellers and buyers you traded with).</p>
+                                    <button type="button" x-show="!confirming" @click="confirming = true" class="mt-4 px-6 py-2 border border-red-300 text-red-700 font-bold rounded-lg hover:bg-red-50 transition">Delete my account</button>
+                                    <form x-show="confirming" x-cloak method="POST" action="{{ route('profile.destroy') }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
+                                        @csrf
+                                        @method('DELETE')
+                                        <div class="flex-1">
+                                            <x-text-input name="password" type="password" class="w-full" placeholder="Enter your password to confirm" aria-label="Password" required />
+                                            <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1" />
+                                        </div>
+                                        <button type="submit" class="px-6 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition">Confirm delete</button>
+                                        <button type="button" @click="confirming = false" class="px-6 py-2 border border-gray-200 text-gray-600 font-bold rounded-lg hover:bg-gray-50 transition">Cancel</button>
+                                    </form>
                                 </section>
                             </div>
                         </x-ui.card>

@@ -76,12 +76,6 @@
                     class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
                     placeholder="Tell us how we can help..."
                 >{{ old('message') }}</textarea>
-                <button
-                    type="button"
-                    class="absolute bottom-3 right-3 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-600 transition hover:bg-gray-50"
-                >
-                    Attach
-                </button>
             </div>
             @error('message')
                 <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>

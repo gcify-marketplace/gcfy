@@ -311,7 +311,7 @@
             </div>
         </section>
 
-        {{-- Create / edit promotion modal (UI only). --}}
+        {{-- Create / edit promotion modal (saves to the server). --}}
         <x-ui.modal max-width="max-w-2xl" :sheet="false" labelledby="promotion-modal-title">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                 <h2 id="promotion-modal-title" class="text-lg font-bold text-gray-900" x-text="editingId ? 'Edit Promotion' : 'Create New Promotion'"></h2>

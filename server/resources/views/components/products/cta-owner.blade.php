@@ -1,4 +1,4 @@
-{{-- TODO(backend): edit/mark-as-sold/delete still need routes, controller logic, and server-side role + ownership authorization. --}}
+{{-- Edit opens the listing modal (POST /listings/{id}); Mark as sold / Delete submit PATCH /listings/{id}/status (owner checked on the server). --}}
 <button
     type="button"
     @click="$dispatch('open-listing-modal', { mode: 'edit' })"

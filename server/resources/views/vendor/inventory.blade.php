@@ -197,7 +197,7 @@
             </div>
         </div>
 
-        {{-- Bulk update modal (UI only). --}}
+        {{-- Bulk update modal (saves to the server). --}}
         <div
             x-data="{
                 isOpen: false,

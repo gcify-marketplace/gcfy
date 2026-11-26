@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Campus;
+use App\Models\Department;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\UserPreference;
@@ -15,6 +18,7 @@ use App\Support\ProductPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +67,10 @@ class ProfileController extends Controller
             'totalPurchases' => count($purchases),
             // Purchase card forms: reschedule (MeetupService) and return request (ReturnService).
             'orderForms' => OrderPresenter::forms(),
+            // Settings form choices (departments grouped by college = "Program"), and the account overview count.
+            'departments' => Department::with('college')->orderBy('college_id')->orderBy('name')->get(),
+            'campuses' => Campus::orderBy('campus_id')->get(),
+            'totalRated' => Review::where('reviewer_id', $user->user_id)->count(),
             // Notification tab (table notifications), Messages tab (buyer chats), Wishlist tab (wishlist_items).
             'profileNotifications' => $user->gcfyNotifications()->orderByDesc('notification_id')->limit(50)->get()
                 ->map(fn ($n) => [
@@ -142,7 +150,8 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        // forceFill with an explicit list: these columns are not mass-assignable on purpose (see User).
+        $request->user()->forceFill(Arr::only($request->validated(), ProfileUpdateRequest::FIELDS));
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
@@ -150,7 +159,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit', ['tab' => 'settings'])->with('status', 'profile-updated');
     }
 
     /**

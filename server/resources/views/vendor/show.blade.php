@@ -1,5 +1,8 @@
 {{-- Vendor profile (public store page). Role-aware actions. $viewerRole: guest|buyer|seller|vendor|admin|developer. $isOwner: real vendor accounts derive it from their account->storefront map; the developer preview (?as=vendor) gets the owner view of vendor 1 (demo-only). --}}
 <x-main-layout>
+    @if (session("error"))
+        <div class="max-w-7xl mx-auto px-4 pt-4"><div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ session("error") }}</div></div>
+    @endif
     <div class="max-w-7xl mx-auto px-4 py-8"
          x-data="{ loginPrompt: false, modal: '', lightbox: false, showcaseIndex: 0, notice: '' }">
 
@@ -210,11 +213,12 @@
                                     @else
                                         <div class="flex gap-2">
                                             <button type="button"
-                                                @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : '$dispatch(\'cart-added\', { id: ' . (int) $product['id'] . ' })' }}"
+                                                @click="{{ $viewerRole === 'guest' ? 'loginPrompt = true' : 'window.gcfyCart.add('.(int) $product['id'].').then((r) => $dispatch(\'cart-added\', { id: r.item.id, item: r.item })).catch((e) => alert(e.message))' }}"
                                                 class="inline-flex items-center min-h-[44px] px-3 text-xs font-bold text-brand border border-brand rounded-lg hover:bg-brand hover:text-white transition">Add to Cart</button>
-                                            <a href="{{ route('checkout.index') }}"
-                                               @if ($viewerRole === 'guest') @click.prevent="loginPrompt = true" @endif
-                                               class="inline-flex items-center min-h-[44px] px-4 text-xs font-bold text-white bg-brand rounded-lg hover:bg-brand/90 transition">Buy Now</a>
+                                            <form method="POST" action="{{ route('buy-now', (int) $product['id']) }}" @if ($viewerRole === 'guest') @submit.prevent="loginPrompt = true" @endif>
+                                                @csrf
+                                                <button type="submit" class="inline-flex items-center min-h-[44px] px-4 text-xs font-bold text-white bg-brand rounded-lg hover:bg-brand/90 transition">Buy Now</button>
+                                            </form>
                                         </div>
                                     @endif
                                 </div>
