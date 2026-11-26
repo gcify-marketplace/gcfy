@@ -43,16 +43,11 @@
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
                 <label for="role" class="mb-1 block text-sm font-bold text-gray-900">Role</label>
-                <select
-                    id="role"
-                    name="role"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
-                >
-                    <option value="">Select a role</option>
+                <x-ui.select id="role" name="role" placeholder="Select a role" :error="$errors->has('role')">
                     @foreach (config('support.contact_roles') as $role)
                         <option value="{{ $role }}" @selected(old('role') === $role)>{{ $role }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
                 @error('role')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror
@@ -60,16 +55,11 @@
 
             <div>
                 <label for="subject" class="mb-1 block text-sm font-bold text-gray-900">Subject <span class="text-red-500" aria-hidden="true">*</span></label>
-                <select
-                    id="subject"
-                    name="subject"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
-                >
-                    <option value="">Select a subject</option>
+                <x-ui.select id="subject" name="subject" placeholder="Select a subject" :error="$errors->has('subject')">
                     @foreach (config('support.contact_subjects') as $subject)
                         <option value="{{ $subject }}" @selected(old('subject') === $subject)>{{ $subject }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
                 @error('subject')
                     <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
                 @enderror
@@ -86,12 +76,6 @@
                     class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand"
                     placeholder="Tell us how we can help..."
                 >{{ old('message') }}</textarea>
-                <button
-                    type="button"
-                    class="absolute bottom-3 right-3 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-600 transition hover:bg-gray-50"
-                >
-                    Attach
-                </button>
             </div>
             @error('message')
                 <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p>
@@ -109,5 +93,18 @@
         <h3 class="text-sm font-bold text-gray-900">Response Time Expectation</h3>
         <p class="mt-2 text-sm text-gray-600">Our team is available Monday to Friday, 8:00 AM - 5:00 PM. Messages are answered within 24 business hours.</p>
     </div>
+    @if (isset($myTickets) && $myTickets->isNotEmpty())
+        {{-- Your tickets (support_tickets): status set by admins at /admin/support; answers arrive by e-mail. --}}
+        <div class="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+            <h3 class="text-sm font-bold text-gray-900">Your support tickets</h3>
+            <ul class="mt-3 divide-y divide-gray-100">
+                @foreach ($myTickets as $ticket)
+                    <li class="flex items-center justify-between gap-4 py-2 text-sm">
+                        <span class="text-gray-700">#{{ $ticket->ticket_id }} · {{ $ticket->subject }} <span class="text-xs text-gray-400">{{ $ticket->created_at?->format("M j, Y") }}</span></span>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold capitalize {{ ["open" => "bg-amber-50 text-amber-700", "answered" => "bg-green-50 text-green-700", "closed" => "bg-gray-100 text-gray-600"][$ticket->status] ?? "" }}">{{ $ticket->status }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 </x-about.layout>
-

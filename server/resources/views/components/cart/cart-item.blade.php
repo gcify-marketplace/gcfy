@@ -57,7 +57,7 @@
                 {{-- Wishlist Toggle --}}
                 <button
                     type="button"
-                    @click="liked[{{ $item['id'] }}] = !liked[{{ $item['id'] }}]"
+                    @click="window.gcfyApi.send('POST', '/wishlist/{{ $item['product_id'] ?? 0 }}').then((res) => { liked[{{ $item['id'] }}] = res.saved; $dispatch('toast', { message: res.message }); }).catch((e) => $dispatch('toast', { message: e.message }))"
                     :disabled="{{ $sold ? 'true' : 'false' }}"
                     :aria-label="liked[{{ $item['id'] }}] ? 'Remove from wishlist' : 'Add to wishlist'"
                     :aria-pressed="liked[{{ $item['id'] }}]"
@@ -74,7 +74,7 @@
                 {{-- Remove Button --}}
                 <button
                     type="button"
-                    @click="removed[{{ $item['id'] }}] = true; selected[{{ $item['id'] }}] = false"
+                    @click="removeLine({{ $item['id'] }})"
                     aria-label="Remove {{ $item['name'] }}"
                     class="p-2 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
                 >

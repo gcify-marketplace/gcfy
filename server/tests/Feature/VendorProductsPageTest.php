@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsVendorDirectory;
 use Tests\TestCase;
 
 class VendorProductsPageTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsVendorDirectory;
 
     public function test_vendor_products_page_loads_for_guests(): void
     {
@@ -49,7 +50,7 @@ class VendorProductsPageTest extends TestCase
         $buyer = User::factory()->create(['email' => 'buyer@test.com']);
         $this->actingAs($buyer)->get('/vendors/products')->assertOk()->assertSee('APPLY FOR VENDOR');
 
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
         $this->actingAs($vendor)->get('/vendors/products')->assertOk()->assertSee('already a verified vendor');
     }
 
@@ -60,7 +61,7 @@ class VendorProductsPageTest extends TestCase
         $response = $this->actingAs($developer)->get('/vendors/products?as=vendor');
 
         $response->assertOk();
-        $response->assertSee('data-owned-vendor="1"', false);
+        $response->assertSee('data-owned-vendor="'.self::OWN_VENDOR.'"', false);
 
         $response = $this->actingAs($developer)->get('/vendors/products?as=buyer');
         $response->assertSee('data-owned-vendor=""', false);

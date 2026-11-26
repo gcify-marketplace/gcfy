@@ -1,27 +1,7 @@
-{{-- DUMMY DATA: remove when the controller passes $payouts and $balances. --}}
-@php
-    // Dummy business rule: payouts must be at least ₱100.
-    $minPayout = 100;
-
-    $balances = [
-        'available' => 12500.00,
-        'pending' => 3200.00,
-        'total' => 48750.00,
-        'account' => 'Maya •••• 8842',
-        'accountMethod' => 'Maya',
-    ];
-
-    $payouts = [
-        ['id' => 'PO-2048', 'dateLabel' => 'Oct 22, 2026', 'amount' => 5000.00, 'method' => 'Maya', 'status' => 'Completed'],
-        ['id' => 'PO-2047', 'dateLabel' => 'Oct 18, 2026', 'amount' => 3200.00, 'method' => 'GCash', 'status' => 'Pending'],
-        ['id' => 'PO-2046', 'dateLabel' => 'Oct 12, 2026', 'amount' => 2500.00, 'method' => 'BPI', 'status' => 'Completed'],
-        ['id' => 'PO-2045', 'dateLabel' => 'Oct 05, 2026', 'amount' => 1000.00, 'method' => 'Maya', 'status' => 'Failed'],
-        ['id' => 'PO-2044', 'dateLabel' => 'Sep 28, 2026', 'amount' => 1800.00, 'method' => 'GCash', 'status' => 'Completed'],
-    ];
-@endphp
-
+{{-- $payouts (payout_requests), $balances (ledger minus held requests) and $minPayout come from
+     Vendor\HubController@payouts (App\Support\VendorHub::payouts). Requests go to the default e-wallet
+     (POST /store/payouts); an admin sends the money at /admin/payouts. --}}
 <x-layouts.vendor :title="'Payouts'">
-    {{-- TODO(backend): replace the dummy balances/history with the vendor ledger and persist requests. --}}
     <div
         x-data="{
             payouts: @js($payouts),
@@ -30,7 +10,8 @@
             account: @js($balances['account']),
             accountMethod: @js($balances['accountMethod']),
             minPayout: @js($minPayout),
-            nextId: 2049,
+            methodId: @js($balances['methodId']),
+            sending: false,
             amount: '',
             errors: {},
             isOpen: false,
@@ -99,18 +80,29 @@
                 this.errors = e;
                 if (Object.keys(e).length > 0) return;
 
+                if (! this.methodId) {
+                    this.errors = { amount: 'Connect an e-wallet in Store Settings first.' };
+                    return;
+                }
+
                 const amount = Math.round(numeric * 100) / 100;
-                this.available = Math.round((this.available - amount) * 100) / 100;
-                this.pending = Math.round((this.pending + amount) * 100) / 100;
-                this.payouts.unshift({
-                    id: 'PO-' + this.nextId++,
-                    dateLabel: 'Just now',
-                    amount: amount,
-                    method: this.accountMethod,
-                    status: 'Pending',
-                });
-                this.$dispatch('toast', { message: this.money(amount) + ' payout requested.' });
-                this.requestClose();
+                this.sending = true;
+                window.gcfyApi.send('POST', @js(route('store.payouts.store')), { amount: amount, payment_method_id: this.methodId })
+                    .then((res) => {
+                        this.available = res.available;
+                        this.pending = Math.round((this.pending + amount) * 100) / 100;
+                        this.payouts.unshift({
+                            id: (res.message.match(/PO-\d+/) || ['PO'])[0],
+                            dateLabel: 'Just now',
+                            amount: amount,
+                            method: this.accountMethod,
+                            status: 'Pending',
+                        });
+                        this.$dispatch('toast', { message: this.money(amount) + ' payout requested.' });
+                        this.requestClose();
+                    })
+                    .catch((error) => { this.errors = { amount: error.message }; })
+                    .finally(() => { this.sending = false; });
             }
         }"
         class="space-y-6"
@@ -131,11 +123,13 @@
             </x-slot>
         </x-seller.page-header>
 
+        <x-seller.fee-note />
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             <x-seller.stat-card label="Available Balance" :value="'₱'.number_format($balances['available'], 2)" bind="availableLabel" tone="green" />
             <x-seller.stat-card label="Pending Payouts" :value="'₱'.number_format($balances['pending'], 2)" bind="pendingLabel" tone="warning" />
             <x-seller.stat-card label="Total Earnings" :value="'₱'.number_format($balances['total'], 2)" />
-            <x-seller.stat-card label="Payout Account" :value="$balances['account']" subtext="Verified e-wallet" />
+            <x-seller.stat-card label="Payout Account" :value="$balances['account']" :subtext="$balances['methodId'] ? 'Default e-wallet' : 'Add one in Store Settings'" />
         </div>
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Payout History">
@@ -176,10 +170,10 @@
                 </table>
             </div>
 
-            <x-seller.pagination summary="Showing 1–5 of 24 payouts" :pages="[1, 2, 3]" :current="1" />
+            <x-seller.pagination :summary="'Showing '.count($payouts).' of '.count($payouts).' payouts'" :pages="[1]" :current="1" />
         </section>
 
-        {{-- Request Payout modal (UI only). --}}
+        {{-- Request Payout modal (saves to the server). --}}
         <x-ui.modal max-width="max-w-lg" :sheet="false" labelledby="request-payout-title">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                 <h2 id="request-payout-title" class="text-lg font-bold text-gray-900">Request Payout</h2>

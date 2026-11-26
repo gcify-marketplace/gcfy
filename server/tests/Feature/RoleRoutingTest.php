@@ -4,26 +4,27 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsVendorDirectory;
 use Tests\TestCase;
 
 class RoleRoutingTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsVendorDirectory;
 
     public function test_vendor_profile_redirects_to_own_storefront_owner_view(): void
     {
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
 
         $response = $this->actingAs($vendor)->get('/profile');
 
-        $response->assertRedirect(route('vendor.show', 1, absolute: false));
+        $response->assertRedirect(route('vendor.show', self::OWN_VENDOR, absolute: false));
     }
 
     public function test_vendor_sees_owner_view_on_own_storefront(): void
     {
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
 
-        $response = $this->actingAs($vendor)->get('/vendor/1');
+        $response = $this->actingAs($vendor)->get('/vendor/'.self::OWN_VENDOR);
 
         $response->assertOk();
         $response->assertSee('Edit Store');
@@ -31,9 +32,9 @@ class RoleRoutingTest extends TestCase
 
     public function test_vendor_sees_visitor_view_on_other_storefront(): void
     {
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
 
-        $response = $this->actingAs($vendor)->get('/vendor/2');
+        $response = $this->actingAs($vendor)->get('/vendor/'.self::OTHER_VENDOR);
 
         $response->assertOk();
         $response->assertDontSee('Edit Contact');
@@ -43,7 +44,7 @@ class RoleRoutingTest extends TestCase
     {
         $buyer = User::factory()->create(['email' => 'buyer@test.com']);
 
-        $response = $this->actingAs($buyer)->get('/vendor/1');
+        $response = $this->actingAs($buyer)->get('/vendor/'.self::OWN_VENDOR);
 
         $response->assertOk();
         $response->assertDontSee('Edit Store');
@@ -62,7 +63,7 @@ class RoleRoutingTest extends TestCase
     {
         $buyer = User::factory()->create(['email' => 'buyer@test.com']);
 
-        $response = $this->actingAs($buyer)->get('/vendor/1?as=vendor');
+        $response = $this->actingAs($buyer)->get('/vendor/'.self::OWN_VENDOR.'?as=vendor');
 
         $response->assertOk();
         $response->assertDontSee('Edit Store');
@@ -70,9 +71,9 @@ class RoleRoutingTest extends TestCase
 
     public function test_walker_keeps_role_across_pages(): void
     {
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
 
-        foreach (['/', '/products', '/vendor/1'] as $page) {
+        foreach (['/', '/products', '/vendor/'.self::OWN_VENDOR] as $page) {
             $response = $this->actingAs($vendor)->get($page);
 
             $response->assertOk();
@@ -84,7 +85,7 @@ class RoleRoutingTest extends TestCase
     {
         $developer = User::factory()->create(['email' => 'developer@test.com']);
 
-        $response = $this->actingAs($developer)->get('/vendor/1?as=vendor');
+        $response = $this->actingAs($developer)->get('/vendor/'.self::OWN_VENDOR.'?as=vendor');
 
         $response->assertOk();
         $response->assertSee('Edit Store');
@@ -103,7 +104,7 @@ class RoleRoutingTest extends TestCase
     {
         $developer = User::factory()->create(['email' => 'developer@test.com']);
 
-        $response = $this->actingAs($developer)->get('/vendor/1?as=buyer');
+        $response = $this->actingAs($developer)->get('/vendor/'.self::OWN_VENDOR.'?as=buyer');
 
         $response->assertOk();
         $response->assertDontSee('Edit Store');
@@ -123,7 +124,7 @@ class RoleRoutingTest extends TestCase
     public function test_non_developer_accounts_do_not_see_switcher(): void
     {
         foreach (['buyer@test.com', 'seller@test.com', 'vendor@test.com'] as $email) {
-            $user = User::factory()->create(['email' => $email]);
+            $user = User::firstWhere('email', $email) ?? User::factory()->create(['email' => $email]);
 
             $response = $this->actingAs($user)->get('/');
 

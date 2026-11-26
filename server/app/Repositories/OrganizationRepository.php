@@ -2,210 +2,149 @@
 
 namespace App\Repositories;
 
-// TODO(backend): replace this implementation with Eloquent models.
+use App\Models\CollegeService;
+use App\Models\Organization;
+use App\Models\OrganizationEvent;
+use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 
-use Illuminate\Support\Facades\Storage;
-
+/**
+ * Student organizations, read from the database (was storage/app/private/organizations.json):
+ *   organizations (+ cover_path, Part C)   organization_events (+ description, thumbnail_path, Part C)
+ *   college_services (per college)         products of the org's store (organizations.store_id)
+ * Returns the same array shape the /organizations/{slug} page was built for, keyed by slug.
+ */
 class OrganizationRepository
 {
-    private const STORAGE_PATH = 'organizations.json';
+    /** colleges.code => the college tab key the page uses (the page spells CHTM as CTHM). */
+    private const VIEW_COLLEGE = ['CCS' => 'CCS', 'CBA' => 'CBA', 'CAHS' => 'CAHS', 'CEAS' => 'CEAS', 'CHTM' => 'CTHM'];
 
+    /** Services for organizations without a college (college_services needs a college). */
+    private const GENERAL_SERVICES = ['Leadership Training', 'Community Service', 'Civic Engagement', 'Peer Counseling', 'Values Formation'];
+
+    /** Page college key => service names. */
     public static function collegeServices(): array
     {
-        return self::COLLEGE_SERVICES;
-    }
+        $byCollege = CollegeService::with('college')->orderBy('service_id')->get()
+            ->groupBy(fn ($s) => self::VIEW_COLLEGE[$s->college?->code] ?? 'OTHER')
+            ->map(fn ($rows) => $rows->pluck('name')->all())
+            ->all();
 
-    private const COLLEGE_SERVICES = [
-        'CTHM' => ['Event Management', 'Hospitality Operations', 'Tourism Promotion', 'Culinary Arts', 'Guest Service'],
-        'CBA' => ['Financial Literacy', 'Business Planning', 'Accounting Review', 'Marketing Campaigns', 'Entrepreneurship'],
-        'CCS' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
-        'CAHS' => ['Community Health Outreach', 'First Aid Training', 'Nursing Skills', 'Maternal Care', 'Health Education'],
-        'CEAS' => ['Communication Skills', 'Literary Arts', 'Sports and Wellness', 'Cultural Performances', 'Tutorial Sessions'],
-        'OTHER' => ['Leadership Training', 'Community Service', 'Civic Engagement', 'Peer Counseling', 'Values Formation'],
-    ];
+        return $byCollege + ['OTHER' => self::GENERAL_SERVICES];
+    }
 
     public function all(): array
     {
-        return $this->load();
+        return Organization::with(['college', 'events', 'store'])->orderBy('organization_id')->get()
+            ->mapWithKeys(fn (Organization $o) => [$o->slug => $this->present($o)])
+            ->all();
     }
 
     public function findBySlug(string $slug): ?array
     {
-        $data = $this->load();
+        $org = Organization::with(['college', 'events', 'store'])->where('slug', $slug)->first();
 
-        return $data[$slug] ?? null;
+        return $org ? $this->present($org) : null;
     }
 
+    /** Edit modal: name, description, adviser, member_count, cover_image. */
     public function update(string $slug, array $data): void
     {
-        $all = $this->load();
+        $org = Organization::where('slug', $slug)->firstOrFail();
 
-        if (isset($all[$slug])) {
-            $all[$slug] = array_merge($all[$slug], $data);
-            $this->persist($all);
+        if (isset($data['name'])) {
+            $org->short_name = mb_substr($data['name'], 0, 100);
         }
+        if (array_key_exists('description', $data)) {
+            $org->description = $data['description'];
+        }
+        if (array_key_exists('adviser', $data)) {
+            $org->adviser_name = $data['adviser'] !== null ? mb_substr($data['adviser'], 0, 150) : null;
+        }
+        if (isset($data['member_count'])) {
+            $org->members_note = (int) $data['member_count'].' members';
+        }
+        if (! empty($data['cover_image'])) {
+            $org->cover_path = $data['cover_image'];
+        }
+
+        $org->save();
     }
 
+    /** Replaces the org's events with the edited list (nothing else points to organization_events). */
     public function saveEvents(string $slug, array $events): void
     {
-        $all = $this->load();
+        $org = Organization::where('slug', $slug)->firstOrFail();
 
-        if (isset($all[$slug])) {
-            $all[$slug]['events'] = $events;
-            $this->persist($all);
-        }
+        DB::transaction(function () use ($org, $events) {
+            $keep = [];
+            foreach ($events as $ev) {
+                $row = OrganizationEvent::where('organization_id', $org->organization_id)->find((int) ($ev['id'] ?? 0))
+                    ?? new OrganizationEvent(['organization_id' => $org->organization_id]);
+                $row->name = mb_substr((string) ($ev['name'] ?? ''), 0, 150);
+                $row->description = isset($ev['description']) ? mb_substr((string) $ev['description'], 0, 500) : null;
+                $row->thumbnail_path = $ev['thumbnail'] ?? $row->thumbnail_path;
+                $row->save();
+                $keep[] = $row->event_id;
+            }
+            OrganizationEvent::where('organization_id', $org->organization_id)->whereNotIn('event_id', $keep ?: [0])->delete();
+        });
     }
 
-    private function load(): array
+    public function addEvent(string $slug, string $name, ?string $description, ?string $date, ?string $thumbnail): OrganizationEvent
     {
-        if (! Storage::exists(self::STORAGE_PATH)) {
-            $this->persist($this->seed());
-        }
+        $org = Organization::where('slug', $slug)->firstOrFail();
 
-        $raw = Storage::get(self::STORAGE_PATH);
-        $data = json_decode($raw, true) ?: [];
-
-        // Apply placeholder fallbacks.
-        foreach ($data as $slug => $item) {
-            $data[$slug] = array_merge([
-                'adviser' => 'Organization Adviser: To be announced',
-                'members' => 'Members : To be updated',
-                'events' => [($item['tab'] ?? $slug).' General Assembly 2026', ($item['tab'] ?? $slug).' Week 2026'],
-                'products' => [
-                    ['name' => ($item['tab'] ?? $slug).' Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                    ['name' => ($item['tab'] ?? $slug).' Sticker Set', 'date' => 'September 13, 2026', 'price' => '60.00'],
-                ],
-                'services' => self::COLLEGE_SERVICES[$item['college'] ?? 'OTHER'] ?? [],
-            ], $item);
-        }
-
-        return $data;
+        return OrganizationEvent::create([
+            'organization_id' => $org->organization_id,
+            'name' => mb_substr($name, 0, 150),
+            'description' => $description ? mb_substr($description, 0, 500) : null,
+            'event_date' => $date,
+            'thumbnail_path' => $thumbnail,
+        ]);
     }
 
-    private function persist(array $data): void
+    private function present(Organization $o): array
     {
-        Storage::put(self::STORAGE_PATH, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-    }
+        $college = self::VIEW_COLLEGE[$o->college?->code] ?? 'OTHER';
+        $services = self::collegeServicesCached()[$college] ?? self::GENERAL_SERVICES;
 
-    private function seed(): array
-    {
+        // The org's shop: active products of organizations.store_id.
+        $products = $o->store_id
+            ? Product::where('store_id', $o->store_id)->where('status', 'active')->orderByDesc('posted_at')->limit(9)->get()
+                ->map(fn (Product $p) => [
+                    'id' => $p->product_id,
+                    'name' => $p->name,
+                    'date' => $p->posted_at?->format('F j, Y'),
+                    'price' => number_format((float) $p->price, 2),
+                    'url' => route('products.show', $p->product_id),
+                ])->all()
+            : [];
+
         return [
-            'ccssc' => [
-                'college' => 'CCS',
-                'tab' => 'GCCCS Student Council',
-                'heading' => 'GORDON COLLEGE - COLLEGE OF COMPUTER STUDIES STUDENT COUNCIL',
-                'description' => 'Founded in 2013, Gordon College CCS Student Council is a recognized Student Society on Information Technology, Computer Science and Entertainment and Multimedia Computing.',
-                'adviser' => "Organization Adviser: Ma'am Marielle",
-                'members' => 'Members : 9 Officers & 50 Committee Member',
-                'events' => ['Apertura 2026', 'Siklab 2026', 'Phoenix Olympiad'],
-                'products' => [
-                    ['name' => 'CCS Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                    ['name' => 'CCS SC Sticker Set', 'date' => 'September 13, 2026', 'price' => '10.00'],
-                ],
-                'services' => ['Tech Support', 'Multimedia', 'Web Development', 'Graphic Design', 'Programming'],
-            ],
-            'gcccs-elites' => [
-                'college' => 'CCS',
-                'tab' => 'GCCCS Elites',
-                'heading' => 'GORDON COLLEGE - GCCCS EMPOWERED LEAGUE OF INFORMATION TECHNOLOGY EDUCATION STUDENTS',
-                'description' => 'The GCCCS Empowered League of Information Technology Education Students supports BS Information Technology students through skills training, technology seminars, and student competitions.',
-                'adviser' => 'Organization Adviser: To be announced',
-                'members' => 'Members : To be updated',
-                'events' => ['IT Week 2026', 'Elites Tech Bootcamp', 'Hackfest 2026'],
-                'products' => [
-                    ['name' => 'Elites Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                    ['name' => 'Elites Lanyard and Sticker Set', 'date' => 'September 13, 2026', 'price' => '120.00'],
-                ],
-                'services' => ['Tech Literacy', 'Seminars and Workshops', 'Programming Basics', 'Competitive Events', 'Community Outreach'],
-            ],
-            'gcccs-specs' => [
-                'college' => 'CCS',
-                'tab' => 'GCCCS Specs',
-                'heading' => 'GORDON COLLEGE - GCCCS SOCIETY OF PROGRAMMING ENTHUSIASTS IN COMPUTER SCIENCE',
-                'description' => 'The GCCCS Society of Programming Enthusiasts in Computer Science brings together Computer Science students through coding workshops, algorithm practice, and programming competitions.',
-                'adviser' => 'Organization Adviser: To be announced',
-                'members' => 'Members : To be updated',
-                'events' => ['Code Sprint 2026', 'Specs Programming Workshop', 'Algorithm Challenge 2026'],
-                'products' => [
-                    ['name' => 'Specs Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                    ['name' => 'Specs Sticker Pack', 'date' => 'September 13, 2026', 'price' => '60.00'],
-                ],
-                'services' => ['Programming', 'Algorithms and Data Structures', 'Competitive Programming', 'Software Development', 'Peer Coding Sessions'],
-            ],
-            'gcccs-images' => [
-                'college' => 'CCS',
-                'tab' => 'GCCCS Images',
-                'heading' => 'GORDON COLLEGE - GCCCS INNOVATIVE MULTIMEDIA ARTISTS GUILD OF EMPOWERED STUDENTS',
-                'description' => 'The GCCCS Innovative Multimedia Artists Guild of Empowered Students supports Entertainment and Multimedia Computing students in graphic design, video production, animation, and digital art.',
-                'adviser' => 'Organization Adviser: To be announced',
-                'members' => 'Members : To be updated',
-                'events' => ['Pixel Exhibit 2026', 'Multimedia Workshop', 'Creative Jam 2026'],
-                'products' => [
-                    ['name' => 'Images Organization Shirt', 'date' => 'September 13, 2026', 'price' => '420.00'],
-                    ['name' => 'Images Art Print Set', 'date' => 'September 13, 2026', 'price' => '250.00'],
-                ],
-                'services' => ['Graphic Design', 'Video Editing', 'Animation', 'Photography', 'Digital Illustration'],
-            ],
-            'jahms' => [
-                'college' => 'CTHM',
-                'tab' => 'JAHMS',
-                'heading' => 'JUNIOR ASSOCIATION OF HOSPITALITY MANAGEMENT STUDIES',
-                'description' => 'The Junior Association of Hospitality Management Studies represents Hospitality Management students through culinary, service, and tourism-related activities.',
-            ],
-            'chtmsc' => [
-                'college' => 'CTHM',
-                'tab' => 'CHTMSC',
-                'heading' => 'COLLEGE OF HOSPITALITY AND TOURISM MANAGEMENT STUDENT COUNCIL',
-                'description' => 'The College of Hospitality and Tourism Management Student Council is the student government of the college and coordinates its student programs.',
-            ],
-            'cbasc' => [
-                'college' => 'CBA',
-                'tab' => 'CBASC',
-                'heading' => 'COLLEGE OF BUSINESS AND ACCOUNTANCY STUDENT COUNCIL',
-                'description' => 'The College of Business and Accountancy Student Council is the student government of the college and leads its student programs and activities.',
-            ],
-            'jpia' => [
-                'college' => 'CBA',
-                'tab' => 'JPIA',
-                'heading' => 'GORDON COLLEGE Junior Philippine Institute of Accountants',
-                'description' => 'The Gordon College Junior Philippine Institute of Accountants supports accountancy students through review sessions and professional development.',
-            ],
-            'cahssc' => [
-                'college' => 'CAHS',
-                'tab' => 'CAHSSC',
-                'heading' => 'COLLEGE OF ALLIED HEALTH STUDIES STUDENT COUNCIL',
-                'description' => 'The College of Allied Health Studies Student Council is the student government of the college and organizes its health-related student activities.',
-            ],
-            'nso' => [
-                'college' => 'CAHS',
-                'tab' => 'NSO',
-                'heading' => 'CAHS NURSING STUDENT ORGANIZATION',
-                'description' => 'The CAHS Nursing Student Organization supports nursing students through skills training, community health activities, and peer review.',
-            ],
-            'ceassc' => [
-                'college' => 'CEAS',
-                'tab' => 'CEASSC',
-                'heading' => 'COLLEGE OF EDUCATION, ARTS AND SCIENCES STUDENT COUNCIL',
-                'description' => 'The College of Education, Arts and Sciences Student Council is the student government of the college and leads its student activities.',
-            ],
-            'commsoc' => [
-                'college' => 'CEAS',
-                'tab' => 'COMMSOC',
-                'heading' => 'GORDON COLLEGE COMMUNICATION SOCIETY',
-                'description' => 'The Gordon College Communication Society develops communication students through media production, writing workshops, and public speaking.',
-            ],
-            'forefront' => [
-                'college' => 'OTHER',
-                'tab' => 'The Forefront',
-                'heading' => 'GORDON COLLEGE THE FOREFRONT',
-                'description' => 'The Gordon College Forefront is the official student publication of Gordon College, delivering news and features to the student body.',
-            ],
-            'rotaract' => [
-                'college' => 'OTHER',
-                'tab' => 'Rotaract',
-                'heading' => 'Rotaract Club of Gordon College',
-                'description' => 'The Rotaract Club of Gordon College is a youth service organization focused on community service and leadership development.',
-            ],
+            'id' => $o->organization_id,
+            'college' => $college,
+            'tab' => $o->short_name,
+            'heading' => mb_strtoupper(str_starts_with(mb_strtoupper($o->full_name), 'GORDON COLLEGE') ? $o->full_name : 'Gordon College - '.$o->full_name),
+            'description' => $o->description,
+            'adviser' => 'Organization Adviser: '.($o->adviser_name ?: 'To be announced'),
+            'adviser_name' => $o->adviser_name,
+            'members' => 'Members : '.($o->members_note ?: 'To be updated'),
+            'events' => $o->events->sortBy('event_id')->values()->map(fn (OrganizationEvent $e) => [
+                'id' => $e->event_id,
+                'name' => $e->name,
+                'description' => $e->description ?? ($e->event_date ? 'On '.$e->event_date->format('F j, Y') : ''),
+                'thumbnail' => $e->thumbnail_path,
+            ])->all(),
+            'products' => $products,
+            'store_id' => $o->store_id,
+            'services' => $services,
+            'cover_image' => $o->cover_path,
         ];
+    }
+
+    private static function collegeServicesCached(): array
+    {
+        return once(fn () => self::collegeServices());
     }
 }

@@ -1,16 +1,6 @@
-{{-- DUMMY DATA: remove when the controller passes $inventory. --}}
+{{-- $inventory (active / sold-out products of this vendor) comes from Vendor\HubController@inventory (App\Support\VendorHub).
+     Stock saves with PATCH /listings/{id}/stock; Bulk Update Stock imports a CSV (InventoryImportService). --}}
 @php
-    $inventory = [
-        ['id' => 1, 'name' => 'Handcrafted Ceramic Mug', 'sku' => 'MUG-CER-001', 'category' => 'Home & Decor', 'location' => 'Aisle 3, Shelf B', 'stock' => 145, 'price' => 550.00],
-        ['id' => 2, 'name' => 'Organic Cotton T-Shirt', 'sku' => 'TSH-ORG-002', 'category' => 'Clothing', 'location' => 'Aisle 1, Rack C', 'stock' => 8, 'price' => 850.00],
-        ['id' => 3, 'name' => 'Digital Knitting Pattern', 'sku' => 'DIG-PAT-009', 'category' => 'Digital Services', 'location' => 'Digital Delivery', 'stock' => 0, 'price' => 320.00],
-        ['id' => 4, 'name' => 'Vintage Leather Journal', 'sku' => 'JRN-LTH-012', 'category' => 'School Supplies', 'location' => 'Aisle 5, Shelf A', 'stock' => 32, 'price' => 1200.00],
-        ['id' => 5, 'name' => 'Print-on-Demand Poster', 'sku' => 'POST-PRT-001', 'category' => 'Digital Services', 'location' => 'Digital Delivery', 'stock' => 6, 'price' => 150.00],
-        ['id' => 6, 'name' => 'Hand-painted Tote Bag', 'sku' => 'TOT-HND-004', 'category' => 'Accessories', 'location' => 'Aisle 2, Bin D', 'stock' => 3, 'price' => 480.00],
-        ['id' => 7, 'name' => 'Ceramic Planter Set', 'sku' => 'PLN-CER-007', 'category' => 'Home & Decor', 'location' => 'Aisle 4, Shelf C', 'stock' => 0, 'price' => 720.00],
-        ['id' => 8, 'name' => 'Woven Macrame Wall Art', 'sku' => 'MAC-WVN-013', 'category' => 'Home & Decor', 'location' => 'Aisle 6, Shelf A', 'stock' => 21, 'price' => 950.00],
-    ];
-
     $initialDraft = [];
     foreach ($inventory as $item) {
         $initialDraft[$item['id']] = $item['stock'];
@@ -85,11 +75,25 @@
                     return;
                 }
 
+                const previous = item.stock;
                 item.stock = normalized;
                 this.draft[id] = normalized;
-                this.$dispatch('toast', { message: item.name + ' stock updated to ' + item.stock + ' units.' });
+                window.gcfyApi.send('PATCH', @js(url('/listings')) + '/' + id + '/stock', { stock: normalized })
+                    .then(() => this.$dispatch('toast', { message: item.name + ' stock updated to ' + item.stock + ' units.' }))
+                    .catch((error) => {
+                        item.stock = previous;
+                        this.draft[id] = previous;
+                        this.$dispatch('toast', { message: error.message });
+                    });
+            },
+            applyImport(updated) {
+                (updated || []).forEach((row) => {
+                    const item = this.inventory.find((i) => i.id === row.id);
+                    if (item) { item.stock = row.stock; this.draft[row.id] = row.stock; }
+                });
             }
         }"
+        x-on:stock-imported.window="applyImport($event.detail.updated)"
         class="space-y-6"
     >
         <x-seller.page-header
@@ -124,16 +128,14 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label for="stock-status-filter" class="whitespace-nowrap text-[11px] font-black uppercase tracking-wider text-gray-500">Filter by Stock Status</label>
-                    <select
-                        id="stock-status-filter"
-                        x-model="stockFilter"
-                        class="h-11 rounded-xl border border-gray-200 bg-white py-0 pl-4 pr-9 text-sm text-gray-700 outline-none focus:border-brand focus:ring-brand"
-                    >
-                        <option value="all">All</option>
-                        <option value="in">In Stock</option>
-                        <option value="low">Low Stock</option>
-                        <option value="out">Out of Stock</option>
-                    </select>
+                    <div class="w-full md:w-56">
+                        <x-ui.select id="stock-status-filter" x-model="stockFilter" size="compact" placeholder="All" aria-label="Filter by stock status">
+                            <option value="all">All</option>
+                            <option value="in">In Stock</option>
+                            <option value="low">Low Stock</option>
+                            <option value="out">Out of Stock</option>
+                        </x-ui.select>
+                    </div>
                 </div>
             </div>
 
@@ -195,12 +197,15 @@
             </div>
         </div>
 
-        {{-- Bulk update modal (UI only). --}}
+        {{-- Bulk update modal (saves to the server). --}}
         <div
             x-data="{
                 isOpen: false,
                 dragging: false,
                 file: '',
+                upload: null,
+                errors: [],
+                sending: false,
                 open() {
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
@@ -228,21 +233,33 @@
                 },
                 choose(event) {
                     const selected = event.target.files && event.target.files[0];
+                    this.upload = selected || null;
                     this.file = selected ? selected.name : '';
+                    this.errors = [];
                 },
                 drop(event) {
                     this.dragging = false;
                     const dropped = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-                    if (dropped) this.file = dropped.name;
+                    if (dropped) { this.upload = dropped; this.file = dropped.name; this.errors = []; }
                 },
                 apply() {
-                    // TODO(backend): parse the uploaded CSV/XLSX and apply bulk stock updates.
-                    this.$dispatch('toast', { message: 'Bulk stock update queued (UI only).' });
-                    this.requestClose();
+                    if (!this.upload) { this.errors = ['Choose a CSV file first.']; return; }
+                    const data = new FormData();
+                    data.append('file', this.upload);
+                    this.sending = true;
+                    window.gcfyApi.send('POST', @js(route('vendor.inventory.import')), data)
+                        .then((res) => {
+                            this.$dispatch('stock-imported', { updated: res.updated });
+                            this.$dispatch('toast', { message: res.message });
+                            this.upload = null;
+                            this.file = '';
+                            this.requestClose();
+                        })
+                        .catch((error) => { this.errors = (error.errors && error.errors.file) || [error.message]; })
+                        .finally(() => { this.sending = false; });
                 }
             }"
             x-on:open-bulk-stock-modal.window="open()"
-            x-on:close-bulk-stock-modal.window="requestClose()"
             class="contents"
         >
             <x-ui.modal max-width="max-w-lg" :sheet="false" labelledby="bulk-stock-title">
@@ -254,7 +271,7 @@
                 </div>
 
                 <div class="space-y-4 p-6">
-                    <p class="text-sm text-gray-500">Upload a CSV or XLSX file with SKU and new stock count columns. Updates are preview only for now.</p>
+                    <p class="text-sm text-gray-500">Upload a CSV file with <span class="font-semibold">sku</span> and <span class="font-semibold">stock</span> columns (SKU = the product code, e.g. GC-00101). If any row is wrong, nothing is changed.</p>
 
                     <label
                         class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition"
@@ -265,13 +282,13 @@
                     >
                         <input
                             type="file"
-                            accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            accept=".csv,text/csv"
                             class="sr-only"
                             @change="choose($event)"
                         >
                         <svg class="h-9 w-9 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
                         <p class="mt-3 text-sm font-bold text-gray-900">Drag &amp; drop your file here</p>
-                        <p class="mt-1 text-xs text-gray-500">or click to browse &mdash; CSV or XLSX</p>
+                        <p class="mt-1 text-xs text-gray-500">or click to browse &mdash; CSV (Excel: Save As &gt; CSV)</p>
                         <p x-show="file" x-cloak class="mt-3 inline-flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand" x-text="file"></p>
                     </label>
 
@@ -280,23 +297,22 @@
                             <p class="text-sm font-bold text-gray-900">Need a starting point?</p>
                             <p class="text-xs text-gray-500">Use the template so every column maps correctly.</p>
                         </div>
-                        <button
-                            type="button"
-                            disabled
-                            title="Coming soon"
-                            class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-xs font-bold text-gray-400 cursor-not-allowed"
+                        <a
+                            href="{{ route('vendor.inventory.template') }}"
+                            class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-brand px-3 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white"
                         >
                             Download template
-                            <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-gray-400">Soon</span>
-                        </button>
+                        </a>
                     </div>
 
-                    {{-- TODO(backend): parse the uploaded CSV/XLSX and apply bulk stock updates. --}}
+                    <ul x-show="errors.length" x-cloak class="space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700" role="alert">
+                        <template x-for="message in errors" :key="message"><li x-text="message"></li></template>
+                    </ul>
                 </div>
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="apply()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto">Apply</button>
+                    <button type="button" @click="apply()" :disabled="sending" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 sm:w-auto" x-text="sending ? 'Updating...' : 'Apply'">Apply</button>
                 </div>
             </x-ui.modal>
         </div>

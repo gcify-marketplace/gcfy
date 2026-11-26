@@ -50,8 +50,15 @@
                 <x-products.product-filters />
             </aside>
             <main class="flex-1">
+                @if ($search ?? '')
+                    {{-- Header search (?q=), filtered on the server by ProductController@index. --}}
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm">
+                        <p class="text-gray-600">{{ count($products) }} {{ \Illuminate\Support\Str::plural('result', count($products)) }} for <span class="font-bold text-gray-900">“{{ $search }}”</span></p>
+                        <a href="{{ route('products.index') }}" class="text-xs font-bold text-brand hover:underline">Clear search</a>
+                    </div>
+                @endif
                 @if (empty($products))
-                    <x-ui.empty-state title="No listings yet" message="Check back later for new items." />
+                    <x-ui.empty-state :title="($search ?? '') ? 'No matches' : 'No listings yet'" :message="($search ?? '') ? 'Try another word, a course code, or a store name.' : 'Check back later for new items.'" />
                 @else
                     <x-products.product-toolbar />
                 <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -90,6 +97,7 @@
                     <div class="flex items-center gap-4">
                         <button @click="currentPage--"
                                 x-show="currentPage > 1"
+                                x-cloak
                                 class="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all active:scale-95 shadow-sm flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                             Previous
@@ -97,7 +105,8 @@
 
                         <button @click="currentPage++"
                                 x-show="filteredProducts.length > (currentPage * 9)"
-                                class="px-6 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand-light transition-all active:scale-95 shadow-md flex items-center gap-2">
+                                x-cloak
+                                class="px-6 py-3 bg-brand text-white rounded-xl font-semibold hover:bg-brand/90 transition-all active:scale-95 shadow-md flex items-center gap-2">
                             Next Products
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>

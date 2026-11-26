@@ -2,29 +2,9 @@
     <x-slot name="title">Dashboard</x-slot>
 
     @php
-        $sellerListings = \App\Support\Mock\MockSellerListings::all();
-        $lowStockCount = count(array_filter($sellerListings, fn ($l) => $l['stock'] > 0 && $l['stock'] < 5));
-        $chartPoints = [
-            ['x' => 56,    'y' => 137.8, 'date' => 'Oct 25, 2026', 'sales' => 1800],
-            ['x' => 92,    'y' => 124.5, 'date' => 'Oct 26, 2026', 'sales' => 2500],
-            ['x' => 127.4, 'y' => 143.5, 'date' => 'Oct 27, 2026', 'sales' => 1500],
-            ['x' => 163.1, 'y' => 113.1, 'date' => 'Oct 28, 2026', 'sales' => 3100],
-            ['x' => 198.8, 'y' => 97.9,  'date' => 'Oct 29, 2026', 'sales' => 3900],
-            ['x' => 234.5, 'y' => 118.8, 'date' => 'Oct 30, 2026', 'sales' => 2800],
-            ['x' => 270.2, 'y' => 92.2,  'date' => 'Oct 31, 2026', 'sales' => 4200],
-            ['x' => 305.8, 'y' => 107.4, 'date' => 'Nov 1, 2026',  'sales' => 3400],
-            ['x' => 341.5, 'y' => 107.4, 'date' => 'Nov 2, 2026',  'sales' => 3400],
-            ['x' => 377.2, 'y' => 67.5,  'date' => 'Nov 3, 2026',  'sales' => 5500],
-            ['x' => 412.9, 'y' => 137.8, 'date' => 'Nov 4, 2026',  'sales' => 1800],
-            ['x' => 448.6, 'y' => 124.5, 'date' => 'Nov 5, 2026',  'sales' => 2500],
-            ['x' => 484.3, 'y' => 158.7, 'date' => 'Nov 6, 2026',  'sales' => 700],
-            ['x' => 520,   'y' => 116.9, 'date' => 'Nov 7, 2026',  'sales' => 2900],
-        ];
-        $everyOtherDayIndexes = [0, 2, 4, 6, 8, 10, 12];   // Oct 25, Oct 27, Oct 29, Oct 31, Nov 2, Nov 4, Nov 6
-        $everyThirdDayIndexes = [0, 3, 6, 9, 12];          // Oct 25, Oct 28, Oct 31, Nov 3, Nov 6
-        $axisLabels = [0 => 'Oct 25', 2 => 'Oct 27', 4 => 'Oct 29', 6 => 'Oct 31', 8 => 'Nov 2', 10 => 'Nov 4', 12 => 'Nov 6'];
-        $axisLabelsCompact = [0 => 'Oct 25', 3 => 'Oct 28', 6 => 'Oct 31', 9 => 'Nov 3', 12 => 'Nov 6'];
-        $pointsAttr = collect($chartPoints)->map(fn ($p) => $p['x'].','.$p['y'])->implode(' ');
+        // Everything below comes from Seller\HubController (App\Support\SellerHub::dashboard):
+        // $sellerListings, $stats, $rangeLabel, $chartPoints, $pointsAttr, $axisTicks, $axisLabels, $axisLabelsCompact,
+        // $everyOtherDayIndexes, $everyThirdDayIndexes, $categories, $topSelling, $recentOrders, $activity, $lowStockCount
         $byId = collect($sellerListings)->keyBy('id');
         $sellerName = trim((string) (auth()->user()->name ?? 'Seller'));
         $sellerName = $sellerName !== '' ? $sellerName : 'Seller';
@@ -40,38 +20,38 @@
         />
 
         {{-- Stats row --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
             <x-ui.stat-card
                 label="Total Sales"
-                value="₱40,000"
-                trend="+12% vs previous 14 days"
+                :value="'₱'.number_format($stats['sales'], 2)"
+                :trend="$stats['salesTrend']"
                 tone="brand"
                 icon='<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>'
             />
             <x-ui.stat-card
                 label="Total Orders"
-                value="142"
-                trend="+8% vs previous 14 days"
+                :value="(string) $stats['orders']"
+                :trend="$stats['ordersTrend']"
                 tone="blue"
                 icon='<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>'
             />
             <x-ui.stat-card
                 label="Total Customers"
-                value="98"
-                trend="+15% vs previous 14 days"
+                :value="(string) $stats['customers']"
+                :trend="$stats['customersTrend']"
                 tone="green"
                 icon='<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 11-6 0"/></svg>'
             />
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4">
-                <div class="flex items-center justify-between gap-3">
-                    <span class="text-sm font-medium text-gray-500 whitespace-nowrap">Low Stock Items</span>
-                    <div class="shrink-0 p-2 rounded-xl bg-yellow-50 text-yellow-600">
+            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-medium text-gray-500 sm:whitespace-nowrap">Low Stock Items</span>
+                    <div class="shrink-0 p-1.5 sm:p-2 rounded-xl bg-yellow-50 text-yellow-600">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </div>
                 </div>
-                <div class="flex items-end justify-between gap-2">
-                    <span class="text-3xl font-black text-gray-900">{{ $lowStockCount }}</span>
-                    <a href="{{ route('seller.inventory') }}" class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-brand hover:underline">
+                <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
+                    <span class="text-2xl sm:text-3xl font-black text-gray-900">{{ $lowStockCount }}</span>
+                    <a href="{{ route('seller.inventory') }}" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-brand hover:underline">
                         View Details
                         <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
@@ -85,21 +65,21 @@
             <section class="xl:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6" x-data>
                 <x-seller.section-heading title="Sales Overview">
                     <x-slot name="actions">
-                        <button type="button" @click="$dispatch('toast', { message: 'Date range is fixed in this demo.' })" aria-label="Date range October 25 to November 7, 2026 (fixed in this demo)" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-gray-300 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                        <button type="button" @click="$dispatch('toast', { message: 'Showing the last 14 days.' })" aria-label="Date range {{ $rangeLabel }}" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-[11px] font-semibold text-gray-600 transition hover:border-gray-300 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            Oct 25 &ndash; Nov 7, 2026
+                            {{ $rangeLabel }}
                         </button>
                     </x-slot>
                 </x-seller.section-heading>
-                <div class="relative mt-6 h-48 sm:h-56" role="img" aria-label="Area chart of sales from October 25 to November 7, 2026; daily sales total ₱40,000">
-                    <svg class="h-full w-full" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <div class="relative mt-6 h-48 sm:h-56" role="img" aria-label="Area chart of completed sales, {{ $rangeLabel }}; total ₱{{ number_format($stats['sales'], 2) }}">
+                    <svg class="h-full w-full text-brand" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                         <defs>
                             <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#0B5D34" stop-opacity="0.25"/>
-                                <stop offset="100%" stop-color="#0B5D34" stop-opacity="0.02"/>
+                                <stop offset="0%" stop-color="currentColor" stop-opacity="0.25"/>
+                                <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
                             </linearGradient>
                         </defs>
-                        <g stroke="#E5E7EB" stroke-width="1">
+                        <g class="text-gray-200" stroke="currentColor" stroke-width="1">
                             <line x1="44" y1="20" x2="560" y2="20"/>
                             <line x1="44" y1="58" x2="560" y2="58"/>
                             <line x1="44" y1="96" x2="560" y2="96"/>
@@ -107,22 +87,22 @@
                             <line x1="44" y1="172" x2="560" y2="172"/>
                         </g>
                         <polygon points="{{ $pointsAttr }} 520,172 56,172" fill="url(#salesFill)"/>
-                        <polyline points="{{ $pointsAttr }}" fill="none" stroke="#0B5D34" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <text x="38" y="20" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">8k</text>
-                        <text x="38" y="58" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">6k</text>
-                        <text x="38" y="96" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">4k</text>
-                        <text x="38" y="134" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">2k</text>
-                        <text x="38" y="172" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">0</text>
+                        <polyline points="{{ $pointsAttr }}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="38" y="20" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[20] }}</text>
+                        <text x="38" y="58" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[58] }}</text>
+                        <text x="38" y="96" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[96] }}</text>
+                        <text x="38" y="134" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[134] }}</text>
+                        <text x="38" y="172" dominant-baseline="middle" text-anchor="end" class="fill-gray-400" font-size="10" font-weight="600">{{ $axisTicks[172] }}</text>
                         @foreach ($chartPoints as $p)
                             @php
                                 $tx = max(4, min($p['x'] - 66, 600 - 132 - 4));
                             @endphp
                             <g class="group/point">
-                                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" fill="#0B5D34"/>
+                                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3" fill="currentColor"/>
                                 <title>{{ $p['date'] }} — ₱{{ number_format($p['sales']) }}</title>
                                 <g class="pointer-events-none opacity-0 transition-opacity duration-150 group-hover/point:opacity-100 group-focus/point:opacity-100">
-                                    <rect x="{{ $tx }}" y="{{ $p['y'] - 32 }}" width="132" height="21" rx="6" fill="#111827"/>
-                                    <text x="{{ $p['x'] }}" y="{{ $p['y'] - 20.5 }}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="9" font-weight="600">{{ $p['date'] }} · ₱{{ number_format($p['sales']) }}</text>
+                                    <rect x="{{ $tx }}" y="{{ $p['y'] - 32 }}" width="132" height="21" rx="6" class="fill-gray-900"/>
+                                    <text x="{{ $p['x'] }}" y="{{ $p['y'] - 20.5 }}" text-anchor="middle" dominant-baseline="middle" class="fill-white" font-size="9" font-weight="600">{{ $p['date'] }} · ₱{{ number_format($p['sales']) }}</text>
                                 </g>
                             </g>
                         @endforeach
@@ -138,7 +118,7 @@
                         </g>
                     </svg>
                 </div>
-                {{-- TODO(manual): replace the static chart + all figures (Oct 25 – Nov 7, 2026) with controller-provided data. --}}
+                {{-- Completed sales per day (orders.completed_at), last 14 days. --}}
             </section>
 
             {{-- Top Selling Categories --}}
@@ -149,39 +129,31 @@
                     </x-slot>
                 </x-seller.section-heading>
                 <div class="flex flex-1 flex-col items-center justify-center gap-6 py-4">
-                    <div class="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32" role="img" aria-label="Donut chart: Textbooks 30%, School Supplies 25%, Apparel 20%, Electronics 15%, Others 10%">
-                        <div class="absolute inset-0 rounded-full" style="background: conic-gradient(#0B5D34 0 30%, #3F8A5E 30% 55%, #6CA984 55% 75%, #9CC8B2 75% 90%, #D2E7DB 90% 100%)"></div>
+                    <div class="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32" role="img" aria-label="Donut chart of completed sales by category">
+                        <div class="absolute inset-0 rounded-full" style="background: conic-gradient({{ $categories['gradient'] }})"></div>
                         <div class="absolute inset-4 flex flex-col items-center justify-center rounded-full bg-white text-center">
                             <span class="text-[9px] font-semibold uppercase tracking-wide text-gray-400">Total Sales</span>
-                            <span class="text-sm font-black text-gray-900">₱40,000</span>
+                            <span class="text-sm font-black text-gray-900">₱{{ number_format($categories['total']) }}</span>
                         </div>
                     </div>
                     <ul class="grid w-full flex-1 grid-cols-1 content-center gap-y-2 text-xs">
-                        @foreach ([['Textbooks', '30%', '#0B5D34'], ['School Supplies', '25%', '#3F8A5E'], ['Apparel', '20%', '#6CA984'], ['Electronics', '15%', '#9CC8B2'], ['Others', '10%', '#D2E7DB']] as [$label, $pct, $color])
+                        @forelse ($categories['items'] as [$label, $pct, $color])
                             <li class="flex items-center justify-between gap-2">
                                 <span class="flex items-center gap-2 text-gray-600"><span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background: {{ $color }}"></span>{{ $label }}</span>
                                 <span class="font-semibold text-gray-900">{{ $pct }}</span>
                             </li>
-                        @endforeach
+                        @empty
+                            <li class="text-center text-gray-400">No completed sales yet.</li>
+                        @endforelse
                     </ul>
                 </div>
-                {{-- TODO(manual): swap for controller-provided category rollups for the same range. --}}
+                {{-- Completed sales per category (order_items x products x categories). --}}
             </section>
         </div>
 
         {{-- Top products + Recent activity --}}
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {{-- Top Selling Products --}}
-            @php
-                $byId = collect($sellerListings)->keyBy('id');
-                $topSelling = [
-                    ['listing' => $byId->get(1), 'sold' => 40],
-                    ['listing' => $byId->get(2), 'sold' => 12],
-                    ['listing' => $byId->get(9), 'sold' => 10],
-                    ['listing' => $byId->get(7), 'sold' => 60],
-                    ['listing' => $byId->get(5), 'sold' => 76],
-                ];
-            @endphp
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                 <x-seller.section-heading title="Top Selling Products">
                     <x-slot name="actions">
@@ -189,10 +161,10 @@
                     </x-slot>
                 </x-seller.section-heading>
                 <ul class="mt-4 divide-y divide-gray-100">
-                    @foreach ($topSelling as $row)
+                    @forelse ($topSelling as $row)
                         @php
-                            $avatar = \App\Support\Mock\MockSellerListings::avatar($row['listing']);
-                            $revenue = $row['sold'] * $row['listing']['price'];
+                            $avatar = \App\Support\SellerHub::avatar($row['listing']);
+                            $revenue = $row['revenue'];
                         @endphp
                         <li class="flex items-center gap-3 py-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-black {{ $avatar['tone'] }}">{{ $avatar['initials'] }}</span>
@@ -202,9 +174,11 @@
                             </span>
                             <span class="text-sm font-bold text-gray-900">₱{{ number_format($revenue, 2) }}</span>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="py-6 text-center text-sm text-gray-400">No completed sales yet.</li>
+                    @endforelse
                 </ul>
-                {{-- TODO(manual): replace $topSelling with controller-provided sales for Oct 25 – Nov 7, 2026. --}}
+                {{-- Best sellers by completed quantity. --}}
             </section>
 
             {{-- Recent Activity --}}
@@ -215,13 +189,7 @@
                     </x-slot>
                 </x-seller.section-heading>
                 <ul class="mt-4 divide-y divide-gray-100">
-                    @foreach ([
-                        ['text' => 'New order received', 'sub' => 'Order #ORD-10048 from Juan Dela Cruz', 'time' => '10:24 AM', 'icon' => 'cart'],
-                        ['text' => 'Product restocked', 'sub' => 'GC Hoodie (Stock: 45)', 'time' => '09:15 AM', 'icon' => 'box'],
-                        ['text' => 'New customer registered', 'sub' => 'Maria Santos', 'time' => '08:47 AM', 'icon' => 'user'],
-                        ['text' => 'Low stock alert', 'sub' => 'Premium Hardbound Notebook — only 2 left', 'time' => '07:32 AM', 'icon' => 'alert'],
-                        ['text' => 'Review received', 'sub' => '5 stars for GC Hoodie', 'time' => '06:12 AM', 'icon' => 'star'],
-                    ] as $a)
+                    @forelse ($activity as $a)
                         <li class="flex items-center gap-3 py-3">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
                                 @switch($a['icon'])
@@ -248,9 +216,11 @@
                             </span>
                             <span class="shrink-0 text-xs font-medium text-gray-400">{{ $a['time'] }}</span>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="py-6 text-center text-sm text-gray-400">No activity yet.</li>
+                    @endforelse
                 </ul>
-                {{-- TODO(manual): swap for the seller's real activity feed once the backend exposes it. --}}
+                {{-- Built from orders, reviews and low-stock listings. --}}
             </section>
         </div>
 
@@ -263,21 +233,11 @@
                         <a href="{{ route('seller.orders') }}" class="text-xs font-bold text-brand hover:underline">View All &rarr;</a>
                     </x-slot>
                 </x-seller.section-heading>
-                @php
-                    $recentOrders = [
-                        ['id' => '#ORD-10048', 'customer' => 'Juan Dela Cruz', 'listing_id' => 1, 'amount' => 450, 'status' => 'Delivered', 'date' => 'Nov 7, 2026'],
-                        ['id' => '#ORD-10047', 'customer' => 'Maria Santos', 'listing_id' => 9, 'amount' => 600, 'status' => 'Processing', 'date' => 'Nov 7, 2026'],
-                        ['id' => '#ORD-10046', 'customer' => 'Rico Reyes', 'listing_id' => 7, 'amount' => 45, 'status' => 'Processing', 'date' => 'Nov 6, 2026'],
-                        ['id' => '#ORD-10045', 'customer' => 'Ana Lopez', 'listing_id' => 2, 'amount' => 950, 'status' => 'Pending', 'date' => 'Nov 6, 2026'],
-                        ['id' => '#ORD-10044', 'customer' => 'Carlos Villanueva', 'listing_id' => 5, 'amount' => 50, 'status' => 'Delivered', 'date' => 'Nov 5, 2026', 'qty' => 2],
-                    ];
-                @endphp
                 <ul class="mt-4 divide-y divide-gray-100">
-                    @foreach ($recentOrders as $o)
+                    @forelse ($recentOrders as $o)
                         @php
-                            $listing = $byId->get($o['listing_id']);
-                            $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
-                            $itemName = $listing['name'].(($o['qty'] ?? 1) > 1 ? ' × '.$o['qty'] : '');
+                            $avatar = \App\Support\SellerHub::avatar($o['listing']);
+                            $itemName = $o['item'];
                         @endphp
                         <li class="flex items-center gap-3 py-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-black {{ $avatar['tone'] }}">{{ $avatar['initials'] }}</span>
@@ -294,9 +254,11 @@
                                 <x-ui.status-badge :status="$o['status']" />
                             </span>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="py-6 text-center text-sm text-gray-400">No orders yet.</li>
+                    @endforelse
                 </ul>
-                {{-- TODO(manual): swap for controller-provided $recentOrders once the Orders endpoint exists. --}}
+                {{-- The 5 newest orders of this store. --}}
             </section>
 
             {{-- Quick Actions --}}

@@ -35,4 +35,30 @@ return [
         ],
     ],
 
+    // GC Campus Helpbot AI (App\Services\Support\AiChatClient). Default and only active provider:
+    // Google Gemini (Google AI Studio free tier). AI_PROVIDERS can list more, tried in order
+    // (e.g. "gemini,openrouter"); a provider without a key is skipped. OpenRouter stays as an
+    // optional backup: it refused every request from our account (2026-11-25).
+    // Each provider's models are tried in order too. Keys stay on the server; the browser never sees them.
+    'ai' => [
+        'providers' => array_values(array_filter(array_map('trim', explode(',', (string) env('AI_PROVIDERS', 'gemini'))))),
+        'timeout' => (int) env('AI_TIMEOUT', 20),
+
+        'gemini' => [
+            // AI_API_KEY / AI_URL / AI_MODELS / AI_REASONING_EFFORT are the older names (still read).
+            'key' => env('GEMINI_API_KEY', env('AI_API_KEY')),
+            'url' => env('GEMINI_URL', env('AI_URL', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')),
+            'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('GEMINI_MODELS', env('AI_MODELS', 'gemini-3.5-flash,gemini-flash-latest')))))),
+            // Gemini "thinks" first and that eats the reply budget: none = fast, complete answers.
+            'reasoning_effort' => env('GEMINI_REASONING_EFFORT', env('AI_REASONING_EFFORT', 'none')),
+        ],
+
+        'openrouter' => [
+            'key' => env('OPENROUTER_API_KEY'),
+            'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+            // OpenRouter gets the whole list in one request and does the fallback itself.
+            'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('OPENROUTER_MODELS', 'google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free,openrouter/free'))))),
+            'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT'),
+        ],
+    ],
 ];

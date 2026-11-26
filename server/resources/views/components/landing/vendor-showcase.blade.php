@@ -1,7 +1,6 @@
-@props(['categories' => [], 'vendors' => []])
+@props(['categories' => [], 'vendors' => [], 'meetups' => []])
 
 @php
-  $meetups = \App\Support\Mock\MockLanding::meetups();
   $bg = 'images/landingPage/vendors-aerial.jpg';
   $hasBg = file_exists(public_path($bg));
 @endphp
@@ -97,10 +96,9 @@
                 <div class="flex aspect-[4/5] items-center justify-center rounded-lg bg-stone-100 text-brand">
                   <x-landing.vendor-icon :name="$vendor['category']" class="h-16 w-16" />
                 </div>
-                <a href="#" class="mt-2 block rounded-lg bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <a href="{{ isset($vendor['id']) ? route('vendor.show', $vendor['id']) : route('vendors.index') }}" class="mt-2 block rounded-lg bg-brand px-3 py-2 text-center text-sm font-semibold text-white hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   Visit storefront
                 </a>
-                {{-- TODO(backend): href should point to the vendor profile route once it exists --}}
               </div>
             @endforeach
 
@@ -141,7 +139,7 @@
             {{-- Meet on campus card in normal flow --}}
             <div class="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3 shadow-xl backdrop-blur-sm">
               <span class="inline-block rounded bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white">Meet on campus</span>
-              {{-- TODO(backend): #GC IDs are demo order numbers; replace with real meetup data. --}}
+              {{-- Latest meet-up order numbers (LandingPresenter::meetups). --}}
               <ul class="mt-2 space-y-1.5">
                 @foreach ($meetups as $code)
                   <li class="flex items-center gap-2 text-[11px] text-white/70">
@@ -159,8 +157,8 @@
               Seamstresses, print shops and repair shops across Olongapo City sell through their own verified GCfy storefronts, so Gordon College students can order from businesses they already trust.
             </p>
             <div x-data="reveal" data-reveal-delay="160" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="mt-4 transition-all duration-700 ease-out">
-              {{-- TODO(backend): partner link target. ROLE: public for now. --}}
-              <a href="#" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-light px-6 py-3 text-sm font-bold text-brand shadow-[0_0_12px_rgba(160,255,172,0.35)] transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:shadow-[0_0_20px_rgba(160,255,172,0.5)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2">
+              {{-- TODO(backend): replace with a dedicated vendor application route when it exists. --}}
+              <a href="{{ route('support.contact') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand-light px-6 py-3 text-sm font-bold text-brand shadow-[0_0_12px_rgba(160,255,172,0.35)] transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none hover:shadow-[0_0_20px_rgba(160,255,172,0.5)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2">
                 Become a GCfy partner
               </a>
             </div>

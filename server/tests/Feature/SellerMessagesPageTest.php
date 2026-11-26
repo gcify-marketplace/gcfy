@@ -29,9 +29,9 @@ class SellerMessagesPageTest extends TestCase
         $response->assertSee('Total Conversations');
         $response->assertSee('Unread Count');
         $response->assertSee('Search messages...');
-        $response->assertSee('Maria Santos');
-        $response->assertSee('Kyle Apan');
-        $response->assertSee('Showing 1–6 of 45 conversations');
+        // Real conversations (ChatService); this user's store has none yet. ChatTest covers real threads.
+        $response->assertDontSee('Maria Santos');
+        $response->assertSee('Showing 0 of 0 conversations');
         $response->assertSee('Clear filters');
         $response->assertSee('showSubject: false', false);
         $response->assertSee("inputId: 'seller-thread-input'", false);

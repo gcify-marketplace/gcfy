@@ -351,6 +351,48 @@ backend passing `viewer` and the product's `seller_id`:
 Ownership is a comparison of ids, not a role flag. No `role` column is required
 for this check.
 
+## Support chatbot (GC Campus Helpbot)
+
+**Live (backend, 2026-11-25).** The widget on Customer Support and Help Center posts to the
+server; guests and signed-in users get the same bot.
+
+### Request
+
+`POST /support/helpbot` (`HelpbotController`, CSRF token required, `throttle:10,1`)
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `message` | string | yes | Trimmed user text, max 300 characters (422 otherwise). |
+| `conversation_id` | string | no | The widget makes a new random id on load and on "Start over". The server keeps the last 6 turns of that conversation in the session, so the browser never resends history. |
+
+### Response
+
+| Field | Type | Notes |
+|---|---|---|
+| `reply` | string | Plain text (markdown removed); render with `x-text`. |
+| `handoff` | bool | True when a person should take over (account, refund, scam, safety, unknown). |
+| `actions` | array<{label, href}> | Relative links: Contact Us on hand-off, otherwise up to 2 Help Center articles. |
+
+429 = too many messages (the widget shows "wait a minute"); any other error keeps the
+conversation and shows Try again.
+
+### How the answer is chosen (`app/Services/Support/HelpbotService.php`)
+
+1. Refund / scam / fraud / safety / delete-account words: fixed hand-off to Contact Us (no AI).
+2. A FAQ question (`config('support.faqs')`) clicked or typed exactly: the FAQ answer (no AI).
+3. Anything else: an AI model (`AiChatClient`, OpenAI-compatible APIs), with a system prompt that
+   lists how GC Marketplace really works (school email, vendor approval, cash or GCash, meet-ups,
+   order statuses, seller hub). The provider is **Google Gemini** (`AI_PROVIDERS="gemini"`,
+   the default). More providers can be listed and are tried in order, each with its own `*_API_KEY`, `*_URL`, `*_MODELS` and `*_REASONING_EFFORT`
+   in `.env`; a provider without a key is skipped. So when one free tier is used up or refuses, the
+   next answers. Gemini: `gemini-3.5-flash,gemini-flash-latest`, thinking `none`. OpenRouter: free
+   models, fallback done by OpenRouter itself.
+4. AI off (no key) or failing: the old keyword matcher (FAQ, related articles, fallback).
+
+Privacy: only the message text and the earlier turns go to the AI provider, never the user's
+name, email or id. Message text is not logged. The API key is only in `.env` on the server.
+Check the setup with `php artisan gcfy:helpbot-test "your question"`.
+
 ## Questions for backend team
 
 1. Image storage: where are product images stored/served from, and what path
@@ -369,3 +411,18 @@ for this check.
 9. Seller public summary: is `title` (college/department) a User field or a
    separate Seller profile?
 
+
+## Notifications bell
+
+`components/layout/notifications.blade.php` reads `NotificationService::inbox(auth()->user())`
+(table `notifications`, newest 15): `{id, title, message, href, time ("10m", "2h", "3d"), read}`.
+Actions (logged in, CSRF, JSON; someone else's notification = 404):
+
+| Action | Route |
+|---|---|
+| Mark one read (on click) | `POST /notifications/{id}/read` |
+| Mark all read | `POST /notifications/read-all` |
+| Dismiss | `DELETE /notifications/{id}` |
+
+New rows are created by `NotificationService` when an order is placed (to the seller), confirmed /
+completed / cancelled (to the other side) and when a review is posted (to the seller).

@@ -14,8 +14,20 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // ?redirect=/products/12: a guest who pressed "Log in" on a page comes back to it afterwards.
+        // Only same-site paths are kept (no open redirect to another website).
+        $to = (string) $request->query('redirect', '');
+        $parts = parse_url($to);
+        if ($parts !== false && ! str_contains($to, '\\')) {
+            $host = $parts['host'] ?? null;
+            $path = ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+            if (($host === null && str_starts_with($to, '/') && ! str_starts_with($to, '//')) || $host === $request->getHost()) {
+                $request->session()->put('url.intended', url($path));
+            }
+        }
+
         return view('auth.login');
     }
 
@@ -29,6 +41,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+
+        // Not verified yet: finish verification first (the page can resend the link).
+        // intended(): if they opened the email link while logged out, it brings them back to that link.
+        if (! $user->hasVerifiedEmail()) {
+            return redirect()->intended(route('verification.notice', absolute: false));
+        }
+
         $role = $user?->role ?? 'buyer';
         $request->session()->put('mode', $role === 'seller' ? 'seller' : 'buyer');
 

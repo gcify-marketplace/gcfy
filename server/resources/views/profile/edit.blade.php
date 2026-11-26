@@ -5,46 +5,55 @@
 @endphp
 
 <x-main-layout>
-    <div class="py-12 min-h-screen relative">
+    <div class="py-12 min-h-screen relative"
+         x-data="{ bannerPickerOpen: false }"
+         @keydown.escape.window="bannerPickerOpen = false"
+         @click.outside="bannerPickerOpen = false"
+         @navbar-dropdown-opened.window="bannerPickerOpen = false"
+         @open-modal.window="bannerPickerOpen = false">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- Profile Header --}}
             <div class="relative mb-6">
-                {{-- Banner Color Background with Hover Color Picker --}}
-                <div class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner group/banner"
+                <div class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner"
                      style="background-color: {{ $user->banner_color ?? '#E5E7EB' }};">
 
-                    {{-- Discord-style Hover Overlay for Banner --}}
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover/banner:opacity-100 transition-opacity duration-200 rounded-t-3xl flex items-center justify-center z-40">
-                        <div class="bg-white rounded-xl p-2 shadow-xl flex flex-col gap-2 transition duration-200">
-                            <p class="text-[10px] font-bold text-gray-500 uppercase text-center px-2 mb-1">Change Banner Color</p>
-                            <div class="flex gap-2 flex-wrap justify-center">
-                                @php
-                                    $bannerColors = [
-                                        ['name' => 'Red', 'color' => '#ef4444'],
-                                        ['name' => 'Blue', 'color' => '#3b82f6'],
-                                        ['name' => 'Green', 'color' => '#22c55e'],
-                                        ['name' => 'Yellow', 'color' => '#eab308'],
-                                        ['name' => 'Purple', 'color' => '#a855f7'],
-                                        ['name' => 'Gray', 'color' => '#6b7280'],
-                                    ];
-                                @endphp
-                                @foreach($bannerColors as $c)
-                                    <button type="button"
-                                            onclick="updateBannerColor('{{ $c['color'] }}')"
-                                            class="w-6 h-6 rounded-full border border-white shadow-sm hover:scale-125 transition-transform"
-                                            style="background-color: {{ $c['color'] }}"
-                                            title="{{ $c['name'] }}">
-                                    </button>
-                                @endforeach
-                                <div class="relative group/picker">
-                                    <button type="button" class="w-6 h-6 rounded-full border border-white shadow-sm overflow-hidden relative">
-                                        <input type="color" onchange="updateBannerColor(this.value)"
-                                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                                        <div class="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-white">Custom</div>
-                                    </button>
-                                </div>
-                            </div>
+                    <button type="button"
+                            @click="bannerPickerOpen = !bannerPickerOpen"
+                            :aria-expanded="bannerPickerOpen"
+                            aria-label="Change banner color"
+                            class="absolute right-3 top-3 z-30 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                        <span class="hidden sm:inline">Change banner color</span>
+                    </button>
+
+                    <div x-show="bannerPickerOpen" x-cloak @click.stop
+                         class="absolute right-3 top-14 z-30 rounded-xl bg-white p-3 shadow-xl ring-1 ring-black/5">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase text-center px-2 mb-2">Change Banner Color</p>
+                        <div class="flex gap-2 flex-wrap justify-center">
+                            @php
+                                $bannerColors = [
+                                    ['name' => 'Red', 'color' => '#ef4444'],
+                                    ['name' => 'Blue', 'color' => '#3b82f6'],
+                                    ['name' => 'Green', 'color' => '#22c55e'],
+                                    ['name' => 'Yellow', 'color' => '#eab308'],
+                                    ['name' => 'Purple', 'color' => '#a855f7'],
+                                    ['name' => 'Gray', 'color' => '#6b7280'],
+                                ];
+                            @endphp
+                            @foreach($bannerColors as $c)
+                                <button type="button"
+                                        onclick="updateBannerColor('{{ $c['color'] }}'); Alpine.$data(this.closest('[x-data]')).bannerPickerOpen = false"
+                                        class="w-7 h-7 rounded-full border border-white shadow-sm hover:scale-125 transition-transform"
+                                        style="background-color: {{ $c['color'] }}"
+                                        title="{{ $c['name'] }}">
+                                </button>
+                            @endforeach
+                            <label class="w-7 h-7 rounded-full border border-white shadow-sm overflow-hidden relative flex items-center justify-center cursor-pointer bg-brand text-[8px] font-bold text-white" title="Custom color">
+                                <input type="color" onchange="updateBannerColor(this.value)"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                Custom
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -77,11 +86,10 @@
                     <div class="flex-1 pt-4">
                         <h1 class="text-3xl font-bold text-gray-900 tracking-tight">{{ $user->name ?? '' }}</h1>
                         <div class="flex flex-wrap items-center gap-3 mt-1">
-                            <p class="text-gray-600 font-medium">{{ !empty($user->age) ? $user->age.' Years Old' : '' }}</p>
-                            @if(!empty($user->age))
-                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
-                            @endif
-                            <p class="text-brand font-bold text-lg">{{ $user->status ?? '' }}</p>
+                            @if ($user->username)<p class="text-gray-600 font-medium">&#64;{{ $user->username }}</p><span class="w-1 h-1 bg-gray-300 rounded-full"></span>@endif
+                            <p class="text-gray-600 font-medium">{{ $user->department?->name ?? ucfirst($user->user_type) }}{{ $user->year_level ? ' · Year '.$user->year_level : '' }}</p>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                            <p class="text-brand font-bold text-lg capitalize">{{ $user->campus ? $user->campus->name.' Campus' : $user->status }}</p>
                         </div>
                         <div class="mt-4">
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Biography</p>
@@ -116,6 +124,7 @@
                                 $tabs = [
                                     ['key' => 'settings', 'label' => 'Settings', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.072 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'],
                                     ['key' => 'purchases', 'label' => 'Purchases', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
+                                    ['key' => 'wishlist', 'label' => 'Wishlist', 'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'],
                                     ['key' => 'notifications', 'label' => 'Notification', 'icon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9'],
                                     ['key' => 'messages', 'label' => 'Messages', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
                                 ];
@@ -177,108 +186,149 @@
                             </div>
 
                             <div class="space-y-12">
-                                {{-- Account Status --}}
-                                <section id="account-status" class="scroll-mt-8">
+                                {{-- Account Status (users.user_type / users.status / email_verified_at) --}}
+                                <section id="account-status" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Status</h3>
                                     <div class="space-y-3">
-                                        {{-- TODO(manual): populate account status from backend --}}
                                         <div class="flex justify-between py-2 border-b border-gray-50">
-                                            <span class="text-gray-600">Account Contributor</span>
-                                            <span class="font-bold text-gray-900">{{ $user->role ?? '' }}</span>
+                                            <span class="text-gray-600">Account Type</span>
+                                            <span class="font-bold text-gray-900 capitalize">{{ $user->user_type }}{{ $user->store ? ' · seller' : '' }}</span>
                                         </div>
                                         <div class="flex justify-between py-2 border-b border-gray-50">
                                             <span class="text-gray-600">Affiliation</span>
-                                            <span class="font-bold text-gray-900">{{ $user->status ?? '' }}</span>
+                                            <span class="font-bold text-gray-900 text-right">{{ $user->department?->college?->code ?? 'Gordon College' }}{{ $user->department ? ' · '.$user->department->name : '' }}</span>
                                         </div>
                                         <div class="flex justify-between py-2">
                                             <span class="text-gray-600">Status</span>
-                                            <span class="font-bold text-gray-900">{{ $user->email_verified_at ? 'Verified' : '' }}</span>
+                                            <span class="font-bold {{ $user->status === 'active' ? 'text-green-700' : 'text-amber-700' }} capitalize">{{ $user->status }}{{ $user->email_verified_at ? ' · email verified' : ' · email not verified' }}</span>
                                         </div>
                                     </div>
                                 </section>
 
-                                {{-- General Information --}}
-                                <section id="general" class="scroll-mt-8">
+                                {{-- General Information: PATCH /profile (ProfileUpdateRequest, real users columns) --}}
+                                <section id="general" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">General Information</h3>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <x-ui.input
-                                        label="Username"
-                                        name="name"
-                                        value="{{ $user->name }}"
-                                        icon="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                                    />
-                                    <x-ui.input
-                                        label="Birthday"
-                                        name="birthday"
-                                        type="date"
-                                        icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                    />
-                                    <div class="space-y-1">
-                                        <label class="text-sm font-medium text-gray-700 flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6m-8 4h6"></path></svg>
-                                            Year Level
-                                        </label>
-                                        <select class="w-full px-0 py-2 border-0 border-b border-gray-300 bg-transparent focus:ring-0 focus:border-brand outline-none transition">
-                                            <option>Select Year Level</option>
-                                            <option>1st Year</option>
-                                            <option>2nd Year</option>
-                                            <option>3rd Year</option>
-                                            <option>4th Year</option>
-                                        </select>
-                                    </div>
-                                    <x-ui.input
-                                        label="Age"
-                                        name="age"
-                                        type="number"
-                                        value="{{ $user->age }}"
-                                        icon="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"
-                                    />
-                                    <x-ui.input
-                                        label="Phone Number"
-                                        name="phone"
-                                        icon="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                    />
-                                    <x-ui.input
-                                        label="Program"
-                                        name="program"
-                                        icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                                    />
-                                </div>
-                                    <div class="mt-8 flex gap-3">
-                                        <button class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition active:scale-95">Save Changes</button>
-                                        <button class="px-6 py-2 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition active:scale-95">Discard</button>
-                                    </div>
+                                    @if (session('status') === 'profile-updated')
+                                        <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Profile saved. Your public seller profile shows the new details too.</div>
+                                    @endif
+                                    @if ($errors->any() && ! $errors->updatePassword->any() && ! $errors->userDeletion->any())
+                                        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">Please fix the highlighted fields.</div>
+                                    @endif
+                                    <form method="POST" action="{{ route('profile.update') }}" id="profile-general-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div>
+                                                <x-input-label for="first_name" value="First Name *" />
+                                                <x-text-input id="first_name" name="first_name" class="mt-1 w-full" :value="old('first_name', $user->first_name)" required maxlength="80" />
+                                                <x-input-error :messages="$errors->get('first_name')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="last_name" value="Last Name *" />
+                                                <x-text-input id="last_name" name="last_name" class="mt-1 w-full" :value="old('last_name', $user->last_name)" required maxlength="80" />
+                                                <x-input-error :messages="$errors->get('last_name')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="username" value="Username" />
+                                                <x-text-input id="username" name="username" class="mt-1 w-full" :value="old('username', $user->username)" maxlength="60" placeholder="e.g. ana_reyes" />
+                                                <x-input-error :messages="$errors->get('username')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="phone" value="Phone Number" />
+                                                <x-text-input id="phone" name="phone" type="tel" class="mt-1 w-full" :value="old('phone', $user->phone)" maxlength="30" placeholder="0917 123 4567" />
+                                                <x-input-error :messages="$errors->get('phone')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="department_id" value="Program" />
+                                                <select id="department_id" name="department_id" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ($departments->groupBy(fn ($d) => $d->college?->code ?? 'Other') as $college => $list)
+                                                        <optgroup label="{{ $college }}">
+                                                            @foreach ($list as $dept)
+                                                                <option value="{{ $dept->department_id }}" @selected((string) old('department_id', $user->department_id) === (string) $dept->department_id)>{{ $dept->name }}</option>
+                                                            @endforeach
+                                                        </optgroup>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('department_id')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="year_level" value="Year Level" />
+                                                <select id="year_level" name="year_level" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ([1 => '1st Year', 2 => '2nd Year', 3 => '3rd Year', 4 => '4th Year', 5 => '5th Year'] as $value => $label)
+                                                        <option value="{{ $value }}" @selected((string) old('year_level', $user->year_level) === (string) $value)>{{ $label }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('year_level')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="campus_id" value="Campus" />
+                                                <select id="campus_id" name="campus_id" class="mt-1 w-full min-h-[42px] rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand">
+                                                    <option value="">Not set</option>
+                                                    @foreach ($campuses as $campus)
+                                                        <option value="{{ $campus->campus_id }}" @selected((string) old('campus_id', $user->campus_id) === (string) $campus->campus_id)>{{ $campus->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <x-input-error :messages="$errors->get('campus_id')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="student_id_number" value="Student / Employee ID" />
+                                                <x-text-input id="student_id_number" name="student_id_number" class="mt-1 w-full" :value="old('student_id_number', $user->student_id_number)" maxlength="50" placeholder="e.g. 202310123" />
+                                                <x-input-error :messages="$errors->get('student_id_number')" class="mt-1" />
+                                            </div>
+                                            <div class="md:col-span-2">
+                                                <x-input-label for="bio" value="Biography" />
+                                                <textarea id="bio" name="bio" rows="3" maxlength="500" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Tell buyers a little about yourself">{{ old('bio', $user->bio) }}</textarea>
+                                                <x-input-error :messages="$errors->get('bio')" class="mt-1" />
+                                            </div>
+                                        </div>
+                                        <div class="mt-8 flex gap-3">
+                                            <button type="submit" class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition active:scale-95">Save Changes</button>
+                                            <a href="{{ route('profile.edit', ['tab' => 'settings']) }}" class="px-6 py-2 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition active:scale-95">Discard</a>
+                                        </div>
+                                    </form>
                                 </section>
 
-                                {{-- Security --}}
-                                <section id="security" class="scroll-mt-8">
+                                {{-- Security: email is the verified school email (read-only); PUT /password changes the password --}}
+                                <section id="security" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Security</h3>
-                                    <div class="space-y-4">
-                                    <x-ui.input
-                                        label="Email Address"
-                                        name="email"
-                                        type="email"
-                                        value="{{ $user->email }}"
-                                        readonly
-                                        icon="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                        class="text-gray-500 cursor-not-allowed"
-                                    />
-                                    <x-ui.input
-                                        label="Password"
-                                        name="password"
-                                        type="password"
-                                        placeholder="Enter New Password"
-                                        icon="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                    />
-                                    <button class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition active:scale-95">Change Password</button>
-                                </div>
+                                    @if (session('status') === 'password-updated')
+                                        <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Password changed.</div>
+                                    @endif
+                                    <div class="mb-4">
+                                        <x-input-label for="account_email" value="Email Address" />
+                                        <x-text-input id="account_email" type="email" class="mt-1 w-full bg-gray-50 text-gray-500 cursor-not-allowed" :value="$user->email" readonly />
+                                        <p class="mt-1 text-xs text-gray-400">Your verified email is your login and cannot be changed here.</p>
+                                    </div>
+                                    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="_return" value="/profile?tab=settings#security">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div>
+                                                <x-input-label for="current_password" value="Current Password" />
+                                                <x-text-input id="current_password" name="current_password" type="password" class="mt-1 w-full" autocomplete="current-password" required />
+                                                <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="new_password" value="New Password" />
+                                                <x-text-input id="new_password" name="password" type="password" class="mt-1 w-full" autocomplete="new-password" required />
+                                                <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1" />
+                                            </div>
+                                            <div>
+                                                <x-input-label for="password_confirmation" value="Confirm New Password" />
+                                                <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 w-full" autocomplete="new-password" required />
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition active:scale-95">Change Password</button>
+                                    </form>
                                 </section>
 
-                                {{-- Account Overview --}}
-                                <section id="account-overview" class="scroll-mt-8">
+                                {{-- Account Overview (derived counts) --}}
+                                <section id="account-overview" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Account Overview</h3>
                                     <div class="space-y-3">
-                                        {{-- TODO(manual): populate account overview from backend --}}
                                         <div class="flex justify-between py-2 border-b border-gray-50">
                                             <span class="text-gray-600">Member Since</span>
                                             <span class="font-bold text-gray-900">{{ $user->created_at?->format('F Y') ?? '' }}</span>
@@ -288,17 +338,50 @@
                                             <span class="font-bold text-gray-900">{{ $totalPurchases ?? 0 }}</span>
                                         </div>
                                         <div class="flex justify-between py-2">
-                                            <span class="text-gray-600">Total Product Rated</span>
+                                            <span class="text-gray-600">Total Products Rated</span>
                                             <span class="font-bold text-gray-900">{{ $totalRated ?? 0 }}</span>
                                         </div>
                                     </div>
+                                </section>
+
+                                {{-- Delete / close account (AccountService: deleted without history, otherwise closed) --}}
+                                <section id="delete-account" class="scroll-mt-24" x-data="{ confirming: {{ $errors->userDeletion->any() ? 'true' : 'false' }} }">
+                                    <h3 class="text-lg font-bold text-gray-900 mb-2">Delete Account</h3>
+                                    <p class="text-sm text-gray-500">Finish or cancel your open orders first. If you have past orders, reviews or chats, your account is closed instead (the records stay for the sellers and buyers you traded with).</p>
+                                    <button type="button" x-show="!confirming" @click="confirming = true" class="mt-4 px-6 py-2 border border-red-300 text-red-700 font-bold rounded-lg hover:bg-red-50 transition">Delete my account</button>
+                                    <form x-show="confirming" x-cloak method="POST" action="{{ route('profile.destroy') }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
+                                        @csrf
+                                        @method('DELETE')
+                                        <div class="flex-1">
+                                            <x-text-input name="password" type="password" class="w-full" placeholder="Enter your password to confirm" aria-label="Password" required />
+                                            <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1" />
+                                        </div>
+                                        <button type="submit" class="px-6 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition">Confirm delete</button>
+                                        <button type="button" @click="confirming = false" class="px-6 py-2 border border-gray-200 text-gray-600 font-bold rounded-lg hover:bg-gray-50 transition">Cancel</button>
+                                    </form>
                                 </section>
                             </div>
                         </x-ui.card>
                     </div>
                     <div x-show="tab === 'purchases'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4">
-                        @php $orders = [['title' => 'Sample Item', 'variation' => 'Default', 'qty' => 1, 'seller' => 'Seller', 'status' => 'to-pay', 'total' => 100, 'image' => '/images/productList/product-card/buds.jpg']]; @endphp {{-- TODO(manual): replace with $orders from controller --}}
-                        <div class="space-y-6" x-data="{ filter: 'all' }">
+                        @php
+                            // From ProfileController@edit (OrderPresenter::buyerCard): one card per order.
+                            $orders = $purchaseOrders ?? [];
+                            $badge = [
+                                'to-pay' => 'bg-yellow-100 text-yellow-700 border-yellow-200',
+                                'to-ship' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                'completed' => 'bg-green-50 text-green-700 border-green-200',
+                                'cancelled' => 'bg-gray-100 text-gray-600 border-gray-200',
+                                'returns' => 'bg-orange-50 text-orange-700 border-orange-200',
+                            ];
+                        @endphp
+                        <div class="space-y-6" x-data="{ filter: @js(in_array(request('status'), ['to-pay', 'to-ship', 'completed', 'cancelled', 'returns'], true) ? request('status') : 'all') }">
+                            @if (session('status') && request('tab') === 'purchases')
+                                <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
+                            @endif
+                            @if (session('error') && request('tab') === 'purchases')
+                                <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
+                            @endif
                             <x-ui.card class="p-8">
                                 <div class="mb-8">
                                     <h2 class="text-2xl font-bold text-gray-900">My Purchases</h2>
@@ -314,14 +397,21 @@
                                             <button type="button" @click="filter = 'to-pay'" :class="filter === 'to-pay' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
                                                 To Pay ({{ collect($orders)->where('status','to-pay')->count() }})
                                             </button>
+                                            <button type="button" @click="filter = 'to-ship'" :class="filter === 'to-ship' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                                To Meet Up ({{ collect($orders)->where('status','to-ship')->count() }})
+                                            </button>
                                             <button type="button" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
                                                 Completed ({{ collect($orders)->where('status','completed')->count() }})
+                                            </button>
+                                            <button type="button" @click="filter = 'returns'" :class="filter === 'returns' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                                Returns ({{ collect($orders)->where('has_return', true)->count() }})
                                             </button>
                                         </div>
                                     </div>
                                     <div class="grid grid-cols-1 gap-4">
                                         @forelse($orders as $order)
-                                            <div class="flex items-center gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group" x-show="filter === 'all' || filter === '{{ $order['status'] }}'" x-transition>
+                                            <div class="p-4 border border-gray-100 rounded-2xl hover:bg-gray-50/50 transition" x-show="filter === 'all' || filter === '{{ $order['status'] }}'{{ $order['has_return'] ? " || filter === 'returns'" : '' }}" x-transition>
+                                            <div class="flex items-center gap-4 group">
                                                 <div class="h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100">
                                                     <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="Product">
                                                 </div>
@@ -329,21 +419,56 @@
                                                     <div class="flex justify-between items-start">
                                                         <div>
                                                             <h4 class="font-bold text-gray-900">{{ $order['title'] ?? 'Unnamed Product' }}</h4>
-                                                            <p class="text-xs text-gray-500 mt-1">Variation: <span class="text-gray-700 font-medium">{{ $order['variation'] ?? 'Default' }}</span></p>
+                                                            <p class="text-xs text-gray-500 mt-1">Order <span class="font-mono text-gray-700 font-medium">{{ $order['order_number'] }}</span> · {{ $order['placed'] }}</p>
                                                         </div>
-                                                        <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter bg-yellow-100 text-yellow-700 rounded-md border border-yellow-200">
-                                                            {{ $order['status'] ?? 'Pending' }}
+                                                        <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter rounded-md border {{ $badge[$order['status']] ?? $badge['cancelled'] }}">
+                                                            {{ $order['status_label'] ?? 'Pending' }}
                                                         </span>
                                                     </div>
-                                                    <div class="flex items-center gap-4 mt-2">
+                                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                                                         <p class="text-xs text-gray-500">Qty: <span class="text-gray-700 font-bold">{{ $order['qty'] ?? 1 }}</span></p>
                                                         <p class="text-xs text-gray-500">Seller: <span class="text-gray-700 font-bold">{{ $order['seller'] ?? 'Unknown' }}</span></p>
+                                                        <p class="text-xs text-gray-500">Payment: <span class="text-gray-700 font-bold">{{ $order['payment'] ?? 'Cash' }}</span></p>
+                                                        @if (! empty($order['gcash']))
+                                                            <p class="text-xs text-gray-500">Send GCash to: <span class="text-gray-700 font-bold">{{ $order['gcash']['name'] }} · {{ $order['gcash']['number'] }}</span></p>
+                                                        @endif
+                                                        @if ($order['meetup'])
+                                                            <p class="text-xs text-gray-500">Meet-up: <span class="text-gray-700 font-bold">{{ $order['meetup'] }}{{ $order['meetup_when'] ? ' · '.$order['meetup_when'] : '' }}</span></p>
+                                                        @endif
+                                                        @if ($order['meetup_notes'])
+                                                            <p class="text-xs text-gray-500">Note: <span class="text-gray-700">{{ $order['meetup_notes'] }}</span></p>
+                                                        @endif
                                                     </div>
                                                 </div>
-                                                <div class="text-right">
-                                                    <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
-                                                    <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                <div class="text-right flex flex-col items-end gap-2">
+                                                    <div>
+                                                        <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
+                                                        <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
+                                                        @if (! empty($order['discount']))
+                                                            <p class="text-[10px] font-semibold text-green-700">{{ $order['voucher'] }} -₱{{ number_format($order['discount'], 2) }}</p>
+                                                        @endif
+                                                    </div>
+                                                    @if ($order['can_cancel'])
+                                                        {{-- Buyers may cancel while the order is still "To Pay" (OrderStatusService). --}}
+                                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Cancel order {{ $order['order_number'] }}?')">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="cancelled"><input type="hidden" name="_return" value="/profile?tab=purchases">
+                                                            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1 text-xs font-bold text-red-700 transition hover:bg-red-50">Cancel order</button>
+                                                        </form>
+                                                    @endif
+                                                    @if ($order['can_receive'])
+                                                        {{-- The buyer confirms the hand-off happened (completes the order). --}}
+                                                        <form method="POST" action="{{ route('orders.status', $order['order_id']) }}" onsubmit="return confirm('Confirm you received order {{ $order['order_number'] }}?')">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="completed"><input type="hidden" name="_return" value="/profile?tab=purchases">
+                                                            <button type="submit" class="rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white transition hover:bg-brand/90">Order received</button>
+                                                        </form>
+                                                    @endif
                                                 </div>
+                                            </div>
+                                            <x-orders.buyer-panel :order="$order" :forms="$orderForms" />
                                             </div>
                                         @empty
                                             <x-ui.empty-state title="No purchases yet" message="Items you buy will appear here." />
@@ -376,10 +501,10 @@
                                     <div x-ref="wrap" class="relative inline-flex gap-1 p-1 bg-gray-100 rounded-xl">
                                         <span class="absolute top-1 bottom-1 rounded-lg bg-white shadow-sm transition-all duration-300 ease-out pointer-events-none"
                                               :style="`transform: translateX(${highlight.x}px); width: ${highlight.w}px`"></span>
-                                        <button x-ref="b0" @click="set(0, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">All (0)</button>
-                                        <button x-ref="b1" @click="set(1, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Promotion (0)</button>
-                                        <button x-ref="b2" @click="set(2, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Updates (0)</button>
-                                        <button x-ref="b3" @click="set(3, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Orders (0)</button>
+                                        <button x-ref="b0" @click="set(0, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">All ({{ count($profileNotifications ?? []) }})</button>
+                                        <button x-ref="b1" @click="set(1, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Promotion ({{ collect($profileNotifications ?? [])->where('group', 'promotion')->count() }})</button>
+                                        <button x-ref="b2" @click="set(2, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Updates ({{ collect($profileNotifications ?? [])->where('group', 'updates')->count() }})</button>
+                                        <button x-ref="b3" @click="set(3, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Orders ({{ collect($profileNotifications ?? [])->where('group', 'orders')->count() }})</button>
                                     </div>
                                 </div>
                             </x-ui.card>
@@ -396,28 +521,35 @@
                                 @endphp
 
                                  @foreach($notifCategories as $cat)
-                                    <x-ui.card class="p-6" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                                    <x-ui.card :id="$cat['id']" class="p-6 scroll-mt-24" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
                                         <div class="flex justify-between items-center mb-6">
                                             <h3 class="font-bold text-gray-900 text-lg">{{ $cat['title'] }}</h3>
                                             <span class="text-xs text-gray-400">{{ $cat['desc'] }}</span>
                                         </div>
 
                                         <div class="space-y-4">
-                                            {{-- Notification Item --}}
-                                            <div class="flex items-center justify-between p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group">
-                                                <div class="flex items-center gap-4">
-                                                    <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors">
+                                            {{-- Notification items: table notifications (newest 50), grouped by type. --}}
+                                            @forelse (collect($profileNotifications ?? [])->where('group', $cat['id']) as $note)
+                                            <div class="flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group {{ $note['read'] ? '' : 'bg-brand/5' }}">
+                                                <div class="flex items-center gap-4 min-w-0">
+                                                    <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors shrink-0">
                                                         <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $cat['icon'] }}"></path>
                                                         </svg>
                                                     </div>
-                                                    <div>
-                                                        <p class="font-bold text-gray-900">{{-- TODO(manual): notification title --}}</p>
-                                                        <p class="text-sm text-gray-500">{{-- TODO(manual): notification description --}}</p>
+                                                    <div class="min-w-0">
+                                                        <p class="font-bold text-gray-900 truncate">{{ $note['title'] }}</p>
+                                                        <p class="text-sm text-gray-500">{{ $note['message'] }}</p>
+                                                        <p class="text-xs text-gray-400">{{ $note['time'] }}</p>
                                                     </div>
                                                 </div>
-                                                <button class="px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</button>
+                                                @if ($note['href'])
+                                                    <a href="{{ $note['href'] }}" class="shrink-0 px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
+                                                @endif
                                             </div>
+                                            @empty
+                                                <p class="text-sm text-gray-400">Nothing here yet.</p>
+                                            @endforelse
                                         </div>
                                     </x-ui.card>
                                 @endforeach
@@ -432,18 +564,51 @@
                                 <p class="text-gray-500">Compilation of Messages</p>
                             </x-ui.card>
                             <x-ui.card class="p-6 space-y-4">
-                                <div class="flex items-center justify-between p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition cursor-pointer">
-                                    <div class="flex items-center gap-4">
-                                        <div class="h-12 w-12 rounded-full bg-gray-200 shrink-0"></div>
-                                        <div>
-                                            <p class="font-bold text-gray-900">{{-- TODO(manual): conversation name --}}</p>
-                                            <p class="text-sm text-gray-500">{{-- TODO(manual): last message preview --}}</p>
+                                {{-- Your chats with stores (conversations); a click opens the chat dock (open-chat event). --}}
+                                @forelse ($profileChats ?? [] as $chat)
+                                <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $chat['storeId'] }} } }))" class="w-full text-left flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition">
+                                    <div class="flex items-center gap-4 min-w-0">
+                                        <div class="h-12 w-12 rounded-full shrink-0 flex items-center justify-center text-sm font-bold {{ $chat['tone'] }}">{{ $chat['initials'] }}</div>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-gray-900 truncate">{{ $chat['name'] }}</p>
+                                            <p class="text-sm text-gray-500 truncate">{{ $chat['preview'] }}</p>
                                         </div>
                                     </div>
-                                    <div class="text-right">
-                                        <p class="text-xs text-gray-400">11:00PM</p>
-                                        <p class="text-xs text-brand font-bold">Seen</p>
+                                    <div class="text-right shrink-0">
+                                        <p class="text-xs text-gray-400">{{ $chat['date'] }}</p>
+                                        <p class="text-xs font-bold {{ $chat['unread'] ? 'text-brand' : 'text-gray-400' }}">{{ $chat['unread'] ? 'New' : 'Seen' }}</p>
                                     </div>
+                                </button>
+                                @empty
+                                    <x-ui.empty-state title="No messages yet" message="Use Message Seller on a product or store page to start a chat." />
+                                @endforelse
+                            </x-ui.card>
+                        </div>
+                    </div>
+                    <div x-show="tab === 'wishlist'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                        <div class="space-y-6">
+                            <x-ui.card class="p-8">
+                                <h2 class="text-2xl font-bold text-gray-900">Wishlist</h2>
+                                <p class="text-gray-500">Items you saved with the heart button</p>
+                            </x-ui.card>
+                            <x-ui.card class="p-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @forelse ($wishlist ?? [] as $saved)
+                                    <div class="flex items-center gap-4 p-3 border border-gray-100 rounded-2xl">
+                                        <img src="{{ $saved['image'] ?: asset('images/products/placeholder.jpg') }}" alt="" class="h-16 w-16 rounded-xl object-cover bg-gray-100" loading="lazy">
+                                        <div class="min-w-0 flex-1">
+                                            <a href="{{ route('products.show', $saved['id']) }}" class="block font-bold text-gray-900 truncate hover:text-brand">{{ $saved['name'] }}</a>
+                                            <p class="text-sm font-bold text-brand">₱{{ number_format($saved['price'], 2) }}</p>
+                                        </div>
+                                        <form method="POST" action="{{ route('wishlist.toggle', $saved['id']) }}">
+                                            @csrf
+                                            <input type="hidden" name="_return" value="/profile?tab=wishlist">
+                                            <button type="submit" class="rounded-lg border border-gray-200 px-3 py-1 text-xs font-bold text-gray-600 hover:bg-gray-50">Remove</button>
+                                        </form>
+                                    </div>
+                                @empty
+                                    <div class="sm:col-span-2"><x-ui.empty-state title="Your wishlist is empty" message="Tap the heart on a product to save it here." /></div>
+                                @endforelse
                                 </div>
                             </x-ui.card>
                         </div>
@@ -504,13 +669,18 @@
             const formData = new FormData();
             formData.append('avatar', file);
 
-            await fetch('/profile/update-avatar', {
+            const response = await fetch('/profile/update-avatar', {
                 method: 'POST',
                 headers: {
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: formData
             });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                alert((body.errors && body.errors.avatar && body.errors.avatar[0]) || 'Could not save the photo. Use a JPG, PNG or WebP under 2 MB.');
+            }
         } catch (error) {
             console.error('Error uploading avatar:', error);
         }

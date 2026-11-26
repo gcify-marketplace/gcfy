@@ -1,11 +1,10 @@
 {{--
     Vendor Hub Layout (vendor-only pages).
 
-    Access rule (stub): routes require auth + verified email; this layout also
-    expects the current user to own a verified vendor record. There is no
-    vendor_id column on users yet, so the ownership check is a stub.
-    TODO(backend): enforce a real vendor-ownership gate in middleware. Hiding
-    markup is not security.
+    Access: routes require auth + verified email, and vendor accounts must be approved
+    (vendor.approved middleware). Every page and action reads only the logged-in user's OWN
+    store (Vendor\HubController / App\Support\VendorHub): there is no store id in the URL,
+    so nobody can open or change another vendor's data.
 --}}
 @props(['title' => null, 'unreadCount' => 0])
 
@@ -52,8 +51,8 @@
             :unreadCount="$unreadCount"
         >
             <x-slot name="sidebarFooter">
-                {{-- TODO(backend): bind to the vendor's real verification status. --}}
-                <x-vendor.store-status status="active" />
+                {{-- Real status: a suspended store or account shows Suspended, a pending account Pending. --}}
+                <x-vendor.store-status :status="($user?->store?->status === 'suspended' || $user?->status === 'suspended') ? 'suspended' : ($user?->status === 'pending' ? 'pending' : 'active')" />
             </x-slot>
             <x-slot name="toastSlot">
                 <x-seller.toast />

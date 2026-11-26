@@ -9,17 +9,21 @@
     $canManageListing = $sellerMode && $ownsListing;
     // Real thumbnail sources for the gallery: repeat the product image once per thumbnail slot (fallback: placeholder).
     $thumbImages = empty($product['images']) ? [] : array_fill(0, count($product['thumbnails']), $product['image']);
-    // Sellers 1 and 2 have vendor storefronts; everyone else has a personal profile.
-    // TODO(backend): decide via the real vendor role flag on the seller, not a hard-coded id list.
+    // Partner vendors (owner user_type = vendor, ProductPresenter::seller) have a vendor storefront;
+    // student sellers have a personal profile.
     $sellerId = $seller['id'] ?? $product['seller_id'];
-    $sellerProfileUrl = in_array((int) $sellerId, [1, 2], true) ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
-    // Chat key for the global messenger dock (dummy data; see docs/frontend-placeholders.md).
-    $chatContact = [1 => 'daniel', 2 => 'edustore'][(int) $sellerId] ?? 'daniel';
+    $sellerProfileUrl = ($seller['status'] ?? null) === 'Partner Vendor' ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
 @endphp
 
 <x-main-layout>
     <x-products.page-banner />
     <div class="max-w-7xl mx-auto px-4 py-8">
+        @if (session('error'))
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
+        @endif
+        @if (session('status'))
+            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">{{ session('status') }}</div>
+        @endif
         {{-- Breadcrumb with Home and Product List links --}}
         <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Home</a>
@@ -69,7 +73,12 @@
                         <span class="text-sm text-gray-500">Ratings: {{ $product['rating'] }}</span>
                         <x-ui.rating :value="$product['rating']" size="sm" />
                     </div>
-                    <p class="text-3xl font-black text-brand mb-4">&#8369;{{ number_format($product['price'], 2) }}</p>
+                    <p class="text-3xl font-black text-brand mb-4">&#8369;{{ number_format($product['price'], 2) }}
+                        @isset($product['original_price'])
+                            <span class="ml-2 align-middle text-base font-semibold text-gray-400 line-through">&#8369;{{ number_format($product['original_price'], 2) }}</span>
+                            <span class="ml-1 align-middle rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600">-{{ rtrim(rtrim(number_format($product['discount_percent'], 2), '0'), '.') }}%</span>
+                        @endisset
+                    </p>
                     <div class="flex flex-wrap gap-2 mb-4">
                         <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">{{ $product['tag'] }}</span>
                         <span class="px-2 py-1 bg-brand/10 text-brand text-xs font-bold rounded-full">{{ $product['availability'] }}</span>
@@ -154,7 +163,7 @@
             </div>
         </div>
 
-        <x-products.reviews />
+        <x-products.reviews :summary="$reviewSummary" :reviews="$reviewList" :eligibility="$reviewEligibility" :product-id="$product['id']" />
 
         <div class="mt-8">
             <h2 class="text-lg font-bold text-gray-900 mb-4">Related products</h2>
@@ -171,19 +180,39 @@
     </div>
 
     @if ($canManageListing)
-        <x-ui.confirm-dialog
-            event="open-mark-sold"
-            title="Mark this listing as sold?"
-            message="Buyers will no longer be able to purchase it."
-            confirm-label="Mark as sold"
-        />
-        <x-ui.confirm-dialog
-            event="open-delete-listing"
-            title="Delete this listing?"
-            message="This can't be undone."
-            confirm-label="Delete listing"
-            :danger="true"
-        />
+        {{-- Mark as sold / Delete (= archive): PATCH /listings/{id}/status (ListingController, owner only). --}}
+        <form id="listing-mark-sold" method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden">@csrf @method('PATCH')<input type="hidden" name="status" value="sold"></form>
+        <form id="listing-archive" method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden">@csrf @method('PATCH')<input type="hidden" name="status" value="archived"></form>
+        <div x-data="{}"
+             x-on:open-mark-sold-confirmed.window="document.getElementById('listing-mark-sold').submit()"
+             x-on:open-delete-listing-confirmed.window="document.getElementById('listing-archive').submit()"
+             class="contents">
+            <x-ui.confirm-dialog
+                event="open-mark-sold"
+                title="Mark this listing as sold?"
+                message="Buyers will no longer be able to purchase it."
+                confirm-label="Mark as sold"
+            />
+            <x-ui.confirm-dialog
+                event="open-delete-listing"
+                title="Delete this listing?"
+                message="This can't be undone."
+                confirm-label="Delete listing"
+                :danger="true"
+            />
+        </div>
+        <x-seller.toast />
         <x-products.listing-form-modal mode="edit" :listing="$product" :can-manage-listing="$canManageListing" />
+
+        {{-- The two confirm dialogs above submit these (ListingController@updateStatus). "Delete" archives the
+             listing: past orders still point to it (ON DELETE RESTRICT), so the row is kept. --}}
+        @foreach (['open-mark-sold' => 'sold', 'open-delete-listing' => 'archived'] as $confirmEvent => $newStatus)
+            <form method="POST" action="{{ route('listings.status', $product['id']) }}" class="hidden"
+                  x-data x-on:{{ $confirmEvent }}-confirmed.window="$el.submit()">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="{{ $newStatus }}">
+            </form>
+        @endforeach
     @endif
 </x-main-layout>

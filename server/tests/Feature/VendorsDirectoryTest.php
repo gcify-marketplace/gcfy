@@ -4,11 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsVendorDirectory;
 use Tests\TestCase;
 
 class VendorsDirectoryTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsVendorDirectory;
 
     public function test_vendors_directory_loads_for_guests(): void
     {
@@ -43,7 +44,7 @@ class VendorsDirectoryTest extends TestCase
 
     public function test_every_directory_vendor_resolves(): void
     {
-        foreach (range(1, 9) as $id) {
+        foreach (range(self::OWN_VENDOR, self::OWN_VENDOR + 8) as $id) {
             $response = $this->get('/vendor/'.$id);
 
             $response->assertOk();
@@ -56,12 +57,12 @@ class VendorsDirectoryTest extends TestCase
 
     public function test_vendor_account_sees_your_store_badge(): void
     {
-        $vendor = User::factory()->create(['email' => 'vendor@test.com']);
+        $vendor = $this->vendorAccount();
 
         $response = $this->actingAs($vendor)->get('/vendors');
 
         $response->assertOk();
-        $response->assertSee('data-owned-vendor="1"', false);
+        $response->assertSee('data-owned-vendor="'.self::OWN_VENDOR.'"', false);
     }
 
     public function test_buyer_does_not_see_your_store_badge(): void
@@ -81,7 +82,7 @@ class VendorsDirectoryTest extends TestCase
         $response = $this->actingAs($developer)->get('/vendors?as=vendor');
 
         $response->assertOk();
-        $response->assertSee('data-owned-vendor="1"', false);
+        $response->assertSee('data-owned-vendor="'.self::OWN_VENDOR.'"', false);
     }
 
     public function test_navbar_vendors_parent_links_to_directory(): void

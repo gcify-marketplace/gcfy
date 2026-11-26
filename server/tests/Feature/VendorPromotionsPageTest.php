@@ -28,13 +28,12 @@ class VendorPromotionsPageTest extends TestCase
         $response->assertSee('Total Discount Value Granted');
         $response->assertSee('Active Promotions');
         $response->assertSee('No active promotions yet');
-        $response->assertSee('AUTUMN20');
-        $response->assertSee('FREESHIP');
+        // Real data (vouchers): this user has no store codes, so the mock AUTUMN20 / FREESHIP rows are gone.
+        $response->assertDontSee('FREESHIP');
         $response->assertSee('promotion-modal-title');
         $response->assertSee('Ongoing (no end date)');
         $response->assertSee('open-deactivate-promotion');
-        $response->assertSee('342');
-        $response->assertSee('₱2,410.00');
+        $response->assertSee('₱0.00');
         $response->assertSee('totalUsage', false);
         $response->assertSee('totalDiscount', false);
     }

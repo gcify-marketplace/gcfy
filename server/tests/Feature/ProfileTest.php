@@ -28,19 +28,50 @@ class ProfileTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'test@gordoncollege.edu.ph',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/profile?tab=settings');
 
         $user->refresh();
 
         $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
+        $this->assertSame('test@gordoncollege.edu.ph', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_profile_email_cannot_be_changed_to_a_non_school_address(): void
+    {
+        $user = User::factory()->create();
+        $originalEmail = $user->email;
+
+        $response = $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', [
+                'first_name' => 'Test',
+                'last_name' => 'User',
+                'email' => 'someone@gmail.com',
+            ]);
+
+        $response
+            ->assertSessionHasErrors('email')
+            ->assertRedirect('/profile');
+
+        $this->assertSame($originalEmail, $user->refresh()->email);
+    }
+
+    public function test_users_table_uses_user_id_as_primary_key(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertSame('user_id', $user->getKeyName());
+        $this->assertNotNull($user->user_id);
+        $this->assertTrue(User::find($user->user_id)->is($user));
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
@@ -50,13 +81,14 @@ class ProfileTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'name' => 'Test User',
+                'first_name' => 'Test',
+                'last_name' => 'User',
                 'email' => $user->email,
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/profile?tab=settings');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }

@@ -14,7 +14,9 @@ class SchoolEmailRegistrationTest extends TestCase
     private function data(string $email): array
     {
         return [
-            'name' => 'Juan Dela Cruz',
+            'first_name' => 'Juan',
+            'last_name' => 'Dela Cruz',
+            'user_type' => 'student',
             'email' => $email,
             'password' => 'password',
             'password_confirmation' => 'password',

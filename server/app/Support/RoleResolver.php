@@ -23,6 +23,7 @@ class RoleResolver
 
         if ($canUseOverride && request()->has('as')) {
             $as = request('as');
+
             return match ($as) {
                 'guest' => ['role' => 'guest', 'mode' => 'guest'],
                 'seller' => ['role' => 'buyer', 'mode' => 'seller'],

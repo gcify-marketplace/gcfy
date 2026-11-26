@@ -2,13 +2,9 @@
     <x-slot name="title">Inventory Management</x-slot>
 
     @php
-        $sellerListings = \App\Support\Mock\MockSellerListings::all();
+        // $sellerListings and $listingsById come from Seller\HubController (App\Support\SellerHub).
         $tags = collect($sellerListings)->pluck('tag')->unique()->values();
         $initialStocks = collect($sellerListings)->mapWithKeys(fn ($l) => [$l['id'] => (int) $l['stock']])->all();
-        $listingsById = [];
-        foreach ($sellerListings as $listing) {
-            $listingsById[$listing['id']] = \App\Support\Mock\MockSellerListings::listingPayload($listing);
-        }
     @endphp
 
     <x-products.listing-form-modal mode="create" :can-manage-listing="true" :listings-by-id="$listingsById" />
@@ -19,6 +15,28 @@
             stockFilter: 'all',
             tag: 'all',
             stocks: @js($initialStocks),
+            saved: @js($initialStocks),
+            saving: null,
+            changed(id) { return Number(this.stocks[id]) !== Number(this.saved[id]); },
+            saveStock(id) {
+                // PATCH /listings/{id}/stock (ListingController@updateStock checks that you own it)
+                this.saving = id;
+                fetch(@js(url('/listings')) + '/' + id + '/stock', {
+                    method: 'PATCH',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+                    body: JSON.stringify({ stock: Number(this.stocks[id]) }),
+                    credentials: 'same-origin',
+                })
+                    .then(async (response) => {
+                        const body = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(body.message || (body.errors && Object.values(body.errors)[0][0]) || 'Could not save the stock.');
+                        this.saved[id] = body.stock;
+                        this.stocks[id] = body.stock;
+                        this.$dispatch('toast', { message: body.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }))
+                    .finally(() => { this.saving = null; });
+            },
             get totalUnits() { return Object.values(this.stocks).reduce((sum, n) => sum + Number(n || 0), 0); },
             get lowCount() { return Object.values(this.stocks).filter((n) => Number(n) > 0 && Number(n) < 5).length; },
             get outCount() { return Object.values(this.stocks).filter((n) => Number(n) === 0).length; },
@@ -44,11 +62,13 @@
             subtitle="Track your stock levels and update product availability."
         />
 
-        {{-- KPI tiles (computed live from the table) --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            <x-seller.stat-card label="Total Inventory" :value="null" bind="totalUnits" unit="items" />
-            <x-seller.stat-card label="Low Stock Count" :value="null" bind="lowCount" unit="items" tone="warning" />
+        {{-- Summary tiles (computed live from the table) --}}
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 sm:gap-6">
+            <x-seller.stat-card label="Total SKU" :value="count($sellerListings)" unit="items" />
+            <x-seller.stat-card label="Total Units" :value="null" bind="totalUnits" unit="items" />
+            <x-seller.stat-card label="Low Stock Alerts" :value="null" bind="lowCount" unit="items" tone="warning" />
             <x-seller.stat-card label="Out of Stock" :value="null" bind="outCount" unit="items" tone="danger" />
+            <x-seller.stat-card label="Fully Stocked" :value="null" bind="inCount" unit="items" tone="green" />
         </div>
 
         {{-- Toolbar --}}
@@ -82,7 +102,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($sellerListings as $listing)
                             @php
-                                $avatar = \App\Support\Mock\MockSellerListings::avatar($listing);
+                                $avatar = \App\Support\SellerHub::avatar($listing);
                             @endphp
                             <tr
                                 x-show="matches(rows[{{ $loop->index }}])"
@@ -105,15 +125,15 @@
                                             :class="Number(stocks[{{ $listing['id'] }}]) === 0 ? 'text-red-600' : (Number(stocks[{{ $listing['id'] }}]) < 5 ? 'text-orange-600' : 'text-gray-400')"
                                             x-text="Number(stocks[{{ $listing['id'] }}]) === 0 ? 'Out of stock' : (Number(stocks[{{ $listing['id'] }}]) < 5 ? 'Low stock' : 'In stock')"
                                         ></span>
-                                        {{-- TODO(backend): quantity changes are local-only stubs; PUT per line once the endpoint exists. --}}
+                                        <button type="button" x-show="changed({{ $listing['id'] }})" x-cloak @click="saveStock({{ $listing['id'] }})" :disabled="saving === {{ $listing['id'] }}"
+                                                class="mt-1 inline-flex w-fit items-center rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-white transition hover:opacity-90 disabled:opacity-50">
+                                            <span x-text="saving === {{ $listing['id'] }} ? 'Saving…' : 'Save stock'"></span>
+                                        </button>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <div class="inline-flex items-center gap-4">
-                                        {{-- Both jobs open the editor for now; the full listing form owns stock and status. --}}
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Stock Count</button>
-                                        <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Status</button>
-                                    </div>
+                                    {{-- Stock is edited inline above; this opens the full listing editor. --}}
+                                    <button type="button" @click="$dispatch('open-listing-modal', { mode: 'edit', id: {{ $listing['id'] }} })" class="text-sm font-bold text-brand hover:underline">Edit Details</button>
                                 </td>
                             </tr>
                         @endforeach
@@ -125,37 +145,6 @@
                 <button type="button" @click="query = ''; stockFilter = 'all'; tag = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
             </div>
             <x-seller.pagination summary="Showing {{ count($sellerListings) }} of {{ count($sellerListings) }} products" :pages="[1]" :current="1" />
-        </div>
-
-        {{-- Summary tiles --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-blue-50 text-blue-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Total SKU</p>
-                    <p class="text-lg font-bold text-gray-900">{{ count($sellerListings) }} Items</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-red-50 text-red-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Low Stock Alerts</p>
-                    <p class="text-lg font-bold text-gray-900"><span x-text="lowCount"></span> Items</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-center gap-4">
-                <div class="p-3 rounded-2xl bg-green-50 text-green-600">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-gray-500">Fully Stocked</p>
-                    <p class="text-lg font-bold text-gray-900"><span x-text="inCount"></span> Items</p>
-                </div>
-            </div>
         </div>
     </div>
 </x-seller-layout>

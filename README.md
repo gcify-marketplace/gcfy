@@ -15,7 +15,7 @@ A campus-exclusive e-commerce platform for Gordon College students - a unified m
 
 | Tool | Version used |
 |---|---|
-| PHP | 8.4 or newer (8.4.26 tested). Extensions: mbstring, openssl, pdo_mysql, pdo_sqlite, curl, fileinfo, zip |
+| PHP | 8.4 or newer (8.4.26 tested). Extensions: mbstring, openssl, pdo_mysql, curl, fileinfo, zip |
 | Composer | 2.x (2.10.3 tested) |
 | Node.js / npm | Node 22 LTS, npm 10 (22.21.0 / 10.9.4 tested) |
 | MySQL | 8.x, or MariaDB 10.4+ via XAMPP (10.4.32 tested) |
@@ -31,12 +31,13 @@ A campus-exclusive e-commerce platform for Gordon College students - a unified m
 3. `npm install`
 4. Copy the environment file: `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`)
 5. `php artisan key:generate`
-6. Create the database (MySQL / phpMyAdmin):
+6. Create the databases (MySQL / phpMyAdmin): `gcfy` for the website, `gcfy_test` for the tests:
    ```sql
    CREATE DATABASE gcfy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE gcfy_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
    The `.env.example` defaults already match a local root user with no password.
-7. `php artisan migrate`
+7. `php artisan migrate:fresh --seed` (builds the tables from Jarell's `database/schema/gcfy.sql` and adds the demo data)
 8. `npm run dev` (keep it running)
 9. In a second terminal: `php artisan serve`, then visit `http://127.0.0.1:8000`
 
@@ -122,5 +123,5 @@ The mobile-first pass is in place. Desktop behavior is unchanged.
 - Contact “Help” in the footer is now “Help” and is the only copy change in the frontend pass.
 - Data contract and TODO(backend) registry live in [docs/data-contract.md](docs/data-contract.md).
 - Component map, role model and other frontend notes live in [docs/frontend-guide.md](docs/frontend-guide.md).
-- `php artisan test` stays green (145/145 on this branch).
+- `php artisan test` stays green (394/394 on the `backend` branch, 2026-11-26).
 - Safe-area insets and mobile carousel/scrollbar utilities are in `resources/css/app.css`.

@@ -33,19 +33,19 @@
                     <div x-data="{ open: true }" class="border-b border-gray-200 pb-4 last:border-0">
                         <button @click="open = !open" class="flex items-center justify-between w-full py-2 text-sm font-semibold text-gray-700 focus:outline-none group">
                             <div class="flex items-center gap-2">
-                                <div class="w-4 h-4 bg-[#D9EED5] rounded-full shadow-sm transition-colors group-hover:bg-green-200"></div>
+                                <div class="w-4 h-4 bg-brand-100 rounded-full shadow-sm transition-colors group-hover:bg-brand-200"></div>
                                 <span x-text="'{{ $groupName }}'"></span>
                             </div>
-                            <svg class="w-4 h-4 transition-transform text-gray-400 group-hover:text-[#D9EED5]" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg class="w-4 h-4 transition-transform text-gray-500 group-hover:text-brand" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
 
                         <div x-show="open" x-cloak class="mt-2 ml-6 space-y-2">
                             @foreach($group['options'] as $option)
-                                <label class="flex items-center gap-2 text-sm text-gray-600 hover:text-green-700 cursor-pointer group">
+                                <label class="flex items-center gap-2 text-sm text-gray-600 hover:text-brand cursor-pointer group">
                                     <input type="checkbox"
                                            @click="selectedCategory === '{{ $option }}' ? selectedCategory = 'All' : selectedCategory = '{{ $option }}'"
                                            :checked="selectedCategory === '{{ $option }}'"
-                                           class="rounded border-gray-300 text-[#D9EED5] focus:ring-[#D9EED5]">
+                                           class="rounded border-gray-300 text-brand focus:ring-brand">
                                     <span class="group-hover:underline" x-text="'{{ $option }}'"></span>
                                 </label>
                             @endforeach

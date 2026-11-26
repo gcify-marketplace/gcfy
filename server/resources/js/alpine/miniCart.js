@@ -38,15 +38,23 @@ export default function miniCart(items) {
         },
 
         removeItem(id) {
-            // TODO(backend): POST to remove the line; server must authorize the owner.
+            // Remove on the server (DELETE /cart/items/{id}); put the row back if it fails.
+            const before = this.items;
             this.items = this.items.filter((item) => item.id !== id);
+            window.gcfyCart.remove(id).catch(() => { this.items = before; });
         },
 
         highlight($event) {
             const detail = ($event && $event.detail) || {};
+            // The server sends back the saved cart line; add it, or replace the existing row.
+            if (detail.item) {
+                const others = this.items.filter((item) => item.id !== detail.item.id);
+                this.items = [...others, detail.item];
+            }
+            window.clearTimeout(this._highlightTimer);
             this.lastAdded = detail.id ?? null;
-            this.openPanel();
-            setTimeout(() => { this.lastAdded = null; }, 2000);
+            base.openPanel.call(this);
+            this._highlightTimer = window.setTimeout(() => { this.lastAdded = null; }, 2000);
         },
     };
 }

@@ -29,11 +29,9 @@ class VendorOrdersPageTest extends TestCase
         $response->assertSee('View details');
         $response->assertSee('Status timeline');
         $response->assertSee('Clear filters');
-        $response->assertSee('ORD-9482');
-        $response->assertSee('ORD-9483');
-        $response->assertSee('Sarah Jenkins');
-        $response->assertSee('Michael Scott');
-        $response->assertSee('pendingCount: 5', false);
+        // Real data (App\Support\VendorHub): this user has no store yet, so the mock rows are gone. VendorHubTest covers real rows.
+        $response->assertDontSee('ORD-9482');
+        $response->assertSee('pendingCount: 0', false);
     }
 
     public function test_the_orders_page_preselects_filters_from_the_query_string(): void

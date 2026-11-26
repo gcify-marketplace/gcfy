@@ -1,15 +1,7 @@
-@php
-    $vendorCategories = \App\Support\Mock\MockVendors::VENDOR_CATEGORIES;
-    $productCategories = \App\Support\Mock\MockVendors::PRODUCT_CATEGORIES;
-    $conditions = \App\Support\Mock\MockVendors::PRODUCT_CONDITIONS;
-    $locations = \App\Support\Mock\MockVendors::VENDOR_LOCATIONS;
-    $vendorsById = collect(\App\Support\Mock\MockVendors::all())
-        ->mapWithKeys(fn ($v) => [(string) $v['id'] => ['name' => $v['name'], 'logo' => $v['logo']]])
-        ->all();
-@endphp
+{{-- $products, $vendorsById, $vendorCategories, $productCategories, $conditions, $locations come from VendorController::products (VendorPresenter). --}}
 
 <x-main-layout>
-    <div x-data="vendorProductsPage(@js($products), @js($vendorsById), @js($ownedVendorId), @js(auth()->check()), @js(auth()->id()))"
+    <div x-data="vendorProductsPage(@js($products), @js($vendorsById), @js($ownedVendorId), @js(auth()->check()), @js(auth()->id()), @js(\App\Services\WishlistService::ids(auth()->user())))"
          data-owned-vendor="{{ $ownedVendorId ?? '' }}"
          class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
 
@@ -68,11 +60,11 @@
                 </label>
                 <label class="sm:w-64">
                     <span class="sr-only">Sort results</span>
-                    <select x-model="sortBy" class="h-12 w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/40">
+                    <x-ui.select id="vendor-sort" x-model="sortBy" placeholder="Sort: Most Popular" aria-label="Sort results">
                         <option value="popular">Sort: Most Popular</option>
                         <option value="newest">Sort: Newest</option>
                         <option value="rated">Sort: Top Rated</option>
-                    </select>
+                    </x-ui.select>
                 </label>
             </div>
 
@@ -286,7 +278,7 @@
 
     <script>
         document.addEventListener('alpine:init', () => {
-            Alpine.data('vendorProductsPage', (products, vendorsById, ownedVendorId, isAuthenticated, userId) => ({
+            Alpine.data('vendorProductsPage', (products, vendorsById, ownedVendorId, isAuthenticated, userId, savedIds = []) => ({
                 products,
                 vendorsById,
                 ownedVendorId,
@@ -303,12 +295,9 @@
                 _noticeTimer: null,
                 isLg: true,
 
-                get wishlistKey() {
-                    return 'gcfy_saved_vendor_products_' + (this.userId ?? 'guest');
-                },
-
                 init() {
-                    this.savedProducts = new Set(JSON.parse(window.localStorage?.getItem(this.wishlistKey) || '[]'));
+                    // Saved hearts come from the database (wishlist_items via WishlistService).
+                    this.savedProducts = new Set(savedIds);
                     const lg = window.matchMedia('(min-width: 1024px)');
                     this.isLg = lg.matches;
                     lg.addEventListener?.('change', (e) => { this.isLg = e.matches; this.filterPanelOpen = false; });
@@ -365,11 +354,7 @@
                 vendorLogo(id) { const v = this.vendorsById[String(id)] || {}; return v.logo ? '/' + String(v.logo).replace(/^\/+/, '') : '/images/placeholder.svg'; },
 
                 vendorCategoryMatches(p, slug) {
-                    const map = {
-                        printing: ['Printing & Document', 'Digital Services'],
-                        uniform: ['Uniform', 'School Uniform'],
-                        tech: ['Tech Repair', 'Tech Gear', 'Tech Products'],
-                    };
+                    const map = @js(collect($vendorCategories)->mapWithKeys(fn ($c) => [$c['slug'] => $c['matches']]));
                     const targets = map[slug] || [];
                     return targets.some((t) => (p.tag && p.tag.includes(t)) || (p.category && p.category.includes(t)));
                 },
@@ -414,10 +399,15 @@
                         window.location.href = '/login?redirect=' + encodeURIComponent(target);
                         return;
                     }
-                    if (this.savedProducts.has(id)) this.savedProducts.delete(id);
-                    else this.savedProducts.add(id);
-                    window.localStorage?.setItem(this.wishlistKey, JSON.stringify([...this.savedProducts]));
-                    this.notice = this.savedProducts.has(id) ? 'Saved to your wishlist.' : 'Removed from your wishlist.';
+                    // POST /wishlist/{product} toggles the wishlist_items row; the server answers with the new state.
+                    window.gcfyApi.send('POST', '/wishlist/' + id)
+                        .then((res) => {
+                            const next = new Set(this.savedProducts);
+                            if (res.saved) next.add(id); else next.delete(id);
+                            this.savedProducts = next;
+                            this.notice = res.message;
+                        })
+                        .catch((error) => { this.notice = error.message || 'Could not update your wishlist.'; });
                     window.clearTimeout(this._noticeTimer);
                     this._noticeTimer = window.setTimeout(() => { this.notice = ''; }, 1800);
                 },

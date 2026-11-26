@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Support\Mock\MockVendors;
+use App\Support\VendorPresenter;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class VendorController extends Controller
 {
     public function index(Request $request)
     {
-        $vendors = MockVendors::all();
+        $vendors = VendorPresenter::all();
+        $options = VendorPresenter::options();
 
         $user = $request->user();
         $canUseDevOverride = User::devOverrideAllowed($user);
@@ -26,22 +26,16 @@ class VendorController extends Controller
         // "Your store" badge source: the account's owned-vendor map never from client input.
         // Demo-only: a developer previewing ?as=vendor sees their own store (vendor 1).
         $ownedVendorId = $user?->ownedVendorId()
-            ?? ($canUseDevOverride && $as === 'vendor' ? 1 : null);
+            ?? ($canUseDevOverride && $as === 'vendor' ? VendorPresenter::demoVendorId() : null);
 
-        return view('vendors.index', compact('vendors', 'viewerRole', 'ownedVendorId'));
+        return view('vendors.index', compact('vendors', 'viewerRole', 'ownedVendorId') + $options);
     }
 
     public function show(Request $request, int $id)
     {
-        // Dummy data for the Vendor Profile as per the mockup requirements.
-        // TODO(backend): replace with real vendor lookup; unknown ids must 404.
-        $vendors = MockVendors::all();
-
-        if (! array_key_exists($id, $vendors)) {
-            throw new NotFoundHttpException;
-        }
-
-        $vendor = $vendors[$id];
+        // Only partner vendors (stores with a vendor profile) have a vendor page; anything else is 404.
+        $store = VendorPresenter::vendors()->where('store_id', $id)->firstOrFail();
+        $vendor = VendorPresenter::vendor($store, withProducts: true);
 
         // Reuse the exact role resolution the navbar uses (see components/layout/header.blade.php).
         // ?as= override is developer-only; everyone else's role is fixed by the account.
@@ -55,20 +49,21 @@ class VendorController extends Controller
         $mode = $user ? session('mode', 'buyer') : 'guest';
         $viewerRole = $as === 'seller' ? 'seller' : (($mode === 'seller') ? 'seller' : $role);
 
-        // Ownership: computed from the logged-in account (dummy vendor -> user map).
-        // Demo-only: the developer account previewing ?as=vendor also gets the owner view
-        // of vendor 1 so the owner UI can be reviewed without a store account.
-        // Real buyer/seller/vendor accounts always derive ownership from their own account.
-        // TODO(backend): use the real vendor->user ownership column.
-        $isOwner = ($user !== null && $user->role === 'vendor' && $user->ownedVendorId() === $id)
-            || ($canUseDevOverride && $as === 'vendor' && $id === 1);
+        // Ownership: stores.owner_user_id. Demo-only: the developer previewing ?as=vendor gets the
+        // owner view of the first directory vendor so the owner UI can be reviewed.
+        $isOwner = ($user !== null && $store->owner_user_id === $user->user_id)
+            || ($canUseDevOverride && $as === 'vendor' && $id === VendorPresenter::demoVendorId());
 
         return view('vendor.show', compact('vendor', 'viewerRole', 'isOwner'));
     }
 
     public function products(Request $request)
     {
-        $products = MockVendors::products();
+        $products = VendorPresenter::products();
+        $options = VendorPresenter::options();
+        $vendorsById = collect(VendorPresenter::all())
+            ->mapWithKeys(fn ($v) => [(string) $v['id'] => ['name' => $v['name'], 'logo' => $v['logo']]])
+            ->all();
 
         $user = $request->user();
         $canUseDevOverride = User::devOverrideAllowed($user);
@@ -81,10 +76,10 @@ class VendorController extends Controller
         $viewerRole = $as === 'seller' ? 'seller' : (($mode === 'seller') ? 'seller' : $role);
 
         // Ownership: computed from the logged-in account.
-        // Demo-only: developer previewing ?as=vendor sees their own store (vendor 1).
+        // Demo-only: developer previewing ?as=vendor sees the first directory vendor as their store.
         $ownedVendorId = $user?->ownedVendorId()
-            ?? ($canUseDevOverride && $as === 'vendor' ? 1 : null);
+            ?? ($canUseDevOverride && $as === 'vendor' ? VendorPresenter::demoVendorId() : null);
 
-        return view('vendors.products', compact('products', 'viewerRole', 'ownedVendorId'));
+        return view('vendors.products', compact('products', 'viewerRole', 'ownedVendorId', 'vendorsById') + $options);
     }
 }

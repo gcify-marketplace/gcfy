@@ -1,6 +1,9 @@
 <x-main-layout>
     <div class="py-12 min-h-screen relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @if (session("status"))
+                <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">{{ session("status") }}</div>
+            @endif
 
             {{-- Public Profile Header --}}
             <div class="relative mb-6 group">
@@ -26,8 +29,8 @@
                     <div class="flex-1 pt-4">
                         <h1 class="text-3xl font-bold text-gray-900 tracking-tight">{{ $seller['name'] ?? '' }}</h1>
                         <div class="flex flex-wrap items-center gap-3 mt-1">
-                            <p class="text-gray-600 font-medium">{{ !empty($seller['age']) ? $seller['age'].' Years Old' : '' }}</p>
-                            @if(!empty($seller['age']))
+                            <p class="text-gray-600 font-medium">{{ $seller['program'] ?? '' }}</p>
+                            @if(!empty($seller['program']))
                                 <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
                             @endif
                             <p class="text-brand font-bold text-lg">{{ $seller['status'] ?? '' }}</p>

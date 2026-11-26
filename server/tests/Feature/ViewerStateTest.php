@@ -3,13 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\Mock\MockProducts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\SeedsCatalog;
 use Tests\TestCase;
 
 class ViewerStateTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, SeedsCatalog;
 
     public function test_guest_sees_guest_cta(): void
     {
@@ -21,8 +21,8 @@ class ViewerStateTest extends TestCase
 
     public function test_logged_in_non_seller_does_not_see_owner_cta(): void
     {
-        User::factory()->create(); // id 1 (seller of product 1)
-        $buyer = User::factory()->create(); // id 2
+        User::factory()->create(); // some other user (product 1's owner, user 1, is seeded)
+        $buyer = User::factory()->create(); // a buyer
 
         $response = $this->actingAs($buyer)->get('/products/1');
 
@@ -32,8 +32,7 @@ class ViewerStateTest extends TestCase
 
     public function test_owner_in_seller_mode_sees_owner_cta(): void
     {
-        $ownerId = MockProducts::find(1)['seller_id'];
-        $owner = User::factory()->create(['id' => $ownerId]);
+        $owner = $this->storeOwner(1); // product 1 belongs to store 1
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'seller'])
@@ -45,8 +44,7 @@ class ViewerStateTest extends TestCase
 
     public function test_owner_in_buyer_mode_does_not_see_owner_cta(): void
     {
-        $ownerId = MockProducts::find(1)['seller_id'];
-        $owner = User::factory()->create(['id' => $ownerId]);
+        $owner = $this->storeOwner(1); // product 1 belongs to store 1
 
         $response = $this->actingAs($owner)
             ->withSession(['mode' => 'buyer'])

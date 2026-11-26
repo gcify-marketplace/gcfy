@@ -1,24 +1,9 @@
 <x-seller-layout>
     <x-slot name="title">Payout</x-slot>
 
-    @php
-        // DUMMY DATA: remove when controller passes $transactions and $payoutStats.
-        $payoutStats = [
-            'available' => 67000.00,
-            'fees' => 6746.00,
-            'earnings' => 68746.00,
-            'method' => 'Maya Bank',
-        ];
-        $transactions = [
-            ['id' => 1, 'date' => 'Nov 10, 2026', 'ref' => 'GC1234567', 'description' => 'Order Payment', 'detail' => 'Items Bundle #12345', 'type' => 'Sales', 'status' => 'Completed', 'amount' => 1233.46],
-            ['id' => 2, 'date' => 'Nov 9, 2026', 'ref' => 'GC1234568', 'description' => 'Platform Fee', 'detail' => 'Order #ORD-1001', 'type' => 'Fee', 'status' => 'Completed', 'amount' => -15.00],
-            ['id' => 3, 'date' => 'Nov 8, 2026', 'ref' => 'GC1234569', 'description' => 'Payout to Maya Bank', 'detail' => 'Withdrawal request', 'type' => 'Payout', 'status' => 'Pending', 'amount' => -5000.00],
-            ['id' => 4, 'date' => 'Nov 7, 2026', 'ref' => 'GC1234570', 'description' => 'Order Payment', 'detail' => 'GC Hoodie', 'type' => 'Sales', 'status' => 'Completed', 'amount' => 450.00],
-            ['id' => 5, 'date' => 'Nov 6, 2026', 'ref' => 'GC1234571', 'description' => 'Platform Fee', 'detail' => 'Order #ORD-1002', 'type' => 'Fee', 'status' => 'Completed', 'amount' => -10.00],
-            ['id' => 6, 'date' => 'Nov 5, 2026', 'ref' => 'GC1234572', 'description' => 'Payout to Maya Bank', 'detail' => 'Withdrawal request', 'type' => 'Payout', 'status' => 'Completed', 'amount' => -2500.00],
-        ];
-        $tabCounts = ['all' => 59, 'sales' => 10, 'fee' => 40, 'payout' => 9];
-    @endphp
+    {{-- $transactions, $payoutStats, $tabCounts, $methods, $minPayout come from Seller\HubController
+         (App\Support\SellerHub::ledger = store_transactions + unpaid payout_requests).
+         Request Payout posts to /store/payouts (PayoutService checks the balance again on the server). --}}
 
     <div
         x-data="{
@@ -47,11 +32,13 @@
             </x-slot>
         </x-seller.page-header>
 
+        <x-seller.fee-note />
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 sm:gap-6">
             <x-seller.stat-card label="Available to Withdraw" :value="'₱'.number_format($payoutStats['available'], 2)" tone="brand" subtext="Ready for Payout" />
             <x-seller.stat-card label="Total Fees Paid" :value="'₱'.number_format($payoutStats['fees'], 2)" subtext="Fees Paid" />
-            <x-seller.stat-card label="Total Earnings" :value="'₱'.number_format($payoutStats['earnings'], 2)" subtext="12.4% higher this month" />
-            <x-seller.stat-card label="Payment Method" :value="$payoutStats['method']" subtext="Account Verified" />
+            <x-seller.stat-card label="Total Earnings" :value="'₱'.number_format($payoutStats['earnings'], 2)" subtext="Completed sales" />
+            <x-seller.stat-card label="Payment Method" :value="$payoutStats['method']" subtext="Change it in Store Settings" />
         </div>
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Transaction history">
@@ -121,7 +108,7 @@
                 <button type="button" @click="tab = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">View all transactions</button>
             </div>
 
-            <x-seller.pagination summary="Showing 1–6 of 59 transactions" :pages="[1, 2, 3]" :current="1" />
+            <x-seller.pagination :summary="'Showing '.count($transactions).' of '.count($transactions).' transactions'" :pages="[1]" :current="1" />
         </section>
 
         {{-- Request payout modal. --}}
@@ -129,10 +116,14 @@
             x-data="{
                 isOpen: false,
                 maxAmount: @js($payoutStats['available']),
+                minAmount: @js($minPayout),
+                methods: @js($methods),
                 error: '',
-                form: { amount: '', method: 'Maya Bank', note: '' },
+                sending: false,
+                form: { amount: '', method: '', note: '' },
+                defaultMethod() { const m = this.methods.find((x) => x.isDefault) || this.methods[0]; return m ? String(m.id) : ''; },
                 open() {
-                    this.form = { amount: '', method: 'Maya Bank', note: '' };
+                    this.form = { amount: '', method: this.defaultMethod(), note: '' };
                     this.error = '';
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
@@ -148,14 +139,28 @@
                         this.error = 'Enter an amount greater than ₱0.00.';
                         return;
                     }
+                    if (amount < this.minAmount) {
+                        this.error = 'The smallest payout is ₱' + Number(this.minAmount).toFixed(2) + '.';
+                        return;
+                    }
                     if (amount > this.maxAmount) {
                         this.error = 'Amount cannot exceed your available balance of ₱' + this.maxAmount.toFixed(2) + '.';
                         return;
                     }
+                    if (!this.form.method) {
+                        this.error = 'Connect an e-cash account in Store Settings first.';
+                        return;
+                    }
                     this.error = '';
-                    // TODO(backend): POST the payout request; local-only for the scaffold.
-                    this.requestClose();
-                    this.$dispatch('toast', { message: 'Payout request submitted (local-only demo).' });
+                    this.sending = true;
+                    window.gcfyApi.send('POST', @js(route('store.payouts.store')), { amount: amount, payment_method_id: Number(this.form.method), note: this.form.note })
+                        .then((data) => {
+                            this.requestClose();
+                            this.$dispatch('toast', { message: data.message });
+                            setTimeout(() => window.location.reload(), 900);
+                        })
+                        .catch((error) => { this.error = error.message; })
+                        .finally(() => { this.sending = false; });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -193,15 +198,22 @@
                     <div>
                         <label for="payout-amount" class="mb-1 block text-sm font-bold text-gray-900">Amount</label>
                         <input id="payout-amount" type="number" min="1" step="0.01" x-model="form.amount" :aria-describedby="error ? 'payout-amount-error' : 'payout-amount-hint'" placeholder="0.00" :class="error ? '!border-red-400 focus:!border-red-400 focus:!ring-red-200' : ''" class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-brand focus:ring-brand">
-                        <p x-show="!error" id="payout-amount-hint" class="mt-1 text-xs text-gray-500">You can withdraw up to <span class="font-semibold">₱{{ number_format($payoutStats['available'], 2) }}</span>.</p>
+                        <p x-show="!error" id="payout-amount-hint" class="mt-1 text-xs text-gray-500">You can withdraw ₱{{ number_format($minPayout, 2) }} up to <span class="font-semibold">₱{{ number_format($payoutStats['available'], 2) }}</span>.</p>
                         <p x-show="error" x-cloak id="payout-amount-error" x-text="error" class="mt-1 text-xs font-semibold text-red-600"></p>
                     </div>
                     <div>
                         <label for="payout-method" class="mb-1 block text-sm font-bold text-gray-900">Payment method</label>
-                        <x-ui.select id="payout-method" x-model="form.method" placeholder="Maya Bank">
-                            <option value="Maya Bank">Maya Bank</option>
-                            <option value="GCash / E-Cash">GCash / E-Cash</option>
-                        </x-ui.select>
+                        @if (count($methods) > 0)
+                            <x-ui.select id="payout-method" x-model="form.method" placeholder="Select an account">
+                                @foreach ($methods as $method)
+                                    <option value="{{ $method['id'] }}">{{ $method['name'] }} · {{ $method['detail'] }}{{ $method['isDefault'] ? ' (default)' : '' }}</option>
+                                @endforeach
+                            </x-ui.select>
+                        @else
+                            <p class="rounded-xl border border-dashed border-gray-300 px-4 py-3 text-sm text-gray-600">
+                                No e-cash account yet. <a href="{{ route('seller.settings') }}" class="font-bold text-brand hover:underline">Connect one in Store Settings</a>.
+                            </p>
+                        @endif
                     </div>
                     <div>
                         <label for="payout-note" class="mb-1 block text-sm font-bold text-gray-900">Note (optional)</label>
@@ -211,7 +223,7 @@
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
                     <x-ui.button variant="outline" class="w-full sm:w-auto" @click="requestClose()">Cancel</x-ui.button>
-                    <button type="button" @click="submit()" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 sm:w-auto">Submit request</button>
+                    <button type="button" @click="submit()" :disabled="sending" class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50 sm:w-auto" x-text="sending ? 'Submitting...' : 'Submit request'">Submit request</button>
                 </div>
             </x-ui.modal>
         </div>

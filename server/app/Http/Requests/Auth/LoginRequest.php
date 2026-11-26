@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Middleware\LogOutSuspendedUser;
+use App\Services\AccountService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,6 +49,16 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        // Password was right, but a suspended account may not log in (users.status).
+        if (in_array(Auth::user()->status, ['suspended', 'closed'], true)) {
+            $closed = Auth::user()->status === 'closed';
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => $closed ? AccountService::CLOSED_MESSAGE : LogOutSuspendedUser::MESSAGE,
             ]);
         }
 

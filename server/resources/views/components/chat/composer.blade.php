@@ -2,10 +2,10 @@
 
 <div class="shrink-0 border-t border-gray-100 p-2 bg-white">
     <div class="flex items-center gap-1.5">
-        <button type="button" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" @click="notice = 'Attachments — demo only.'" aria-label="Attach a file">
+        <button type="button" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" @click="notice = 'Sending files is not available yet.'" aria-label="Attach a file">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         </button>
-        <button type="button" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" @click="notice = 'Image upload — demo only.'" aria-label="Attach an image">
+        <button type="button" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" @click="notice = 'Sending photos is not available yet.'" aria-label="Attach an image">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M8 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </button>
         <label class="sr-only" :for="inputId">Message</label>
@@ -27,6 +27,6 @@
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
         </button>
     </div>
-    {{-- Demo notice area (attach/image feedback) --}}
+    {{-- Notice area (send errors, attach/image feedback) --}}
     <p x-show="notice" x-cloak class="mt-1 text-[10px] text-brand font-medium" x-text="notice" role="status"></p>
 </div>

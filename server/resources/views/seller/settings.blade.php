@@ -1,42 +1,44 @@
 <x-seller-layout>
     <x-slot name="title">Settings</x-slot>
 
+    {{-- $settings, $zones, $methods, $providers come from Seller\HubController@settings.
+         Seller name + meet-up spot save with "Save Settings" (PATCH /seller/settings);
+         e-cash accounts save right away (/store/payment-methods, StoreMoneyController). --}}
     <div
         x-data="{
-            initial: {
-                sellerName: 'GC Marketplace Official',
-                campus: 'Gordon College Main Campus',
-                methods: [
-                    { id: 1, name: 'GCash / E-Cash', detail: '0917 •••• 1234', connected: true },
-                ],
-            },
-            sellerName: 'GC Marketplace Official',
-            campus: 'Gordon College Main Campus',
-            methods: [
-                { id: 1, name: 'GCash / E-Cash', detail: '0917 •••• 1234', connected: true },
-            ],
+            initial: { sellerName: @js($settings['sellerName']), campus: @js((string) ($settings['zoneId'] ?? '')) },
+            sellerName: @js($settings['sellerName']),
+            campus: @js((string) ($settings['zoneId'] ?? '')),
+            methods: @js($methods),
+            saving: false,
             save() {
-                // TODO(backend): PATCH the seller profile and payment methods; local-only for the scaffold.
-                this.$dispatch('toast', { message: 'Settings saved (local-only demo).' });
+                this.saving = true;
+                window.gcfyApi.send('PATCH', @js(route('seller.settings.update')), { store_name: this.sellerName, default_meetup_zone_id: this.campus ? Number(this.campus) : null })
+                    .then((data) => {
+                        this.initial = { sellerName: this.sellerName, campus: this.campus };
+                        this.$dispatch('toast', { message: data.message });
+                    })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }))
+                    .finally(() => { this.saving = false; });
             },
             discard() {
                 this.sellerName = this.initial.sellerName;
                 this.campus = this.initial.campus;
-                this.methods = this.initial.methods.map((method) => ({ ...method }));
                 this.$dispatch('toast', { message: 'Changes discarded.' });
             },
-            addMethod(detail) {
-                const digits = String(detail.account).replace(/\D/g, '');
-                this.methods.push({
-                    id: Date.now(),
-                    name: detail.provider,
-                    detail: '•••• ' + (digits.slice(-4) || '0000'),
-                    connected: true,
-                });
+            removeMethod(id) {
+                window.gcfyApi.send('DELETE', @js(url('/store/payment-methods')) + '/' + id)
+                    .then((data) => { this.methods = data.methods; this.$dispatch('toast', { message: data.message }); })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
+            },
+            makeDefault(id) {
+                window.gcfyApi.send('PATCH', @js(url('/store/payment-methods')) + '/' + id + '/default')
+                    .then((data) => { this.methods = data.methods; this.$dispatch('toast', { message: data.message }); })
+                    .catch((error) => this.$dispatch('toast', { message: error.message }));
             }
         }"
-        x-on:open-remove-payment-confirmed.window="methods = methods.filter((method) => method.id !== $event.detail.id); $dispatch('toast', { message: 'Payment method removed.' })"
-        x-on:add-payment-method.window="addMethod($event.detail)"
+        x-on:open-remove-payment-confirmed.window="removeMethod($event.detail.id)"
+        x-on:payment-methods-updated.window="methods = $event.detail.methods"
         class="space-y-6"
     >
         <x-seller.page-header
@@ -47,7 +49,7 @@
         {{-- Beginner note: x-model keeps the fields in sync, and Discard restores the values from `initial`. --}}
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby="seller-information-heading">
             <div class="border-b border-gray-100 px-6 py-5">
-                <x-seller.section-heading id="seller-information-heading" title="Seller Information" description="The name and pickup campus buyers see on your listings." />
+                <x-seller.section-heading id="seller-information-heading" title="Seller Information" description="The store name and default meet-up spot buyers see on your listings." />
             </div>
 
             <div class="grid gap-5 p-6 sm:grid-cols-2">
@@ -61,23 +63,20 @@
                     >
                 </div>
                 <div>
-                    <label for="meetup-campus" class="mb-1.5 block text-sm font-bold text-gray-900">Meet-up Campus</label>
-                    <select
-                        id="meetup-campus"
-                        x-model="campus"
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand"
-                    >
-                        <option value="Gordon College Main Campus">Gordon College Main Campus</option>
-                        <option value="Gordon College Annex Campus">Gordon College Annex Campus</option>
-                        <option value="Olongapo City Campus">Olongapo City Campus</option>
-                    </select>
+                    <label for="meetup-campus" class="mb-1.5 block text-sm font-bold text-gray-900">Default Meet-up Spot</label>
+                    <x-ui.select id="meetup-campus" x-model="campus" placeholder="Select a meet-up spot">
+                        <option value="">No default spot</option>
+                        @foreach ($zones as $zoneId => $zoneName)
+                            <option value="{{ $zoneId }}">{{ $zoneName }}</option>
+                        @endforeach
+                    </x-ui.select>
                 </div>
             </div>
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby="payment-methods-heading">
             <div class="border-b border-gray-100 px-6 py-5">
-                <x-seller.section-heading id="payment-methods-heading" title="Payment Methods" description="Connect the e-cash accounts you want to receive payouts with." />
+                <x-seller.section-heading id="payment-methods-heading" title="Payment Methods" description="Connect the e-cash accounts you want to receive payouts with. Your default GCash account is also shown to buyers who pay by GCash." />
             </div>
 
             <div class="space-y-4 p-6">
@@ -89,10 +88,12 @@
                             </div>
                             <div>
                                 <p class="text-sm font-bold text-gray-900" x-text="method.name"></p>
-                                <p class="text-xs text-gray-500" x-text="method.detail"></p>
+                                <p class="text-xs text-gray-500" x-text="method.accountName + ' · ' + method.detail"></p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
+                            <span x-show="method.isDefault" class="rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand">Default</span>
+                            <button x-show="!method.isDefault" type="button" @click="makeDefault(method.id)" class="text-sm font-bold text-brand transition hover:opacity-80">Make default</button>
                             <x-ui.status-badge status="Connected" />
                             <button
                                 type="button"
@@ -132,16 +133,17 @@
             <button
                 type="button"
                 @click="save()"
-                class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2"
+                :disabled="saving"
+                class="inline-flex items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:opacity-50"
             >
-                Save Settings
+                <span x-text="saving ? 'Saving...' : 'Save Settings'">Save Settings</span>
             </button>
         </div>
 
         <x-ui.confirm-dialog
             event="open-remove-payment"
             title="Remove payment method?"
-            message="Payouts will stop going to this account until you connect another e-cash method."
+            message="Payouts will stop going to this account. Accounts that already received payout requests stay on record."
             confirm-label="Remove"
             :danger="true"
         />
@@ -150,9 +152,12 @@
         <div
             x-data="{
                 isOpen: false,
-                form: { provider: 'GCash', accountName: '', accountNumber: '' },
+                form: { provider: 'gcash', accountName: '', accountNumber: '' },
+                error: '',
+                sending: false,
                 open() {
-                    this.form = { provider: 'GCash', accountName: '', accountNumber: '' };
+                    this.form = { provider: 'gcash', accountName: '', accountNumber: '' };
+                    this.error = '';
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
                     this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
@@ -162,13 +167,20 @@
                     document.body.style.overflow = '';
                 },
                 connect() {
-                    this.$dispatch('add-payment-method', {
+                    this.sending = true;
+                    this.error = '';
+                    window.gcfyApi.send('POST', @js(route('store.payment-methods.store')), {
                         provider: this.form.provider,
-                        accountName: this.form.accountName,
-                        account: this.form.accountNumber,
-                    });
-                    this.$dispatch('toast', { message: 'E-cash account connected (local-only demo).' });
-                    this.requestClose();
+                        account_name: this.form.accountName,
+                        account_number: this.form.accountNumber,
+                    })
+                        .then((data) => {
+                            this.$dispatch('payment-methods-updated', { methods: data.methods });
+                            this.$dispatch('toast', { message: data.message });
+                            this.requestClose();
+                        })
+                        .catch((error) => { this.error = error.message; })
+                        .finally(() => { this.sending = false; });
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -201,11 +213,11 @@
                 <div class="space-y-4 p-6">
                     <div>
                         <label for="ecash-provider" class="mb-1.5 block text-sm font-bold text-gray-900">E-Cash Provider</label>
-                        <select id="ecash-provider" x-model="form.provider" class="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
-                            <option value="GCash">GCash</option>
-                            <option value="Maya">Maya</option>
-                            <option value="ShopeePay">ShopeePay</option>
-                        </select>
+                        <x-ui.select id="ecash-provider" x-model="form.provider" placeholder="Select provider">
+                            @foreach ($providers as $providerKey => $providerLabel)
+                                <option value="{{ $providerKey }}">{{ $providerLabel }}</option>
+                            @endforeach
+                        </x-ui.select>
                     </div>
                     <div>
                         <label for="ecash-name" class="mb-1.5 block text-sm font-bold text-gray-900">Account Name</label>
@@ -215,6 +227,7 @@
                         <label for="ecash-number" class="mb-1.5 block text-sm font-bold text-gray-900">Account Number</label>
                         <input id="ecash-number" type="text" inputmode="numeric" x-model="form.accountNumber" placeholder="09XX XXX XXXX" class="w-full rounded-xl border border-gray-300 bg-transparent px-4 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-brand">
                     </div>
+                    <p x-show="error" x-cloak x-text="error" class="text-xs font-semibold text-red-600"></p>
                 </div>
 
                 <div class="flex flex-col-reverse gap-3 border-t border-gray-100 px-6 py-4 sm:flex-row sm:justify-end">
@@ -222,7 +235,7 @@
                     <button
                         type="button"
                         @click="connect()"
-                        :disabled="!form.accountName.trim() || !form.accountNumber.trim()"
+                        :disabled="sending || !form.accountName.trim() || !form.accountNumber.trim()"
                         class="inline-flex w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                         Connect

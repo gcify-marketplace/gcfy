@@ -1,19 +1,7 @@
 <x-seller-layout>
     <x-slot name="title">Reviews</x-slot>
 
-    @php
-        // DUMMY DATA: remove when controller passes $reviews.
-        $reviews = [
-            ['id' => 1, 'reviewer' => 'Juanjuan', 'date' => 'Oct 24, 2026', 'rating' => 5, 'comment' => 'Sobrang bilis ng transaction! Highly recommended seller.', 'product' => 'GC Hoodie', 'initials' => 'J', 'tone' => 'bg-brand/10 text-brand'],
-            ['id' => 2, 'reviewer' => 'Maria Santos', 'date' => 'Oct 20, 2026', 'rating' => 4, 'comment' => 'Item is in good condition, but shipping took a bit long.', 'product' => 'Arduino Uno Kit', 'initials' => 'MS', 'tone' => 'bg-blue-50 text-blue-700'],
-            ['id' => 3, 'reviewer' => 'Ana Lopez', 'date' => 'Oct 10, 2026', 'rating' => 2, 'comment' => 'Item was not as described. Still waiting for a refund.', 'product' => 'Mechanical Gaming Keyboard', 'initials' => 'AL', 'tone' => 'bg-rose-50 text-rose-700'],
-            ['id' => 4, 'reviewer' => 'Kyle Apan', 'date' => 'Oct 8, 2026', 'rating' => 5, 'comment' => 'Legit seller and the item was well packed.', 'product' => 'Portable Power Bank 10k', 'initials' => 'KA', 'tone' => 'bg-amber-50 text-amber-700'],
-            ['id' => 5, 'reviewer' => 'Rico Reyes', 'date' => 'Oct 5, 2026', 'rating' => 3, 'comment' => 'Okay quality for the price, though the box was dented.', 'product' => 'Scientific Calculator FX-991', 'initials' => 'RR', 'tone' => 'bg-violet-50 text-violet-700'],
-            ['id' => 6, 'reviewer' => 'Carlos Villanueva', 'date' => 'Oct 1, 2026', 'rating' => 4, 'comment' => 'Fast replies and a smooth meet-up. Thank you!', 'product' => 'Official School Blazer', 'initials' => 'CV', 'tone' => 'bg-cyan-50 text-cyan-700'],
-        ];
-        $averageRating = 4.8;
-        $totalReviews = 124;
-    @endphp
+    {{-- $reviews, $averageRating, $totalReviews come from Seller\HubController (App\Support\SellerHub::reviews). --}}
 
     <div
         x-data="{
@@ -77,14 +65,17 @@
                         <td class="px-6 py-4">
                             <p class="max-w-md text-sm text-gray-600">{{ $review['comment'] }}</p>
                             <p class="mt-1 text-xs text-gray-400">{{ $review['product'] }}</p>
+                            @if ($review['reply'])
+                                <p class="mt-2 max-w-md rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600"><span class="font-bold text-gray-500">Your reply:</span> {{ $review['reply'] }}</p>
+                            @endif
                         </td>
                         <td class="px-6 py-4 text-right">
                             <button
                                 type="button"
-                                @click="$dispatch('open-review-reply', { id: {{ $review['id'] }}, reviewer: @js($review['reviewer']) })"
+                                @click="$dispatch('open-review-reply', { id: {{ $review['id'] }}, reviewer: @js($review['reviewer']), reply: @js((string) $review['reply']) })"
                                 class="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                             >
-                                Reply
+                                {{ $review['reply'] ? 'Edit reply' : 'Reply' }}
                             </button>
                         </td>
                     </tr>
@@ -97,7 +88,7 @@
                 @endforelse
             </tbody>
             <x-slot name="footer">
-                <x-seller.pagination summary="Showing 1–6 of 124 reviews" :pages="[1, 2, 3]" :current="1" />
+                <x-seller.pagination :summary="'Showing '.count($reviews).' '.\Illuminate\Support\Str::plural('review', count($reviews))" :pages="[1]" :current="1" />
             </x-slot>
         </x-seller.data-table>
 
@@ -111,10 +102,12 @@
             x-data="{
                 isOpen: false,
                 reviewer: '',
+                reviewId: null,
                 message: '',
                 open(event) {
                     this.reviewer = event && event.detail ? (event.detail.reviewer || '') : '';
-                    this.message = '';
+                    this.reviewId = event && event.detail ? event.detail.id : null;
+                    this.message = event && event.detail ? (event.detail.reply || '') : '';
                     this.isOpen = true;
                     document.body.style.overflow = 'hidden';
                     this.$nextTick(() => this.$root.querySelector('[data-modal-panel]')?.focus());
@@ -124,9 +117,11 @@
                     document.body.style.overflow = '';
                 },
                 send() {
-                    // TODO(backend): POST the reply to the reviews endpoint; local-only for the scaffold.
-                    this.requestClose();
-                    this.$dispatch('toast', { message: 'Reply sent (local-only demo).' });
+                    // POST /reviews/{id}/reply (ReviewController@reply checks that it is your store's review)
+                    const form = this.$root.querySelector('[data-reply-form]');
+                    form.action = @js(url('/reviews')) + '/' + this.reviewId + '/reply';
+                    form.querySelector('[name=reply]').value = this.message;
+                    form.submit();
                 },
                 trapFocus(e) {
                     if (!this.isOpen) return;
@@ -146,8 +141,10 @@
                 }
             }"
             x-on:open-review-reply.window="open($event)"
+            x-init="@if (session('status')) $nextTick(() => $dispatch('toast', { message: @js(session('status')) })) @endif"
             class="contents"
         >
+            <form method="POST" data-reply-form class="hidden">@csrf<input type="hidden" name="reply"></form>
             <x-ui.modal max-width="max-w-xl" :sheet="false" labelledby="review-reply-title">
                 <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                     <h2 id="review-reply-title" class="text-lg font-bold text-gray-900">Reply to <span x-text="reviewer || 'buyer'"></span></h2>

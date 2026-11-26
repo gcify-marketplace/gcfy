@@ -9,6 +9,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    # The tables come from Jarell's MySQL script (database/schema/gcfy.sql), so tests need MySQL/MariaDB.
+    # MariaDB = the same database family as XAMPP.
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: gcfy_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     defaults:
       run:
         working-directory: server
@@ -21,7 +37,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_sqlite, sqlite3
+          extensions: mbstring, pdo_mysql
           coverage: none
 
       - name: Setup Node
@@ -48,6 +64,11 @@ jobs:
       - name: Pint
         run: vendor/bin/pint --test
 
-      # Tests use the sqlite in-memory database from phpunit.xml
+      # Tests use the gcfy_test database (phpunit.xml) on the MariaDB service above
       - name: Tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: root
         run: php artisan test

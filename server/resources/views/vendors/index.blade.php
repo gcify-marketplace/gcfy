@@ -1,6 +1,6 @@
 <x-main-layout>
     @php
-        // Dummy directory payload: only the fields the cards need.
+        // Directory payload from VendorController (VendorPresenter): only the fields the cards need.
         $isGuestViewer = ($viewerRole ?? 'guest') === 'guest';
         $directoryVendors = collect($vendors)->map(fn ($v) => [
             'id' => $v['id'],
@@ -14,8 +14,8 @@
             // Never ship phone numbers to guests/unverified viewers in the payload.
             'phone' => $isGuestViewer ? null : ($v['contacts'][0]['phone'] ?? ''),
         ])->values()->all();
-        $categoryOptions = \App\Support\Mock\MockVendors::CATEGORY_OPTIONS;
-        $tagOptions = \App\Support\Mock\MockVendors::TAG_OPTIONS;
+        $categoryOptions ??= ['All'];
+        $tagOptions ??= ['All Items'];
         $viewerRoleView = $viewerRole ?? 'guest';
         $ownedVendorIdView = $ownedVendorId ?? null;
     @endphp
@@ -56,12 +56,11 @@
 
                 <label class="sm:w-72">
                     <span class="sr-only">Filter by category</span>
-                    <select x-model="categoryFilter"
-                            class="h-12 w-full cursor-pointer appearance-none rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-900 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/40">
+                    <x-ui.select id="vendor-category-filter" x-model="categoryFilter" placeholder="All categories" aria-label="Filter by category">
                         <template x-for="cat in categoryOptions" :key="cat">
                             <option :value="cat" x-text="cat"></option>
                         </template>
-                    </select>
+                    </x-ui.select>
                 </label>
             </div>
 

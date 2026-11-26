@@ -2,50 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Mock\MockProducts;
-use App\Support\Mock\MockSellers;
-use App\Support\Mock\MockVendors;
+use App\Services\PromotionService;
+use App\Services\ReviewService;
+use App\Support\ProductPresenter;
 use App\Support\ViewerState;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function index()
+    /**
+     * Marketplace grid: every listing that isn't archived or a draft.
+     * Same as: SELECT ... FROM products INNER JOIN stores ... WHERE status NOT IN ('archived','draft')
+     */
+    public function index(Request $request)
     {
+        // ?vendor={store_id}: "View vendor other products" on a vendor page shows only that store.
+        $storeId = (int) $request->query('vendor');
+        // ?q= header search: name, description, course code, category, store or tag (LIKE, case-insensitive collation).
+        $search = trim((string) $request->query('q', ''));
+        // ?category= is applied in the page (Alpine) so the category buttons can switch without reloading.
+
+        $products = ProductPresenter::query()
+            ->whereNotIn('status', ['archived', 'draft'])
+            ->when($storeId > 0, fn ($q) => $q->where('store_id', $storeId))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%'.addcslashes(mb_substr($search, 0, 100), '%_\\').'%';
+                $q->where(fn ($w) => $w->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('course_code_tag', 'like', $like)
+                    ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like))
+                    ->orWhereHas('store', fn ($st) => $st->where('store_name', 'like', $like))
+                    ->orWhereHas('tags', fn ($t) => $t->where('name', 'like', $like)));
+            })
+            ->orderByDesc('posted_at')
+            ->get();
+
         return view('products.index', [
-            'products' => MockProducts::all(),
+            'products' => ProductPresenter::products($products),
+            'search' => $search,
         ]);
     }
 
     public function show(Request $request, $id)
     {
-        $product = MockProducts::find((int) $id);
+        $product = ProductPresenter::query()->find((int) $id);
 
-        // Vendor-directory products (ids 101+) are rendered by a minimal detail page.
         if ($product === null) {
-            $vendorProduct = collect(MockVendors::products())->firstWhere('id', (int) $id);
-
-            if ($vendorProduct !== null) {
-                $vendor = collect(MockVendors::all())->firstWhere('id', $vendorProduct['vendor_id']);
-
-                return view('products.vendor-show', [
-                    'product' => $vendorProduct,
-                    'vendor' => $vendor,
-                ]);
-            }
-
             abort(404);
         }
 
-        $seller = MockSellers::find($product['seller_id']);
-        $related = MockProducts::related((int) $id);
-        $viewerState = ViewerState::resolve($request, $product['seller_id']);
+        // Related = other listings in the same category.
+        $related = ProductPresenter::query()
+            ->where('category_id', $product->category_id)
+            ->where('product_id', '!=', $product->product_id)
+            ->whereNotIn('status', ['archived', 'draft'])
+            ->get();
+
+        $presented = ProductPresenter::product($product);
+
+        // A running seller promotion lowers the price the buyer pays at checkout (PromotionService).
+        $percent = PromotionService::activeDiscounts([$product->product_id])[$product->product_id] ?? null;
+        if ($percent) {
+            $presented['original_price'] = $presented['price'];
+            $presented['price'] = PromotionService::price($presented['price'], $percent);
+            $presented['discount_percent'] = $percent;
+        }
 
         return view('products.show', [
-            'product' => $product,
-            'seller' => $seller,
-            'related' => $related,
-            'viewerState' => $viewerState,
+            'product' => $presented,
+            'seller' => ProductPresenter::seller($product->store),
+            'related' => ProductPresenter::products($related),
+            'viewerState' => ViewerState::resolve($request, (int) $presented['seller_id']),
+            // Reviews and Ratings section (ReviewService: one review per completed order)
+            'reviewSummary' => ReviewService::summary($product),
+            'reviewList' => ReviewService::list($product),
+            'reviewEligibility' => $request->user() ? ReviewService::eligibility($request->user(), $product) : 'guest',
         ]);
     }
 }

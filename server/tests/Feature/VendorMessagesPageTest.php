@@ -27,11 +27,9 @@ class VendorMessagesPageTest extends TestCase
         $response->assertSee('Total Conversations');
         $response->assertSee('Unread Count');
         $response->assertSee('Search messages...');
-        $response->assertSee('David Miller');
-        $response->assertSee('Emma Watson');
-        $response->assertSee('Question about mug sizing');
-        $response->assertSee('Custom order request');
-        $response->assertSee('Showing 1–2 of 2 conversations');
+        // Real conversations (ChatService); this user's store has none yet. ChatTest covers real threads.
+        $response->assertDontSee('David Miller');
+        $response->assertSee('Showing 0 of 0 conversations');
         $response->assertSee('showSubject: true', false);
         $response->assertSee("inputId: 'vendor-thread-input'", false);
         $response->assertSee('open-block-buyer-confirmed', false);
