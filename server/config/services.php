@@ -61,4 +61,12 @@ return [
             'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT'),
         ],
     ],
+
+    // Google OAuth 2.0 Sign-In (App\Http\Controllers\Auth\GoogleAuthController).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        // Leave GOOGLE_REDIRECT_URI unset locally to auto-match the current host (localhost or 127.0.0.1).
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
 ];

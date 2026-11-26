@@ -21,10 +21,4 @@
             <p class="mx-auto mt-2 max-w-md text-sm font-medium text-gray-900">To provide a secure, accessible, and reliable e-commerce platform for the Gordon College community that simplifies online buying and selling of products and services. GC Marketplace is committed to protecting user information, promoting safe and transparent digital transactions, supporting student entrepreneurship, and providing opportunities for members of the College community to grow and participate in responsible  e-commerce.</p>
         </div>
     </div>
-
-    <div class="relative z-10 mt-8 self-center flex items-center gap-2">
-        <span class="h-2 w-2 rounded-full bg-brand"></span>
-        <span class="h-2 w-2 rounded-full bg-brand/40"></span>
-        <span class="h-2 w-2 rounded-full bg-brand/40"></span>
-    </div>
 </div>

@@ -67,6 +67,7 @@ Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
 // wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
 // Every page shows the logged-in user's OWN store (VendorHub); there is no store id in these URLs.
 Route::middleware(['auth', 'verified', 'vendor.approved'])->prefix('vendor')->name('vendor.')->group(function () {
+    Route::get('/my-store', [VendorHubController::class, 'myStore'])->name('my-store');
     Route::get('/dashboard', [VendorHubController::class, 'dashboard'])->name('dashboard');
     Route::get('/products', [VendorHubController::class, 'products'])->name('products');
     Route::post('/products', [VendorHubController::class, 'saveProduct'])->name('products.store');

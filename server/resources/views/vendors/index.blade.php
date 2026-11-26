@@ -24,14 +24,12 @@
          data-owned-vendor="{{ $ownedVendorId ?? '' }}"
          class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-8">
 
-        {{-- Hero banner placeholder: image-only, no text (pending real asset) --}}
-        {{-- TODO(manual): Vendors page banner - see docs/frontend-placeholders.md --}}
-        <div class="h-40 sm:h-56 lg:h-72 w-full overflow-hidden rounded-3xl bg-gray-200">
-            <img src="{{ asset('images/productList/productListBanner.jpg') }}"
-                 alt="Gordon College marketplace banner"
-                 class="h-full w-full object-cover"
-                 loading="eager" fetchpriority="high" decoding="async">
-        </div>
+        <x-products.page-banner
+            :contained="true"
+            eyebrow="Verified Campus Partners"
+            title="Partner Vendors & Campus Stores"
+            subtitle="Discover accredited printing shops, uniform tailors, food stalls, and student-friendly stores around Gordon College."
+        />
 
         {{-- Filter and Search --}}
         <div class="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">

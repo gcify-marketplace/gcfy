@@ -385,7 +385,7 @@
                         {{-- Server validation belongs to the backend lead; disabling here only prevents a double submit. --}}
                         <button type="submit"
                                 :disabled="placing" :aria-busy="placing"
-                                class="w-full sm:w-auto min-h-[44px] px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest card-lift shadow-sm hover:shadow-md disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
+                                class="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-10 py-3 bg-white text-brand rounded-xl font-black uppercase tracking-widest card-lift shadow-sm hover:shadow-md disabled:opacity-75 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
                             <span x-show="!placing">PLACE TO ORDER</span>
                             <span x-show="placing" x-cloak>Placing order...</span>
                         </button>

@@ -262,13 +262,13 @@
                             <textarea id="vendor-report-details" rows="3" maxlength="500" x-model="details" class="w-full rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="What happened?"></textarea>
                             <p x-show="error" x-cloak x-text="error" class="text-xs font-semibold text-red-600"></p>
                             <div class="flex justify-end gap-2">
-                                <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
+                                <button type="button" @click="modal = ''" class="inline-flex items-center justify-center px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
                                 <button type="button" :disabled="sending"
                                         @click="sending = true; error = ''; window.gcfyApi.send('POST', @js(route('stores.reports.store', $vendor['id'])), { reason: reason, details: details })
                                             .then((data) => { modal = ''; details = ''; notice = data.message; })
                                             .catch((e) => { error = e.message; })
                                             .finally(() => { sending = false; })"
-                                        class="px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition disabled:opacity-50">Submit report</button>
+                                        class="inline-flex items-center justify-center px-4 min-h-[44px] rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition disabled:opacity-50">Submit report</button>
                             </div>
                         </div>
                     @endif
@@ -290,8 +290,8 @@
                             <label class="block text-xs font-semibold text-gray-700 mt-4" for="vendor-rate-comment">Comment (optional)</label>
                             <textarea id="vendor-rate-comment" rows="3" class="w-full mt-1 rounded-lg border-gray-300 text-sm focus:border-brand focus:ring-brand" placeholder="How was your experience?"></textarea>
                             <div class="flex justify-end gap-2 mt-4">
-                                <button type="button" @click="modal = ''" class="px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
-                                <button type="button" @click="if (rating > 0) { modal = ''; notice = 'Thanks for rating — demo only.'; } else { notice = 'Pick a star rating first.' }" class="px-4 min-h-[44px] rounded-lg bg-brand text-white text-sm font-bold hover:bg-brand/90 transition">Submit rating</button>
+                                <button type="button" @click="modal = ''" class="inline-flex items-center justify-center px-4 min-h-[44px] rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition">Cancel</button>
+                                <button type="button" @click="if (rating > 0) { modal = ''; notice = 'Thanks for rating — demo only.'; } else { notice = 'Pick a star rating first.' }" class="inline-flex items-center justify-center px-4 min-h-[44px] rounded-lg bg-brand text-white text-sm font-bold hover:bg-brand/90 transition">Submit rating</button>
                             </div>
                         </div>
                     @endif

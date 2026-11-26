@@ -120,7 +120,7 @@
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
         ],
         'vendor' => [
-            ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => route('vendor.show', $ownVendorId ?? 1), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
+            ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => $ownVendorId ? route('vendor.show', $ownVendorId) : route('vendor.my-store'), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
             ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => route('vendor.store-settings'), 'match' => $urlMatch('vendor.store-settings'), 'icon' => 'edit'],
         ],
         'admin' => [
@@ -243,8 +243,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                     </svg>
                 </a>
-                <a href="{{ route('login') }}" class="hidden sm:block px-3 py-2 text-sm font-medium hover:text-white/80 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Log in</a>
-                <a href="{{ route('register') }}" class="min-h-[44px] px-4 py-2 text-xs sm:text-sm font-medium bg-white text-brand rounded-full hover:bg-gray-100 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Register</a>
+                <a href="{{ route('login') }}" class="hidden sm:inline-flex sm:h-9 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium leading-none hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Log in</a>
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center whitespace-nowrap min-h-[44px] sm:min-h-0 sm:h-9 px-5 py-0 text-xs sm:text-sm font-semibold leading-none bg-white text-brand rounded-full shadow-sm btn-lift hover:bg-brand-light hover:text-brand active:scale-95 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand">Register</a>
             @endif
 
             @if($role !== 'guest')

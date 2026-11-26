@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Store;
 use App\Models\User;
+use App\Models\VendorProfile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -38,14 +39,34 @@ class ListingService
         'custom' => null,
     ];
 
-    /** A seller is a user who owns a store. The first listing opens one with the user's name. */
+    /** A seller is a user who owns a store. Vendors also get a vendor_profiles row so /vendor/{id} works immediately. */
     public static function storeFor(User $user): Store
     {
-        return $user->store ?? Store::create([
-            'owner_user_id' => $user->user_id,
-            'store_name' => trim($user->first_name.' '.$user->last_name),
-            'status' => 'active',
-        ]);
+        $store = DB::transaction(function () use ($user) {
+            $store = Store::firstOrCreate(
+                ['owner_user_id' => $user->user_id],
+                [
+                    'store_name' => trim($user->first_name.' '.$user->last_name) ?: $user->email,
+                    'status' => 'active',
+                ]
+            );
+
+            if ($user->user_type === 'vendor') {
+                VendorProfile::firstOrCreate(
+                    ['store_id' => $store->store_id],
+                    [
+                        'company_name' => $store->store_name,
+                        'business_address' => 'Gordon College Campus',
+                    ]
+                );
+            }
+
+            return $store;
+        });
+
+        $user->unsetRelation('store');
+
+        return $store;
     }
 
     /**

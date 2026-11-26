@@ -6,6 +6,7 @@ use App\View\Composers\RoleComposer;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +29,25 @@ class AppServiceProvider extends ServiceProvider
         // In production, generate https links only.
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+        }
+
+        // On Windows PHP installs where php.ini has no curl.cainfo / openssl.cafile set, point Guzzle's
+        // native 'verify' option at an installed root CA bundle (e.g. Git for Windows or XAMPP).
+        if (PHP_OS_FAMILY === 'Windows' && (string) ini_get('curl.cainfo') === '' && (string) ini_get('openssl.cafile') === '') {
+            $candidates = [
+                'C:/Program Files/Git/mingw64/etc/ssl/certs/ca-bundle.crt',
+                'C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt',
+                'C:/xampp/apache/bin/curl-ca-bundle.crt',
+                'C:/xampp/php/extras/ssl/cacert.pem',
+                'C:/php/extras/ssl/cacert.pem',
+            ];
+
+            foreach ($candidates as $bundle) {
+                if (is_file($bundle)) {
+                    Http::globalOptions(['verify' => $bundle]);
+                    break;
+                }
+            }
         }
 
         // Single place to change organization management access rules.

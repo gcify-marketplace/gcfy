@@ -1,8 +1,9 @@
 @php
     // Same RoleResolver the header uses via RoleComposer; this component has no composer of its own.
     $isVendor = \App\Support\RoleResolver::effectiveRole(auth()->user())['role'] === 'vendor';
+    $ownVendorId = auth()->user()?->ownedVendorId();
     $accountHref = $isVendor
-        ? route('vendor.show', auth()->user()?->ownedVendorId() ?? 1)
+        ? ($ownVendorId ? route('vendor.show', $ownVendorId) : route('vendor.my-store'))
         : route('profile.edit');
 
     $tabs = [

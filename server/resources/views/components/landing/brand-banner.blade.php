@@ -5,7 +5,6 @@
         ['image' => asset('images/landingPage/LOGO/gc.png'), 'alt' => 'Gordon College seal'],
         ['image' => asset('images/landingPage/LOGO/oc.png'), 'alt' => 'Olongapo City seal'],
     ];
-    $shieldVideoWebm = asset('images/landingPage/vid%26gift/GCfyLogo_transparent_final.webm');
     $shieldVideoMp4 = asset('images/landingPage/vid%26gift/GCfyLogoLogVId.mp4');
     $heading = 'Your brand has entered the campus.';
     $paragraph = "Get discovered across campus. Students check out right where they're browsing: books, uniforms, or tech. You don't chase buyers, they come to you. All powered by GCfy's Seller Tools.";
@@ -92,9 +91,9 @@
                 {{-- Right Column (visual) --}}
                 <div class="flex min-w-0 items-center justify-center md:justify-end">
                     <div class="relative aspect-[3/2] w-full max-w-[18rem] sm:aspect-[4/3] sm:max-w-md">
-                        @if($shieldVideoWebm)
+                        @if($shieldVideoMp4)
                             <video autoplay loop muted playsinline class="h-full w-full object-contain" style="mix-blend-mode: screen; mask-image: radial-gradient(ellipse closest-side at center, #000 60%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse closest-side at center, #000 60%, transparent 100%); aspect-ratio: 4/3;">
-                                <source src="{{ $shieldVideoWebm }}" type="video/webm">
+                                <source src="{{ $shieldVideoMp4 }}" type="video/mp4">
                             </video>
                         @else
                             <div class="flex h-full w-full items-center justify-center rounded-xl bg-white/5 text-sm text-white/60">

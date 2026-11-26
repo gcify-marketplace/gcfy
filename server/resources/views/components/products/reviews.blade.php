@@ -153,7 +153,7 @@
 
             <div class="mt-4 flex justify-end">
                 <button type="submit"
-                        class="min-h-[44px] px-6 rounded-xl bg-brand text-white text-sm font-bold shadow-sm btn-lift hover:bg-brand/90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Submit review</button>
+                        class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-xl bg-brand text-white text-sm font-bold shadow-sm btn-lift hover:bg-brand/90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Submit review</button>
             </div>
         </form>
         @endif
