@@ -671,8 +671,13 @@
                     <div x-show="tab === 'messages'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4">
                         <div class="space-y-6">
                             <x-ui.card class="p-8">
-                                <h2 class="text-2xl font-bold text-gray-900">Messages</h2>
-                                <p class="text-gray-500">Compilation of Messages</p>
+                                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-gray-900">Messages</h2>
+                                        <p class="text-gray-500">Your chats with stores. Open the inbox to see buying and selling chats together.</p>
+                                    </div>
+                                    <a href="{{ route('messages.index') }}" class="shrink-0 rounded-xl bg-brand px-4 py-2 text-center text-sm font-bold text-white hover:opacity-90">Open inbox</a>
+                                </div>
                             </x-ui.card>
                             <x-ui.card class="p-6 space-y-4">
                                 {{-- Your chats with stores (conversations); a click opens the chat dock (open-chat event). --}}

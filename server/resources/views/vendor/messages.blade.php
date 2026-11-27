@@ -7,6 +7,7 @@
                 title="Message Center"
                 subtitle="Communicate with buyers and customer support."
             />
+            <a href="{{ route('messages.index') }}" class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">See all my messages (buying &amp; selling) &rarr;</a>
         </x-slot>
 
         <x-slot name="stats">

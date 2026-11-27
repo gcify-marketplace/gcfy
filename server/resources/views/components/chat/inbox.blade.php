@@ -19,20 +19,28 @@
 @props([
     'conversations' => [],
     'showSubject' => false,
+    // Unified inbox: tag each row Buying / Selling.
+    'showSide' => false,
     'inputId' => 'chat-thread-input',
     'initialConversationId' => null,
+    // Unified inbox wording (defaults keep the Seller/Vendor Hub text).
+    'blockTitle' => 'Block this buyer?',
+    'blockMessage' => 'They will no longer be able to message you, and the conversation leaves your inbox.',
+    'emptyHint' => 'Pick a buyer from the list to view the thread.',
 ])
 
 <div
     x-data="{
         query: '',
         filter: 'all',
+        side: 'all', // all | buying | selling (unified /messages tabs; rows carry row.side)
         rows: @js($conversations),
         blocked: [],
         selectedId: null,
         initialConversationId: @js((int) ($initialConversationId ?? request()->query('conversation', 0))),
         showTimes: true,
         showSubject: @js((bool) $showSubject),
+        showSide: @js((bool) $showSide),
         inputId: @js($inputId),
         ...chatBox(),
         get visibleRows() { return this.rows.filter((row) => this.matches(row)); },
@@ -52,6 +60,7 @@
         selectedRow() { return this.rows.find((row) => row.id === this.selectedId) || null; },
         matches(row) {
             if (this.blocked.includes(String(row.id))) return false;
+            if (this.side !== 'all' && row.side !== this.side) return false;
             const needle = this.query.trim().toLowerCase();
             if (needle) {
                 const fields = [row.name, row.preview];
@@ -121,7 +130,12 @@
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-baseline justify-between gap-2">
-                                        <span class="truncate text-sm" :class="row.unread ? 'font-black text-gray-900' : 'font-semibold text-gray-900'" x-text="row.name"></span>
+                                        <span class="flex min-w-0 items-center gap-1.5">
+                                            <span class="truncate text-sm" :class="row.unread ? 'font-black text-gray-900' : 'font-semibold text-gray-900'" x-text="row.name"></span>
+                                            <template x-if="showSide">
+                                                <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide" :class="row.side === 'selling' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700'" x-text="row.side === 'selling' ? 'Selling' : 'Buying'"></span>
+                                            </template>
+                                        </span>
                                         <span class="shrink-0 text-[10px] text-gray-400" x-text="row.messages.length ? row.messages[row.messages.length - 1].time : row.date"></span>
                                     </span>
                                     <template x-if="showSubject && row.subject">
@@ -136,7 +150,7 @@
 
                 <div x-show="visibleRows.length === 0" x-cloak class="p-5 text-center">
                     <x-ui.empty-state title="No conversations found" message="Try a different search or filter." icon="search" />
-                    <button type="button" @click="query = ''; filter = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
+                    <button type="button" @click="query = ''; filter = 'all'; side = 'all'" class="mt-4 inline-flex items-center justify-center rounded-xl border border-brand px-4 py-2 text-xs font-bold text-brand transition hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Clear filters</button>
                 </div>
             </div>
 
@@ -176,6 +190,7 @@
                                         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z"/></svg>
                                     </button>
                                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
+                                        <a x-show="selectedRow() && selectedRow().profileUrl" :href="selectedRow() ? selectedRow().profileUrl : '#'" role="menuitem" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50">View profile</a>
                                         <button type="button" role="menuitem" @click="open = false; toggleRead(selectedRow())" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-600 transition hover:bg-gray-50" x-text="selectedRow() && selectedRow().unread ? 'Mark as read' : 'Mark as unread'"></button>
                                         <button type="button" role="menuitem" @click="open = false; $dispatch('open-block-buyer', { id: selectedId })" class="block w-full px-4 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50">Block</button>
                                     </div>
@@ -198,7 +213,7 @@
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                     </div>
                     <p class="text-sm font-semibold text-gray-900">Select a conversation to start messaging</p>
-                    <p class="text-xs text-gray-500">Pick a buyer from the list to view the thread.</p>
+                    <p class="text-xs text-gray-500">{{ $emptyHint }}</p>
                 </div>
             </div>
         </div>
@@ -210,8 +225,8 @@
 
     <x-ui.confirm-dialog
         event="open-block-buyer"
-        title="Block this buyer?"
-        message="They will no longer be able to message you, and the conversation leaves your inbox."
+        :title="$blockTitle"
+        :message="$blockMessage"
         confirm-label="Block"
         :danger="true"
     />

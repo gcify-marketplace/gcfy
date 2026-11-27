@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 // Buyer <-> store chat (conversations, messages, user_blocks). Rules in App\Services\ChatService.
-// Pages: Seller Hub / Vendor Hub "Messages" (store inbox) and the floating chat dock (buyer side).
+// Pages: /messages (unified inbox, buying + selling), Seller Hub / Vendor Hub "Messages" (store inbox)
+// and the floating chat dock (buyer side).
 class ChatController extends Controller
 {
     /** Seller Hub "Messages" and Vendor Hub "Message Center" (same data, different layout). */
@@ -23,6 +24,24 @@ class ChatController extends Controller
         return view($request->routeIs('vendor.*') ? 'vendor.messages' : 'seller.messages', [
             'conversations' => $conversations,
             'totalConversations' => count($conversations),
+        ]);
+    }
+
+    /**
+     * GET /messages: one inbox for everything the user is in, tabs All / Buying / Selling.
+     * A student who both buys and sells sees every chat in one place (Hub "Messages" pages still show the store side).
+     */
+    public function all(Request $request): View
+    {
+        $conversations = ChatService::allInbox($request->user());
+        $sides = collect($conversations)->countBy('side');
+
+        return view('messages.index', [
+            'conversations' => $conversations,
+            'totalConversations' => count($conversations),
+            'buyingCount' => $sides->get('buying', 0),
+            'sellingCount' => $sides->get('selling', 0),
+            'hasStore' => $request->user()->store !== null,
         ]);
     }
 

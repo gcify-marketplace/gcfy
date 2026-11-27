@@ -81,11 +81,28 @@ class ChatService
             ->keyBy(fn ($row) => 'c'.$row['id'])->all();
     }
 
+    /**
+     * Unified inbox (/messages): every conversation the user is in, as a buyer (with stores) AND as a
+     * store owner (with buyers). Each row carries side = buying | selling for the All / Buying / Selling tabs,
+     * like the single inbox of C2C marketplaces (Carousell, Facebook Marketplace) where one account both buys and sells.
+     */
+    public static function allInbox(User $user): array
+    {
+        $storeId = $user->store?->store_id;
+
+        return self::rows(Conversation::where(function (Builder $q) use ($user, $storeId) {
+            $q->where('buyer_id', $user->user_id);
+            if ($storeId !== null) {
+                $q->orWhere('store_id', $storeId);
+            }
+        }), $user);
+    }
+
     private static function rows(Builder $query, User $viewer): array
     {
         $blocked = self::blockedIds($viewer);
 
-        return $query->with(['store.owner', 'buyer', 'product'])
+        return $query->with(['store.owner', 'store.vendorProfile', 'buyer', 'product'])
             ->withMax('messages', 'message_id')
             ->get()
             ->reject(fn (Conversation $c) => in_array(self::otherUser($viewer, $c)?->user_id, $blocked, true))
@@ -96,7 +113,7 @@ class ChatService
 
     public static function row(Conversation $c, User $viewer): array
     {
-        $c->loadMissing(['store.owner', 'buyer', 'product']);
+        $c->loadMissing(['store.owner', 'store.vendorProfile', 'buyer', 'product']);
         $asBuyer = $c->buyer_id === $viewer->user_id;
         $name = $asBuyer ? $c->store->store_name : $c->buyer->name;
 
@@ -109,6 +126,12 @@ class ChatService
             'id' => $c->conversation_id,
             'conversationId' => $c->conversation_id,
             'storeId' => $c->store_id,
+            // buying = I am the buyer (chat with a store); selling = I own the store (chat with a buyer).
+            'side' => $asBuyer ? 'buying' : 'selling',
+            // The other side's public page: the store for a buyer, the buyer's member profile for the store.
+            'profileUrl' => $asBuyer
+                ? ($c->store->vendorProfile ? route('vendor.show', $c->store_id) : route('profile.show', $c->store_id))
+                : route('people.show', $c->buyer_id),
             'name' => $name,
             'initials' => mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : '')),
             'tone' => self::TONES[$c->conversation_id % count(self::TONES)],
