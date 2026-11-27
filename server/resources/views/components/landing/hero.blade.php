@@ -2,16 +2,41 @@
     $heroImage = asset('images/landingPage/landing_videoplaceholder.jpg');
     $heroVideo = asset('videos/hero.mp4');
     $heroPoster = asset('images/hero-poster.jpg');
+    $promoVideo = asset('videos/promo-video.mp4');
     $paragraphLines = [
         'Buy, sell, and discover products and services',
         'within the Gordon College Institutions. ',
         'Trusted. Convenient. Made for us.',
     ];
-    $primaryCta = ['label' => 'Get Started', 'href' => '#'];
-    $secondaryCta = ['label' => 'Why use GCMarketPlace?', 'href' => '#'];
+    $primaryCta = ['label' => 'Get Started', 'href' => auth()->check() ? route('products.index') : route('register')];
+    $secondaryCta = ['label' => 'Why use GCMarketPlace?', 'href' => $promoVideo];
 @endphp
 
-<section class="relative isolate min-h-[60svh] sm:min-h-[68svh] lg:min-h-[48rem] flex items-center overflow-hidden w-full max-w-full">
+<section
+    x-data="{
+        promoOpen: false,
+        openPromo() {
+            this.promoOpen = true;
+            this.$nextTick(() => {
+                const v = this.$refs.promoVideo;
+                if (v) {
+                    v.currentTime = 0;
+                    v.play().catch(() => {});
+                }
+            });
+        },
+        closePromo() {
+            const v = this.$refs.promoVideo;
+            if (v) {
+                v.pause();
+            }
+            this.promoOpen = false;
+        },
+    }"
+    x-effect="document.body.classList.toggle('overflow-hidden', promoOpen)"
+    @keydown.escape.window="if (promoOpen) closePromo()"
+    class="relative isolate min-h-[60svh] sm:min-h-[68svh] lg:min-h-[48rem] flex items-center overflow-hidden w-full max-w-full"
+>
     {{-- Background Media Layer: sharp fallback JPG under the video; poster under prefers-reduced-motion --}}
     <div class="absolute inset-0 -z-10 overflow-hidden">
         <img src="{{ $heroImage }}" alt="" aria-hidden="true" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover">
@@ -72,12 +97,77 @@
                     {{ $primaryCta['label'] }}
                 </a>
 
-                {{-- Outline White Button --}}
+                {{-- Outline White Button: opens promo video lightbox --}}
                 <a href="{{ $secondaryCta['href'] }}"
-                   class="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center px-5 sm:px-7 py-2.5 sm:py-3 border-2 border-white text-white text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors text-center">
-                    {{ $secondaryCta['label'] }}
+                   @click.prevent="openPromo()"
+                   class="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 border-2 border-white text-white text-sm sm:text-base font-semibold rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <span>{{ $secondaryCta['label'] }}</span>
                 </a>
             </div>
         </div>
     </div>
+
+    {{-- Promo Video Lightbox Modal --}}
+    <template x-teleport="body">
+        <div
+            x-show="promoOpen"
+            x-cloak
+            role="dialog"
+            aria-modal="true"
+            aria-label="Why use GCMarketPlace promo video"
+            class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+        >
+            <div
+                x-show="promoOpen"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @click="closePromo()"
+                class="fixed inset-0 bg-black/80 backdrop-blur-sm"
+                aria-hidden="true"
+            ></div>
+
+            <div
+                x-show="promoOpen"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-neutral-950 shadow-2xl"
+            >
+                <div class="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-5">
+                    <p class="text-sm font-bold text-white">Why use GCMarketPlace?</p>
+                    <button
+                        type="button"
+                        @click="closePromo()"
+                        aria-label="Close video"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <video
+                    x-ref="promoVideo"
+                    controls
+                    playsinline
+                    preload="none"
+                    class="aspect-video w-full bg-black"
+                >
+                    <source src="{{ $promoVideo }}" type="video/mp4">
+                    Your browser does not support HTML5 video.
+                </video>
+            </div>
+        </div>
+    </template>
 </section>
