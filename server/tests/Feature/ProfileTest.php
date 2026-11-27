@@ -23,14 +23,17 @@ class ProfileTest extends TestCase
 
     public function test_profile_information_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'first_name' => 'Original',
+            'last_name' => 'Name',
+        ]);
 
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'first_name' => 'Test',
-                'last_name' => 'User',
                 'email' => 'test@gordoncollege.edu.ph',
+                'username' => 'orig_user',
+                'bio' => 'Hello GCfy',
             ]);
 
         $response
@@ -39,9 +42,41 @@ class ProfileTest extends TestCase
 
         $user->refresh();
 
-        $this->assertSame('Test User', $user->name);
+        $this->assertSame('Original Name', $user->name);
         $this->assertSame('test@gordoncollege.edu.ph', $user->email);
+        $this->assertSame('orig_user', $user->username);
+        $this->assertSame('Hello GCfy', $user->bio);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_first_name_and_last_name_cannot_be_changed_via_profile_update(): void
+    {
+        $user = User::factory()->create([
+            'first_name' => 'Juan',
+            'last_name' => 'Dela Cruz',
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'first_name' => 'Tampered',
+                'last_name' => 'Name',
+                'username' => 'juan_dc',
+                'phone' => '0917 123 4567',
+                'bio' => 'Campus seller',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile?tab=settings');
+
+        $user->refresh();
+
+        $this->assertSame('Juan', $user->first_name);
+        $this->assertSame('Dela Cruz', $user->last_name);
+        $this->assertSame('juan_dc', $user->username);
+        $this->assertSame('0917 123 4567', $user->phone);
+        $this->assertSame('Campus seller', $user->bio);
     }
 
     public function test_profile_email_cannot_be_changed_to_a_non_school_address(): void

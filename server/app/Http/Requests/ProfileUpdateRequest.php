@@ -13,8 +13,8 @@ use Illuminate\Validation\Rule;
  */
 class ProfileUpdateRequest extends FormRequest
 {
-    /** Columns this form may change (never is_admin / status / user_type). */
-    public const FIELDS = ['first_name', 'last_name', 'email', 'username', 'phone', 'student_id_number', 'year_level', 'department_id', 'campus_id', 'bio'];
+    /** Columns this form may change (never is_admin / status / user_type / first_name / last_name). */
+    public const FIELDS = ['email', 'username', 'phone', 'student_id_number', 'year_level', 'department_id', 'campus_id', 'bio'];
 
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -22,8 +22,6 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:20'],
-            'last_name' => ['required', 'string', 'max:20'],
             'email' => [
                 'sometimes',
                 'required',
@@ -48,8 +46,6 @@ class ProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'first_name.max' => 'First name must not exceed 20 characters.',
-            'last_name.max' => 'Last name must not exceed 20 characters.',
             'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph).',
             'username.max' => 'Username must not exceed 20 characters.',
             'username.unique' => 'That username is taken.',

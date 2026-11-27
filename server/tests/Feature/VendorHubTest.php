@@ -183,6 +183,8 @@ class VendorHubTest extends TestCase
     public function test_user_settings_name_password_and_notification_switches(): void
     {
         $vendor = $this->vendorAccount();
+        $originalFirst = $vendor->first_name;
+        $originalLast = $vendor->last_name;
         $vendor->forceFill(['password' => Hash::make('old-password')])->save();
 
         $this->actingAs($vendor)->patchJson('/vendor/user-settings', ['name' => 'Vena Dor', 'email' => $vendor->email, 'currentPassword' => 'wrong', 'password' => 'new-password1', 'password_confirmation' => 'new-password1'])
@@ -194,8 +196,8 @@ class VendorHubTest extends TestCase
         ])->assertOk();
 
         $vendor->refresh();
-        $this->assertSame('Vena', $vendor->first_name);
-        $this->assertSame('Dor', $vendor->last_name);
+        $this->assertSame($originalFirst, $vendor->first_name);
+        $this->assertSame($originalLast, $vendor->last_name);
         $this->assertTrue(Hash::check('new-password1', $vendor->password));
         $this->assertDatabaseHas('user_preferences', ['user_id' => $vendor->user_id, 'notify_orders' => 0, 'notify_low_stock' => 0]);
 

@@ -57,24 +57,18 @@ class MaxLengthEnforcementTest extends TestCase
         $tooLong = $this->actingAs($user)
             ->from('/profile')
             ->patch('/profile', [
-                'first_name' => str_repeat('F', 21),
-                'last_name' => str_repeat('L', 21),
                 'username' => str_repeat('u', 21),
                 'bio' => str_repeat('b', 21),
             ]);
 
         $tooLong->assertRedirect('/profile')
             ->assertSessionHasErrors([
-                'first_name' => 'First name must not exceed 20 characters.',
-                'last_name' => 'Last name must not exceed 20 characters.',
                 'username' => 'Username must not exceed 20 characters.',
                 'bio' => 'Bio must not exceed 20 characters.',
             ]);
 
         $valid = $this->actingAs($user)
             ->patch('/profile', [
-                'first_name' => str_repeat('F', 20),
-                'last_name' => str_repeat('L', 20),
                 'username' => str_repeat('u', 20),
                 'bio' => str_repeat('b', 20),
             ]);
@@ -83,8 +77,6 @@ class MaxLengthEnforcementTest extends TestCase
             ->assertRedirect('/profile?tab=settings');
 
         $user->refresh();
-        $this->assertSame(str_repeat('F', 20), $user->first_name);
-        $this->assertSame(str_repeat('L', 20), $user->last_name);
         $this->assertSame(str_repeat('u', 20), $user->username);
         $this->assertSame(str_repeat('b', 20), $user->bio);
     }

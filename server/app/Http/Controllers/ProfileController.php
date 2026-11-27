@@ -168,8 +168,12 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // forceFill with an explicit list: these columns are not mass-assignable on purpose (see User).
-        $request->user()->forceFill(Arr::only($request->validated(), ProfileUpdateRequest::FIELDS));
+        // forceFill with an explicit list: first_name and last_name are immutable after registration.
+        $allowed = Arr::except(
+            Arr::only($request->validated(), ProfileUpdateRequest::FIELDS),
+            ['first_name', 'last_name']
+        );
+        $request->user()->forceFill($allowed);
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

@@ -20,14 +20,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <x-input-label for="first_name" :value="__('First Name')" />
-                <x-text-input id="first_name" name="first_name" type="text" class="mt-1 block w-full" :value="old('first_name', $user->first_name)" maxlength="20" required autofocus autocomplete="given-name" />
-                <x-input-error class="mt-2" :messages="$errors->get('first_name')" />
+                <x-text-input id="first_name" type="text" class="mt-1 block w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->first_name" disabled />
             </div>
             <div>
                 <x-input-label for="last_name" :value="__('Last Name')" />
-                <x-text-input id="last_name" name="last_name" type="text" class="mt-1 block w-full" :value="old('last_name', $user->last_name)" maxlength="20" required autocomplete="family-name" />
-                <x-input-error class="mt-2" :messages="$errors->get('last_name')" />
+                <x-text-input id="last_name" type="text" class="mt-1 block w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->last_name" disabled />
             </div>
+            <p class="sm:col-span-2 -mt-2 text-xs text-gray-500">Set at registration and cannot be changed. Contact support if your name needs correction.</p>
         </div>
 
         <div>

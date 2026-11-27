@@ -258,17 +258,12 @@ class HubController extends Controller
         $changingPassword = filled($request->input('currentPassword')) || filled($request->input('password'));
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->user_id, 'user_id')],
             'currentPassword' => [$changingPassword ? 'required' : 'nullable', 'current_password'],
             'password' => [$changingPassword ? 'required' : 'nullable', 'string', 'min:8', 'confirmed'],
             'notifyOrders' => ['boolean'],
             'notifyLowStock' => ['boolean'],
         ], ['currentPassword.current_password' => 'The current password is incorrect.'], ['password_confirmation' => 'confirmation']);
-
-        $parts = preg_split('/\s+/', trim($data['name']), 2);
-        $user->first_name = $parts[0];
-        $user->last_name = $parts[1] ?? $user->last_name;
 
         $emailChanged = strcasecmp($user->email, $data['email']) !== 0;
         if ($emailChanged) {

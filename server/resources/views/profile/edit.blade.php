@@ -248,15 +248,14 @@
                                         @method('PATCH')
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
-                                                <x-input-label for="first_name" value="First Name *" />
-                                                <x-text-input id="first_name" name="first_name" class="mt-1 w-full" :value="old('first_name', $user->first_name)" required maxlength="20" />
-                                                <x-input-error :messages="$errors->get('first_name')" class="mt-1" />
+                                                <x-input-label for="first_name" value="First Name" />
+                                                <x-text-input id="first_name" class="mt-1 w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->first_name" disabled />
                                             </div>
                                             <div>
-                                                <x-input-label for="last_name" value="Last Name *" />
-                                                <x-text-input id="last_name" name="last_name" class="mt-1 w-full" :value="old('last_name', $user->last_name)" required maxlength="20" />
-                                                <x-input-error :messages="$errors->get('last_name')" class="mt-1" />
+                                                <x-input-label for="last_name" value="Last Name" />
+                                                <x-text-input id="last_name" class="mt-1 w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->last_name" disabled />
                                             </div>
+                                            <p class="md:col-span-2 -mt-4 text-xs text-gray-400">Set at registration and cannot be changed. Contact support if your name needs correction.</p>
                                             <div>
                                                 <x-input-label for="username" value="Username" />
                                                 <x-text-input id="username" name="username" class="mt-1 w-full" :value="old('username', $user->username)" maxlength="20" placeholder="e.g. ana_reyes" />

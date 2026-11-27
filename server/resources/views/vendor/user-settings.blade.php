@@ -29,7 +29,6 @@
             validate() {
                 const errors = {};
 
-                if (! String(this.form.name).trim()) errors.name = 'Full name is required.';
                 if (! String(this.form.email).trim()) errors.email = 'Account email is required.';
                 else if (! this.validEmail(this.form.email)) errors.email = 'Enter a valid email address.';
 
@@ -49,7 +48,6 @@
                 if (! this.validate()) return;
                 this.saving = true;
                 window.gcfyApi.send('PATCH', @js(route('vendor.user-settings.update')), {
-                    name: this.form.name,
                     email: this.form.email,
                     currentPassword: this.form.currentPassword,
                     password: this.form.password,
@@ -96,9 +94,8 @@
                 <div class="grid gap-5 p-6 sm:grid-cols-2">
                     <div>
                         <x-input-label for="account-name" value="Full Name" />
-                        <x-text-input id="account-name" type="text" class="mt-1 block w-full" x-model="form.name" autocomplete="name" />
-                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                        <p x-show="errors.name" x-cloak x-text="errors.name" role="alert" class="mt-2 text-sm text-red-600"></p>
+                        <x-text-input id="account-name" type="text" class="mt-1 block w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$account['name']" disabled />
+                        <p class="mt-1.5 text-xs text-gray-400">Set at registration and cannot be changed. Contact support if your name needs correction.</p>
                     </div>
                     <div>
                         <x-input-label for="account-email" value="Account Email" />
