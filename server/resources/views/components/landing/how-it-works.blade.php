@@ -29,7 +29,7 @@
                     </p>
                     <div class="mt-auto">
                         @if (file_exists(public_path($step['img'])))
-                            <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" loading="lazy" decoding="async" class="w-full h-48 object-cover rounded-xl shadow-inner ring-1 ring-gray-200 bg-gray-100">
+                            <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" loading="lazy" decoding="async" style="object-position: {{ $step['img_pos'] ?? 'center center' }};" class="w-full h-48 object-cover rounded-xl shadow-inner ring-1 ring-gray-200 bg-gray-100">
                         @else
                             {{-- No screenshot yet ({{ $step['img'] }}): a branded panel instead of an empty box. --}}
                             <div class="w-full h-48 rounded-xl bg-gradient-to-br from-brand/90 to-brand/60 flex flex-col items-center justify-center text-white" aria-hidden="true">

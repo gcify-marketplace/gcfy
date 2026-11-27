@@ -42,18 +42,21 @@ return [
             'title' => 'Browse or Post',
             'desc' => 'Find uniforms, books, and electronics from fellow GC students, or list your own good gear with your verified GC email in under a minute.',
             'img' => 'images/landingPage/how-step-1.jpg',
+            'img_pos' => 'center center',
         ],
         1 => [
             'id' => '02',
             'title' => 'Chat and Pick a Spot',
             'desc' => 'Message the seller in the app. Agree on a time at the GC Atrium, Gordon College Main Campus, or Pag Asa Market at Olongapo City.',
             'img' => 'images/landingPage/how-step-2.jpg',
+            'img_pos' => '55% 40%',
         ],
         2 => [
             'id' => '03',
             'title' => 'Inspect and Hand-Off',
             'desc' => 'Meet face-to-face, check the item, and settle up with the seller. Prefer not to meet? Arrange delivery instead.',
             'img' => 'images/landingPage/how-step-3.jpg',
+            'img_pos' => 'center 65%',
         ],
     ],
     'feature_strip' => [
