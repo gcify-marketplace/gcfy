@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Models\User;
+use App\Services\PromotionService;
 
 /**
  * The live parts of the landing page (was app/Support/Mock/MockLanding.php).
@@ -65,16 +66,23 @@ class LandingPresenter
             ->orderBy('ends_at')
             ->get();
 
-        $deals = [];
+        $dealsByProduct = [];
         foreach ($promotions as $promotion) {
+            $percent = (float) $promotion->discount_percent;
             foreach ($promotion->products as $product) {
                 /** @var Product $product */
+                $pid = (int) $product->product_id;
+                if (isset($dealsByProduct[$pid]) && $dealsByProduct[$pid]['discount'] >= $percent) {
+                    continue;
+                }
+
                 $original = (float) $product->price;
-                $deals[] = [
-                    'slug' => (string) $product->product_id,
-                    'url' => route('products.show', $product->product_id),
+                $dealsByProduct[$pid] = [
+                    'slug' => (string) $pid,
+                    'url' => route('products.show', $pid),
                     'title' => $product->name,
-                    'price' => round($original * (1 - (float) $promotion->discount_percent / 100), 2),
+                    'discount' => (int) round($percent),
+                    'price' => PromotionService::price($original, $percent),
                     'original_price' => $original,
                     'seller' => $promotion->store->store_name,
                     'secs' => max(0, (int) $now->diffInSeconds($promotion->ends_at)),
@@ -83,7 +91,7 @@ class LandingPresenter
             }
         }
 
-        return array_slice($deals, 0, $limit);
+        return array_slice(array_values($dealsByProduct), 0, $limit);
     }
 
     /** Counted from the database (labels from the original design). */

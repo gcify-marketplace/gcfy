@@ -78,6 +78,7 @@ class ProductPresenter
             'seller_title' => $store ? self::sellerTitle($store) : null,
             'seller_reviews' => (int) ($store?->reviews_count ?? 0),
             'condition' => self::CONDITION_LABELS[$product->item_condition] ?? null,
+            'condition_code' => $product->item_condition,
             'status' => $product->status,
             'created_at' => $product->posted_at?->toDateString(),
             'stock' => $product->stock_count,

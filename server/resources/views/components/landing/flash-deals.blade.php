@@ -3,13 +3,21 @@
 @php
   $hasDeals = ! empty($deals);
   $deals = $hasDeals ? collect($deals)->map(function ($deal) {
-    $discount = (int) round((1 - $deal['price'] / $deal['original_price']) * 100);
-    $ends_ms = (now()->timestamp + $deal['secs']) * 1000;
-    $h = floor($deal['secs'] / 3600);
-    $m = floor(($deal['secs'] % 3600) / 60);
-    $s = $deal['secs'] % 60;
-    $initial = sprintf('%02d:%02d:%02d', $h, $m, $s);
-    return array_merge($deal, ['discount' => $discount, 'ends_ms' => $ends_ms, 'initial' => $initial]);
+    $orig = (float) ($deal['original_price'] ?? 0);
+    $price = (float) ($deal['price'] ?? 0);
+    $discount = isset($deal['discount'])
+      ? (int) round((float) $deal['discount'])
+      : ($orig > 0 ? (int) round((1 - $price / $orig) * 100) : 0);
+    $secs = max(0, (int) ($deal['secs'] ?? 0));
+    $ends_ms = (now()->timestamp + $secs) * 1000;
+    $d = intdiv($secs, 86400);
+    $h = intdiv($secs % 86400, 3600);
+    $m = intdiv($secs % 3600, 60);
+    $s = $secs % 60;
+    $initial = $d > 0
+      ? sprintf('%dd %02d:%02d:%02d', $d, $h, $m, $s)
+      : sprintf('%02d:%02d:%02d', $h, $m, $s);
+    return array_merge($deal, ['discount' => $discount, 'secs' => $secs, 'ends_ms' => $ends_ms, 'initial' => $initial]);
   })->toArray() : [];
 @endphp
 @if (! empty($deals))
@@ -30,7 +38,11 @@
           const s = this.left(end);
           if (s === 0) return 'Ended';
           const p = n => String(n).padStart(2, '0');
-          return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
+          const d = Math.floor(s / 86400);
+          const h = Math.floor((s % 86400) / 3600);
+          const m = Math.floor((s % 3600) / 60);
+          const sec = s % 60;
+          return (d > 0 ? d + 'd ' : '') + p(h) + ':' + p(m) + ':' + p(sec);
         },
       }"
       x-init="

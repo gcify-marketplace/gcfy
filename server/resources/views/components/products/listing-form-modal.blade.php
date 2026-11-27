@@ -26,7 +26,7 @@
         'id' => $listing['id'] ?? null,
         'name' => $listing['name'] ?? $listing['title'] ?? '',
         'description' => $listing['description'] ?? '',
-        'price' => $listing['price'] ?? '',
+        'price' => $listing['original_price'] ?? $listing['price'] ?? '',
         'stock' => $listing['stock'] ?? 1,
         'category' => $listing['category'] ?? $listing['tag'] ?? '',
         'location' => $listing['location'] ?? 'GC Main Campus',
@@ -90,7 +90,8 @@
                 const p = this.initial || {};
                 base.name = p.name || '';
                 base.description = p.description || '';
-                base.price = (p.price === null || p.price === undefined) ? '' : String(p.price);
+                const rawPrice = (p.original_price !== null && p.original_price !== undefined) ? p.original_price : p.price;
+                base.price = (rawPrice === null || rawPrice === undefined) ? '' : String(rawPrice);
                 const parsedStock = Number(p.stock);
                 base.stock = Number.isFinite(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 1;
                 base.category = p.category || '';
@@ -287,7 +288,8 @@
                 if (!String(this.form.name).trim()) errors.name = 'Product name is required.';
                 if (!String(this.form.description).trim()) errors.description = 'Product description is required.';
                 else if (this.form.description.length > 500) errors.description = 'Keep the description under 500 characters.';
-                if (this.form.price === '' || this.form.price === null || !(Number(this.form.price) > 0)) errors.price = 'Enter a price greater than zero.';
+                const priceNum = Number(this.form.price);
+                if (this.form.price === '' || this.form.price === null || !Number.isFinite(priceNum) || priceNum <= 0) errors.price = 'Enter a price greater than zero.';
                 const stockNum = Number(this.form.stock);
                 if (!Number.isFinite(stockNum) || stockNum < 0) errors.stock = 'Enter a stock of zero or more.';
                 if (!this.form.category) errors.category = 'Select a product category.';
@@ -328,7 +330,9 @@
                     .then(async (response) => {
                         const body = await response.json().catch(() => ({}));
                         if (response.ok) {
-                            window.location.href = body.redirect;
+                            const target = body.redirect || window.location.href;
+                            if (target === window.location.href.split('#')[0]) window.location.reload();
+                            else window.location.assign(target);
                             return;
                         }
                         this.isSubmitting = false;
@@ -566,7 +570,7 @@
                                         type="number"
                                         min="0"
                                         step="0.01"
-                                        x-model.number="form.price"
+                                        x-model="form.price"
                                         placeholder="Insert price"
                                         :aria-invalid="!!errors.price"
                                         aria-describedby="listing-price-error"

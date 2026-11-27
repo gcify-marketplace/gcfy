@@ -5,9 +5,15 @@
             filtersOpen: false,
             sortOption: 'Most Recent',
             selectedCategory: @js($selectedCategory ?? 'All'),
+            selectedConditions: [],
+            selectedLocations: [],
+            searchQuery: '',
             currentPage: 1,
             products: @js($products),
             init() {
+                this.$watch('selectedCategory', () => { this.currentPage = 1; });
+                this.$watch('sortOption', () => { this.currentPage = 1; });
+                this.$watch('searchQuery', () => { this.currentPage = 1; });
                 if (this.selectedCategory !== 'All') {
                     this.$nextTick(() => {
                         const element = document.getElementById('product-grid');
@@ -24,8 +30,40 @@
                     });
                 }
             },
+            toggleCondition(code) {
+                const idx = this.selectedConditions.indexOf(code);
+                if (idx === -1) this.selectedConditions.push(code);
+                else this.selectedConditions.splice(idx, 1);
+                this.currentPage = 1;
+            },
+            toggleLocation(location) {
+                const idx = this.selectedLocations.indexOf(location);
+                if (idx === -1) this.selectedLocations.push(location);
+                else this.selectedLocations.splice(idx, 1);
+                this.currentPage = 1;
+            },
+            clearFilters() {
+                this.selectedCategory = 'All';
+                this.selectedConditions = [];
+                this.selectedLocations = [];
+                this.searchQuery = '';
+                this.currentPage = 1;
+            },
+            get hasActiveFilters() {
+                return this.selectedCategory !== 'All'
+                    || this.selectedConditions.length > 0
+                    || this.selectedLocations.length > 0
+                    || this.searchQuery.trim() !== '';
+            },
             get filteredProducts() {
-                let list = this.products.filter(p => this.selectedCategory === 'All' || p.tag === this.selectedCategory);
+                const q = this.searchQuery.trim().toLowerCase();
+                let list = this.products.filter(p => {
+                    if (this.selectedCategory !== 'All' && p.tag !== this.selectedCategory && p.category !== this.selectedCategory) return false;
+                    if (this.selectedConditions.length > 0 && !this.selectedConditions.includes(p.condition_code)) return false;
+                    if (this.selectedLocations.length > 0 && !this.selectedLocations.includes(p.location)) return false;
+                    if (q && !String(p.name || '').toLowerCase().includes(q) && !String(p.description || '').toLowerCase().includes(q) && !String(p.seller || '').toLowerCase().includes(q)) return false;
+                    return true;
+                });
                 if (this.sortOption === 'Price: Low to High') list.sort((a, b) => a.price - b.price);
                 if (this.sortOption === 'Price: High to Low') list.sort((a, b) => b.price - a.price);
                 if (this.sortOption === 'Rating') list.sort((a, b) => b.rating - a.rating);
@@ -80,7 +118,12 @@
                                 </a>
                                 <div class="mt-2 sm:mt-2.5 flex flex-wrap items-center justify-between gap-1">
                                     <span class="max-w-full truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-brand/10 text-brand rounded" x-text="product.tag"></span>
-                                    <span class="text-xs sm:text-sm font-bold text-gray-900 whitespace-nowrap" x-text="'&#8369;' + product.price.toFixed(2)"></span>
+                                    <div class="flex items-baseline gap-1.5 whitespace-nowrap">
+                                        <span class="text-xs sm:text-sm font-bold" :class="product.discount_percent ? 'text-brand' : 'text-gray-900'" x-text="'&#8369;' + Number(product.price).toFixed(2)"></span>
+                                        <template x-if="product.original_price">
+                                            <span class="text-[10px] sm:text-xs text-gray-400 line-through" x-text="'&#8369;' + Number(product.original_price).toFixed(2)"></span>
+                                        </template>
+                                    </div>
                                 </div>
                                 <div class="my-2.5 border-t border-gray-100"></div>
                                 <div class="mt-auto flex items-center gap-2 min-w-0">
@@ -98,7 +141,15 @@
                     </template>
                 </div>
 
-                <div class="mt-10 flex flex-col items-center gap-4">
+                <div x-show="filteredProducts.length === 0" x-cloak class="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-sm">
+                    <p class="text-base font-bold text-gray-900">No matching products</p>
+                    <p class="mt-1 text-sm text-gray-500">Try adjusting or clearing your active filters.</p>
+                    <button type="button" @click="clearFilters()" class="mt-4 inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand/90">
+                        Clear filters
+                    </button>
+                </div>
+
+                <div x-show="filteredProducts.length > 0" class="mt-10 flex flex-col items-center gap-4">
                     <div class="flex items-center gap-4">
                         <button @click="currentPage--"
                                 x-show="currentPage > 1"

@@ -1,13 +1,12 @@
 @props(['deal'])
 
-<a href="{{ route('products.index') }}"
-   {{-- TODO(backend): link to the listing page --}}
+<a href="{{ $deal['url'] ?? route('products.index') }}"
    class="group block focus-visible:outline-none"
    :style="ended({{ $deal['ends_ms'] }}) ? 'order: 1' : 'order: 0'">
     {{-- group = children can react to hover with group-hover: --}}
 
     <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-neutral-900 shadow-md transition-all duration-300 group-hover:shadow-xl group-focus-visible:ring-2 group-focus-visible:ring-amber-400 motion-reduce:transition-none">
-      @if (file_exists(public_path($deal['image'])))
+      @if (! empty($deal['image']) && is_file(public_path($deal['image'])))
         <img src="{{ asset($deal['image']) }}" alt="{{ $deal['title'] }}" loading="lazy"
              decoding="async" width="400" height="300" class="absolute inset-0 h-full w-full object-cover transition-transform
              duration-500 group-hover:scale-105 motion-reduce:transition-none">
@@ -35,9 +34,9 @@
 
     <h3 class="mt-1 line-clamp-2 text-base font-semibold text-white group-hover:underline underline-offset-4">{{ $deal['title'] }}</h3>
     <p class="mt-1 flex flex-wrap items-baseline gap-2">
-      <span class="text-lg font-bold text-white">₱{{ number_format($deal['price']) }}</span>
-      <span class="text-sm text-white/50 line-through">₱{{ number_format($deal['original_price']) }}</span>
+      <span class="text-lg font-bold text-white tabular-nums">₱{{ number_format((float) $deal['price'], 2) }}</span>
+      <span class="text-sm text-white/50 line-through tabular-nums">₱{{ number_format((float) $deal['original_price'], 2) }}</span>
     </p>
-    <p class="mt-1 text-xs text-white/60">Save ₱{{ number_format($deal['original_price'] - $deal['price']) }}</p>
+    <p class="mt-1 text-xs text-white/60 tabular-nums">Save ₱{{ number_format(max(0, (float) $deal['original_price'] - (float) $deal['price']), 2) }}</p>
     <p class="mt-1 text-sm text-white/70">Sold by {{ $deal['seller'] }}</p>
 </a>

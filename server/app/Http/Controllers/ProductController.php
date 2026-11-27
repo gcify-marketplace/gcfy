@@ -55,6 +55,17 @@ class ProductController extends Controller
             ->get();
 
         $presented = ProductPresenter::products($products);
+        $discounts = PromotionService::activeDiscounts($products->pluck('product_id')->all());
+        foreach ($presented as &$item) {
+            $percent = $discounts[$item['id']] ?? null;
+            if ($percent) {
+                $item['original_price'] = $item['price'];
+                $item['price'] = PromotionService::price((float) $item['price'], $percent);
+                $item['discount_percent'] = $percent;
+            }
+        }
+        unset($item);
+
         $selectedCategory = $this->resolveCategory((string) $request->query('category', ''), $presented);
 
         return view('products.index', [

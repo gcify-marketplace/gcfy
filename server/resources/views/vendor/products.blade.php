@@ -56,7 +56,7 @@
                 if (!product) return;
                 this.modalMode = 'edit';
                 this.modalId = id;
-                this.form = { ...product };
+                this.form = { ...product, price: (product.price === null || product.price === undefined) ? '' : String(product.price) };
                 this.imageFile = null;
                 this.errors = {};
                 this.$dispatch('open-product-modal');
@@ -80,7 +80,7 @@
                 window.gcfyApi.send('POST', url, data)
                     .then((res) => {
                         const index = this.products.findIndex((p) => p.id === res.product.id);
-                        if (index > -1) this.products[index] = res.product;
+                        if (index > -1) this.products.splice(index, 1, res.product);
                         else this.products.unshift(res.product);
                         this.$dispatch('toast', { message: res.message });
                         this.$dispatch('close-product-modal');

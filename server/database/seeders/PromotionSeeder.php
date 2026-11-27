@@ -13,10 +13,10 @@ class PromotionSeeder extends Seeder
     {
         // [store_id, name, discount %, minutes left, product ids]
         $promotions = [
-            [4, 'Textbook week', 30, 2 * 60 + 14, [4]],
-            [5, 'Power up for finals', 25, 5 * 60 + 40, [9]],
-            [3, 'Uniform fitting days', 20, 11 * 60 + 5, [3]],
-            [2, 'Exam-ready calculators', 15, 52, [10]],
+            [4, 'Textbook week', 30, 12 * 60 + 14, [4]],
+            [5, 'Power up for finals', 25, 24 * 60 + 40, [9]],
+            [3, 'Uniform fitting days', 20, 48 * 60 + 5, [3]],
+            [2, 'Exam-ready calculators', 15, 6 * 60 + 52, [10]],
         ];
 
         foreach ($promotions as [$storeId, $name, $discount, $minutes, $productIds]) {
