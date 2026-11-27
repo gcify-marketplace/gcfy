@@ -164,7 +164,6 @@
                         $columns = $report['rows'] === [] ? [] : array_values(array_filter(array_keys((array) $report['rows'][0]), fn ($c) => ! str_ends_with($c, '_id')));
                         $rowCount = count($report['rows']);
                         $isWide = count($columns) >= 5 || count($tab['keys']) === 1;
-                        $encodedSql = base64_encode((string) ($report['sql'] ?? ''));
                     @endphp
                     <section
                         class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm {{ $isWide ? 'lg:col-span-2' : '' }}"
@@ -172,36 +171,16 @@
                             page: 1,
                             perPage: 5,
                             total: {{ $rowCount }},
-                            showSql: false,
-                            sql: atob(@js($encodedSql)),
                             get totalPages() { return Math.max(1, Math.ceil(this.total / this.perPage)); },
                             get start() { return (this.page - 1) * this.perPage; },
                             get end() { return Math.min(this.page * this.perPage, this.total); },
                         }"
                     >
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-4">
-                            <div class="flex min-w-0 items-center gap-2">
-                                <h2 class="truncate text-base font-bold text-gray-900">{{ $report['title'] }}</h2>
-                                @if ($rowCount > 0)
-                                    <span class="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-600">{{ $rowCount }}</span>
-                                @endif
-                            </div>
-                            <button
-                                type="button"
-                                @click="showSql = !showSql"
-                                :aria-expanded="showSql"
-                                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                            >
-                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                                </svg>
-                                <span x-text="showSql ? 'Hide SQL' : 'View SQL'">View SQL</span>
-                            </button>
-                        </div>
-
-                        {{-- Collapsible SQL Query Drawer --}}
-                        <div x-show="showSql" x-cloak class="border-b border-gray-200 bg-neutral-950 p-4">
-                            <pre class="overflow-hidden whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-emerald-300 sm:text-xs"><code x-text="sql"></code></pre>
+                        <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-5 py-4">
+                            <h2 class="truncate text-base font-bold text-gray-900">{{ $report['title'] }}</h2>
+                            @if ($rowCount > 0)
+                                <span class="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-600">{{ $rowCount }}</span>
+                            @endif
                         </div>
 
                         @if ($rowCount === 0)

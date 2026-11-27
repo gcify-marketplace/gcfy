@@ -39,7 +39,10 @@ class AdminDashboardTest extends TestCase
         foreach (AdminReports::SQL as [$title]) {
             $response->assertSee($title);
         }
-        $response->assertDontSee('Show SQL')->assertDontSee('GROUP BY');
+        $response->assertDontSee('Show SQL')
+            ->assertDontSee('View SQL')
+            ->assertDontSee('Hide SQL')
+            ->assertDontSee('GROUP BY');
     }
 
     public function test_r3_counts_orders_per_status(): void
