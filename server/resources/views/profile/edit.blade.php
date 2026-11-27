@@ -249,17 +249,18 @@
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
                                                 <x-input-label for="first_name" value="First Name *" />
-                                                <x-text-input id="first_name" name="first_name" class="mt-1 w-full" :value="old('first_name', $user->first_name)" required maxlength="80" />
+                                                <x-text-input id="first_name" name="first_name" class="mt-1 w-full" :value="old('first_name', $user->first_name)" required maxlength="20" />
                                                 <x-input-error :messages="$errors->get('first_name')" class="mt-1" />
                                             </div>
                                             <div>
                                                 <x-input-label for="last_name" value="Last Name *" />
-                                                <x-text-input id="last_name" name="last_name" class="mt-1 w-full" :value="old('last_name', $user->last_name)" required maxlength="80" />
+                                                <x-text-input id="last_name" name="last_name" class="mt-1 w-full" :value="old('last_name', $user->last_name)" required maxlength="20" />
                                                 <x-input-error :messages="$errors->get('last_name')" class="mt-1" />
                                             </div>
                                             <div>
                                                 <x-input-label for="username" value="Username" />
-                                                <x-text-input id="username" name="username" class="mt-1 w-full" :value="old('username', $user->username)" maxlength="60" placeholder="e.g. ana_reyes" />
+                                                <x-text-input id="username" name="username" class="mt-1 w-full" :value="old('username', $user->username)" maxlength="20" placeholder="e.g. ana_reyes" />
+                                                <p class="mt-1 text-xs text-gray-400">3–20 characters (letters, numbers, dashes, underscores).</p>
                                                 <x-input-error :messages="$errors->get('username')" class="mt-1" />
                                             </div>
                                             <div>
@@ -306,9 +307,13 @@
                                                 <x-text-input id="student_id_number" name="student_id_number" class="mt-1 w-full" :value="old('student_id_number', $user->student_id_number)" maxlength="50" placeholder="e.g. 202310123" />
                                                 <x-input-error :messages="$errors->get('student_id_number')" class="mt-1" />
                                             </div>
-                                            <div class="md:col-span-2">
-                                                <x-input-label for="bio" value="Biography" />
-                                                <textarea id="bio" name="bio" rows="3" maxlength="500" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Tell buyers a little about yourself">{{ old('bio', $user->bio) }}</textarea>
+                                            <div class="md:col-span-2" x-data="{ bioText: @js((string) old('bio', $user->bio ?? '')) }">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <x-input-label for="bio" value="Biography" />
+                                                    <span class="text-xs text-gray-400" x-text="bioText.length + '/20'"></span>
+                                                </div>
+                                                <textarea id="bio" name="bio" rows="2" maxlength="20" x-model="bioText" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Max 20 characters">{{ old('bio', $user->bio) }}</textarea>
+                                                <p class="mt-1 text-xs text-gray-400">Max 20 characters.</p>
                                                 <x-input-error :messages="$errors->get('bio')" class="mt-1" />
                                             </div>
                                         </div>

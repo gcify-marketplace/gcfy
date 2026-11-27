@@ -83,12 +83,12 @@
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                         <label for="google_first_name" class="block text-xs font-semibold text-gray-700">First name</label>
-                        <input id="google_first_name" name="first_name" type="text" value="{{ old('first_name') }}" placeholder="Juan"
+                        <input id="google_first_name" name="first_name" type="text" maxlength="20" value="{{ old('first_name') }}" placeholder="Juan"
                                class="mt-1 h-10 w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-brand focus:ring-brand">
                     </div>
                     <div>
                         <label for="google_last_name" class="block text-xs font-semibold text-gray-700">Last name</label>
-                        <input id="google_last_name" name="last_name" type="text" value="{{ old('last_name') }}" placeholder="Dela Cruz"
+                        <input id="google_last_name" name="last_name" type="text" maxlength="20" value="{{ old('last_name') }}" placeholder="Dela Cruz"
                                class="mt-1 h-10 w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-brand focus:ring-brand">
                     </div>
                 </div>

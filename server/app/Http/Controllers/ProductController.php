@@ -36,14 +36,14 @@ class ProductController extends Controller
         // ?vendor={store_id}: "View vendor other products" on a vendor page shows only that store.
         $storeId = (int) $request->query('vendor');
         // ?q= header search: name, description, course code, category, store or tag (LIKE, case-insensitive collation).
-        $search = trim((string) $request->query('q', ''));
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 20);
         // ?category= is normalized here and applied in Alpine so the category buttons can switch without reloading.
 
         $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
             ->when($storeId > 0, fn ($q) => $q->where('store_id', $storeId))
             ->when($search !== '', function ($q) use ($search) {
-                $like = '%'.addcslashes(mb_substr($search, 0, 100), '%_\\').'%';
+                $like = '%'.addcslashes(mb_substr($search, 0, 20), '%_\\').'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)
                     ->orWhere('description', 'like', $like)
                     ->orWhere('course_code_tag', 'like', $like)

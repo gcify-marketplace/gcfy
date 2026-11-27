@@ -190,8 +190,11 @@ class GoogleAuthController extends Controller
 
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:190'],
-            'first_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['nullable', 'string', 'max:100'],
+            'first_name' => ['nullable', 'string', 'max:20'],
+            'last_name' => ['nullable', 'string', 'max:20'],
+        ], [
+            'first_name.max' => 'First name must not exceed 20 characters.',
+            'last_name.max' => 'Last name must not exceed 20 characters.',
         ]);
 
         $requestedType = (string) $request->session()->pull('oauth_google_user_type', '');
@@ -318,8 +321,8 @@ class GoogleAuthController extends Controller
         }
 
         $fallback = Str::before($email, '@') ?: 'GCfy';
-        $first = Str::limit($first !== '' ? $first : $fallback, 100, '');
-        $last = Str::limit($last !== '' ? $last : $first, 100, '');
+        $first = Str::limit($first !== '' ? $first : $fallback, 20, '');
+        $last = Str::limit($last !== '' ? $last : $first, 20, '');
 
         return [$first, $last];
     }

@@ -19,7 +19,7 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 20);
         $status = $request->query('status');
 
         $users = User::query()

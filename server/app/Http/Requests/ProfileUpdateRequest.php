@@ -22,8 +22,8 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:80'],
-            'last_name' => ['required', 'string', 'max:80'],
+            'first_name' => ['required', 'string', 'max:20'],
+            'last_name' => ['required', 'string', 'max:20'],
             'email' => [
                 'sometimes',
                 'required',
@@ -35,23 +35,27 @@ class ProfileUpdateRequest extends FormRequest
                 // Passing the model (not ->id) makes Laravel use its primary key, user_id.
                 Rule::unique(User::class)->ignore($this->user()),
             ],
-            'username' => ['nullable', 'string', 'min:3', 'max:60', 'alpha_dash', Rule::unique(User::class)->ignore($this->user())],
+            'username' => ['nullable', 'string', 'min:3', 'max:20', 'alpha_dash', Rule::unique(User::class)->ignore($this->user())],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
             'student_id_number' => ['nullable', 'string', 'max:50', Rule::unique(User::class)->ignore($this->user())],
             'year_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
             'campus_id' => ['nullable', 'integer', 'exists:campuses,campus_id'],
-            'bio' => ['nullable', 'string', 'max:500'],
+            'bio' => ['nullable', 'string', 'max:20'],
         ];
     }
 
     public function messages(): array
     {
         return [
+            'first_name.max' => 'First name must not exceed 20 characters.',
+            'last_name.max' => 'Last name must not exceed 20 characters.',
             'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph).',
+            'username.max' => 'Username must not exceed 20 characters.',
             'username.unique' => 'That username is taken.',
             'student_id_number.unique' => 'That student ID is already registered.',
             'phone.regex' => 'Use digits only, e.g. 0917 123 4567.',
+            'bio.max' => 'Bio must not exceed 20 characters.',
         ];
     }
 

@@ -28,8 +28,8 @@ class RegisterRequest extends FormRequest
         $isVendor = $this->input('user_type') === 'vendor';
 
         return [
-            'first_name' => ['required', 'string', 'max:80'],
-            'last_name' => ['required', 'string', 'max:80'],
+            'first_name' => ['required', 'string', 'max:20'],
+            'last_name' => ['required', 'string', 'max:20'],
             'user_type' => ['required', 'in:student,faculty,vendor'],
             'email' => array_values(array_filter([
                 'required',
@@ -46,6 +46,8 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'first_name.max' => 'First name must not exceed 20 characters.',
+            'last_name.max' => 'Last name must not exceed 20 characters.',
             'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph). Outside partner vendors can choose "Partner Vendor".',
         ];
     }

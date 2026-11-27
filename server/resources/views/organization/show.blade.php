@@ -162,6 +162,7 @@
                         <input id="product-search"
                                type="search"
                                name="q"
+                               maxlength="20"
                                placeholder="Search Product"
                                class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" />
                         <button type="submit"

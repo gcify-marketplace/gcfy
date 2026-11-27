@@ -69,7 +69,7 @@
         <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <h2 class="text-base font-bold text-gray-900">Listings</h2>
             <form method="GET" class="flex flex-wrap items-center gap-2">
-                <input type="search" name="q" value="{{ $search }}" placeholder="Search listing or store" aria-label="Search listings" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand sm:w-64">
+                <input type="search" name="q" maxlength="20" value="{{ $search }}" placeholder="Search listing or store" aria-label="Search listings" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand sm:w-64">
                 <button class="rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">Search</button>
                 @if ($search !== '')
                     <a href="{{ route('admin.catalog.index') }}" class="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-50">Clear</a>

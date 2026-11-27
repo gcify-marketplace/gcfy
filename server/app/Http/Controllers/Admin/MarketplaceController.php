@@ -28,7 +28,7 @@ class MarketplaceController extends Controller
 
     public function catalog(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 20);
 
         return view('admin.marketplace.catalog', [
             // SELECT c.*, COUNT(p.product_id) FROM categories c LEFT JOIN products p ... GROUP BY c.category_id

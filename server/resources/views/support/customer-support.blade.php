@@ -13,6 +13,7 @@
             </span>
             <input
                 type="search"
+                maxlength="20"
                 x-model="$store.support.search"
                 placeholder="Search support topics..."
                 aria-label="Search customer support"
