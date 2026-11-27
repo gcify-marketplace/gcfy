@@ -8,28 +8,28 @@
 return [
     'categories' => [
         0 => [
-            'slug' => 'uniforms',
+            'slug' => 'School Uniform',
             'title' => 'School Uniform',
             'description' => 'Official College Unif, PE uniforms, and department orgs shirts.',
             'cta' => 'Browse Uniform',
             'image' => 'images/landingPage/shops-whats-avail/Gc_UNIF.png',
         ],
         1 => [
-            'slug' => 'electronics',
+            'slug' => 'Tech Items',
             'title' => 'Electronics',
             'description' => 'Laptops, peripherals, calculators, and study gadgets.',
             'cta' => 'Browse Tech',
             'image' => 'images/landingPage/shops-whats-avail/Tech_Items.png',
         ],
         2 => [
-            'slug' => 'books',
+            'slug' => 'School Books',
             'title' => 'Books',
             'description' => 'Course textbooks, reference guides, and reading materials.',
             'cta' => 'Browse Book',
             'image' => 'images/landingPage/shops-whats-avail/NursingBook.png',
         ],
         3 => [
-            'slug' => 'supplies',
+            'slug' => 'School Supplies',
             'title' => 'School Supplies',
             'description' => 'Notebooks, drafting tools, art sets, and everyday stationery.',
             'cta' => 'Browse Supply',

@@ -10,6 +10,23 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    /** Legacy/landing URL slugs mapped to the canonical category names used on /products. */
+    private const CATEGORY_ALIASES = [
+        'uniforms' => 'School Uniform',
+        'uniform' => 'School Uniform',
+        'school uniform' => 'School Uniform',
+        'electronics' => 'Tech Items',
+        'tech' => 'Tech Items',
+        'tech items' => 'Tech Items',
+        'books' => 'School Books',
+        'book' => 'School Books',
+        'school books' => 'School Books',
+        'supplies' => 'School Supplies',
+        'school supplies' => 'School Supplies',
+        'digital services' => 'Digital Services',
+        'services' => 'Digital Services',
+    ];
+
     /**
      * Marketplace grid: every listing that isn't archived or a draft.
      * Same as: SELECT ... FROM products INNER JOIN stores ... WHERE status NOT IN ('archived','draft')
@@ -20,7 +37,7 @@ class ProductController extends Controller
         $storeId = (int) $request->query('vendor');
         // ?q= header search: name, description, course code, category, store or tag (LIKE, case-insensitive collation).
         $search = trim((string) $request->query('q', ''));
-        // ?category= is applied in the page (Alpine) so the category buttons can switch without reloading.
+        // ?category= is normalized here and applied in Alpine so the category buttons can switch without reloading.
 
         $products = ProductPresenter::query()
             ->whereNotIn('status', ['archived', 'draft'])
@@ -37,10 +54,41 @@ class ProductController extends Controller
             ->orderByDesc('posted_at')
             ->get();
 
+        $presented = ProductPresenter::products($products);
+        $selectedCategory = $this->resolveCategory((string) $request->query('category', ''), $presented);
+
         return view('products.index', [
-            'products' => ProductPresenter::products($products),
+            'products' => $presented,
             'search' => $search,
+            'selectedCategory' => $selectedCategory,
         ]);
+    }
+
+    /**
+     * Map legacy slugs or case variants to a known category name; fall back to 'All' for unknown values.
+     *
+     * @param  array<int, array<string, mixed>>  $products
+     */
+    private function resolveCategory(string $raw, array $products): string
+    {
+        $trimmed = trim($raw);
+        if ($trimmed === '' || strtolower($trimmed) === 'all') {
+            return 'All';
+        }
+
+        $lower = strtolower($trimmed);
+        if (isset(self::CATEGORY_ALIASES[$lower])) {
+            return self::CATEGORY_ALIASES[$lower];
+        }
+
+        foreach ($products as $product) {
+            $tag = (string) ($product['tag'] ?? '');
+            if ($tag !== '' && strtolower($tag) === $lower) {
+                return $tag;
+            }
+        }
+
+        return 'All';
     }
 
     public function show(Request $request, $id)
