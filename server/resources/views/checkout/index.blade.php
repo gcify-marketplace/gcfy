@@ -24,6 +24,22 @@
             {{-- Entry points: Cart passes the selected items, Buy Now passes one item; --}}
             {{-- both arrive as $order['items'] with keys id, name, price, quantity, seller_name. --}}
             {{-- x-data holds the Alpine state: item quantities, removed flags, summary open/closed, meetup selection. --}}
+            @php
+                $justPlaced = str_starts_with((string) session('status'), 'Order placed!');
+            @endphp
+            @if ($justPlaced && empty($order['items']))
+                <x-ui.card class="mx-auto max-w-2xl p-8 text-center">
+                    <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand" aria-hidden="true">
+                        <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Order placed</h2>
+                    <p class="mt-2 text-sm text-gray-500">Your items are on their way. Track the order and meet-up details in My Purchases.</p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <a href="{{ route('profile.edit', ['tab' => 'purchases']) }}" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">Track in My Purchases</a>
+                        <a href="{{ route('products.index') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-gray-200 px-6 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Continue shopping</a>
+                    </div>
+                </x-ui.card>
+            @else
             <form id="checkout-form" method="POST" action="{{ route('checkout.store') }}"
                   class="grid grid-cols-1 lg:grid-cols-3 gap-6"
                   x-data="{
@@ -392,6 +408,7 @@
                     </div>
                 </x-ui.sticky-action-bar>
             </form>
+            @endif
         </div>
     </div>
 </x-main-layout>
