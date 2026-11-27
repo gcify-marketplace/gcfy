@@ -92,7 +92,7 @@ class UnifiedInboxAndPeopleTest extends TestCase
         $store = $this->storeFor($this->member(), 'Campus Prints');
         $this->chat($buyer, $store, 'Hello!');
 
-        $response = $this->actingAs($buyer)->get('/messages')->assertOk()->assertDontSee('role="tablist"', false);
+        $response = $this->actingAs($buyer)->get('/messages')->assertOk()->assertDontSee('aria-label="Show conversations"', false);
 
         $this->assertSame(['buying'], collect($response->viewData('conversations'))->pluck('side')->unique()->values()->all());
         $this->assertFalse($response->viewData('hasStore'));
