@@ -429,13 +429,27 @@
                                         @forelse($orders as $order)
                                             <div class="p-4 border border-gray-100 rounded-2xl hover:bg-gray-50/50 transition" x-show="filter === 'all' || filter === '{{ $order['status'] }}'{{ $order['has_return'] ? " || filter === 'returns'" : '' }}" x-transition>
                                             <div class="flex flex-wrap items-start gap-3 group sm:flex-nowrap sm:items-center sm:gap-4">
-                                                <div class="h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100">
-                                                    <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="Product">
-                                                </div>
+                                                @if (! empty($order['product_id']))
+                                                    <a href="{{ route('products.show', $order['product_id']) }}" class="block h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                                                        <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="{{ $order['title'] ?? 'Product' }}">
+                                                    </a>
+                                                @else
+                                                    <div class="h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100">
+                                                        <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover" alt="{{ $order['title'] ?? 'Product' }}">
+                                                    </div>
+                                                @endif
                                                 <div class="min-w-0 flex-1">
                                                     <div class="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
                                                         <div class="min-w-0">
-                                                            <h4 class="break-words font-bold text-gray-900">{{ $order['title'] ?? 'Unnamed Product' }}</h4>
+                                                            <h4 class="break-words font-bold text-gray-900">
+                                                                @if (! empty($order['product_id']))
+                                                                    <a href="{{ route('products.show', $order['product_id']) }}" class="transition hover:text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
+                                                                        {{ $order['title'] ?? 'Unnamed Product' }}
+                                                                    </a>
+                                                                @else
+                                                                    {{ $order['title'] ?? 'Unnamed Product' }}
+                                                                @endif
+                                                            </h4>
                                                             <p class="mt-1 break-words text-xs text-gray-500">Order <span class="font-mono text-gray-700 font-medium">{{ $order['order_number'] }}</span> · {{ $order['placed'] }}</p>
                                                         </div>
                                                         <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter rounded-md border {{ $badge[$order['status']] ?? $badge['cancelled'] }}">

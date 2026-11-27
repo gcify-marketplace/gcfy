@@ -88,6 +88,8 @@ class OrderPresenter
         return [
             'order_id' => $order->order_id,
             'order_number' => $order->order_number,
+            'product_id' => $product?->product_id,
+            'store_id' => $order->store_id,
             'title' => ($product?->name ?? 'Item').($more > 0 ? " + {$more} more" : ''),
             'variation' => 'Default', // product variations are not in the design yet
             'qty' => (int) $order->items->sum('quantity'),

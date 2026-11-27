@@ -38,13 +38,30 @@ class OrderPagesTest extends TestCase
 
     public function test_buyer_sees_their_orders_with_status_and_cancel_button(): void
     {
+        $product = Product::find(2);
+
         $this->actingAs($this->buyer)->get('/profile?tab=purchases')
             ->assertOk()
             ->assertSee($this->order->order_number)
-            ->assertSee(Product::find(2)->name)
+            ->assertSee($product->name)
+            ->assertSee('href="'.route('products.show', $product->product_id).'"', false)
+            ->assertSee('Message Seller')
+            ->assertSee("detail: { store: {$this->order->store_id}, product: {$product->product_id} }", false)
             ->assertSee('To Pay')
             ->assertSee('Cancel order')
             ->assertDontSee('Sample Item');
+    }
+
+    public function test_message_seller_button_appears_on_completed_and_cancelled_purchases(): void
+    {
+        foreach (['pending_meetup', 'completed', 'cancelled'] as $status) {
+            $this->order->update(['status' => $status]);
+
+            $this->actingAs($this->buyer)->get('/profile?tab=purchases')
+                ->assertOk()
+                ->assertSee('Message Seller')
+                ->assertSee("detail: { store: {$this->order->store_id}, product: 2 }", false);
+        }
     }
 
     public function test_buyer_does_not_see_other_peoples_orders(): void

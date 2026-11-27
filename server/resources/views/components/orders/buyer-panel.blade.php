@@ -8,6 +8,13 @@
     <div class="flex flex-wrap items-center gap-2 text-xs">
         <button type="button" @click="panel = panel === 'track' ? null : 'track'" :aria-expanded="panel === 'track'"
                 class="rounded-lg border border-gray-200 px-3 py-1.5 font-bold text-gray-700 hover:bg-gray-50">Track order</button>
+        @if (! empty($order['store_id']))
+            <button type="button"
+                    @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $order['store_id'] }}, product: {{ ! empty($order['product_id']) ? (int) $order['product_id'] : 'null' }} } }))"
+                    class="rounded-lg border border-brand/30 px-3 py-1.5 font-bold text-brand transition hover:bg-brand/5">
+                Message Seller
+            </button>
+        @endif
         @if ($order['can_reschedule'])
             <button type="button" @click="panel = panel === 'meetup' ? null : 'meetup'" :aria-expanded="panel === 'meetup'"
                     class="rounded-lg border border-gray-200 px-3 py-1.5 font-bold text-gray-700 hover:bg-gray-50">Reschedule meet-up</button>
