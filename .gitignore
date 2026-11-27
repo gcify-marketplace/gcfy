@@ -165,4 +165,5 @@ storage/framework/testing/*
 .vscode/
 .DS_Store
 Thumbs.db
+*.drawio.bkp
 server/storage/debugbar/
