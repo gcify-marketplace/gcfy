@@ -19,7 +19,23 @@ class NotificationController extends Controller
 
     public function readAll(Request $request): JsonResponse
     {
-        $request->user()->gcfyNotifications()->where('is_read', 0)->update(['is_read' => 1]);
+        $request->user()->gcfyNotifications()->whereNull('archived_at')->where('is_read', 0)->update(['is_read' => 1]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function archive(Request $request, Notification $notification): JsonResponse
+    {
+        $this->authorizeOwner($request, $notification);
+        $notification->update(['archived_at' => now(), 'is_read' => 1]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function restore(Request $request, Notification $notification): JsonResponse
+    {
+        $this->authorizeOwner($request, $notification);
+        $notification->update(['archived_at' => null]);
 
         return response()->json(['ok' => true]);
     }

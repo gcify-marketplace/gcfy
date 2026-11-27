@@ -18,11 +18,11 @@ class Notification extends Model
     // No updated_at column; created/sent/saved times are filled by the database DEFAULT CURRENT_TIMESTAMP.
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'type', 'title', 'message', 'link_url', 'is_read', 'created_at'];
+    protected $fillable = ['user_id', 'type', 'title', 'message', 'link_url', 'is_read', 'archived_at', 'created_at'];
 
     protected function casts(): array
     {
-        return ['is_read' => 'integer', 'created_at' => 'datetime'];
+        return ['is_read' => 'integer', 'archived_at' => 'datetime', 'created_at' => 'datetime'];
     }
 
     public function user(): BelongsTo

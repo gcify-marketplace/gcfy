@@ -18,11 +18,11 @@ class SupportTicket extends Model
     // No updated_at column; created/sent/saved times are filled by the database DEFAULT CURRENT_TIMESTAMP.
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'name', 'email', 'sender_role', 'subject', 'message', 'status', 'created_at'];
+    protected $fillable = ['user_id', 'name', 'email', 'sender_role', 'subject', 'message', 'status', 'admin_reply', 'replied_at', 'created_at'];
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        return ['replied_at' => 'datetime', 'created_at' => 'datetime'];
     }
 
     public function user(): BelongsTo

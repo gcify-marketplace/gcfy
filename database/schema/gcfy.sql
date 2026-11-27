@@ -1,4 +1,4 @@
-﻿-- =====================================================================
+-- =====================================================================
 -- GCIFY database (gcfy) - hand-written SQL script
 -- Owner: Jarell (Fundamentals of Database Systems)
 --
@@ -652,6 +652,7 @@ CREATE TABLE notifications (
   message          VARCHAR(255) NOT NULL,
   link_url         VARCHAR(255) NULL,
   is_read          INT NOT NULL DEFAULT 0,
+  archived_at      TIMESTAMP NULL DEFAULT NULL,
   created_at       TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_user FOREIGN KEY (user_id)
     REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT
@@ -701,6 +702,8 @@ CREATE TABLE support_tickets (
   subject      VARCHAR(150) NOT NULL,
   message      VARCHAR(2000) NOT NULL,
   status       VARCHAR(20) NOT NULL DEFAULT 'open',       -- open | answered | closed
+  admin_reply  TEXT NULL,
+  replied_at   TIMESTAMP NULL DEFAULT NULL,
   created_at   TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_ticket_user FOREIGN KEY (user_id)
     REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT

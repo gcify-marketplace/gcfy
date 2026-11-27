@@ -71,11 +71,16 @@ class ProfileController extends Controller
             // Notification tab (table notifications), Messages tab (buyer chats), Wishlist tab (wishlist_items).
             'profileNotifications' => $user->gcfyNotifications()->orderByDesc('notification_id')->limit(50)->get()
                 ->map(fn ($n) => [
+                    'id' => $n->notification_id,
                     'group' => match ($n->type) {
                         'promotion' => 'promotion', 'order' => 'orders', default => 'updates'
                     },
-                    'title' => $n->title, 'message' => $n->message, 'href' => $n->link_url,
-                    'time' => $n->created_at?->format('M j, g:i A'), 'read' => (int) $n->is_read === 1,
+                    'title' => $n->title,
+                    'message' => $n->message,
+                    'href' => $n->link_url,
+                    'time' => $n->created_at?->format('M j, g:i A'),
+                    'read' => (int) $n->is_read === 1,
+                    'archived' => $n->archived_at !== null,
                 ])->all(),
             'profileChats' => array_values(ChatService::buyerDock($user)),
             'wishlist' => ProductPresenter::products(ProductPresenter::query()

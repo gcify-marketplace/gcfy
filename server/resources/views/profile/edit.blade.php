@@ -15,7 +15,8 @@
 
             {{-- Profile Header --}}
             <div class="relative mb-6">
-                <div class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner"
+                <div id="profile-banner"
+                     class="relative h-40 w-full rounded-t-3xl transition-colors duration-300 shadow-inner"
                      style="background-color: {{ $user->banner_color ?? '#E5E7EB' }};">
 
                     <button type="button"
@@ -114,7 +115,16 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6" x-data="{ tab: @js(request('tab', 'settings')) }">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6"
+                 x-data="{
+                     tab: @js(request('tab', 'settings')),
+                     setTab(next) {
+                         this.tab = next;
+                         const url = new URL(window.location.href);
+                         url.searchParams.set('tab', next);
+                         window.history.replaceState(null, '', url);
+                     }
+                 }">
                 {{-- Left Sidebar Navigation --}}
                 <aside class="lg:col-span-3">
                     <x-ui.card class="p-6 sticky top-24">
@@ -130,7 +140,7 @@
                                 ];
                             @endphp
                             @foreach($tabs as $tab)
-                                <button type="button" @click="tab = '{{ $tab['key'] }}'"
+                                <button type="button" @click="setTab('{{ $tab['key'] }}')"
                                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm transition-colors"
                                    :class="tab === '{{ $tab['key'] }}' ? 'bg-gray-100 text-gray-900 font-bold' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $tab['icon'] }}"></path></svg>
@@ -141,36 +151,55 @@
 
                         <div class="border-t border-gray-100 pt-4">
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">On this Page</p>
-                            <div class="flex flex-col gap-2">
-                                @if(request('tab') === 'notifications')
-                                    <a href="#promotion" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg> Promotion
-                                    </a>
-                                    <a href="#updates" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg> Updates
-                                    </a>
-                                    <a href="#orders" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg> Orders
-                                    </a>
-                                @elseif(request('tab') === 'purchases')
-                                    <a href="?tab=purchases&status=all" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">All Items</a>
-                                    <a href="?tab=purchases&status=to-pay" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">To Pay</a>
-                                    <a href="?tab=purchases&status=to-ship" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">To Ship</a>
-                                    <a href="?tab=purchases&status=completed" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">Completed</a>
-                                @else
-                                    <a href="#account-status" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> Account Status
-                                    </a>
-                                    <a href="#general" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg> General
-                                    </a>
-                                    <a href="#security" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg> Security
-                                    </a>
-                                    <a href="#account-overview" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Account Overview
-                                    </a>
-                                @endif
+
+                            {{-- Notifications anchors --}}
+                            <div x-show="tab === 'notifications'" x-cloak class="flex flex-col gap-2">
+                                <a href="#promotion" @click="$dispatch('select-notification-filter', 1)" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg> Promotion
+                                </a>
+                                <a href="#updates" @click="$dispatch('select-notification-filter', 2)" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg> Updates
+                                </a>
+                                <a href="#orders" @click="$dispatch('select-notification-filter', 3)" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg> Orders
+                                </a>
+                                <a href="#archived" @click="$dispatch('select-notification-filter', 4)" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg> Archived
+                                </a>
+                            </div>
+
+                            {{-- Purchases anchors --}}
+                            <div x-show="tab === 'purchases'" x-cloak class="flex flex-col gap-2">
+                                <a href="?tab=purchases&status=all" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">All Items</a>
+                                <a href="?tab=purchases&status=to-pay" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">To Pay</a>
+                                <a href="?tab=purchases&status=to-ship" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">To Ship</a>
+                                <a href="?tab=purchases&status=completed" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">Completed</a>
+                            </div>
+
+                            {{-- Wishlist anchor --}}
+                            <div x-show="tab === 'wishlist'" x-cloak class="flex flex-col gap-2">
+                                <span class="text-sm text-gray-500">Saved Items</span>
+                            </div>
+
+                            {{-- Messages anchor --}}
+                            <div x-show="tab === 'messages'" x-cloak class="flex flex-col gap-2">
+                                <span class="text-sm text-gray-500">Store Conversations</span>
+                            </div>
+
+                            {{-- Settings anchors --}}
+                            <div x-show="tab === 'settings'" class="flex flex-col gap-2">
+                                <a href="#account-status" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> Account Status
+                                </a>
+                                <a href="#general" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg> General
+                                </a>
+                                <a href="#security" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg> Security
+                                </a>
+                                <a href="#account-overview" class="flex items-center gap-2 text-sm text-gray-500 hover:text-brand transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Account Overview
+                                </a>
                             </div>
                         </div>
                     </x-ui.card>
@@ -479,81 +508,138 @@
                         </div>
                     </div>
                     <div x-show="tab === 'notifications'" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4">
-                        <div class="space-y-6" x-data="{
+                        <div class="space-y-6"
+                             x-on:select-notification-filter.window="active = $event.detail"
+                             x-data="{
                             active: 0,
-                            highlight: { x: 0, w: 0 },
-                            set(i, el) {
-                                this.active = i;
-                                const r = el.getBoundingClientRect();
-                                const c = this.$refs.wrap.getBoundingClientRect();
-                                this.highlight = { x: r.left - c.left, w: r.width };
+                            busyId: null,
+                            items: @js($profileNotifications ?? []),
+                            csrf: @js(csrf_token()),
+                            get activeItems() { return this.items.filter(n => !n.archived); },
+                            get archivedItems() { return this.items.filter(n => n.archived); },
+                            groupItems(group) { return this.activeItems.filter(n => n.group === group); },
+                            async archive(note) {
+                                this.busyId = note.id;
+                                try {
+                                    const res = await fetch(`/notifications/${note.id}/archive`, {
+                                        method: 'POST',
+                                        headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' },
+                                    });
+                                    if (res.ok) { note.archived = true; note.read = true; }
+                                } finally { this.busyId = null; }
                             },
-                            init() {
-                                this.$nextTick(() => { if (this.$refs.b0) this.set(0, this.$refs.b0); });
+                            async restore(note) {
+                                this.busyId = note.id;
+                                try {
+                                    const res = await fetch(`/notifications/${note.id}/restore`, {
+                                        method: 'POST',
+                                        headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' },
+                                    });
+                                    if (res.ok) { note.archived = false; }
+                                } finally { this.busyId = null; }
+                            },
+                            async remove(note) {
+                                if (!confirm('Permanently delete this notification?')) return;
+                                this.busyId = note.id;
+                                try {
+                                    const res = await fetch(`/notifications/${note.id}`, {
+                                        method: 'DELETE',
+                                        headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' },
+                                    });
+                                    if (res.ok) { this.items = this.items.filter(n => n.id !== note.id); }
+                                } finally { this.busyId = null; }
                             }
                         }">
-                        <x-ui.card class="p-8">
-                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                            <x-ui.card class="p-8">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                     <div>
                                         <h2 class="text-2xl font-bold text-gray-900">Notification</h2>
-                                        <p class="text-gray-500">Manage your notification</p>
+                                        <p class="text-gray-500">Manage your notifications and archived items</p>
                                     </div>
-                                    <div x-ref="wrap" class="relative inline-flex gap-1 p-1 bg-gray-100 rounded-xl">
-                                        <span class="absolute top-1 bottom-1 rounded-lg bg-white shadow-sm transition-all duration-300 ease-out pointer-events-none"
-                                              :style="`transform: translateX(${highlight.x}px); width: ${highlight.w}px`"></span>
-                                        <button x-ref="b0" @click="set(0, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">All ({{ count($profileNotifications ?? []) }})</button>
-                                        <button x-ref="b1" @click="set(1, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Promotion ({{ collect($profileNotifications ?? [])->where('group', 'promotion')->count() }})</button>
-                                        <button x-ref="b2" @click="set(2, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Updates ({{ collect($profileNotifications ?? [])->where('group', 'updates')->count() }})</button>
-                                        <button x-ref="b3" @click="set(3, $el)" class="relative z-10 px-4 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'">Orders ({{ collect($profileNotifications ?? [])->where('group', 'orders')->count() }})</button>
+                                    <div class="inline-flex flex-wrap gap-1 p-1 bg-gray-100 rounded-xl">
+                                        <button type="button" @click="active = 0" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 0 ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'">All (<span x-text="activeItems.length"></span>)</button>
+                                        <button type="button" @click="active = 1" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 1 ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Promotion (<span x-text="groupItems('promotion').length"></span>)</button>
+                                        <button type="button" @click="active = 2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 2 ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Updates (<span x-text="groupItems('updates').length"></span>)</button>
+                                        <button type="button" @click="active = 3" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 3 ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Orders (<span x-text="groupItems('orders').length"></span>)</button>
+                                        <button type="button" @click="active = 4" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors" :class="active === 4 ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Archived (<span x-text="archivedItems.length"></span>)</button>
                                     </div>
                                 </div>
                             </x-ui.card>
 
-                            {{-- Notification Categories (glass panel to soften gaps) --}}
+                            {{-- Notification Categories --}}
                             <div class="backdrop-blur-md bg-white/60 border border-white/40 rounded-3xl p-6 shadow-sm">
                                 <div class="grid grid-cols-1 gap-3">
-                                @php
-                                    $notifCategories = [
-                                        ['id' => 'promotion', 'title' => 'Promotion', 'desc' => 'View from GCfy and stores you follow', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
-                                        ['id' => 'updates', 'title' => 'Updates', 'desc' => 'View updates and other announcement', 'icon' => 'M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z'],
-                                        ['id' => 'orders', 'title' => 'Orders', 'desc' => 'View your order status updates', 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],
-                                    ];
-                                @endphp
+                                    @php
+                                        $notifCategories = [
+                                            ['id' => 'promotion', 'title' => 'Promotion', 'desc' => 'View from GCfy and stores you follow', 'icon' => 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
+                                            ['id' => 'updates', 'title' => 'Updates', 'desc' => 'View updates and other announcement', 'icon' => 'M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z'],
+                                            ['id' => 'orders', 'title' => 'Orders', 'desc' => 'View your order status updates', 'icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],
+                                        ];
+                                    @endphp
 
-                                 @foreach($notifCategories as $cat)
-                                    <x-ui.card :id="$cat['id']" class="p-6 scroll-mt-24" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                                    @foreach($notifCategories as $cat)
+                                        <x-ui.card :id="$cat['id']" class="p-6 scroll-mt-24" x-show="active === 0 || active === {{ $loop->index + 1 }}" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                                            <div class="flex justify-between items-center mb-6">
+                                                <h3 class="font-bold text-gray-900 text-lg">{{ $cat['title'] }}</h3>
+                                                <span class="text-xs text-gray-400">{{ $cat['desc'] }}</span>
+                                            </div>
+
+                                            <div class="space-y-3">
+                                                <template x-for="note in groupItems('{{ $cat['id'] }}')" :key="note.id">
+                                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group" :class="note.read ? '' : 'bg-brand/5'">
+                                                        <div class="flex items-center gap-4 min-w-0">
+                                                            <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors shrink-0">
+                                                                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $cat['icon'] }}"></path>
+                                                                </svg>
+                                                            </div>
+                                                            <div class="min-w-0">
+                                                                <p class="font-bold text-gray-900 truncate" x-text="note.title"></p>
+                                                                <p class="text-sm text-gray-500" x-text="note.message"></p>
+                                                                <p class="text-xs text-gray-400" x-text="note.time"></p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="flex items-center gap-2 shrink-0">
+                                                            <template x-if="note.href">
+                                                                <a :href="note.href" class="px-3.5 py-2 text-xs font-bold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
+                                                            </template>
+                                                            <button type="button" @click="archive(note)" :disabled="busyId === note.id" class="px-3.5 py-2 text-xs font-bold text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition disabled:opacity-50">Archive</button>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                                <p x-show="groupItems('{{ $cat['id'] }}').length === 0" class="text-sm text-gray-400">Nothing here yet.</p>
+                                            </div>
+                                        </x-ui.card>
+                                    @endforeach
+
+                                    {{-- Archived Notifications --}}
+                                    <x-ui.card id="archived" class="p-6 scroll-mt-24" x-show="active === 4" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
                                         <div class="flex justify-between items-center mb-6">
-                                            <h3 class="font-bold text-gray-900 text-lg">{{ $cat['title'] }}</h3>
-                                            <span class="text-xs text-gray-400">{{ $cat['desc'] }}</span>
+                                            <h3 class="font-bold text-gray-900 text-lg">Archived</h3>
+                                            <span class="text-xs text-gray-400">Restore notifications or delete them permanently</span>
                                         </div>
 
-                                        <div class="space-y-4">
-                                            {{-- Notification items: table notifications (newest 50), grouped by type. --}}
-                                            @forelse (collect($profileNotifications ?? [])->where('group', $cat['id']) as $note)
-                                            <div class="flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition group {{ $note['read'] ? '' : 'bg-brand/5' }}">
-                                                <div class="flex items-center gap-4 min-w-0">
-                                                    <div class="p-3 bg-gray-100 rounded-xl group-hover:bg-white transition-colors shrink-0">
-                                                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $cat['icon'] }}"></path>
-                                                        </svg>
-                                                    </div>
+                                        <div class="space-y-3">
+                                            <template x-for="note in archivedItems" :key="note.id">
+                                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl bg-gray-50/70 transition">
                                                     <div class="min-w-0">
-                                                        <p class="font-bold text-gray-900 truncate">{{ $note['title'] }}</p>
-                                                        <p class="text-sm text-gray-500">{{ $note['message'] }}</p>
-                                                        <p class="text-xs text-gray-400">{{ $note['time'] }}</p>
+                                                        <p class="font-bold text-gray-700 truncate" x-text="note.title"></p>
+                                                        <p class="text-sm text-gray-500" x-text="note.message"></p>
+                                                        <p class="text-xs text-gray-400" x-text="note.time"></p>
+                                                    </div>
+                                                    <div class="flex items-center gap-2 shrink-0">
+                                                        <template x-if="note.href">
+                                                            <a :href="note.href" class="px-3 py-1.5 text-xs font-bold text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition">Details</a>
+                                                        </template>
+                                                        <button type="button" @click="restore(note)" :disabled="busyId === note.id" class="px-3 py-1.5 text-xs font-bold text-brand bg-brand-50 border border-brand/20 rounded-lg hover:bg-brand-100 transition disabled:opacity-50">Restore</button>
+                                                        <button type="button" @click="remove(note)" :disabled="busyId === note.id" class="px-3 py-1.5 text-xs font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition disabled:opacity-50">Delete</button>
                                                     </div>
                                                 </div>
-                                                @if ($note['href'])
-                                                    <a href="{{ $note['href'] }}" class="shrink-0 px-4 py-2 text-xs font-bold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
-                                                @endif
-                                            </div>
-                                            @empty
-                                                <p class="text-sm text-gray-400">Nothing here yet.</p>
-                                            @endforelse
+                                            </template>
+                                            <p x-show="archivedItems.length === 0" class="text-sm text-gray-400">No archived notifications.</p>
                                         </div>
                                     </x-ui.card>
-                                @endforeach
-                            </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -634,8 +720,10 @@
                 body: JSON.stringify({ banner_color: color })
             });
             if (response.ok) {
-                // Update visually without reload
-                document.querySelector('.group\\/banner').style.backgroundColor = color;
+                const banner = document.getElementById('profile-banner');
+                if (banner) {
+                    banner.style.backgroundColor = color;
+                }
             } else {
                 alert('Failed to update banner color');
             }

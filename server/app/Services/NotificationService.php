@@ -33,10 +33,11 @@ class NotificationService
         ]);
     }
 
-    /** The bell's items for one user, newest first (the shape notifications.js expects). */
+    /** The bell's items for one user, newest first (excludes archived rows). */
     public static function inbox(User $user): array
     {
         return $user->gcfyNotifications()
+            ->whereNull('archived_at')
             ->orderByDesc('notification_id')
             ->limit(self::LIMIT)
             ->get()

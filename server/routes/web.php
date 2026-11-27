@@ -99,9 +99,11 @@ Route::middleware('auth')->group(function () {
 
     // Profile header: banner color -> user_preferences.banner_color, avatar -> users.profile_photo_path.
     Route::post('/profile/update-banner', [ProfileController::class, 'updateBanner'])->name('profile.update-banner');
-    // Header bell (table notifications).
+    // Header bell & profile notifications (table notifications).
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/{notification}/archive', [NotificationController::class, 'archive'])->name('notifications.archive');
+    Route::post('/notifications/{notification}/restore', [NotificationController::class, 'restore'])->name('notifications.restore');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
     Route::post('/profile/update-avatar', [ProfileController::class, 'updateAvatar'])->name('profile.update-avatar');

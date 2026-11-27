@@ -40,9 +40,14 @@ class SupportService
         return $ticket;
     }
 
-    /** Admin answers: e-mail to the sender, bell for a member, status = answered. */
+    /** Admin answers: persist reply on ticket, e-mail to sender, bell for member, status = answered. */
     public static function answer(SupportTicket $ticket, string $reply, User $admin): void
     {
+        $ticket->admin_reply = $reply;
+        $ticket->replied_at = now();
+        $ticket->status = 'answered';
+        $ticket->save();
+
         $body = "Hi {$ticket->name},\n\n{$reply}\n\n— GC Marketplace Support ({$admin->name})\n\nYour message (ticket #{$ticket->ticket_id}, \"{$ticket->subject}\"):\n{$ticket->message}";
 
         try {
@@ -53,12 +58,14 @@ class SupportService
         }
 
         if ($ticket->user_id) {
-            NotificationService::notify($ticket->user_id, 'system', 'Support answered ticket #'.$ticket->ticket_id,
-                mb_substr($reply, 0, 200), '/support/contact');
+            NotificationService::notify(
+                $ticket->user_id,
+                'system',
+                'Support answered ticket #'.$ticket->ticket_id,
+                mb_substr($reply, 0, 200),
+                '/support/contact?ticket='.$ticket->ticket_id
+            );
         }
-
-        $ticket->status = 'answered';
-        $ticket->save();
     }
 
     public static function close(SupportTicket $ticket): void
