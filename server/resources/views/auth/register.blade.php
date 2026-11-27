@@ -38,7 +38,8 @@
         <div class="mt-4">
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" class="block mt-1 h-11 w-full rounded-lg border-0 bg-gray-100 px-3 text-base focus:ring-brand focus:border-brand" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <p class="mt-1 text-sm text-gray-600">Use your @gordoncollege.edu.ph email. Partner vendors can request access.</p>
+            <p x-show="userType !== 'vendor'" class="mt-1 text-sm text-gray-600">Use your @gordoncollege.edu.ph email. Partner vendors can request access.</p>
+            <p x-show="userType === 'vendor'" x-cloak class="mt-1 text-sm text-gray-600">Use your personal or business email. @gordoncollege.edu.ph emails cannot register as Partner Vendors.</p>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 

@@ -35,6 +35,21 @@ class VendorRegistrationTest extends TestCase
         $this->assertSame('pending', $user->status);
     }
 
+    public function test_school_email_cannot_register_as_partner_vendor(): void
+    {
+        foreach (['202510123@gordoncollege.edu.ph', '202510999@GORDONCOLLEGE.EDU.PH'] as $email) {
+            $this->from('/register')
+                ->post('/register', $this->data('vendor', $email))
+                ->assertRedirect('/register')
+                ->assertSessionHasErrors([
+                    'email' => 'Gordon College (@gordoncollege.edu.ph) accounts cannot register as a Partner Vendor. Please register as a Student or Faculty, or use a personal/business email.',
+                ]);
+        }
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
     public function test_student_and_faculty_still_need_the_school_email(): void
     {
         foreach (['student', 'faculty'] as $type) {

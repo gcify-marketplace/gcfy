@@ -315,6 +315,23 @@ class GoogleAuthTest extends TestCase
         $this->assertNotNull($vendor);
         $this->assertSame('vendor', $vendor->user_type);
         $this->assertSame('pending', $vendor->status);
+
+        auth()->logout();
+
+        // Partner Vendor Google sign-up with a @gordoncollege.edu.ph email is rejected.
+        $this->withSession(['_token' => 'test-token', 'oauth_google_user_type' => 'vendor'])
+            ->post(route('auth.google.dev-complete'), [
+                '_token' => 'test-token',
+                'email' => '202510777@gordoncollege.edu.ph',
+                'first_name' => 'School',
+                'last_name' => 'Vendor',
+            ])->assertRedirect(route('register'))
+            ->assertSessionHasErrors([
+                'email' => 'Gordon College (@gordoncollege.edu.ph) accounts cannot register as a Partner Vendor. Please register as a Student or Faculty, or use a personal/business email.',
+            ]);
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => '202510777@gordoncollege.edu.ph']);
     }
 
     public function test_real_oauth_takes_over_in_local_when_keys_are_configured_and_matches_host(): void

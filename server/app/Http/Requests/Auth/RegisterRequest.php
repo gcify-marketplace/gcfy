@@ -36,7 +36,7 @@ class RegisterRequest extends FormRequest
                 'string',
                 'email',
                 'max:190',
-                $isVendor ? null : 'ends_with:@gordoncollege.edu.ph',
+                $isVendor ? 'doesnt_end_with:@gordoncollege.edu.ph' : 'ends_with:@gordoncollege.edu.ph',
                 'unique:'.User::class,
             ])),
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
@@ -49,6 +49,7 @@ class RegisterRequest extends FormRequest
             'first_name.max' => 'First name must not exceed 20 characters.',
             'last_name.max' => 'Last name must not exceed 20 characters.',
             'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph). Outside partner vendors can choose "Partner Vendor".',
+            'email.doesnt_end_with' => 'Gordon College (@gordoncollege.edu.ph) accounts cannot register as a Partner Vendor. Please register as a Student or Faculty, or use a personal/business email.',
         ];
     }
 }

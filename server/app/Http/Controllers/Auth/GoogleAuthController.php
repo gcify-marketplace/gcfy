@@ -260,6 +260,12 @@ class GoogleAuthController extends Controller
                 $user->save();
             }
         } else {
+            if ($isSchoolEmail && $requestedType === 'vendor') {
+                return redirect()->route('register')->withErrors([
+                    'email' => 'Gordon College (@gordoncollege.edu.ph) accounts cannot register as a Partner Vendor. Please register as a Student or Faculty, or use a personal/business email.',
+                ]);
+            }
+
             if (! $isSchoolEmail && $requestedType !== 'vendor') {
                 return redirect()->route('login')->withErrors([
                     'email' => 'Please sign in with your @gordoncollege.edu.ph Google account, or register as a Partner Vendor.',
