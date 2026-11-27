@@ -39,6 +39,7 @@ class RegisteredUserController extends Controller
         ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         // Registered -> Laravel emails the signed verification link (User implements MustVerifyEmail).
         // If the mail server fails, the account still exists: the verify page says so and offers Resend.

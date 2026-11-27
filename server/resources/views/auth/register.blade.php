@@ -3,6 +3,12 @@
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
+        @if ($errors->any())
+            <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
         <!-- Name (stored as first_name + last_name) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
