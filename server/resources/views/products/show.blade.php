@@ -154,12 +154,8 @@
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-8">
             <div class="flex items-center justify-between gap-4 flex-wrap">
                 <div class="flex items-center gap-4 min-w-0">
-                    @php
-                        $sellerName = $product['seller'] ?? 'GCfy Seller';
-                        $sellerInitials = collect(preg_split('/\s+/', trim($sellerName)))
-                            ->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
-                    @endphp
-                    <div class="w-16 h-16 rounded-full bg-brand/10 text-brand flex-shrink-0 flex items-center justify-center text-lg font-bold" aria-hidden="true">{{ $sellerInitials }}</div>
+                    @php($sellerName = $product['seller'] ?? 'GCfy Seller')
+                    <x-ui.avatar :src="$product['seller_avatar'] ?? null" :name="$sellerName" alt="" class="h-16 w-16 bg-brand/10 text-lg text-brand" />
                     <div class="min-w-0">
                         <h3 class="text-lg font-bold text-gray-900 truncate">{{ $sellerName }}</h3>
                         <p class="text-sm text-gray-500">{{ $product['seller_title'] }}</p>

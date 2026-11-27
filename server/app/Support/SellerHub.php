@@ -342,6 +342,7 @@ class SellerHub
                 'comment' => (string) $r->comment,
                 'product' => $r->product?->name ?? 'Store review',
                 'initials' => mb_strtoupper(mb_substr($r->reviewer->first_name, 0, 1).mb_substr($r->reviewer->last_name, 0, 1)),
+                'avatar' => Avatar::user($r->reviewer),
                 'tone' => self::TONES[$r->reviewer_id % count(self::TONES)],
                 'reply' => $r->seller_reply,
             ])->all();

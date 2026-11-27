@@ -83,7 +83,7 @@
                 <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex min-w-0 items-center gap-3">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black" :class="review.tone" x-text="review.initials" aria-hidden="true"></span>
+                            <span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-black" :class="review.tone" aria-hidden="true"><span x-text="review.initials"></span><template x-if="review.avatar"><img :src="review.avatar" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()"></template></span>
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-gray-900" x-text="review.name"></p>
                                 <span class="mt-1 inline-flex flex-wrap items-center gap-2">

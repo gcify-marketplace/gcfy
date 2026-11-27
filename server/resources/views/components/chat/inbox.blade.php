@@ -48,6 +48,7 @@
         get messages() { const row = this.selectedRow(); return row ? row.messages : []; },
         get name() { const row = this.selectedRow(); return row ? row.name : ''; },
         get avatar() { const row = this.selectedRow(); return row ? row.initials : ''; },
+        get avatarUrl() { const row = this.selectedRow(); return row ? row.avatar : null; },
         get conversationId() { return this.selectedId; },
         init() {
             if (this.initialConversationId) {
@@ -126,6 +127,9 @@
                             >
                                 <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-black" :class="row.tone">
                                     <span x-text="row.initials"></span>
+                                    <template x-if="row.avatar">
+                                        <img :src="row.avatar" alt="" loading="lazy" class="absolute inset-0 h-full w-full rounded-full object-cover" onerror="this.remove()">
+                                    </template>
                                     <span x-show="row.unread" class="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-brand" aria-hidden="true"></span>
                                 </span>
                                 <span class="min-w-0 flex-1">
@@ -165,7 +169,7 @@
                                 </button>
                             </x-slot>
                             <x-slot name="avatar">
-                                <span class="h-8 w-8 shrink-0 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold" aria-hidden="true" x-text="avatar"></span>
+                                <x-ui.avatar-js src="avatarUrl" text="avatar" class="h-8 w-8 bg-brand/10 text-[11px] text-brand" />
                             </x-slot>
                             <x-slot name="title">
                                 <template x-if="!showSubject">

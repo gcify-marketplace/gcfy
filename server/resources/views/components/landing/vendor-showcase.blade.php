@@ -104,7 +104,7 @@
 
             {{-- Floating vendor chip anchored top-left of stage --}}
             <div class="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-lg">
-              <div class="flex h-7 w-7 items-center justify-center rounded-full bg-brand/10 text-xs font-semibold text-brand" x-text="vendors[active].initials"></div>
+              <x-ui.avatar-js src="vendors[active].avatar" text="vendors[active].initials" class="h-7 w-7 bg-brand/10 text-xs font-semibold text-brand" />
               <span class="text-sm font-medium text-gray-900" x-text="vendors[active].name"></span>
             </div>
             <p class="sr-only" aria-live="polite" x-text="vendors[active].name + ', ' + vendors[active].type"></p>

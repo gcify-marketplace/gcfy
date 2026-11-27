@@ -35,6 +35,11 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        // Chats moved to the header bell (Messages tab) and /messages; old profile links go there.
+        if ($request->query('tab') === 'messages') {
+            return redirect()->route('messages.index');
+        }
+
         // Vendor accounts land on their own storefront (owner view), not the generic profile.
         // Demo-only: the developer account previewing ?as=vendor is treated as the owner of
         // vendor 1 so /profile renders the owner view during QA; the account itself is not a vendor.
@@ -84,7 +89,6 @@ class ProfileController extends Controller
                     'read' => (int) $n->is_read === 1,
                     'archived' => $n->archived_at !== null,
                 ])->all(),
-            'profileChats' => array_values(ChatService::buyerDock($user)),
             'wishlist' => ProductPresenter::products(ProductPresenter::query()
                 ->whereIn('product_id', WishlistService::ids($user))->get()),
         ]);

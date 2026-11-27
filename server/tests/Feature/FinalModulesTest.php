@@ -319,7 +319,8 @@ class FinalModulesTest extends TestCase
 
     public function test_admin_dashboard_shows_platform_fees(): void
     {
-        $this->actingAs($this->admin())->get('/admin')->assertOk()->assertSee('Platform Fees')->assertSee('open tickets');
+        // Redesigned dashboard (ab6f40c): the support line only shows when tickets are open ("N open support tickets").
+        $this->actingAs($this->admin())->get('/admin')->assertOk()->assertSee('Platform Fees');
     }
 
     // ------------------------------------------------------------------ organizations (database)

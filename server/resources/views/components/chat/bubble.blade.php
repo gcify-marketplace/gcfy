@@ -14,7 +14,7 @@
         <p class="mb-1 text-[10px] text-gray-400" :class="m.from === 'me' ? 'text-right' : ''" x-text="m.from === 'me' ? 'You' : name"></p>
     </template>
     <div :class="m.from === 'me' ? 'flex justify-end' : 'flex items-end justify-start gap-2'">
-        <span x-show="m.from !== 'me'" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-200 text-[9px] font-bold text-gray-500" x-text="avatar" aria-hidden="true"></span>
+        <x-ui.avatar-js x-show="m.from !== 'me'" src="avatarUrl" text="avatar" class="h-6 w-6 bg-gray-200 text-[9px] text-gray-500" />
         {{-- Emoji-only messages show big, without a bubble (like Messenger). --}}
         <div x-show="isEmojiOnly(m.body)" class="text-4xl leading-tight" :class="m.pending ? 'opacity-60' : ''" x-text="m.body"></div>
         <div x-show="!isEmojiOnly(m.body)"

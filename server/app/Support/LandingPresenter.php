@@ -36,6 +36,7 @@ class LandingPresenter
                 'name' => $store->store_name,
                 'type' => $type,
                 'category' => self::TYPE_ICON[$type] ?? 'binding',
+                'avatar' => Avatar::store($store),
                 'initials' => mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : '')),
             ];
         })->all();

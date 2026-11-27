@@ -84,7 +84,13 @@
                                 </div>
                                 <div class="my-2.5 border-t border-gray-100"></div>
                                 <div class="mt-auto flex items-center gap-2 min-w-0">
-                                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-gray-600" x-text="(product.seller || '?').charAt(0).toUpperCase()"></div>
+                                    {{-- Seller picture (product.seller_avatar from ProductPresenter / App\Support\Avatar), initial as fallback. --}}
+                                    <div class="relative w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-gray-600">
+                                        <span aria-hidden="true" x-text="(product.seller || '?').charAt(0).toUpperCase()"></span>
+                                        <template x-if="product.seller_avatar">
+                                            <img :src="product.seller_avatar" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                                        </template>
+                                    </div>
                                     <span class="text-[11px] sm:text-xs font-medium text-gray-600 truncate" x-text="product.seller"></span>
                                 </div>
                             </div>

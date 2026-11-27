@@ -66,9 +66,12 @@
     <div class="fixed bottom-24 right-3 sm:right-4 z-[75] flex flex-col-reverse items-end gap-2" aria-label="Minimized chats">
         <template x-for="chat in openChats.filter(c => c.minimized)" :key="chat.id">
             <button type="button" @click="restore(chat.id)"
-                    class="h-12 w-12 rounded-full bg-brand text-white shadow-lg flex items-center justify-center text-xs font-bold ring-2 ring-white hover:scale-105 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    class="relative h-12 w-12 overflow-hidden rounded-full bg-brand text-white shadow-lg flex items-center justify-center text-xs font-bold ring-2 ring-white hover:scale-105 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     :aria-label="'Restore chat with ' + convos[chat.id].name">
                 <span x-text="convos[chat.id].initials"></span>
+                <template x-if="convos[chat.id].avatar">
+                    <img :src="convos[chat.id].avatar" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                </template>
             </button>
         </template>
     </div>
@@ -77,7 +80,7 @@
     <div class="fixed inset-0 z-[70] sm:inset-auto sm:bottom-4 sm:right-4 flex sm:flex-row-reverse sm:items-end gap-3 pointer-events-none">
         <template x-for="chat in openChats.filter(c => !c.minimized)" :key="chat.id">
             <section
-                x-data="{ ...chatBox(), messages: convos[chat.id].messages, conversationId: convos[chat.id].conversationId, name: convos[chat.id].name, avatar: convos[chat.id].initials, inputId: 'chat-draft-' + chat.id, showTimes: false,
+                x-data="{ ...chatBox(), messages: convos[chat.id].messages, conversationId: convos[chat.id].conversationId, name: convos[chat.id].name, avatar: convos[chat.id].initials, avatarUrl: convos[chat.id].avatar || null, inputId: 'chat-draft-' + chat.id, showTimes: false,
                           init() { this.$nextTick(() => { this.scrollThread(); document.getElementById(this.inputId)?.focus(); }); this.pollThread(); this.pollTimer = setInterval(() => this.pollThread(), 5000); if (convos[chat.id].unread) { window.gcfyApi.send('POST', '/messages/' + this.conversationId + '/read').catch(() => {}); convos[chat.id].unread = false; } },
                           destroy() { clearInterval(this.pollTimer); } }"
                 class="pointer-events-auto flex flex-col fixed inset-0 sm:static sm:inset-auto sm:w-[328px] sm:h-[455px] bg-white shadow-2xl ring-1 ring-gray-200 sm:rounded-t-xl overflow-hidden transition-opacity duration-150"
@@ -85,7 +88,7 @@
                 :aria-label="'Chat with ' + convos[chat.id].name">
                 <x-chat.header>
                     <x-slot name="avatar">
-                        <span class="h-8 w-8 shrink-0 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold" aria-hidden="true" x-text="avatar"></span>
+                        <x-ui.avatar-js src="avatarUrl" text="avatar" class="h-8 w-8 bg-brand/10 text-[11px] text-brand" />
                     </x-slot>
                     <x-slot name="title">
                         <div class="relative min-w-0 flex-1" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">

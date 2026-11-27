@@ -44,9 +44,7 @@
 
         {{-- Seller Info --}}
         <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-gray-200 flex-shrink-0 overflow-hidden">
-                <span class="text-[10px] font-bold text-gray-500 flex items-center justify-center h-full" aria-hidden="true">{{ mb_strtoupper(mb_substr($product['seller'] ?? '?', 0, 1)) }}</span>
-            </div>
+            <x-ui.avatar :src="$product['seller_avatar'] ?? null" :name="$product['seller'] ?? '?'" alt="" class="h-8 w-8 bg-gray-200 text-[10px]" />
             <span class="text-xs font-medium text-gray-600 truncate">{{ $product['seller'] }}</span>
         </div>
     </div>

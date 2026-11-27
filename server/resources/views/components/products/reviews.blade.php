@@ -68,7 +68,7 @@
         <template x-for="review in (showAll ? reviews : reviews.slice(0, 3))" :key="review.id">
             <li class="flex gap-4 py-5 transition-all duration-300 motion-reduce:transition-none"
                 :class="freshId === review.id ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'">
-                <div class="w-12 h-12 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm font-bold shrink-0" aria-hidden="true" x-text="review.initials"></div>
+                <div class="relative w-12 h-12 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm font-bold shrink-0 overflow-hidden" aria-hidden="true"><span x-text="review.initials"></span><template x-if="review.avatar"><img :src="review.avatar" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()"></template></div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2 mb-1">
                         <h4 class="font-bold text-gray-900 text-sm truncate" x-text="review.name"></h4>

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Models\UserBlock;
+use App\Support\Avatar;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -98,11 +99,66 @@ class ChatService
         }), $user);
     }
 
+    /**
+     * Messages tab of the header bell (on every page, so kept light: no thread bodies, three queries).
+     * The newest $limit conversations (buying and selling) with their last message, plus how many
+     * conversations in total have unread messages for the badge.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, unread: int}
+     */
+    public static function recent(User $user, int $limit = 8): array
+    {
+        $storeId = $user->store?->store_id;
+        $blocked = self::blockedIds($user);
+
+        $conversations = Conversation::where(function (Builder $q) use ($user, $storeId) {
+            $q->where('buyer_id', $user->user_id);
+            if ($storeId !== null) {
+                $q->orWhere('store_id', $storeId);
+            }
+        })
+            ->with(['store.owner', 'store.vendorProfile', 'store.storeImages', 'buyer'])
+            ->withMax('messages', 'message_id')
+            ->get()
+            ->reject(fn (Conversation $c) => in_array(self::otherUser($user, $c)?->user_id, $blocked, true))
+            ->filter(fn (Conversation $c) => $c->messages_max_message_id !== null) // no empty chats in the bell
+            ->sortByDesc('messages_max_message_id')
+            ->values();
+
+        $unreadIds = Message::whereIn('conversation_id', $conversations->pluck('conversation_id'))
+            ->where('sender_id', '!=', $user->user_id)->whereNull('read_at')
+            ->distinct()->pluck('conversation_id')->map(fn ($id) => (int) $id)->all();
+
+        $shown = $conversations->take($limit);
+        $last = Message::whereIn('message_id', $shown->pluck('messages_max_message_id'))->get()->keyBy('message_id');
+
+        $rows = $shown->map(function (Conversation $c) use ($user, $last, $unreadIds) {
+            $asBuyer = $c->buyer_id === $user->user_id;
+            $name = $asBuyer ? $c->store->store_name : $c->buyer->name;
+            $message = $last->get($c->messages_max_message_id);
+
+            return [
+                'id' => $c->conversation_id,
+                'name' => $name,
+                'initials' => Avatar::initials($name),
+                'avatar' => $asBuyer ? Avatar::store($c->store) : Avatar::user($c->buyer),
+                'tone' => self::TONES[$c->conversation_id % count(self::TONES)],
+                'side' => $asBuyer ? 'buying' : 'selling',
+                'preview' => $message ? (($message->sender_id === $user->user_id ? 'You: ' : '').mb_strimwidth($message->body, 0, 80, '...')) : '',
+                'date' => self::when($message?->sent_at),
+                'unread' => in_array($c->conversation_id, $unreadIds, true),
+                'href' => route('messages.index', ['conversation' => $c->conversation_id]),
+            ];
+        })->all();
+
+        return ['rows' => $rows, 'unread' => count($unreadIds)];
+    }
+
     private static function rows(Builder $query, User $viewer): array
     {
         $blocked = self::blockedIds($viewer);
 
-        return $query->with(['store.owner', 'store.vendorProfile', 'buyer', 'product'])
+        return $query->with(['store.owner', 'store.vendorProfile', 'store.storeImages', 'buyer', 'product'])
             ->withMax('messages', 'message_id')
             ->get()
             ->reject(fn (Conversation $c) => in_array(self::otherUser($viewer, $c)?->user_id, $blocked, true))
@@ -113,7 +169,7 @@ class ChatService
 
     public static function row(Conversation $c, User $viewer): array
     {
-        $c->loadMissing(['store.owner', 'store.vendorProfile', 'buyer', 'product']);
+        $c->loadMissing(['store.owner', 'store.vendorProfile', 'store.storeImages', 'buyer', 'product']);
         $asBuyer = $c->buyer_id === $viewer->user_id;
         $name = $asBuyer ? $c->store->store_name : $c->buyer->name;
 
@@ -134,6 +190,8 @@ class ChatService
                 : route('people.show', $c->buyer_id),
             'name' => $name,
             'initials' => mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : '')),
+            // The other side's picture: the store's (vendor logo / owner photo) for a buyer, the buyer's photo for the store.
+            'avatar' => $asBuyer ? Avatar::store($c->store) : Avatar::user($c->buyer),
             'tone' => self::TONES[$c->conversation_id % count(self::TONES)],
             'subtitle' => $asBuyer
                 ? ($c->product ? 'Seller — '.$c->product->name : 'Seller')

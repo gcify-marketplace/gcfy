@@ -54,7 +54,7 @@
                     <tr x-show="matches(rows[{{ $loop->index }}])" class="transition hover:bg-gray-50">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-black {{ $review['tone'] }}">{{ $review['initials'] }}</span>
+                                <x-ui.avatar :src="$review['avatar'] ?? null" :name="$review['reviewer']" alt="" class="h-10 w-10 text-xs font-black {{ $review['tone'] }}" />
                                 <span class="min-w-0">
                                     <span class="block text-sm font-bold text-gray-900">{{ $review['reviewer'] }}</span>
                                     <span class="block text-xs text-gray-500">{{ $review['date'] }}</span>
