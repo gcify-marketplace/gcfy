@@ -415,28 +415,28 @@
                             @if (session('error') && request('tab') === 'purchases')
                                 <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ session('error') }}</div>
                             @endif
-                            <x-ui.card class="p-8">
-                                <div class="mb-8">
+                            <x-ui.card class="p-4 sm:p-8">
+                                <div class="mb-6 sm:mb-8">
                                     <h2 class="text-2xl font-bold text-gray-900">My Purchases</h2>
                                     <p class="text-gray-500">Manage your purchases and track your orders</p>
                                 </div>
-                                <div class="mb-8">
-                                    <div class="flex items-center justify-between mb-6">
-                                        <span class="text-sm font-bold text-gray-400 uppercase tracking-wider">Sort By:</span>
-                                        <div class="inline-flex gap-2 p-1 bg-gray-100 rounded-xl">
-                                            <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                <div class="mb-6 sm:mb-8">
+                                    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <span class="shrink-0 text-sm font-bold text-gray-400 uppercase tracking-wider">Sort By:</span>
+                                        <div class="scrollbar-hide flex w-full gap-2 overflow-x-auto rounded-xl bg-gray-100 p-1 sm:inline-flex sm:w-auto sm:overflow-visible">
+                                            <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-all sm:min-h-0 sm:px-4 sm:py-1.5">
                                                 All Items ({{ count($orders) }})
                                             </button>
-                                            <button type="button" @click="filter = 'to-pay'" :class="filter === 'to-pay' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                            <button type="button" @click="filter = 'to-pay'" :class="filter === 'to-pay' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-all sm:min-h-0 sm:px-4 sm:py-1.5">
                                                 To Pay ({{ collect($orders)->where('status','to-pay')->count() }})
                                             </button>
-                                            <button type="button" @click="filter = 'to-ship'" :class="filter === 'to-ship' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                            <button type="button" @click="filter = 'to-ship'" :class="filter === 'to-ship' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-all sm:min-h-0 sm:px-4 sm:py-1.5">
                                                 To Meet Up ({{ collect($orders)->where('status','to-ship')->count() }})
                                             </button>
-                                            <button type="button" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                            <button type="button" @click="filter = 'completed'" :class="filter === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-all sm:min-h-0 sm:px-4 sm:py-1.5">
                                                 Completed ({{ collect($orders)->where('status','completed')->count() }})
                                             </button>
-                                            <button type="button" @click="filter = 'returns'" :class="filter === 'returns' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all">
+                                            <button type="button" @click="filter = 'returns'" :class="filter === 'returns' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'" class="min-h-[44px] shrink-0 rounded-lg px-3 py-2 text-xs font-bold transition-all sm:min-h-0 sm:px-4 sm:py-1.5">
                                                 Returns ({{ collect($orders)->where('has_return', true)->count() }})
                                             </button>
                                         </div>
@@ -444,15 +444,15 @@
                                     <div class="grid grid-cols-1 gap-4">
                                         @forelse($orders as $order)
                                             <div class="p-4 border border-gray-100 rounded-2xl hover:bg-gray-50/50 transition" x-show="filter === 'all' || filter === '{{ $order['status'] }}'{{ $order['has_return'] ? " || filter === 'returns'" : '' }}" x-transition>
-                                            <div class="flex items-center gap-4 group">
+                                            <div class="flex flex-wrap items-start gap-3 group sm:flex-nowrap sm:items-center sm:gap-4">
                                                 <div class="h-20 w-20 rounded-xl bg-gray-100 shrink-0 overflow-hidden border border-gray-100">
                                                     <img src="{{ asset($order['image'] ?? 'images/products/placeholder.jpg') }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" alt="Product">
                                                 </div>
-                                                <div class="flex-1">
-                                                    <div class="flex justify-between items-start">
-                                                        <div>
-                                                            <h4 class="font-bold text-gray-900">{{ $order['title'] ?? 'Unnamed Product' }}</h4>
-                                                            <p class="text-xs text-gray-500 mt-1">Order <span class="font-mono text-gray-700 font-medium">{{ $order['order_number'] }}</span> · {{ $order['placed'] }}</p>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
+                                                        <div class="min-w-0">
+                                                            <h4 class="break-words font-bold text-gray-900">{{ $order['title'] ?? 'Unnamed Product' }}</h4>
+                                                            <p class="mt-1 break-words text-xs text-gray-500">Order <span class="font-mono text-gray-700 font-medium">{{ $order['order_number'] }}</span> · {{ $order['placed'] }}</p>
                                                         </div>
                                                         <span class="px-2 py-1 text-[10px] font-black uppercase tracking-tighter rounded-md border {{ $badge[$order['status']] ?? $badge['cancelled'] }}">
                                                             {{ $order['status_label'] ?? 'Pending' }}
@@ -473,7 +473,7 @@
                                                         @endif
                                                     </div>
                                                 </div>
-                                                <div class="text-right flex flex-col items-end gap-2">
+                                                <div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0 sm:flex-col sm:items-end sm:text-right">
                                                     <div>
                                                         <p class="text-[10px] font-bold text-gray-400 uppercase">Total</p>
                                                         <p class="text-lg font-black text-gray-900">₱{{ number_format($order['total'] ?? 0, 2) }}</p>
@@ -487,7 +487,7 @@
                                                             @csrf
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="cancelled"><input type="hidden" name="_return" value="/profile?tab=purchases">
-                                                            <button type="submit" class="rounded-lg border border-red-200 px-3 py-1 text-xs font-bold text-red-700 transition hover:bg-red-50">Cancel order</button>
+                                                            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 sm:min-h-0 sm:py-1">Cancel order</button>
                                                         </form>
                                                     @endif
                                                     @if ($order['can_receive'])
@@ -496,7 +496,7 @@
                                                             @csrf
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="completed"><input type="hidden" name="_return" value="/profile?tab=purchases">
-                                                            <button type="submit" class="rounded-lg bg-brand px-3 py-1 text-xs font-bold text-white transition hover:bg-brand/90">Order received</button>
+                                                            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand/90 sm:min-h-0 sm:py-1">Order received</button>
                                                         </form>
                                                     @endif
                                                 </div>
