@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        // Brevo HTTPS API (AppServiceProvider registers the transport). Used in production on Railway.
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
