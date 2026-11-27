@@ -57,7 +57,6 @@
             'icon' => 'building', 'dept' => $d['dept'],
         ], $organizationDepartments))))],
         ['label' => 'About Us', 'href' => route('about'), 'active' => $activeNav === 'About Us', 'children' => [
-            ['label' => 'Products', 'desc' => null, 'href' => route('products.index'), 'match' => false, 'icon' => 'products'],
             ['label' => 'About Us', 'desc' => null, 'href' => route('about'), 'match' => $urlMatch('about'), 'icon' => 'info'],
             ['label' => 'Academic Integrity', 'desc' => null, 'href' => route('academic-integrity'), 'match' => $urlMatch('academic-integrity'), 'icon' => 'shield'],
             ['label' => 'Terms & Agreement', 'desc' => null, 'href' => route('about.terms'), 'match' => $urlMatch('about.terms'), 'icon' => 'document'],
