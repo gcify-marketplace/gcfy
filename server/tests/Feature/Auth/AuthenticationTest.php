@@ -15,6 +15,12 @@ class AuthenticationTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
+        $response->assertSee('Create account');
+        $response->assertSee('href="'.route('register').'"', false);
+
+        $redirectResponse = $this->get('/login?redirect=/products');
+        $redirectResponse->assertStatus(200);
+        $redirectResponse->assertSee('href="'.route('register', ['redirect' => '/products']).'"', false);
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

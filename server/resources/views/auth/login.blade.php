@@ -64,7 +64,7 @@
             </div>
 
             {{-- Remember me + Forgot Password? on one aligned utility row --}}
-            <div class="mt-3 flex items-center justify-between gap-3 text-sm">
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm">
                 <label for="remember_me" class="inline-flex items-center cursor-pointer">
                     <input id="remember_me" type="checkbox" name="remember" class="rounded border-gray-300 text-brand shadow-sm focus:ring-brand">
                     <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
@@ -101,6 +101,15 @@
                     <span>{{ __('Continue with Google') }}</span>
                 </a>
             </div>
+
+            {{-- Create account link --}}
+            <p class="mt-5 text-center text-sm text-gray-600">
+                {{ __("Don't have an account?") }}
+                <a href="{{ route('register', array_filter(['redirect' => request()->query('redirect')])) }}"
+                   class="font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded">
+                    {{ __('Create account') }}
+                </a>
+            </p>
         </form>
     </div>
 
