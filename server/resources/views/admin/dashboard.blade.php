@@ -200,8 +200,8 @@
                         </div>
 
                         {{-- Collapsible SQL Query Drawer --}}
-                        <div x-show="showSql" x-cloak class="border-b border-gray-200 bg-neutral-950 px-5 py-4">
-                            <pre class="overflow-x-auto text-xs leading-relaxed text-emerald-300 font-mono"><code x-text="sql"></code></pre>
+                        <div x-show="showSql" x-cloak class="border-b border-gray-200 bg-neutral-950 p-4">
+                            <pre class="overflow-hidden whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-emerald-300 sm:text-xs"><code x-text="sql"></code></pre>
                         </div>
 
                         @if ($rowCount === 0)

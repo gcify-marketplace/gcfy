@@ -151,12 +151,38 @@ class AdminReports
         foreach (self::SQL as $key => [$title, $sql]) {
             $reports[$key] = [
                 'title' => $title,
-                'sql' => preg_replace('/^[ \t]{12,13}/m', '', trim($sql)),
+                'sql' => self::formatSql($sql),
                 'rows' => $this->run($key),
             ];
         }
 
         return $reports;
+    }
+
+    /** Strip common leading indentation from multi-line SQL strings so wrapped code aligns flush-left. */
+    private static function formatSql(string $sql): string
+    {
+        $lines = preg_split('/\R/', trim($sql)) ?: [];
+        if (count($lines) <= 1) {
+            return trim($sql);
+        }
+
+        $indents = [];
+        foreach (array_slice($lines, 1) as $line) {
+            if (trim($line) !== '' && preg_match('/^( +)/', $line, $m)) {
+                $indents[] = strlen($m[1]);
+            }
+        }
+        $minIndent = $indents === [] ? 0 : min($indents);
+
+        $formatted = [ltrim($lines[0])];
+        foreach (array_slice($lines, 1) as $line) {
+            $formatted[] = $minIndent > 0 && str_starts_with($line, str_repeat(' ', $minIndent))
+                ? substr($line, $minIndent)
+                : ltrim($line);
+        }
+
+        return implode("\n", $formatted);
     }
 
     /** The summary cards at the top of the dashboard (one small COUNT/SUM query each). */
