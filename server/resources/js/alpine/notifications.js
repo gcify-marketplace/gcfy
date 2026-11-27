@@ -33,6 +33,25 @@ export default function notificationsDropdown(items, urls = {}) {
             }
         },
 
+        openItem(item, event) {
+            this.markRead(item.id);
+            if (!item.href || !document.getElementById('messenger-root')) return;
+
+            try {
+                const parsed = new URL(item.href, window.location.origin);
+                const openChatId = parsed.searchParams.get('open_chat');
+                if (openChatId) {
+                    event?.preventDefault();
+                    const storeMatch = parsed.pathname.match(/^\/(?:vendor|u)\/(\d+)$/);
+                    const store = storeMatch ? Number(storeMatch[1]) : null;
+                    this.close();
+                    window.dispatchEvent(new CustomEvent('open-chat', {
+                        detail: { conversationId: Number(openChatId), store },
+                    }));
+                }
+            } catch (e) { /* invalid URL: fall back to normal navigation */ }
+        },
+
         markAllRead() {
             this.items = this.items.map((item) => ({ ...item, read: true }));
             send('POST', urls.readAll);

@@ -101,7 +101,7 @@
                         <li class="relative border-l-2 border-transparent" :class="item.read ? '' : 'border-brand/60 bg-brand/5'">
                             <a
                                 :href="item.href"
-                                @click="markRead(item.id)"
+                                @click="openItem(item, $event)"
                                 class="flex min-w-0 items-start gap-3 py-2.5 pl-3 pr-10 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
                             >
                                 <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" :class="item.read ? 'bg-transparent' : 'bg-brand'" aria-hidden="true"></span>

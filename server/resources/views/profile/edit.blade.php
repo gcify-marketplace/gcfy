@@ -548,6 +548,29 @@
                                     });
                                     if (res.ok) { this.items = this.items.filter(n => n.id !== note.id); }
                                 } finally { this.busyId = null; }
+                            },
+                            openNotification(note, event) {
+                                if (!note.read) {
+                                    note.read = true;
+                                    fetch(`/notifications/${note.id}/read`, {
+                                        method: 'POST',
+                                        headers: { 'X-CSRF-TOKEN': this.csrf, 'Accept': 'application/json' },
+                                        keepalive: true,
+                                    }).catch(() => {});
+                                }
+                                if (!note.href || !document.getElementById('messenger-root')) return;
+                                try {
+                                    const parsed = new URL(note.href, window.location.origin);
+                                    const openChatId = parsed.searchParams.get('open_chat');
+                                    if (openChatId) {
+                                        event.preventDefault();
+                                        const storeMatch = parsed.pathname.match(/^\/(?:vendor|u)\/(\d+)$/);
+                                        const store = storeMatch ? Number(storeMatch[1]) : null;
+                                        window.dispatchEvent(new CustomEvent('open-chat', {
+                                            detail: { conversationId: Number(openChatId), store },
+                                        }));
+                                    }
+                                } catch (e) {}
                             }
                         }">
                             <x-ui.card class="p-8">
@@ -601,7 +624,7 @@
                                                         </div>
                                                         <div class="flex items-center gap-2 shrink-0">
                                                             <template x-if="note.href">
-                                                                <a :href="note.href" class="px-3.5 py-2 text-xs font-bold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
+                                                                <a :href="note.href" @click="openNotification(note, $event)" class="px-3.5 py-2 text-xs font-bold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition">Details</a>
                                                             </template>
                                                             <button type="button" @click="archive(note)" :disabled="busyId === note.id" class="px-3.5 py-2 text-xs font-bold text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition disabled:opacity-50">Archive</button>
                                                         </div>
@@ -629,7 +652,7 @@
                                                     </div>
                                                     <div class="flex items-center gap-2 shrink-0">
                                                         <template x-if="note.href">
-                                                            <a :href="note.href" class="px-3 py-1.5 text-xs font-bold text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition">Details</a>
+                                                            <a :href="note.href" @click="openNotification(note, $event)" class="px-3 py-1.5 text-xs font-bold text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 transition">Details</a>
                                                         </template>
                                                         <button type="button" @click="restore(note)" :disabled="busyId === note.id" class="px-3 py-1.5 text-xs font-bold text-brand bg-brand-50 border border-brand/20 rounded-lg hover:bg-brand-100 transition disabled:opacity-50">Restore</button>
                                                         <button type="button" @click="remove(note)" :disabled="busyId === note.id" class="px-3 py-1.5 text-xs font-bold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition disabled:opacity-50">Delete</button>

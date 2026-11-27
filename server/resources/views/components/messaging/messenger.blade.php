@@ -40,9 +40,25 @@
          init() {
              window.addEventListener('open-chat', (e) => {
                  const detail = e.detail || {};
-                 if (detail.key && this.convos[detail.key]) this.openChat(detail.key);
-                 else if (detail.store) this.startChat(detail.store, detail.product);
+                 const convoKey = detail.conversationId ? 'c' + detail.conversationId : detail.key;
+                 if (convoKey && this.convos[convoKey]) {
+                     this.openChat(convoKey);
+                 } else if (detail.store) {
+                     this.startChat(detail.store, detail.product);
+                 }
              });
+
+             const params = new URLSearchParams(window.location.search);
+             const openChatId = params.get('open_chat');
+             if (openChatId) {
+                 const key = 'c' + openChatId;
+                 if (this.convos[key]) {
+                     this.openChat(key);
+                 }
+                 params.delete('open_chat');
+                 const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+                 window.history.replaceState(null, '', clean);
+             }
          },
      }">
 
@@ -62,7 +78,7 @@
         <template x-for="chat in openChats.filter(c => !c.minimized)" :key="chat.id">
             <section
                 x-data="{ ...chatBox(), messages: convos[chat.id].messages, conversationId: convos[chat.id].conversationId, name: convos[chat.id].name, avatar: convos[chat.id].initials, inputId: 'chat-draft-' + chat.id, showTimes: false,
-                          init() { this.$nextTick(() => this.scrollThread()); this.pollThread(); this.pollTimer = setInterval(() => this.pollThread(), 5000); if (convos[chat.id].unread) { window.gcfyApi.send('POST', '/messages/' + this.conversationId + '/read').catch(() => {}); convos[chat.id].unread = false; } },
+                          init() { this.$nextTick(() => { this.scrollThread(); document.getElementById(this.inputId)?.focus(); }); this.pollThread(); this.pollTimer = setInterval(() => this.pollThread(), 5000); if (convos[chat.id].unread) { window.gcfyApi.send('POST', '/messages/' + this.conversationId + '/read').catch(() => {}); convos[chat.id].unread = false; } },
                           destroy() { clearInterval(this.pollTimer); } }"
                 class="pointer-events-auto flex flex-col fixed inset-0 sm:static sm:inset-auto sm:w-[328px] sm:h-[455px] bg-white shadow-2xl ring-1 ring-gray-200 sm:rounded-t-xl overflow-hidden transition-opacity duration-150"
                 role="dialog"

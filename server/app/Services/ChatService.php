@@ -208,10 +208,12 @@ class ChatService
         ]);
 
         if ($other) {
-            // The store owner opens the inbox in the Hub; the buyer opens the chat dock on the store page.
+            // The store owner opens the inbox with this thread selected; the buyer opens the floating chat dock.
             $link = $c->buyer_id === $sender->user_id
-                ? route($other->user_type === 'vendor' ? 'vendor.messages' : 'seller.messages')
-                : ($c->store->vendorProfile ? route('vendor.show', $c->store_id) : route('profile.show', $c->store_id));
+                ? route($other->user_type === 'vendor' ? 'vendor.messages' : 'seller.messages', ['conversation' => $c->conversation_id])
+                : ($c->store->vendorProfile
+                    ? route('vendor.show', ['id' => $c->store_id, 'open_chat' => $c->conversation_id])
+                    : route('profile.show', ['id' => $c->store_id, 'open_chat' => $c->conversation_id]));
             NotificationService::notify($other->user_id, 'message', 'New message from '.($c->buyer_id === $sender->user_id ? $sender->name : $c->store->store_name),
                 mb_strimwidth($message->body, 0, 120, '...'), $link);
         }

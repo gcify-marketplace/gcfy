@@ -43,6 +43,7 @@ class NotificationService
             ->get()
             ->map(fn (Notification $n) => [
                 'id' => $n->notification_id,
+                'type' => $n->type,
                 'title' => $n->title,
                 'message' => $n->message,
                 'href' => $n->link_url ?: '#',
