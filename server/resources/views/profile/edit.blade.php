@@ -684,7 +684,7 @@
                                 @forelse ($profileChats ?? [] as $chat)
                                 <button type="button" @click="window.dispatchEvent(new CustomEvent('open-chat', { detail: { store: {{ (int) $chat['storeId'] }} } }))" class="w-full text-left flex items-center justify-between gap-4 p-4 border border-gray-100 rounded-2xl hover:bg-gray-50 transition">
                                     <div class="flex items-center gap-4 min-w-0">
-                                        <div class="h-12 w-12 rounded-full shrink-0 flex items-center justify-center text-sm font-bold {{ $chat['tone'] }}">{{ $chat['initials'] }}</div>
+                                        <x-ui.avatar :src="$chat['avatar'] ?? null" :name="$chat['name']" alt="" class="h-12 w-12 text-sm {{ $chat['tone'] }}" />
                                         <div class="min-w-0">
                                             <p class="font-bold text-gray-900 truncate">{{ $chat['name'] }}</p>
                                             <p class="text-sm text-gray-500 truncate">{{ $chat['preview'] }}</p>

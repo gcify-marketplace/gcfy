@@ -22,7 +22,7 @@ class ProductPresenter
     /**
      * Relationships every presented product needs, loaded in one go (avoids one query per product).
      */
-    public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'category', 'images', 'meetupZone'];
+    public const WITH = ['store.owner.department.college', 'store.vendorProfile.vendorType', 'store.storeImages', 'category', 'images', 'meetupZone'];
 
     /** Products query with relationships and the derived stats (rating, review count, sold). */
     public static function query(): Builder
@@ -70,6 +70,8 @@ class ProductPresenter
             'images' => $images,
             'thumbnails' => $images,
             'seller' => $store?->store_name,
+            // Store picture next to the seller name: vendor logo, else the owner's profile photo (App\Support\Avatar).
+            'seller_avatar' => Avatar::store($store),
             // seller_id = the owner's user_id, so ViewerState can tell owner vs buyer.
             'seller_id' => $store?->owner_user_id,
             'store_id' => $product->store_id,
@@ -121,6 +123,7 @@ class ProductPresenter
             'bio' => $owner?->bio ?: $store->description,
             'banner_color' => $owner?->banner_color,
             'avatar' => $owner?->profile_photo_path,
+            'avatar_url' => Avatar::store($store),
         ];
     }
 

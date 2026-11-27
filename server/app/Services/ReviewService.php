@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Support\Avatar;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -91,6 +92,7 @@ class ReviewService
                 'id' => $r->review_id,
                 'name' => $r->reviewer->name,
                 'initials' => mb_strtoupper(mb_substr($r->reviewer->first_name, 0, 1).mb_substr($r->reviewer->last_name, 0, 1)),
+                'avatar' => Avatar::user($r->reviewer),
                 'rating' => $r->rating,
                 'date' => $r->created_at?->diffForHumans() ?? '',
                 'comment' => (string) $r->comment,

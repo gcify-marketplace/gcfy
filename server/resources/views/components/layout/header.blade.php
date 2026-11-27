@@ -271,10 +271,14 @@
                             title="{{ $account['label'] }}{{ $userName ? ' - '.$userName : '' }}"
                             class="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white xl:h-10 xl:w-auto xl:justify-start xl:gap-2 xl:pl-1 xl:pr-2"
                         >
-                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+                            <span class="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white/20">
                                 <svg class="h-5 w-5 {{ $account['icon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
                                 </svg>
+                                {{-- Your own profile photo, when you have one (App\Support\Avatar). --}}
+                                @if ($headerAvatar = \App\Support\Avatar::user(auth()->user()))
+                                    <img src="{{ $headerAvatar }}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                                @endif
                             </span>
                             <span class="hidden text-left xl:block">
                                 <span class="block max-w-[10rem] truncate text-xs font-semibold leading-tight text-white">{{ $userName }}</span>

@@ -182,6 +182,7 @@ class VendorHub
                 'id' => $r->review_id,
                 'name' => $r->reviewer->name,
                 'initials' => mb_strtoupper(mb_substr($r->reviewer->first_name, 0, 1).mb_substr($r->reviewer->last_name, 0, 1)),
+                'avatar' => Avatar::user($r->reviewer),
                 'tone' => self::TONES[$r->reviewer_id % count(self::TONES)],
                 'rating' => $r->rating,
                 'item' => $r->product?->name ?? 'Store review',
