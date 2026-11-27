@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Campus;
+use App\Models\Conversation;
 use App\Models\Department;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Store;
@@ -88,9 +90,12 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function show($id): View
+    /**
+     * /u/{id}: a store's public profile ({id} = store_id). People have their own page, /people/{user},
+     * because a user_id and a store_id can be the same number and used to open the wrong page.
+     */
+    public function show($id): View|RedirectResponse
     {
-        // {id} is usually a store_id (from product/seller links), or a user_id (e.g. buyer profile links from Seller Orders).
         $store = Store::with(['owner.department.college', 'owner.preference', 'vendorProfile.vendorType'])->find((int) $id);
 
         if ($store !== null) {
@@ -103,22 +108,69 @@ class ProfileController extends Controller
             ]);
         }
 
-        $member = User::with(['department.college', 'preference'])->find((int) $id);
-        if ($member === null) {
-            abort(404);
+        // Old links that passed a user_id (no store with that number): send them to the person page.
+        abort_unless(User::whereKey((int) $id)->exists(), 404);
+
+        return redirect()->route('people.show', (int) $id);
+    }
+
+    /**
+     * /people/{user}: a member's profile as other members see it (login required).
+     * Shows trust signals like C2C marketplaces do (joined date, completed orders, reviews written, own store)
+     * and never contact details (phone, e-mail, student ID). A store that already has an order or chat with
+     * this person gets a Message button; nobody else does (no free buyer-to-buyer messaging).
+     */
+    public function person(Request $request, User $user): View
+    {
+        abort_if($user->status === 'closed', 404);
+
+        $user->load(['department.college', 'preference', 'store.vendorProfile']);
+        $viewer = $request->user();
+
+        $reviews = Review::with('store')->where('reviewer_id', $user->user_id)
+            ->latest('created_at')->limit(3)->get();
+
+        // Message button: only the viewer's store, and only with someone it already deals with.
+        $message = null;
+        $viewerStore = $viewer->store;
+        if ($viewerStore !== null && $viewer->user_id !== $user->user_id) {
+            $conversation = \App\Models\Conversation::where('buyer_id', $user->user_id)->where('store_id', $viewerStore->store_id)->first();
+            $lastOrder = \App\Models\Order::where('buyer_id', $user->user_id)->where('store_id', $viewerStore->store_id)->latest('order_id')->first();
+            if ($conversation !== null) {
+                $message = ['url' => route('messages.index', ['conversation' => $conversation->conversation_id])];
+            } elseif ($lastOrder !== null) {
+                $message = ['action' => route('orders.contact-buyer', $lastOrder->order_id)];
+            }
         }
 
-        return view('profile.show', [
-            'seller' => [
-                'id' => $member->user_id,
-                'name' => $member->name,
-                'program' => $member->department?->name ?? ucfirst($member->user_type),
-                'status' => ucfirst($member->user_type),
-                'bio' => $member->bio,
-                'avatar' => $member->profile_photo_path,
-                'banner_color' => $member->preference?->banner_color ?? '#E5E7EB',
+        $store = $user->store;
+
+        return view('profile.person', [
+            'person' => [
+                'id' => $user->user_id,
+                'name' => $user->name,
+                'type' => $user->user_type === 'vendor' ? 'Partner Vendor' : ucfirst((string) $user->user_type),
+                'program' => $user->department?->name,
+                'college' => $user->department?->college?->name,
+                'bio' => $user->bio,
+                'avatar' => $user->profile_photo_path,
+                'banner_color' => $user->preference?->banner_color ?? '#E5E7EB',
+                'joined' => $user->created_at?->format('F Y'),
+                'completed_orders' => \App\Models\Order::where('buyer_id', $user->user_id)->where('status', 'completed')->count(),
+                'reviews_count' => Review::where('reviewer_id', $user->user_id)->count(),
             ],
-            'listings' => [],
+            'reviews' => $reviews->map(fn (Review $r) => [
+                'rating' => (int) $r->rating,
+                'comment' => $r->comment,
+                'store' => $r->store?->store_name,
+                'date' => $r->created_at?->format('M j, Y'),
+            ])->all(),
+            'store' => $store ? [
+                'name' => $store->store_name,
+                'url' => $store->vendorProfile ? route('vendor.show', $store->store_id) : route('profile.show', $store->store_id),
+            ] : null,
+            'message' => $message,
+            'isSelf' => $viewer->user_id === $user->user_id,
         ]);
     }
 

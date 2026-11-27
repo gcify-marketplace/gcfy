@@ -17,4 +17,7 @@ return [
     'meetup_days_ahead' => 30,
     'meetup_hours' => ['from' => '07:00', 'to' => '18:00', 'step_minutes' => 30],
 
+    // Times shown to people (chat bubbles, day dividers). The app stores UTC; GCfy users are in the Philippines.
+    'display_timezone' => env('GCFY_DISPLAY_TIMEZONE', 'Asia/Manila'),
+
 ];

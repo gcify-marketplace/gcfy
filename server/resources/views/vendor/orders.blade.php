@@ -236,7 +236,7 @@
                         </td>
                         <td class="px-6 py-4">
                             <template x-if="order.buyerId">
-                                <a :href="@js(url('/u')) + '/' + order.buyerId" class="text-sm font-semibold text-gray-900 transition hover:text-brand hover:underline" x-text="order.customer"></a>
+                                <a :href="@js(url('/people')) + '/' + order.buyerId" class="text-sm font-semibold text-gray-900 transition hover:text-brand hover:underline" x-text="order.customer"></a>
                             </template>
                             <template x-if="!order.buyerId">
                                 <p class="text-sm font-semibold text-gray-900" x-text="order.customer"></p>
@@ -308,7 +308,7 @@
                                 <p class="text-[11px] font-black uppercase tracking-wider text-gray-400">Customer</p>
                                 <p class="text-sm font-bold text-gray-900" x-text="selected.customer"></p>
                                 <div x-show="selected.buyerId" class="mt-2 flex flex-wrap items-center gap-2">
-                                    <a :href="selected.buyerId ? @js(url('/u')) + '/' + selected.buyerId : '#'" class="inline-flex items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 transition hover:border-brand hover:text-brand">View Buyer Profile</a>
+                                    <a :href="selected.buyerId ? @js(url('/people')) + '/' + selected.buyerId : '#'" class="inline-flex items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 transition hover:border-brand hover:text-brand">View Buyer Profile</a>
                                     <form method="POST" :action="@js(url('/orders')) + '/' + selected.orderId + '/contact-buyer'">
                                         @csrf
                                         <button type="submit" class="inline-flex items-center rounded-lg bg-brand px-2.5 py-1 text-xs font-bold text-white transition hover:bg-brand/90">Contact Buyer</button>

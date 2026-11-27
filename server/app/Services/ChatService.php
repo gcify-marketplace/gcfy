@@ -81,11 +81,28 @@ class ChatService
             ->keyBy(fn ($row) => 'c'.$row['id'])->all();
     }
 
+    /**
+     * Unified inbox (/messages): every conversation the user is in, as a buyer (with stores) AND as a
+     * store owner (with buyers). Each row carries side = buying | selling for the All / Buying / Selling tabs,
+     * like the single inbox of C2C marketplaces (Carousell, Facebook Marketplace) where one account both buys and sells.
+     */
+    public static function allInbox(User $user): array
+    {
+        $storeId = $user->store?->store_id;
+
+        return self::rows(Conversation::where(function (Builder $q) use ($user, $storeId) {
+            $q->where('buyer_id', $user->user_id);
+            if ($storeId !== null) {
+                $q->orWhere('store_id', $storeId);
+            }
+        }), $user);
+    }
+
     private static function rows(Builder $query, User $viewer): array
     {
         $blocked = self::blockedIds($viewer);
 
-        return $query->with(['store.owner', 'buyer', 'product'])
+        return $query->with(['store.owner', 'store.vendorProfile', 'buyer', 'product'])
             ->withMax('messages', 'message_id')
             ->get()
             ->reject(fn (Conversation $c) => in_array(self::otherUser($viewer, $c)?->user_id, $blocked, true))
@@ -96,7 +113,7 @@ class ChatService
 
     public static function row(Conversation $c, User $viewer): array
     {
-        $c->loadMissing(['store.owner', 'buyer', 'product']);
+        $c->loadMissing(['store.owner', 'store.vendorProfile', 'buyer', 'product']);
         $asBuyer = $c->buyer_id === $viewer->user_id;
         $name = $asBuyer ? $c->store->store_name : $c->buyer->name;
 
@@ -109,6 +126,12 @@ class ChatService
             'id' => $c->conversation_id,
             'conversationId' => $c->conversation_id,
             'storeId' => $c->store_id,
+            // buying = I am the buyer (chat with a store); selling = I own the store (chat with a buyer).
+            'side' => $asBuyer ? 'buying' : 'selling',
+            // The other side's public page: the store for a buyer, the buyer's member profile for the store.
+            'profileUrl' => $asBuyer
+                ? ($c->store->vendorProfile ? route('vendor.show', $c->store_id) : route('profile.show', $c->store_id))
+                : route('people.show', $c->buyer_id),
             'name' => $name,
             'initials' => mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : '')),
             'tone' => self::TONES[$c->conversation_id % count(self::TONES)],
@@ -129,13 +152,38 @@ class ChatService
             'id' => $m->message_id,
             'from' => $m->sender_id === $viewer->user_id ? 'me' : 'them',
             'body' => $m->body,
-            'time' => self::when($m->sent_at),
+            // Clock time on every bubble; the day goes on the divider above the first message of each day.
+            'time' => self::local($m->sent_at)?->format('g:i A') ?? '',
+            'day' => self::day($m->sent_at),
         ];
+    }
+
+    /** A stored (UTC) time in the people's timezone (config gcfy.display_timezone), so "Today" and 9:14 AM are local. */
+    private static function local(?CarbonInterface $at): ?CarbonInterface
+    {
+        return $at?->copy()->setTimezone((string) config('gcfy.display_timezone', 'Asia/Manila'));
+    }
+
+    /** Day divider label: "Today", "Yesterday", "Nov 27" (this year) or "Nov 27, 2025". */
+    public static function day(?CarbonInterface $at): string
+    {
+        $at = self::local($at);
+        if ($at === null) {
+            return '';
+        }
+
+        return match (true) {
+            $at->isToday() => 'Today',
+            $at->isYesterday() => 'Yesterday',
+            $at->isCurrentYear() => $at->format('M j'),
+            default => $at->format('M j, Y'),
+        };
     }
 
     /** "9:14 AM" today, "Yesterday", otherwise "Oct 24". */
     public static function when(?CarbonInterface $at): string
     {
+        $at = self::local($at);
         if ($at === null) {
             return '';
         }
@@ -200,10 +248,15 @@ class ChatService
             throw ValidationException::withMessages(['body' => "You can't message this person."]);
         }
 
+        $body = self::clean($body);
+        if ($body === '') {
+            throw ValidationException::withMessages(['body' => 'Write a message first.']);
+        }
+
         $message = Message::create([
             'conversation_id' => $c->conversation_id,
             'sender_id' => $sender->user_id,
-            'body' => trim($body),
+            'body' => $body,
             'sent_at' => now(),
         ]);
 
@@ -219,6 +272,19 @@ class ChatService
         }
 
         return $message;
+    }
+
+    /**
+     * Message text as stored: Windows line breaks become "\n", invisible control characters are removed
+     * (emoji, accents and ñ are kept: the database is utf8mb4), at most one blank line in a row, trimmed.
+     */
+    public static function clean(string $body): string
+    {
+        $body = str_replace(["\r\n", "\r"], "\n", $body);
+        $body = (string) preg_replace('/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}]/u', '', $body);
+        $body = (string) preg_replace('/\n{3,}/', "\n\n", $body);
+
+        return trim($body);
     }
 
     /** Messages after $afterId (the open thread asks for new ones every few seconds). */

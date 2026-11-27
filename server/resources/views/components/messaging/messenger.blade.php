@@ -88,13 +88,19 @@
                         <span class="h-8 w-8 shrink-0 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold" aria-hidden="true" x-text="avatar"></span>
                     </x-slot>
                     <x-slot name="title">
-                        <button type="button" @click.prevent class="min-w-0 flex-1 flex items-center gap-1 rounded-lg px-1 py-1 text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Chat options">
-                            <span class="min-w-0">
-                                <span class="block truncate text-xs font-semibold text-gray-900" x-text="convos[chat.id].name"></span>
-                                <span class="block truncate text-[9px] text-gray-400" x-text="convos[chat.id].subtitle"></span>
-                            </span>
-                            <svg class="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
+                        <div class="relative min-w-0 flex-1" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">
+                            <button type="button" @click="menu = !menu" :aria-expanded="menu" aria-haspopup="menu" class="flex w-full min-w-0 items-center gap-1 rounded-lg px-1 py-1 text-left hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Chat options">
+                                <span class="min-w-0">
+                                    <span class="block truncate text-xs font-semibold text-gray-900" x-text="convos[chat.id].name"></span>
+                                    <span class="block truncate text-[9px] text-gray-400" x-text="convos[chat.id].subtitle"></span>
+                                </span>
+                                <svg class="h-4 w-4 shrink-0 text-gray-400 transition" :class="menu ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div x-show="menu" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute left-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
+                                <a x-show="convos[chat.id].profileUrl" :href="convos[chat.id].profileUrl" role="menuitem" class="block px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">View store</a>
+                                <a :href="@js(route('messages.index')) + '?conversation=' + conversationId" role="menuitem" class="block px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Open in Messages</a>
+                            </div>
+                        </div>
                     </x-slot>
                     <x-slot name="actions">
                         <button type="button" class="inline-flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-full text-brand hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" @click="minimize(chat.id)" aria-label="Minimize chat">

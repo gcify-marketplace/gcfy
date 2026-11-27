@@ -60,19 +60,19 @@ class SellerContactBuyerTest extends TestCase
             'unit_price' => 500,
         ]);
 
-        // Seller Orders page renders the /u/{buyer_id} profile link and contact-buyer action.
+        // Seller Orders page renders the /people/{buyer_id} profile link and contact-buyer action.
         $this->actingAs($seller)
             ->withSession(['mode' => 'seller'])
             ->get(route('seller.orders'))
             ->assertOk()
-            ->assertSee(route('profile.show', $buyer->user_id), false)
+            ->assertSee(route('people.show', $buyer->user_id), false)
             ->assertSee(route('orders.contact-buyer', $order->order_id), false)
             ->assertSee('View Buyer Profile')
             ->assertSee('Contact Buyer');
 
-        // Public profile /u/{buyer_id} loads cleanly even when the buyer has no store.
+        // Person profile /people/{buyer_id} loads cleanly even when the buyer has no store.
         $this->actingAs($seller)
-            ->get(route('profile.show', $buyer->user_id))
+            ->get(route('people.show', $buyer->user_id))
             ->assertOk()
             ->assertSee('Elijah Opriasa');
 

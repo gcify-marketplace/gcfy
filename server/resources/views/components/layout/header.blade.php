@@ -91,6 +91,7 @@
         'switch' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
         'chart' => 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
         'store-front' => 'M3 9l1.5-5h15L21 9m-18 0h18M5 9v11a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9',
+        'chat' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z',
         'edit' => 'M16.862 4.487l1.688-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z',
         'terminal' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
         'logout' => 'M17 16l4-4m0 0l-4-4m4 4H9m4 6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h5a2 2 0 012 2v1',
@@ -117,10 +118,12 @@
         'seller' => [
             ['label' => 'Seller Hub', 'desc' => 'Dashboard, products and inventory', 'href' => route('seller.dashboard'), 'match' => $urlMatch('seller.dashboard'), 'icon' => 'chart'],
             ['label' => 'Profile', 'desc' => null, 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
+            ['label' => 'Messages', 'desc' => 'Buying and selling chats', 'href' => route('messages.index'), 'match' => $urlMatch('messages.index'), 'icon' => 'chat'],
         ],
         'vendor' => [
             ['label' => 'My Store', 'desc' => 'Your storefront', 'href' => $ownVendorId ? route('vendor.show', $ownVendorId) : route('vendor.my-store'), 'match' => $urlMatch('vendor.show'), 'icon' => 'store-front'],
             ['label' => 'Edit Store', 'desc' => 'Store details inside your workspace', 'href' => route('vendor.store-settings'), 'match' => $urlMatch('vendor.store-settings'), 'icon' => 'edit'],
+            ['label' => 'Messages', 'desc' => 'Buying and selling chats', 'href' => route('messages.index'), 'match' => $urlMatch('messages.index'), 'icon' => 'chat'],
         ],
         'admin' => [
             ['label' => 'Admin Dashboard', 'desc' => 'Reports, user accounts and orders', 'href' => route('admin.home'), 'match' => $urlMatch('admin.*'), 'icon' => 'chart'],
@@ -132,6 +135,7 @@
         ],
         default => [ // buyer
             ['label' => 'Profile', 'desc' => 'Your account and activity', 'href' => route('profile.edit'), 'match' => $urlMatch('profile.edit'), 'icon' => 'profile'],
+            ['label' => 'Messages', 'desc' => 'Your chats with sellers', 'href' => route('messages.index'), 'match' => $urlMatch('messages.index'), 'icon' => 'chat'],
         ],
     };
 

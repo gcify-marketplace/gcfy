@@ -62,6 +62,8 @@ Route::get('/dashboard', function () {
 Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
 Route::get('/vendors/products', [VendorController::class, 'products'])->name('vendors.products');
 Route::get('/u/{id}', [ProfileController::class, 'show'])->name('profile.show');
+// A person (member) profile: always a user_id, never a store id. Login required (buyers are not public).
+Route::get('/people/{user}', [ProfileController::class, 'person'])->middleware('auth')->name('people.show');
 
 // Vendor Hub (dashboard pages). MUST stay above the /vendor/{id} storefront
 // wildcard, otherwise /vendor/dashboard is swallowed as an {id}.
@@ -154,6 +156,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/stores/{store}/reports', [StoreReportController::class, 'store'])->middleware('throttle:5,1')->name('stores.reports.store');
 
     // Buyer <-> store chat (conversations, messages, user_blocks; rules in ChatService)
+    // /messages: one inbox for both sides (tabs All / Buying / Selling).
+    Route::get('/messages', [ChatController::class, 'all'])->name('messages.index');
     Route::post('/messages/start', [ChatController::class, 'start'])->middleware('throttle:20,1')->name('messages.start');
     Route::get('/messages/{conversation}', [ChatController::class, 'show'])->name('messages.show');
     Route::post('/messages/{conversation}', [ChatController::class, 'send'])->middleware('throttle:30,1')->name('messages.send');
