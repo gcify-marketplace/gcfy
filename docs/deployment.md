@@ -1,134 +1,67 @@
-# Deployment Guide (Railway + TiDB Cloud)
+# Deployment Guide (Railway: app + MySQL)
 
-> Hosting is subject to change. Every host detail lives in environment variables, so
-> moving to another host means changing variables, not code.
-> This guide is a **preparation checklist**. Nothing has been deployed yet.
+**Live site:** https://gcfy-app-production.up.railway.app
+**Deployed:** 2026-11-27, from branch `deploy/railway` (latest `main` + the deploy commit).
 
-Sources checked when this was written: Railway Laravel guide (docs.railway.com/guides/laravel),
-Railpack PHP docs (railpack.com/languages/php), TiDB foreign key docs (docs.pingcap.com/tidb/stable/foreign-key).
-Re-check them before deploying, because both platforms change often.
+Why Railway: the final-project guidelines ask for a PHP host with MySQL (or a compatible DBMS),
+online during the presentation, with the database and all major features working. Vercel is
+not allowed. Railway runs our PHP 8.4 Laravel app and a real MySQL 9 database in one project,
+and the trial ($5 credit, 30 days, no card) covers the presentation. Free PHP hosts such as
+InfinityFree have no shell, so `gcfy.sql`, migrations and `storage:link` cannot run there.
 
-## 1. Railway service setup
+## 1. What is in the Railway project `gcfy-marketplace`
 
-| Setting | Value |
+| Service | What it is |
 |---|---|
-| Root Directory (Service > Settings) | `server` |
-| Builder | Railpack (Railway detects Laravel from the `artisan` file) |
-| Build command | `npm ci && npm run build` |
-| Pre-deploy command | `php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache` |
+| `gcfy-app` | Our Laravel app, built from the root `Dockerfile` (FrankenPHP + PHP 8.4). Public domain above. |
+| `MySQL` | Railway's MySQL database. Private network only (no public port). |
+| `gcfy-app-volume` | Persistent disk mounted at `/app/server/storage/app/public` (uploaded photos survive redeploys). |
 
-Notes:
+## 2. How a deploy works
 
-- Railpack already installs Composer packages and runs the Laravel cache commands on its own.
-  It also runs migrations on start unless `RAILPACK_SKIP_MIGRATIONS=true`.
-  We run migrations in the pre-deploy command instead, so **set `RAILPACK_SKIP_MIGRATIONS=true`**
-  to avoid running them twice.
-- Only one service gets a public domain (Service > Settings > Networking > Generate Domain).
-- The app trusts the Railway proxy (`bootstrap/app.php`) and forces https links when
-  `APP_ENV=production` (`AppServiceProvider`).
+1. `Dockerfile` (repo root) builds in three stages: Composer packages, Vite/Tailwind assets, then the PHP runtime.
+   It is built from the repo root because the migration reads `database/schema/gcfy.sql`.
+2. On every start, `server/docker/start.sh` runs:
+   - `config:cache` and `view:cache` (no `route:cache`: some routes are closures)
+   - `migrate --force`: the **first** boot creates all 40 tables from `gcfy.sql`; later boots say "Nothing to migrate"
+   - `gcfy:seed-if-empty`: loads the demo data **only** when the `users` table is empty, so redeploys never duplicate or wipe data
+   - `storage:link`, then starts FrankenPHP on Railway's `$PORT`
 
-## 2. Production variables (placeholders only)
+## 3. Variables on `gcfy-app` (names only, never commit values)
 
-Never commit real values. Set them in Railway > Variables.
+| Group | Variables |
+|---|---|
+| App | `APP_NAME`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` (generated, sealed in Railway), `APP_URL`, `ASSET_URL` |
+| Database | `DB_CONNECTION=mysql`, `DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` as references to `${{MySQL.MYSQL...}}` |
+| Runtime | `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `FILESYSTEM_DISK=local`, `LOG_CHANNEL=stderr`, `DEBUGBAR_ENABLED=false` |
+| Mail | `MAIL_MAILER` (`log` until Brevo is set, then `brevo`), `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
+| AI helpbot | `AI_PROVIDERS`, `AI_TIMEOUT`, `GEMINI_API_KEY`, `GEMINI_URL`, `GEMINI_MODELS`, `GEMINI_REASONING_EFFORT` |
+| Google Sign-In | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://gcfy-app-production.up.railway.app/auth/google/callback` |
 
-```
-APP_NAME=GCfy
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=<run: php artisan key:generate --show>
-APP_URL=https://<your-railway-domain>
+Railway blocks outgoing SMTP on Trial/Hobby plans, so e-mail goes through Brevo's HTTPS API
+(`MAIL_MAILER=brevo`, transport registered in `AppServiceProvider`). Gmail SMTP will not work there.
 
-LOG_CHANNEL=stderr
-SESSION_DRIVER=database
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-FILESYSTEM_DISK=local          # change after the image storage decision, see decisions.md
+## 4. Redeploying
 
-DB_CONNECTION=mysql
-DB_HOST=<tidb-host>
-DB_PORT=4000
-DB_DATABASE=<database-name>
-DB_USERNAME=<tidb-user>
-DB_PASSWORD=<tidb-password>
-MYSQL_ATTR_SSL_CA=<path-to-ca-file-on-the-server>
+From the repo root, with the Railway CLI logged in and the folder linked (`railway link`):
 
-MAIL_MAILER=<provider decision pending>
-MAIL_HOST=<smtp-host>
-MAIL_PORT=<smtp-port>
-MAIL_USERNAME=<smtp-user>
-MAIL_PASSWORD=<smtp-password>
-MAIL_FROM_ADDRESS=<no-reply address>
-MAIL_FROM_NAME=GCfy
-
-RAILPACK_SKIP_MIGRATIONS=true
+```sh
+railway up --service gcfy-app --detach     # upload the working tree and build
+railway logs --deployment --service gcfy-app   # startup log (migrations, seeding)
+railway logs --http --service gcfy-app         # request log
 ```
 
-Mail matters for this project: students must verify their school email, so
-`MAIL_MAILER=log` (the local setting) will **not** work in production.
+Changing a variable (`railway variable set KEY=value --service gcfy-app`) also redeploys.
 
-## 3. TiDB Cloud connection
+## 5. Checks done on the live site (2026-11-27)
 
-- TiDB listens on port **4000** (not 3306).
-- Public connections are TLS and are limited to the cluster's IP access list. Add Railway's
-  outbound address, or allow access as the TiDB console describes for your cluster tier.
-- In the TiDB Cloud console: **Connect** > connection type **Public** > download the **CA cert**.
-- `config/database.php` already reads the CA path from `MYSQL_ATTR_SSL_CA` (no hardcoded paths).
-  Leave it empty locally.
-- The CA file must exist on the Railway container. Options (team decision, see decisions.md):
-  keep it in a Railway variable and write it to disk at start, or use a system CA bundle path
-  if TiDB's certificate chains to it. **Do not commit the certificate** (`*.pem` is ignored).
+- First boot: 40 tables created from `gcfy.sql`, all seeders ran; redeploy kept the data.
+- Pages, CSS/JS bundles and images load over HTTPS; session cookies are `secure` + `httponly`.
+- Headless Chrome: Buy Now → checkout (quantity 2) → order placed with a tracking number and meet-up slot; no JS errors.
+- Link crawl as guest, buyer, seller, vendor and admin.
 
-## 4. Foreign key check on TiDB
+## 6. Before the presentation
 
-TiDB documents foreign keys as generally available from v8.5.0 and turned on by default
-(`foreign_key_checks = ON`). Foreign keys created before v6.6.0 do nothing. Confirm it on our
-actual cluster before we design the schema around it.
-
-**Rules:** only run this against a database the team approves, with credentials supplied by a
-team member at that time. Never write the credentials into the repo. Use a throwaway database.
-
-Steps (run in a MySQL client connected to TiDB with TLS):
-
-```sql
-SELECT VERSION();
-SHOW VARIABLES LIKE 'foreign_key_checks';   -- expect ON
-
-CREATE TABLE fk_scratch_parent (
-  id INT PRIMARY KEY
-);
-CREATE TABLE fk_scratch_child (
-  id INT PRIMARY KEY,
-  parent_id INT NOT NULL,
-  CONSTRAINT fk_scratch_child_parent
-    FOREIGN KEY (parent_id) REFERENCES fk_scratch_parent (id)
-    ON DELETE RESTRICT
-);
-
--- Test 1: child with a missing parent. EXPECT AN ERROR.
-INSERT INTO fk_scratch_child (id, parent_id) VALUES (1, 999);
-
--- Test 2: delete a parent that has a child. EXPECT AN ERROR.
-INSERT INTO fk_scratch_parent (id) VALUES (1);
-INSERT INTO fk_scratch_child (id, parent_id) VALUES (2, 1);
-DELETE FROM fk_scratch_parent WHERE id = 1;
-
--- Clean up (child first)
-DROP TABLE fk_scratch_child;
-DROP TABLE fk_scratch_parent;
-```
-
-Result:
-
-- Both tests fail with a foreign key error: TiDB enforces foreign keys. Keep TiDB.
-- Either test succeeds: foreign keys are not enforced. Use the fallback in decisions.md.
-
-Record the TiDB version and the result in decisions.md.
-
-## 5. Deploy checklist
-
-1. Foreign key check passed (or fallback chosen).
-2. Image storage decision made and coded.
-3. Mail provider chosen, and a real verification email received.
-4. Variables from section 2 set in Railway.
-5. First deploy: watch the pre-deploy logs for migration errors.
-6. Open the Railway domain, register with a school email, and complete verification.
+- Demo accounts use the password `password` and the site is public. Change them after the presentation, or right away if you prefer.
+- Test orders by `buyer@test.com` from the checks above can be cancelled in My Purchases.
+- If the Railway trial runs out, the Hobby plan ($5/month) keeps the site online.
