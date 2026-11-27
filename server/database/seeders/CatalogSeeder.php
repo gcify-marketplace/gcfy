@@ -66,8 +66,8 @@ class CatalogSeeder extends Seeder
             [8, 'Calculus Early Transcendentals', 'Standard engineering textbook, includes online access code.', 'School Books', 1500, 'annotated_good', '/images/productList/product-card/calculus.jpg', 10, 4, '2026-08-01'],
             [9, 'Portable Power Bank 10k', 'Fast charging, dual USB ports, slim design for portability.', 'Tech Items', 600, 'brand_new', '/images/productList/product-card/powerbank.jpg', 10, 5, '2026-10-18'],
             [10, 'Scientific Calculator FX-991', 'Advanced functions for engineering and science students.', 'School Supplies', 1100, 'annotated_good', '/images/productList/product-card/calculator.jpg', 10, 2, '2026-10-19'],
-            [11, 'Ergonomic Laptop Stand', 'Adjustable aluminum stand to prevent neck strain.', 'Tech Items', 750, 'brand_new', null, 10, 5, '2026-10-15'],
-            [12, 'Architectural Drafting Set', 'Complete set including T-square, triangles, and compass.', 'School Supplies', 1800, 'annotated_good', null, 0, 2, '2026-10-10'],
+            [11, 'Ergonomic Laptop Stand', 'Adjustable aluminum stand to prevent neck strain.', 'Tech Items', 750, 'brand_new', '/images/productList/product-card/stand.jpg', 10, 5, '2026-10-15'],
+            [12, 'Architectural Drafting Set', 'Complete set including T-square, triangles, and compass.', 'School Supplies', 1800, 'annotated_good', '/images/productList/product-card/drafting.webp', 0, 2, '2026-10-10'],
         ];
 
         $categoryIds = [
