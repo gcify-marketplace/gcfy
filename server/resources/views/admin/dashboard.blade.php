@@ -14,8 +14,9 @@
         ['label' => 'Completed Sales', 'value' => number_format($summary['sales'], 2), 'unit' => '₱', 'subtext' => 'From completed orders', 'tone' => 'brand', 'icon' => $icons['money']],
         ['label' => 'Platform Fees', 'value' => number_format($summary['fees'], 2), 'unit' => '₱', 'subtext' => $summary['open_returns'].' open returns · '.$summary['open_tickets'].' open tickets', 'tone' => 'brand', 'icon' => $icons['money']],
     ];
-    $money = ['total_sales', 'balance', 'order_total'];
-    $numeric = ['reviews', 'avg_rating', 'total', 'stock', 'threshold', 'entries'];
+    $money = ['total_sales', 'balance', 'order_total', 'revenue'];
+    $percent = ['revenue_share_pct'];
+    $numeric = ['reviews', 'avg_rating', 'total', 'stock', 'threshold', 'entries', 'sales_rank', 'category_rank', 'units_sold'];
 @endphp
 
 <x-admin.layout
@@ -71,7 +72,7 @@
                             <thead class="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                                 <tr>
                                     @foreach ($columns as $column)
-                                        @php $isRight = in_array($column, $money, true) || in_array($column, $numeric, true); @endphp
+                                        @php $isRight = in_array($column, $money, true) || in_array($column, $percent, true) || in_array($column, $numeric, true); @endphp
                                         <th class="px-3 py-3 {{ $isRight ? 'whitespace-nowrap text-right' : '' }}">{{ str_replace('_', ' ', $column) }}</th>
                                     @endforeach
                                 </tr>
@@ -87,11 +88,14 @@
                                             @php
                                                 $value = $row->{$column};
                                                 $isMoney = in_array($column, $money, true);
+                                                $isPercent = in_array($column, $percent, true);
                                                 $isNum = in_array($column, $numeric, true);
                                             @endphp
-                                            <td class="px-3 py-3 {{ $isMoney ? 'whitespace-nowrap text-right font-semibold text-gray-900' : ($isNum ? 'whitespace-nowrap text-right text-gray-700' : 'break-words text-gray-700') }}">
+                                            <td class="px-3 py-3 {{ $isMoney ? 'whitespace-nowrap text-right font-semibold text-gray-900' : (($isNum || $isPercent) ? 'whitespace-nowrap text-right text-gray-700' : 'break-words text-gray-700') }}">
                                                 @if ($isMoney)
                                                     ₱{{ number_format((float) $value, 2) }}
+                                                @elseif ($isPercent)
+                                                    {{ number_format((float) $value, 1) }}%
                                                 @elseif ($value === null)
                                                     <span class="text-gray-400">—</span>
                                                 @else

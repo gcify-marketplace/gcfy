@@ -1662,6 +1662,63 @@ INNER JOIN orders o ON s.store_id = o.store_id
 GROUP BY s.store_id, s.store_name
 ORDER BY platform_fee_earned DESC, s.store_id ASC;
 
+-- R19 (Dashboard R8). Store sales ranking & platform revenue share
+-- Window functions: DENSE_RANK() OVER (ORDER BY ...) for tie-safe rankings and
+-- SUM(total_sales) OVER () for platform-wide denominator without a self-join.
+-- Uses indexes: orders(store_id, status), order_items(order_id).
+WITH store_sales AS (
+    SELECT
+        s.store_id,
+        s.store_name,
+        SUM(oi.quantity * oi.unit_price) AS total_sales
+    FROM stores s
+    INNER JOIN orders o       ON o.store_id = s.store_id
+    INNER JOIN order_items oi ON oi.order_id = o.order_id
+    WHERE o.status = 'completed'
+    GROUP BY s.store_id, s.store_name
+)
+SELECT
+    DENSE_RANK() OVER (ORDER BY total_sales DESC) AS sales_rank,
+    store_id,
+    store_name,
+    total_sales,
+    ROUND(total_sales * 100.0 / SUM(total_sales) OVER (), 1) AS revenue_share_pct
+FROM store_sales
+ORDER BY sales_rank, store_name;
+
+-- R20 (Dashboard R9). Top-3 selling products per category
+-- Window function: ROW_NUMBER() OVER (PARTITION BY category ORDER BY ...) ranks
+-- products independently inside each category so the outer WHERE keeps top 3 per group.
+-- Uses indexes: products(category_id), order_items(product_id, order_id), orders(status).
+WITH product_sales AS (
+    SELECT
+        c.name AS category,
+        p.product_id,
+        p.name AS product_name,
+        SUM(oi.quantity) AS units_sold,
+        SUM(oi.quantity * oi.unit_price) AS revenue
+    FROM products p
+    INNER JOIN categories c   ON c.category_id = p.category_id
+    INNER JOIN order_items oi ON oi.product_id = p.product_id
+    INNER JOIN orders o       ON o.order_id = oi.order_id
+    WHERE o.status = 'completed'
+    GROUP BY c.name, p.product_id, p.name
+),
+ranked_products AS (
+    SELECT
+        ROW_NUMBER() OVER (PARTITION BY category ORDER BY units_sold DESC, revenue DESC, product_id ASC) AS category_rank,
+        category,
+        product_id,
+        product_name,
+        units_sold,
+        revenue
+    FROM product_sales
+)
+SELECT category_rank, category, product_id, product_name, units_sold, revenue
+FROM ranked_products
+WHERE category_rank <= 3
+ORDER BY category, category_rank;
+
 -- ---------------------------------------------------------------------
 -- 4. UPDATE / DELETE demos (run one at a time, then explain the result)
 -- ---------------------------------------------------------------------

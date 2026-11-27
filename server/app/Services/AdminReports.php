@@ -83,6 +83,58 @@ class AdminReports
              WHERE s.store_id IS NULL
              ORDER BY u.last_name, u.first_name',
         ],
+        // R8: CTE + Window Functions (DENSE_RANK() OVER, SUM() OVER ())
+        'r8' => [
+            'Store sales ranking & revenue share',
+            'WITH store_sales AS (
+                 SELECT s.store_id, s.store_name, SUM(oi.quantity * oi.unit_price) AS total_sales
+                 FROM stores s
+                 INNER JOIN orders o       ON o.store_id = s.store_id
+                 INNER JOIN order_items oi ON oi.order_id = o.order_id
+                 WHERE o.status = \'completed\'
+                 GROUP BY s.store_id, s.store_name
+             )
+             SELECT
+                 DENSE_RANK() OVER (ORDER BY total_sales DESC) AS sales_rank,
+                 store_id,
+                 store_name,
+                 total_sales,
+                 ROUND(total_sales * 100.0 / SUM(total_sales) OVER (), 1) AS revenue_share_pct
+             FROM store_sales
+             ORDER BY sales_rank, store_name',
+        ],
+        // R9: CTE + Window Function (ROW_NUMBER() OVER (PARTITION BY ...))
+        'r9' => [
+            'Top-selling products per category',
+            'WITH product_sales AS (
+                 SELECT
+                     c.name AS category,
+                     p.product_id,
+                     p.name AS product_name,
+                     SUM(oi.quantity) AS units_sold,
+                     SUM(oi.quantity * oi.unit_price) AS revenue
+                 FROM products p
+                 INNER JOIN categories c   ON c.category_id = p.category_id
+                 INNER JOIN order_items oi ON oi.product_id = p.product_id
+                 INNER JOIN orders o       ON o.order_id = oi.order_id
+                 WHERE o.status = \'completed\'
+                 GROUP BY c.name, p.product_id, p.name
+             ),
+             ranked_products AS (
+                 SELECT
+                     ROW_NUMBER() OVER (PARTITION BY category ORDER BY units_sold DESC, revenue DESC, product_id ASC) AS category_rank,
+                     category,
+                     product_id,
+                     product_name,
+                     units_sold,
+                     revenue
+                 FROM product_sales
+             )
+             SELECT category_rank, category, product_id, product_name, units_sold, revenue
+             FROM ranked_products
+             WHERE category_rank <= 3
+             ORDER BY category, category_rank',
+        ],
     ];
 
     /** Runs one report and returns its rows. */

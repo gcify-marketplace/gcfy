@@ -1,6 +1,6 @@
 {{-- Add to Cart saves to the database (POST /cart/items). The server rejects guests (login required) and the listing owner (CartService::add). --}}
 @php
-    $soldOut = in_array($product['availability'] ?? 'In Stock', ['Sold', 'Out of Stock', 'Unavailable'], true);
+    $soldOut = ((int) ($product['stock'] ?? 0)) < 1 || in_array($product['availability'] ?? 'In Stock', ['Sold', 'Out of Stock', 'Unavailable'], true);
 @endphp
 @if ($soldOut)
     <button
@@ -16,7 +16,7 @@
         type="button"
         x-data="{ adding: false }"
         :disabled="adding"
-        @click="adding = true; window.gcfyCart.add({{ (int) $product['id'] }}).then((r) => $dispatch('cart-added', { id: r.item.id, item: r.item })).catch((e) => alert(e.message)).finally(() => adding = false)"
+        @click="adding = true; window.gcfyCart.add({{ (int) $product['id'] }}, Math.min(Math.max(1, qty), maxStock)).then((r) => $dispatch('cart-added', { id: r.item.id, item: r.item })).catch((e) => alert(e.message)).finally(() => adding = false)"
         class="w-full py-3 px-4 border-2 border-brand text-brand rounded-xl text-sm font-bold text-center hover:bg-brand hover:text-white transition-all duration-200 active:scale-95"
     >
         Add to Cart
@@ -26,6 +26,7 @@
 @unless ($soldOut)
 <form method="POST" action="{{ route('buy-now', (int) $product['id']) }}" class="w-full" x-data="{ going: false }" @submit="going = true">
     @csrf
+    <input type="hidden" name="quantity" :value="Math.min(Math.max(1, qty), maxStock)">
     <button type="submit" :disabled="going"
         class="w-full py-3 rounded-xl text-center bg-brand text-white font-bold hover:bg-brand/90 transition-all duration-200 shadow-sm hover:shadow-md active:scale-95 disabled:opacity-70">
         <span x-text="going ? 'Opening checkout…' : 'Buy Now'">Buy Now</span>

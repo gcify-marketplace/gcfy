@@ -75,4 +75,44 @@ class AdminDashboardTest extends TestCase
         $this->assertContains('ana.reyes@gordoncollege.edu.ph', $emails);
         $this->assertNotContains(Store::first()->owner->email, $emails);
     }
+
+    public function test_r8_ranks_stores_by_completed_sales_with_revenue_share_percentage(): void
+    {
+        $rows = collect((new AdminReports)->run('r8'));
+
+        $this->assertNotEmpty($rows);
+        $this->assertEquals(1, (int) $rows->first()->sales_rank);
+
+        // Verify descending sales order and dense_rank consistency.
+        $previousSales = PHP_FLOAT_MAX;
+        foreach ($rows as $row) {
+            $this->assertLessThanOrEqual($previousSales, (float) $row->total_sales);
+            $previousSales = (float) $row->total_sales;
+        }
+
+        // Revenue shares across all ranked stores should sum to ~100%.
+        $totalShare = $rows->sum(fn ($r) => (float) $r->revenue_share_pct);
+        $this->assertEqualsWithDelta(100.0, $totalShare, 0.5);
+    }
+
+    public function test_r9_returns_top_three_products_per_category_by_units_sold(): void
+    {
+        $rows = collect((new AdminReports)->run('r9'));
+
+        $this->assertNotEmpty($rows);
+
+        foreach ($rows->groupBy('category') as $category => $items) {
+            $this->assertLessThanOrEqual(3, $items->count(), "Category {$category} exceeded top 3");
+            $this->assertSame(
+                range(1, $items->count()),
+                $items->pluck('category_rank')->map(fn ($r) => (int) $r)->values()->all()
+            );
+
+            $prevUnits = PHP_INT_MAX;
+            foreach ($items as $item) {
+                $this->assertLessThanOrEqual($prevUnits, (int) $item->units_sold);
+                $prevUnits = (int) $item->units_sold;
+            }
+        }
+    }
 }

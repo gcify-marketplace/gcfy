@@ -13,6 +13,7 @@
     // student sellers have a personal profile.
     $sellerId = $seller['id'] ?? $product['seller_id'];
     $sellerProfileUrl = ($seller['status'] ?? null) === 'Partner Vendor' ? route('vendor.show', $sellerId) : route('profile.show', $sellerId);
+    $maxStock = max(0, (int) ($product['stock'] ?? 0));
 @endphp
 
 <x-main-layout>
@@ -33,7 +34,7 @@
         </nav>
 
         {{-- Product Overview --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, qty: 1, images: @js($thumbImages) }">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden p-6" x-data="{ activeThumb: 0, maxStock: {{ $maxStock }}, qty: {{ $maxStock > 0 ? 1 : 0 }}, images: @js($thumbImages) }">
             <div class="flex flex-col md:flex-row gap-8">
                 <div class="w-full md:w-1/2 space-y-4">
                     @if (empty($product['images']))
@@ -84,13 +85,24 @@
                     </div>
                     <p class="text-gray-600 text-sm mb-6 leading-relaxed">{{ $product['description'] }}</p>
                     <div class="mt-auto">
-                        <div class="flex items-center gap-4 mb-6">
+                        <div class="flex flex-wrap items-center gap-3 mb-6">
                             <span class="text-sm font-medium text-gray-700">Quantity:</span>
-                            <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-                                <button @click="qty > 1 ? qty-- : null" class="px-3 py-1 bg-gray-50 hover:bg-gray-100 text-gray-600 border-r">-</button>
+                            <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden {{ $maxStock === 0 ? 'opacity-60' : '' }}">
+                                <button type="button"
+                                        @click="qty > 1 ? qty-- : null"
+                                        :disabled="qty <= 1 || maxStock === 0"
+                                        aria-label="Decrease quantity"
+                                        class="px-3 py-1 bg-gray-50 hover:bg-gray-100 text-gray-600 border-r transition disabled:opacity-40 disabled:cursor-not-allowed">-</button>
                                 <span class="px-4 py-1 text-sm font-semibold w-12 text-center" x-text="qty"></span>
-                                <button @click="qty++" class="px-3 py-1 bg-gray-50 hover:bg-gray-100 text-gray-600 border-l">+</button>
+                                <button type="button"
+                                        @click="qty < maxStock ? qty++ : null"
+                                        :disabled="qty >= maxStock || maxStock === 0"
+                                        aria-label="Increase quantity"
+                                        class="px-3 py-1 bg-gray-50 hover:bg-gray-100 text-gray-600 border-l transition disabled:opacity-40 disabled:cursor-not-allowed">+</button>
                             </div>
+                            <span class="text-xs font-medium {{ $maxStock > 0 ? 'text-gray-500' : 'text-red-600' }}">
+                                {{ $maxStock > 0 ? $maxStock.' available' : 'Out of stock' }}
+                            </span>
                         </div>
                         <div class="grid grid-cols-2 gap-3">
                             @if ($canManageListing)
