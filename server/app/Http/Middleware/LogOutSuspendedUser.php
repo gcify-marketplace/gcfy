@@ -18,11 +18,20 @@ class LogOutSuspendedUser
     public function handle(Request $request, Closure $next): Response
     {
         if (in_array($request->user()?->status, ['suspended', 'closed'], true)) {
+            $isSuspended = $request->user()->status === 'suspended';
+            $email = $request->user()->email;
+
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => self::MESSAGE]);
+            $redirect = redirect()->route('login')->withErrors(['email' => self::MESSAGE]);
+
+            if ($isSuspended) {
+                $redirect->with('account_suspended', true)->with('suspended_email', $email);
+            }
+
+            return $redirect;
         }
 
         return $next($request);

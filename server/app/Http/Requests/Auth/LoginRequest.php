@@ -55,7 +55,13 @@ class LoginRequest extends FormRequest
         // Password was right, but a suspended account may not log in (users.status).
         if (in_array(Auth::user()->status, ['suspended', 'closed'], true)) {
             $closed = Auth::user()->status === 'closed';
+            $email = Auth::user()->email;
             Auth::guard('web')->logout();
+
+            if (! $closed) {
+                $this->session()->flash('account_suspended', true);
+                $this->session()->flash('suspended_email', $email);
+            }
 
             throw ValidationException::withMessages([
                 'email' => $closed ? AccountService::CLOSED_MESSAGE : LogOutSuspendedUser::MESSAGE,

@@ -86,6 +86,7 @@ return [
     'contact_subjects' => [
         'General Inquiry',
         'Account Issue',
+        'Account Suspension Appeal',
         'Order Problem',
         'Report a User',
         'Vendor Application',

@@ -5,6 +5,13 @@
         </div>
     @endif
 
+    @guest
+        <div class="mb-6 rounded-xl border border-brand/20 bg-brand-light/40 px-4 py-3 text-sm text-gray-700">
+            <span class="font-semibold text-gray-900">Suspended or unable to sign in?</span>
+            You can still submit a support ticket or suspension appeal while logged out — our admin team will send their reply to the email address you provide below.
+        </div>
+    @endguest
+
     <form method="POST" action="{{ route('support.contact.send') }}" x-data="reveal" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" class="space-y-6 transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none">
         @csrf
 
@@ -30,7 +37,7 @@
                     id="email"
                     name="email"
                     type="email"
-                    value="{{ old('email', auth()->user()?->email) }}"
+                    value="{{ old('email', auth()->user()?->email ?? request()->query('email')) }}"
                     @if (auth()->check()) readonly @endif
                     class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none transition-all duration-200 motion-reduce:transition-none focus:border-brand focus:ring-brand {{ auth()->check() ? 'bg-gray-100 text-gray-600' : '' }}"
                 />
@@ -39,6 +46,11 @@
                 @enderror
             </div>
         </div>
+
+        @php
+            $selectedSubject = (string) old('subject', request()->query('subject', ''));
+            $contactSubjects = config('support.contact_subjects');
+        @endphp
 
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
@@ -56,8 +68,11 @@
             <div>
                 <label for="subject" class="mb-1 block text-sm font-bold text-gray-900">Subject <span class="text-red-500" aria-hidden="true">*</span></label>
                 <x-ui.select id="subject" name="subject" placeholder="Select a subject" :error="$errors->has('subject')">
-                    @foreach (config('support.contact_subjects') as $subject)
-                        <option value="{{ $subject }}" @selected(old('subject') === $subject)>{{ $subject }}</option>
+                    @if ($selectedSubject !== '' && ! in_array($selectedSubject, $contactSubjects, true))
+                        <option value="{{ $selectedSubject }}" selected>{{ $selectedSubject }}</option>
+                    @endif
+                    @foreach ($contactSubjects as $subject)
+                        <option value="{{ $subject }}" @selected($selectedSubject === $subject)>{{ $subject }}</option>
                     @endforeach
                 </x-ui.select>
                 @error('subject')

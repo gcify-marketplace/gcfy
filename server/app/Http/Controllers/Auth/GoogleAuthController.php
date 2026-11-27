@@ -240,11 +240,17 @@ class GoogleAuthController extends Controller
 
         if ($user !== null) {
             if (in_array($user->status, ['suspended', 'closed'], true)) {
-                return redirect()->route('login')->withErrors([
+                $redirect = redirect()->route('login')->withErrors([
                     'email' => $user->status === 'closed'
                         ? AccountService::CLOSED_MESSAGE
                         : LogOutSuspendedUser::MESSAGE,
                 ]);
+
+                if ($user->status === 'suspended') {
+                    $redirect->with('account_suspended', true)->with('suspended_email', $user->email);
+                }
+
+                return $redirect;
             }
 
             $dirty = false;

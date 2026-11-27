@@ -18,6 +18,14 @@ class SupportService
 
     public static function open(?User $user, array $data): SupportTicket
     {
+        // Logged-out suspended users submitting an appeal via /support/contact are linked to their account
+        // so admins in /admin/support can immediately identify and review/unsuspend them.
+        if ($user === null && ! empty($data['email'])) {
+            $user = User::where('email', strtolower(trim((string) $data['email'])))
+                ->where('status', 'suspended')
+                ->first();
+        }
+
         // support_tickets.sender_role: student | faculty | vendor | guest (from the account, not the form)
         $role = $user ? (in_array($user->user_type, ['student', 'faculty', 'vendor'], true) ? $user->user_type : 'student') : 'guest';
         $asked = filled($data['role'] ?? null) ? '[Writing as: '.$data['role'].'] ' : '';

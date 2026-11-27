@@ -16,6 +16,19 @@
         <!-- Session Status -->
         <x-auth-session-status class="mt-4" :status="session('status')" />
 
+        @if (session('account_suspended'))
+            <div role="alert" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-bold">Account Suspended</p>
+                <p class="mt-1 text-xs leading-relaxed text-amber-800">
+                    Need help or believe this suspension was a mistake? You can submit an appeal to GCfy Support without logging in.
+                </p>
+                <a href="{{ route('support.contact', array_filter(['subject' => 'Account Suspension Appeal', 'email' => session('suspended_email')])) }}"
+                   class="mt-3 inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+                    {{ __('Contact Support / Submit Appeal') }}
+                </a>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('login') }}" class="mt-4">
             @csrf
 
