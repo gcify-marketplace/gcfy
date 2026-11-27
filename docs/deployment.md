@@ -1,6 +1,7 @@
 # Deployment Guide (Railway: app + MySQL)
 
-**Live site:** https://gcfy-app-production.up.railway.app
+**Live site:** https://www.gcmarketplace.tech (bare `gcmarketplace.tech` forwards to it)
+**Backup link:** https://gcfy-app-production.up.railway.app
 **Deployed:** 2026-11-27, from branch `deploy/railway` (latest `main` + the deploy commit).
 
 Why Railway: the final-project guidelines ask for a PHP host with MySQL (or a compatible DBMS),
@@ -36,7 +37,7 @@ InfinityFree have no shell, so `gcfy.sql`, migrations and `storage:link` cannot 
 | Runtime | `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `FILESYSTEM_DISK=local`, `LOG_CHANNEL=stderr`, `DEBUGBAR_ENABLED=false` |
 | Mail | `MAIL_MAILER` (`log` until Brevo is set, then `brevo`), `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
 | AI helpbot | `AI_PROVIDERS`, `AI_TIMEOUT`, `GEMINI_API_KEY`, `GEMINI_URL`, `GEMINI_MODELS`, `GEMINI_REASONING_EFFORT` |
-| Google Sign-In | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://gcfy-app-production.up.railway.app/auth/google/callback` |
+| Google Sign-In | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://www.gcmarketplace.tech/auth/google/callback` |
 
 Railway blocks outgoing SMTP on Trial/Hobby plans, so e-mail goes through Brevo's HTTPS API
 (`MAIL_MAILER=brevo`, transport registered in `AppServiceProvider`). Gmail SMTP will not work there.
