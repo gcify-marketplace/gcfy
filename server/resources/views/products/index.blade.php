@@ -1,6 +1,6 @@
 <x-main-layout>
     <x-products.page-banner />
-    <div class="max-w-7xl mx-auto px-4 py-8"
+    <div class="max-w-7xl mx-auto px-4 pt-5 pb-8"
          x-data="{
             filtersOpen: false,
             sortOption: 'Most Recent',
@@ -45,7 +45,7 @@
             <x-products.category-cards />
         </div>
 
-        <div class="flex flex-col lg:flex-row gap-8 mt-12">
+        <div class="flex flex-col lg:flex-row gap-8 mt-8">
             <aside class="w-full lg:w-64 flex-shrink-0">
                 <x-products.product-filters />
             </aside>

@@ -15,6 +15,7 @@ use App\Services\ListingService;
 use App\Support\OrderPresenter;
 use App\Support\VendorHub;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,14 @@ class HubController extends Controller
     public function dashboard(Request $request): View
     {
         return view('vendor.dashboard', ['hub' => VendorHub::dashboard($request->user())]);
+    }
+
+    /** Ensure the logged-in vendor has a Store + VendorProfile, then open their storefront. */
+    public function myStore(Request $request): RedirectResponse
+    {
+        $store = ListingService::storeFor($request->user());
+
+        return redirect()->route('vendor.show', $store->store_id);
     }
 
     // ---------------------------------------------------------------- products

@@ -5,13 +5,12 @@
          data-owned-vendor="{{ $ownedVendorId ?? '' }}"
          class="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
 
-        {{-- Hero banner placeholder (pending real asset); do not replace without team approval --}}
-        <div class="h-40 w-full overflow-hidden rounded-3xl bg-gray-200 sm:h-56 lg:h-64">
-            {{-- TODO(manual): Vendor Products banner - see docs/frontend-placeholders.md --}}
-            <img src="{{ asset('images/productList/productListBanner.jpg') }}" alt="Vendor promotions banner"
-                 class="h-full w-full object-cover" loading="eager" fetchpriority="high" decoding="async"
-                 onerror="this.onerror=null; this.remove();">
-        </div>
+        <x-products.page-banner
+            :contained="true"
+            eyebrow="Verified Campus Partners"
+            title="Vendor Offers & Services"
+            subtitle="Browse printing, uniforms, school essentials, and exclusive campus deals from GCfy partner stores."
+        />
 
         {{-- Vendor category cards --}}
         <section aria-label="Vendor categories">

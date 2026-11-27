@@ -129,7 +129,7 @@
                 <template x-for="question in payload.quickReplies" :key="question">
                     <button type="button"
                             @click="ask(question)"
-                            class="min-h-[44px] rounded-full border border-brand/20 bg-brand-50 px-3 py-1.5 text-left text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            class="inline-flex items-center min-h-[44px] rounded-full border border-brand/20 bg-brand-50 px-3 py-1.5 text-left text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                             x-text="question"></button>
                 </template>
             </div>
@@ -164,7 +164,7 @@
                 <template x-for="question in stripSuggestions" :key="question">
                     <button type="button"
                             @click="ask(question)"
-                            class="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-brand/20 bg-brand-50 px-3 text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            class="inline-flex items-center justify-center min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-brand/20 bg-brand-50 px-3 text-[13px] font-semibold text-brand transition-colors duration-200 motion-reduce:transition-none hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                             x-text="question"></button>
                 </template>
             </div>
@@ -173,7 +173,7 @@
         {{-- Error --}}
         <div x-show="error" x-cloak class="flex shrink-0 items-center justify-between gap-2 border-t border-red-100 bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
             <span x-text="error"></span>
-            <button type="button" @click="retry()" class="min-h-[44px] shrink-0 rounded-full px-3 font-bold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Try again</button>
+            <button type="button" @click="retry()" class="inline-flex items-center justify-center min-h-[44px] shrink-0 rounded-full px-3 font-bold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Try again</button>
         </div>
 
         {{-- Composer --}}

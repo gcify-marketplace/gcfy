@@ -41,18 +41,15 @@ class ProfileController extends Controller
         $effectiveRole = $previewAs ?: $user?->role;
 
         if ($effectiveRole === 'vendor') {
-            $owned = $canUseDevOverride && $previewAs === 'vendor'
-                ? 1
-                : $user?->ownedVendorId();
-
-            if ($owned !== null) {
-                $params = ['id' => $owned];
-                if ($previewAs) {
-                    $params['as'] = $previewAs;
-                }
-
-                return redirect()->route('vendor.show', $params);
+            if ($canUseDevOverride && $previewAs === 'vendor') {
+                return redirect()->route('vendor.show', ['id' => 1, 'as' => 'vendor']);
             }
+
+            $owned = $user?->ownedVendorId();
+
+            return $owned !== null
+                ? redirect()->route('vendor.show', ['id' => $owned])
+                : redirect()->route('vendor.my-store');
         }
 
         return view('profile.edit', [
