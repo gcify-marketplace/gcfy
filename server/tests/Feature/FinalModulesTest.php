@@ -270,7 +270,7 @@ class FinalModulesTest extends TestCase
         $name = Product::find(4)->name;
         $other = Product::find(2)->name;
 
-        $query = mb_substr($name, 0, 20);
+        $query = mb_substr($name, 0, 50);
         $this->get('/products?q='.urlencode($name))->assertOk()->assertSee('for <span class="font-bold text-gray-900">“'.e($query).'”</span>', false)
             ->assertViewHas('products', fn ($products) => collect($products)->pluck('name')->contains($name) && ! collect($products)->pluck('name')->contains($other));
         $this->get('/products?q=zzzznothing')->assertOk()->assertSee('No matches');

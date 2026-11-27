@@ -50,7 +50,7 @@ class MaxLengthEnforcementTest extends TestCase
         ]);
     }
 
-    public function test_profile_update_accepts_20_character_fields_and_rejects_21_characters(): void
+    public function test_profile_update_enforces_username_20_and_bio_50_character_limits(): void
     {
         $user = User::factory()->create();
 
@@ -58,19 +58,19 @@ class MaxLengthEnforcementTest extends TestCase
             ->from('/profile')
             ->patch('/profile', [
                 'username' => str_repeat('u', 21),
-                'bio' => str_repeat('b', 21),
+                'bio' => str_repeat('b', 51),
             ]);
 
         $tooLong->assertRedirect('/profile')
             ->assertSessionHasErrors([
                 'username' => 'Username must not exceed 20 characters.',
-                'bio' => 'Bio must not exceed 20 characters.',
+                'bio' => 'Bio must not exceed 50 characters.',
             ]);
 
         $valid = $this->actingAs($user)
             ->patch('/profile', [
                 'username' => str_repeat('u', 20),
-                'bio' => str_repeat('b', 20),
+                'bio' => str_repeat('b', 50),
             ]);
 
         $valid->assertSessionHasNoErrors()
@@ -78,16 +78,17 @@ class MaxLengthEnforcementTest extends TestCase
 
         $user->refresh();
         $this->assertSame(str_repeat('u', 20), $user->username);
-        $this->assertSame(str_repeat('b', 20), $user->bio);
+        $this->assertSame(str_repeat('b', 50), $user->bio);
     }
 
-    public function test_products_search_query_is_clamped_to_20_characters(): void
+    public function test_products_search_query_is_clamped_to_50_characters(): void
     {
-        $longQuery = '12345678901234567890EXTRA_CHARS';
+        $expected = str_repeat('1234567890', 5);
+        $longQuery = $expected.'EXTRA_CHARS';
 
         $response = $this->get('/products?q='.urlencode($longQuery));
 
         $response->assertOk()
-            ->assertViewHas('search', '12345678901234567890');
+            ->assertViewHas('search', $expected);
     }
 }

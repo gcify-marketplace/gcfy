@@ -38,7 +38,7 @@ class ProfileUpdateRequest extends FormRequest
             'year_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
             'campus_id' => ['nullable', 'integer', 'exists:campuses,campus_id'],
-            'bio' => ['nullable', 'string', 'max:20'],
+            'bio' => ['nullable', 'string', 'max:50'],
         ];
     }
 
@@ -49,7 +49,7 @@ class ProfileUpdateRequest extends FormRequest
             'username.max' => 'Username must not exceed 20 characters.',
             'username.unique' => 'That username is taken.',
             'phone.regex' => 'Use digits only, e.g. 0917 123 4567.',
-            'bio.max' => 'Bio must not exceed 20 characters.',
+            'bio.max' => 'Bio must not exceed 50 characters.',
         ];
     }
 

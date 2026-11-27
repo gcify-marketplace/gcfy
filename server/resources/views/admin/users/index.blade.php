@@ -26,7 +26,7 @@
                 @if ($status)
                     <input type="hidden" name="status" value="{{ $status }}">
                 @endif
-                <input type="search" name="q" maxlength="20" value="{{ $search }}" placeholder="Search name or email"
+                <input type="search" name="q" maxlength="50" value="{{ $search }}" placeholder="Search name or email"
                        class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand sm:max-w-sm">
                 <div class="flex items-center gap-2">
                     <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90">Search</button>

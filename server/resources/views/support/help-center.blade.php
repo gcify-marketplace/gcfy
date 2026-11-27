@@ -30,7 +30,7 @@
                 </span>
                 <input
                     type="search"
-                    maxlength="20"
+                    maxlength="50"
                     x-model="$store.support.search"
                     placeholder="Search articles, e.g., 'meetup location', 'secondary contact', 'seller badge'..."
                     aria-label="Search help center"

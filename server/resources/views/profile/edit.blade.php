@@ -309,10 +309,10 @@
                                             <div class="md:col-span-2" x-data="{ bioText: @js((string) old('bio', $user->bio ?? '')) }">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <x-input-label for="bio" value="Biography" />
-                                                    <span class="text-xs text-gray-400" x-text="bioText.length + '/20'"></span>
+                                                    <span class="text-xs text-gray-400" x-text="bioText.length + '/50'"></span>
                                                 </div>
-                                                <textarea id="bio" name="bio" rows="2" maxlength="20" x-model="bioText" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Max 20 characters">{{ old('bio', $user->bio) }}</textarea>
-                                                <p class="mt-1 text-xs text-gray-400">Max 20 characters.</p>
+                                                <textarea id="bio" name="bio" rows="2" maxlength="50" x-model="bioText" class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand focus:ring-brand" placeholder="Max 50 characters">{{ old('bio', $user->bio) }}</textarea>
+                                                <p class="mt-1 text-xs text-gray-400">Max 50 characters.</p>
                                                 <x-input-error :messages="$errors->get('bio')" class="mt-1" />
                                             </div>
                                         </div>
