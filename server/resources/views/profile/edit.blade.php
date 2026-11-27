@@ -323,39 +323,23 @@
                                     </form>
                                 </section>
 
-                                {{-- Security: email is the verified school email (read-only); PUT /password changes the password --}}
+                                {{-- Security: email is read-only; password resets are handled by Gordon College MIS --}}
                                 <section id="security" class="scroll-mt-24">
                                     <h3 class="text-lg font-bold text-gray-900 mb-4">Security</h3>
-                                    @if (session('status') === 'password-updated')
-                                        <div role="status" class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Password changed.</div>
-                                    @endif
                                     <div class="mb-4">
                                         <x-input-label for="account_email" value="Email Address" />
-                                        <x-text-input id="account_email" type="email" class="mt-1 w-full bg-gray-50 text-gray-500 cursor-not-allowed" :value="$user->email" readonly />
+                                        <x-text-input id="account_email" type="email" class="mt-1 w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->email" disabled />
                                         <p class="mt-1 text-xs text-gray-400">Your verified email is your login and cannot be changed here.</p>
                                     </div>
-                                    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="_return" value="/profile?tab=settings#security">
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                            <div>
-                                                <x-input-label for="current_password" value="Current Password" />
-                                                <x-text-input id="current_password" name="current_password" type="password" class="mt-1 w-full" autocomplete="current-password" required />
-                                                <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-1" />
-                                            </div>
-                                            <div>
-                                                <x-input-label for="new_password" value="New Password" />
-                                                <x-text-input id="new_password" name="password" type="password" class="mt-1 w-full" autocomplete="new-password" required />
-                                                <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1" />
-                                            </div>
-                                            <div>
-                                                <x-input-label for="password_confirmation" value="Confirm New Password" />
-                                                <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 w-full" autocomplete="new-password" required />
-                                            </div>
-                                        </div>
-                                        <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition active:scale-95">Change Password</button>
-                                    </form>
+                                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+                                        <p class="font-semibold text-gray-900">Need a password reset?</p>
+                                        <p class="mt-1 leading-relaxed text-gray-600">
+                                            Passwords cannot be changed here. To request a password reset, email
+                                            <a href="mailto:webadmin@gordoncollege.edu.ph" class="font-semibold text-brand hover:underline">webadmin@gordoncollege.edu.ph</a>
+                                            using your Gordon College domain email or registered alternate email, or visit the
+                                            <span class="font-semibold text-gray-800">Gordon College MIS office (3rd floor, Rm. 302)</span>.
+                                        </p>
+                                    </div>
                                 </section>
 
                                 {{-- Account Overview (derived counts) --}}

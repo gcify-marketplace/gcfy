@@ -28,9 +28,11 @@ class VendorUserSettingsPageTest extends TestCase
         $response->assertSee('Full Name');
         $response->assertSee('Account Email');
         $response->assertSee('Security & Password');
-        $response->assertSee('Current Password');
-        $response->assertSee('New Password');
-        $response->assertSee('Confirm New Password');
+        $response->assertSee('webadmin@gordoncollege.edu.ph');
+        $response->assertSee('Gordon College MIS office (3rd floor, Rm. 302)');
+        $response->assertDontSee('Current Password');
+        $response->assertDontSee('New Password');
+        $response->assertDontSee('Confirm New Password');
         $response->assertSee('Notification Preferences');
         $response->assertSee('Email notifications for new customer orders');
         $response->assertSee('Email alert when stock level falls below low threshold');

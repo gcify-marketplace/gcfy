@@ -143,21 +143,13 @@ class DemoFlowsTest extends TestCase
         $this->assertNotSame($other->user_id, $fresh->user_id);
     }
 
-    public function test_change_password_from_settings(): void
-    {
-        $this->actingAs($this->buyer)->put('/password', [
-            'current_password' => 'password', 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!', '_return' => '/profile?tab=settings',
-        ])->assertRedirect('/profile?tab=settings')->assertSessionHas('status', 'password-updated');
-
-        $this->assertTrue(Hash::check('NewPass123!', $this->buyer->fresh()->password));
-    }
-
     public function test_settings_tab_has_working_forms(): void
     {
         $this->actingAs($this->buyer)->get('/profile')->assertOk()
             ->assertSee('action="'.route('profile.update').'"', false)
-            ->assertSee('action="'.route('password.update').'"', false)
+            ->assertSee('webadmin@gordoncollege.edu.ph')
             ->assertSee('action="'.route('profile.destroy').'"', false)
+            ->assertDontSee('Change Password')
             ->assertDontSee('name="birthday"', false)
             ->assertDontSee('TODO(manual)');
     }

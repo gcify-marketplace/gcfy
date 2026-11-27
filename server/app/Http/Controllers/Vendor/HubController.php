@@ -255,23 +255,17 @@ class HubController extends Controller
     public function saveUserSettings(Request $request): JsonResponse
     {
         $user = $request->user();
-        $changingPassword = filled($request->input('currentPassword')) || filled($request->input('password'));
 
         $data = $request->validate([
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->user_id, 'user_id')],
-            'currentPassword' => [$changingPassword ? 'required' : 'nullable', 'current_password'],
-            'password' => [$changingPassword ? 'required' : 'nullable', 'string', 'min:8', 'confirmed'],
             'notifyOrders' => ['boolean'],
             'notifyLowStock' => ['boolean'],
-        ], ['currentPassword.current_password' => 'The current password is incorrect.'], ['password_confirmation' => 'confirmation']);
+        ]);
 
         $emailChanged = strcasecmp($user->email, $data['email']) !== 0;
         if ($emailChanged) {
             $user->email = $data['email'];
             $user->email_verified_at = null;
-        }
-        if ($changingPassword) {
-            $user->password = Hash::make($data['password']);
         }
         $user->save();
 

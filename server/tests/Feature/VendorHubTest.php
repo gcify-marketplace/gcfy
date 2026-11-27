@@ -180,15 +180,12 @@ class VendorHubTest extends TestCase
         $this->actingAs($vendor)->get('/vendor/store-settings')->assertOk()->assertSee('GC Prints Co.');
     }
 
-    public function test_user_settings_name_password_and_notification_switches(): void
+    public function test_user_settings_notification_switches_and_immutable_name_and_password(): void
     {
         $vendor = $this->vendorAccount();
         $originalFirst = $vendor->first_name;
         $originalLast = $vendor->last_name;
         $vendor->forceFill(['password' => Hash::make('old-password')])->save();
-
-        $this->actingAs($vendor)->patchJson('/vendor/user-settings', ['name' => 'Vena Dor', 'email' => $vendor->email, 'currentPassword' => 'wrong', 'password' => 'new-password1', 'password_confirmation' => 'new-password1'])
-            ->assertJsonValidationErrors('currentPassword');
 
         $this->actingAs($vendor)->patchJson('/vendor/user-settings', [
             'name' => 'Vena Dor', 'email' => $vendor->email, 'currentPassword' => 'old-password', 'password' => 'new-password1',
@@ -198,7 +195,7 @@ class VendorHubTest extends TestCase
         $vendor->refresh();
         $this->assertSame($originalFirst, $vendor->first_name);
         $this->assertSame($originalLast, $vendor->last_name);
-        $this->assertTrue(Hash::check('new-password1', $vendor->password));
+        $this->assertTrue(Hash::check('old-password', $vendor->password));
         $this->assertDatabaseHas('user_preferences', ['user_id' => $vendor->user_id, 'notify_orders' => 0, 'notify_low_stock' => 0]);
 
         // Switches off: no "New order" and no low-stock bell for this vendor.

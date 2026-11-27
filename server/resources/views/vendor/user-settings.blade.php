@@ -1,24 +1,16 @@
 {{-- $account comes from Vendor\HubController@userSettings. Saving: PATCH /vendor/user-settings
-     (users name / email / password, user_preferences notify_orders / notify_low_stock). --}}
+     (users email, user_preferences notify_orders / notify_low_stock). --}}
 <x-layouts.vendor :title="'User Settings'">
     <div
         x-data="{
             form: {
-                name: @js($account['name']),
                 email: @js($account['email']),
-                currentPassword: '',
-                password: '',
-                passwordConfirmation: '',
                 notifyOrders: @js($account['notifyOrders']),
                 notifyLowStock: @js($account['notifyLowStock']),
             },
-            show: { current: false, password: false, confirmation: false },
             errors: {},
             saving: false,
 
-            toggle(field) {
-                this.show[field] = ! this.show[field];
-            },
             validEmail(value) {
                 const email = String(value).trim();
                 const at = email.indexOf('@');
@@ -32,15 +24,6 @@
                 if (! String(this.form.email).trim()) errors.email = 'Account email is required.';
                 else if (! this.validEmail(this.form.email)) errors.email = 'Enter a valid email address.';
 
-                const changingPassword = this.form.currentPassword !== '' || this.form.password !== '' || this.form.passwordConfirmation !== '';
-
-                if (changingPassword) {
-                    if (! this.form.currentPassword) errors.currentPassword = 'Current password is required.';
-                    if (! this.form.password) errors.password = 'New password is required.';
-                    else if (this.form.password.length < 8) errors.password = 'New password must be at least 8 characters.';
-                    if (this.form.password !== this.form.passwordConfirmation) errors.passwordConfirmation = 'Passwords do not match.';
-                }
-
                 this.errors = errors;
                 return Object.keys(errors).length === 0;
             },
@@ -49,16 +32,10 @@
                 this.saving = true;
                 window.gcfyApi.send('PATCH', @js(route('vendor.user-settings.update')), {
                     email: this.form.email,
-                    currentPassword: this.form.currentPassword,
-                    password: this.form.password,
-                    password_confirmation: this.form.passwordConfirmation,
                     notifyOrders: !! this.form.notifyOrders,
                     notifyLowStock: !! this.form.notifyLowStock,
                 })
                     .then((res) => {
-                        this.form.currentPassword = '';
-                        this.form.password = '';
-                        this.form.passwordConfirmation = '';
                         this.errors = {};
                         this.$dispatch('toast', { message: res.message });
                         if (res.redirect) setTimeout(() => { window.location.href = res.redirect; }, 1200);
@@ -66,10 +43,7 @@
                     .catch((error) => {
                         const fe = error.errors || {};
                         this.errors = {
-                            name: fe.name && fe.name[0],
                             email: fe.email && fe.email[0],
-                            currentPassword: fe.currentPassword && fe.currentPassword[0],
-                            password: fe.password && fe.password[0],
                         };
                         if (! Object.values(this.errors).some(Boolean)) this.$dispatch('toast', { message: error.message });
                     })
@@ -108,65 +82,18 @@
 
             <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-labelledby="security-password-heading">
                 <div class="border-b border-gray-100 px-6 py-5">
-                    <x-seller.section-heading id="security-password-heading" title="Security & Password" description="Leave the password fields blank to keep your current password." />
+                    <x-seller.section-heading id="security-password-heading" title="Security & Password" description="Password resets are processed by the Gordon College MIS office." />
                 </div>
 
-                <div class="grid gap-5 p-6 sm:grid-cols-2">
-                    <div class="sm:col-span-2">
-                        <x-input-label for="current-password" value="Current Password" />
-                        <div class="relative mt-1">
-                            <x-text-input id="current-password" class="block w-full pr-11" x-bind:type="show.current ? 'text' : 'password'" x-model="form.currentPassword" autocomplete="current-password" />
-                            <button
-                                type="button"
-                                @click="toggle('current')"
-                                :aria-label="show.current ? 'Hide current password' : 'Show current password'"
-                                :aria-pressed="show.current ? 'true' : 'false'"
-                                class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 transition hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                            >
-                                <svg x-show="! show.current" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <svg x-show="show.current" x-cloak class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                            </button>
-                        </div>
-                        <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
-                        <p x-show="errors.currentPassword" x-cloak x-text="errors.currentPassword" role="alert" class="mt-2 text-sm text-red-600"></p>
-                    </div>
-
-                    <div>
-                        <x-input-label for="new-password" value="New Password" />
-                        <div class="relative mt-1">
-                            <x-text-input id="new-password" class="block w-full pr-11" x-bind:type="show.password ? 'text' : 'password'" x-model="form.password" autocomplete="new-password" />
-                            <button
-                                type="button"
-                                @click="toggle('password')"
-                                :aria-label="show.password ? 'Hide new password' : 'Show new password'"
-                                :aria-pressed="show.password ? 'true' : 'false'"
-                                class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 transition hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                            >
-                                <svg x-show="! show.password" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <svg x-show="show.password" x-cloak class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                            </button>
-                        </div>
-                        <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                        <p x-show="errors.password" x-cloak x-text="errors.password" role="alert" class="mt-2 text-sm text-red-600"></p>
-                    </div>
-
-                    <div>
-                        <x-input-label for="confirm-password" value="Confirm New Password" />
-                        <div class="relative mt-1">
-                            <x-text-input id="confirm-password" class="block w-full pr-11" x-bind:type="show.confirmation ? 'text' : 'password'" x-model="form.passwordConfirmation" autocomplete="new-password" />
-                            <button
-                                type="button"
-                                @click="toggle('confirmation')"
-                                :aria-label="show.confirmation ? 'Hide password confirmation' : 'Show password confirmation'"
-                                :aria-pressed="show.confirmation ? 'true' : 'false'"
-                                class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 transition hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                            >
-                                <svg x-show="! show.confirmation" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <svg x-show="show.confirmation" x-cloak class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-                            </button>
-                        </div>
-                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-                        <p x-show="errors.passwordConfirmation" x-cloak x-text="errors.passwordConfirmation" role="alert" class="mt-2 text-sm text-red-600"></p>
+                <div class="p-6">
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+                        <p class="font-semibold text-gray-900">Need a password reset?</p>
+                        <p class="mt-1 leading-relaxed text-gray-600">
+                            Passwords cannot be changed here. To request a password reset, email
+                            <a href="mailto:webadmin@gordoncollege.edu.ph" class="font-semibold text-brand hover:underline">webadmin@gordoncollege.edu.ph</a>
+                            using your registered email account, or visit the
+                            <span class="font-semibold text-gray-800">Gordon College MIS office (3rd floor, Rm. 302)</span>.
+                        </p>
                     </div>
                 </div>
             </section>
