@@ -143,13 +143,17 @@ class AdminReports
         return DB::select(self::SQL[$key][1]);
     }
 
-    /** All seven reports: key => ['title', 'rows']. */
+    /** All reports: key => ['title', 'sql', 'rows']. */
     public function all(): array
     {
         $reports = [];
 
-        foreach (self::SQL as $key => [$title]) {
-            $reports[$key] = ['title' => $title, 'rows' => $this->run($key)];
+        foreach (self::SQL as $key => [$title, $sql]) {
+            $reports[$key] = [
+                'title' => $title,
+                'sql' => preg_replace('/^[ \t]{12,13}/m', '', trim($sql)),
+                'rows' => $this->run($key),
+            ];
         }
 
         return $reports;
