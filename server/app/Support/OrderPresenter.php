@@ -122,7 +122,8 @@ class OrderPresenter
         return [
             'id' => $order->order_number,
             'order_id' => $order->order_id,
-            'customer' => $order->buyer->name,
+            'buyer_id' => $order->buyer_id,
+            'customer' => $order->buyer?->name ?? 'Deleted user',
             'product' => $names->first().($names->count() > 1 ? ' + '.($names->count() - 1).' more' : ''),
             'payment' => self::paymentLabel($order),
             'fee' => (float) $order->platform_fee_amount,

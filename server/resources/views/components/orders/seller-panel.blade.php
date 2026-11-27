@@ -17,6 +17,15 @@
     </button>
 
     <div x-show="details" x-cloak class="mt-2 w-72 space-y-3 rounded-xl border border-gray-100 bg-gray-50 p-3">
+        @if (! empty($order['buyer_id']))
+            <div class="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+                <a href="{{ route('profile.show', $order['buyer_id']) }}" class="flex-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-center text-[11px] font-bold text-gray-700 transition hover:border-brand hover:text-brand">View Buyer Profile</a>
+                <form method="POST" action="{{ route('orders.contact-buyer', $order['order_id']) }}" class="flex-1">
+                    @csrf
+                    <button type="submit" class="w-full rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-brand/90">Contact Buyer</button>
+                </form>
+            </div>
+        @endif
         @if ($order['meetup_notes'])
             <p class="text-xs text-gray-600">Buyer note: “{{ $order['meetup_notes'] }}”</p>
         @endif

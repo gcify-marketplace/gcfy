@@ -76,7 +76,11 @@
                     <tr x-show='matches(rows[{{ $loop->index }}])' class="transition hover:bg-gray-50">
                         <td class="px-6 py-4">
                             <p class="text-sm font-bold text-gray-900">{{ $order['id'] }}</p>
-                            <p class="text-xs text-gray-500">{{ $order['customer'] }}</p>
+                            @if (! empty($order['buyer_id']))
+                                <a href="{{ route('profile.show', $order['buyer_id']) }}" class="text-xs font-medium text-gray-600 transition hover:text-brand hover:underline">{{ $order['customer'] }}</a>
+                            @else
+                                <p class="text-xs text-gray-500">{{ $order['customer'] }}</p>
+                            @endif
                             <p class="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-400">{{ $order['date'] }}</p>
                             <x-orders.seller-panel :order="$order" />
                         </td>
@@ -101,6 +105,15 @@
                                 <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-left shadow-lg">
                                     {{-- Real actions: PATCH /orders/{order}/status (rules in OrderStatusService). --}}
                                     <p class="px-4 py-2 text-xs text-gray-500">Total <span class="font-bold text-gray-900">₱{{ number_format($order['total'], 2) }}</span>@if (! empty($order['discount'])) <span class="text-green-700">(code {{ $order['voucher'] }} -₱{{ number_format($order['discount'], 2) }})</span>@endif @if ($order['meetup'])<br>Meet-up: {{ $order['meetup'] }}@endif</p>
+                                    @if (! empty($order['buyer_id']))
+                                        <div class="border-y border-gray-100 py-1">
+                                            <a href="{{ route('profile.show', $order['buyer_id']) }}" role="menuitem" class="block w-full px-4 py-2 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-brand">View Buyer Profile</a>
+                                            <form method="POST" action="{{ route('orders.contact-buyer', $order['order_id']) }}">
+                                                @csrf
+                                                <button type="submit" role="menuitem" class="block w-full px-4 py-2 text-left text-sm font-semibold text-brand transition hover:bg-brand-50">Contact Buyer</button>
+                                            </form>
+                                        </div>
+                                    @endif
                                     @if ($order['can']['pending_meetup'])
                                         <form method="POST" action="{{ route('orders.status', $order['order_id']) }}">
                                             @csrf

@@ -20,6 +20,7 @@
     'conversations' => [],
     'showSubject' => false,
     'inputId' => 'chat-thread-input',
+    'initialConversationId' => null,
 ])
 
 <div
@@ -29,6 +30,7 @@
         rows: @js($conversations),
         blocked: [],
         selectedId: null,
+        initialConversationId: @js((int) ($initialConversationId ?? request()->query('conversation', 0))),
         showTimes: true,
         showSubject: @js((bool) $showSubject),
         inputId: @js($inputId),
@@ -39,7 +41,13 @@
         get name() { const row = this.selectedRow(); return row ? row.name : ''; },
         get avatar() { const row = this.selectedRow(); return row ? row.initials : ''; },
         get conversationId() { return this.selectedId; },
-        init() { this.pollTimer = setInterval(() => { if (this.selectedId) this.pollThread(); }, 5000); },
+        init() {
+            if (this.initialConversationId) {
+                const match = this.rows.find((row) => Number(row.id) === Number(this.initialConversationId));
+                if (match) this.select(match);
+            }
+            this.pollTimer = setInterval(() => { if (this.selectedId) this.pollThread(); }, 5000);
+        },
         destroy() { clearInterval(this.pollTimer); },
         selectedRow() { return this.rows.find((row) => row.id === this.selectedId) || null; },
         matches(row) {

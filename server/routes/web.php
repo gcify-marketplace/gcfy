@@ -120,6 +120,8 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::middleware(['auth', 'verified'])->group(function () {
     // Order status flow (buyer / seller / admin; rules in OrderStatusService)
     Route::patch('/orders/{order}/status', OrderStatusController::class)->name('orders.status');
+    // Seller/vendor -> buyer chat from an order (ChatService::startWithBuyer)
+    Route::post('/orders/{order}/contact-buyer', [ChatController::class, 'startWithBuyer'])->middleware('throttle:20,1')->name('orders.contact-buyer');
     // Meet-up date / time / place (logistics, rules in MeetupService)
     Route::patch('/orders/{order}/meetup', OrderMeetupController::class)->name('orders.meetup');
     // Returns & Refunds (order_returns, rules in ReturnService)

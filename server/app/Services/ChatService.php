@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
@@ -165,6 +166,28 @@ class ChatService
         // Asking about another listing of the same store: the thread now shows that listing.
         if ($product && $conversation->product_id !== $product->product_id) {
             $conversation->forceFill(['product_id' => $product->product_id])->save();
+        }
+
+        return $conversation;
+    }
+
+    /** "Contact Buyer" from Seller/Vendor Orders: open or create the store's conversation with that order's buyer. */
+    public static function startWithBuyer(User $seller, Order $order): Conversation
+    {
+        $order->loadMissing(['store', 'buyer', 'items']);
+
+        abort_unless($order->store?->owner_user_id === $seller->user_id, 403);
+        abort_unless($order->buyer !== null, 404);
+
+        $primaryProductId = $order->items->first()?->product_id;
+
+        $conversation = Conversation::firstOrCreate(
+            ['buyer_id' => $order->buyer_id, 'store_id' => $order->store_id],
+            ['product_id' => $primaryProductId],
+        );
+
+        if ($primaryProductId !== null && $conversation->product_id === null) {
+            $conversation->forceFill(['product_id' => $primaryProductId])->save();
         }
 
         return $conversation;

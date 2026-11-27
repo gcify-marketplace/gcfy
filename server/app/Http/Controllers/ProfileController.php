@@ -90,19 +90,35 @@ class ProfileController extends Controller
 
     public function show($id): View
     {
-        // {id} is the store_id (the seller links on product pages are built from it).
-        $store = Store::with(['owner.department.college', 'vendorProfile.vendorType'])->find((int) $id);
+        // {id} is usually a store_id (from product/seller links), or a user_id (e.g. buyer profile links from Seller Orders).
+        $store = Store::with(['owner.department.college', 'owner.preference', 'vendorProfile.vendorType'])->find((int) $id);
 
-        if ($store === null) {
+        if ($store !== null) {
+            $listings = ProductPresenter::query()->where('store_id', $store->store_id)
+                ->whereNotIn('status', ['archived', 'draft'])->get();
+
+            return view('profile.show', [
+                'seller' => ProductPresenter::seller($store),
+                'listings' => ProductPresenter::products($listings),
+            ]);
+        }
+
+        $member = User::with(['department.college', 'preference'])->find((int) $id);
+        if ($member === null) {
             abort(404);
         }
 
-        $listings = ProductPresenter::query()->where('store_id', $store->store_id)
-            ->whereNotIn('status', ['archived', 'draft'])->get();
-
         return view('profile.show', [
-            'seller' => ProductPresenter::seller($store),
-            'listings' => ProductPresenter::products($listings),
+            'seller' => [
+                'id' => $member->user_id,
+                'name' => $member->name,
+                'program' => $member->department?->name ?? ucfirst($member->user_type),
+                'status' => ucfirst($member->user_type),
+                'bio' => $member->bio,
+                'avatar' => $member->profile_photo_path,
+                'banner_color' => $member->preference?->banner_color ?? '#E5E7EB',
+            ],
+            'listings' => [],
         ]);
     }
 

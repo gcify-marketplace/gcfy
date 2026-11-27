@@ -130,7 +130,8 @@ class VendorHub
                 return [
                     'id' => $o->order_number,
                     'orderId' => $o->order_id,
-                    'customer' => $o->buyer->name,
+                    'buyerId' => $o->buyer_id,
+                    'customer' => $o->buyer?->name ?? 'Deleted user',
                     'date' => $o->placed_at?->toDateString(),
                     'dateLabel' => $o->placed_at?->format('M j, Y'),
                     'amount' => $o->total(),

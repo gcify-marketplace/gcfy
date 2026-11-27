@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
+use App\Models\Order;
 use App\Models\Store;
 use App\Services\ChatService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -35,6 +37,16 @@ class ChatController extends Controller
         $conversation = ChatService::start($request->user(), Store::findOrFail($data['store_id']), $data['product_id'] ?? null);
 
         return response()->json(['conversation' => ChatService::row($conversation, $request->user())]);
+    }
+
+    /** POST /orders/{order}/contact-buyer -> open/create conversation with the order's buyer and redirect to inbox. */
+    public function startWithBuyer(Request $request, Order $order): RedirectResponse
+    {
+        $conversation = ChatService::startWithBuyer($request->user(), $order);
+
+        $inboxRoute = $request->user()->user_type === 'vendor' ? 'vendor.messages' : 'seller.messages';
+
+        return redirect()->route($inboxRoute, ['conversation' => $conversation->conversation_id]);
     }
 
     /** GET /messages/{conversation}?after=ID -> new messages since ID (the open thread polls this). */
