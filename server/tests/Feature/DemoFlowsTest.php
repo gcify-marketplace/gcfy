@@ -117,7 +117,7 @@ class DemoFlowsTest extends TestCase
         ])->assertRedirect('/profile?tab=settings')->assertSessionHasNoErrors();
 
         $user = $this->buyer->fresh();
-        $this->assertSame(['Bea', 'bea_b', '0917 555 0000', $dept->department_id, 3, 2, '202310999', 'I sell notes.'],
+        $this->assertSame(['Bea', 'bea_b', '0917 555 0000', $dept->department_id, 3, 2, null, 'I sell notes.'],
             [$user->first_name, $user->username, $user->phone, (int) $user->department_id, (int) $user->year_level, (int) $user->campus_id, $user->student_id_number, $user->bio]);
 
         $this->actingAs($user)->get('/profile')->assertOk()

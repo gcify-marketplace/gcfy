@@ -162,6 +162,47 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Extract a numeric student ID from a @gordoncollege.edu.ph email
+     * (e.g., 202310123@gordoncollege.edu.ph -> "202310123"), or null otherwise.
+     */
+    public static function extractStudentIdFromEmail(string $email): ?string
+    {
+        if (preg_match('/^(\d{6,20})@gordoncollege\.edu\.ph$/i', trim($email), $matches) === 1) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
+    /**
+     * Populate student_id_number from a numeric @gordoncollege.edu.ph email when empty,
+     * skipping if another account already holds that ID (UNIQUE column).
+     */
+    public function syncStudentIdFromEmail(): bool
+    {
+        if ($this->student_id_number !== null && $this->student_id_number !== '') {
+            return false;
+        }
+
+        $extracted = self::extractStudentIdFromEmail((string) $this->email);
+        if ($extracted === null) {
+            return false;
+        }
+
+        $taken = self::where('student_id_number', $extracted)
+            ->where('user_id', '!=', $this->user_id)
+            ->exists();
+
+        if ($taken) {
+            return false;
+        }
+
+        $this->forceFill(['student_id_number' => $extracted])->save();
+
+        return true;
+    }
+
+    /**
      * ?as= and the dev role switcher are only for the developer demo account.
      */
     public static function devOverrideAllowed(?self $user): bool

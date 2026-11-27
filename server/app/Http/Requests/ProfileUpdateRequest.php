@@ -13,8 +13,8 @@ use Illuminate\Validation\Rule;
  */
 class ProfileUpdateRequest extends FormRequest
 {
-    /** Columns this form may change (never is_admin / status / user_type / first_name / last_name). */
-    public const FIELDS = ['email', 'username', 'phone', 'student_id_number', 'year_level', 'department_id', 'campus_id', 'bio'];
+    /** Columns this form may change (never is_admin / status / user_type / first_name / last_name / student_id_number). */
+    public const FIELDS = ['email', 'username', 'phone', 'year_level', 'department_id', 'campus_id', 'bio'];
 
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -35,7 +35,6 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'username' => ['nullable', 'string', 'min:3', 'max:20', 'alpha_dash', Rule::unique(User::class)->ignore($this->user())],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
-            'student_id_number' => ['nullable', 'string', 'max:50', Rule::unique(User::class)->ignore($this->user())],
             'year_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
             'campus_id' => ['nullable', 'integer', 'exists:campuses,campus_id'],
@@ -49,16 +48,15 @@ class ProfileUpdateRequest extends FormRequest
             'email.ends_with' => 'Please use your Gordon College email (@gordoncollege.edu.ph).',
             'username.max' => 'Username must not exceed 20 characters.',
             'username.unique' => 'That username is taken.',
-            'student_id_number.unique' => 'That student ID is already registered.',
             'phone.regex' => 'Use digits only, e.g. 0917 123 4567.',
             'bio.max' => 'Bio must not exceed 20 characters.',
         ];
     }
 
-    /** Empty text boxes are saved as NULL (username and student ID are UNIQUE: "" would clash). */
+    /** Empty text boxes are saved as NULL (username is UNIQUE: "" would clash). */
     protected function prepareForValidation(): void
     {
-        foreach (['username', 'phone', 'student_id_number', 'bio'] as $key) {
+        foreach (['username', 'phone', 'bio'] as $key) {
             if ($this->has($key) && trim((string) $this->input($key)) === '') {
                 $this->merge([$key => null]);
             }

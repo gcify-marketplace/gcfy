@@ -303,8 +303,8 @@
                                             </div>
                                             <div>
                                                 <x-input-label for="student_id_number" value="Student / Employee ID" />
-                                                <x-text-input id="student_id_number" name="student_id_number" class="mt-1 w-full" :value="old('student_id_number', $user->student_id_number)" maxlength="50" placeholder="e.g. 202310123" />
-                                                <x-input-error :messages="$errors->get('student_id_number')" class="mt-1" />
+                                                <x-text-input id="student_id_number" class="mt-1 w-full bg-gray-100 text-gray-500 cursor-not-allowed" :value="$user->student_id_number ?? \App\Models\User::extractStudentIdFromEmail((string) $user->email) ?? ''" placeholder="Not applicable" disabled />
+                                                <p class="mt-1 text-xs text-gray-400">Automatically fetched from your Gordon College email and cannot be changed.</p>
                                             </div>
                                             <div class="md:col-span-2" x-data="{ bioText: @js((string) old('bio', $user->bio ?? '')) }">
                                                 <div class="flex items-center justify-between gap-2">

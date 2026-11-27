@@ -259,6 +259,7 @@ class GoogleAuthController extends Controller
             if ($dirty) {
                 $user->save();
             }
+            $user->syncStudentIdFromEmail();
         } else {
             if ($isSchoolEmail && $requestedType === 'vendor') {
                 return redirect()->route('register')->withErrors([
@@ -289,6 +290,7 @@ class GoogleAuthController extends Controller
             $user->email_verified_at = now();
             $user->status = $userType === 'vendor' ? 'pending' : 'active';
             $user->save();
+            $user->syncStudentIdFromEmail();
         }
 
         Auth::login($user, true);

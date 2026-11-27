@@ -168,10 +168,10 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // forceFill with an explicit list: first_name and last_name are immutable after registration.
+        // forceFill with an explicit list: first_name, last_name, and student_id_number are immutable.
         $allowed = Arr::except(
             Arr::only($request->validated(), ProfileUpdateRequest::FIELDS),
-            ['first_name', 'last_name']
+            ['first_name', 'last_name', 'student_id_number']
         );
         $request->user()->forceFill($allowed);
 

@@ -41,6 +41,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+        $user?->syncStudentIdFromEmail();
 
         // Not verified yet: finish verification first (the page can resend the link).
         // intended(): if they opened the email link while logged out, it brings them back to that link.

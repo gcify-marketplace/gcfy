@@ -37,6 +37,7 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+        $user->syncStudentIdFromEmail();
 
         Auth::login($user);
         $request->session()->regenerate();
