@@ -10,7 +10,7 @@
 
 {{-- Background gradient: exact stops from the Figma design (not brand tokens on purpose).
      If the team adds these colors to tailwind.config.js later, replace the hex values. --}}
-<section class="relative overflow-hidden w-full bg-[linear-gradient(to_left,#194235_0%,#163B30_13%,#0D1F1A_41%,#0A1512_84%,#161C1B_100%)] pt-8 pb-12 lg:pt-10 lg:pb-14 overflow-x-hidden">
+<section id="campus-map" class="scroll-mt-20 relative overflow-hidden w-full bg-[linear-gradient(to_left,#194235_0%,#163B30_13%,#0D1F1A_41%,#0A1512_84%,#161C1B_100%)] pt-8 pb-12 lg:pt-10 lg:pb-14 overflow-x-hidden">
     <div class="w-full max-w-6xl mx-auto px-6 lg:px-10 box-border">
         <div class="lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-8">
             <div class="text-left">

@@ -64,21 +64,26 @@ return [
             0 => [
                 'icon' => 'headset',
                 'label' => 'Admin Support',
+                'href' => '/support/contact',
             ],
             1 => [
                 'icon' => 'flag',
                 'label' => 'Starting Local',
+                'href' => '/about',
             ],
             2 => [
                 'icon' => 'shield-check',
                 'label' => 'GC Domain Only',
+                'href' => '/academic-integrity',
+                'guest_href' => '/register',
             ],
             3 => [
                 'icon' => 'handshake',
                 'label' => 'Safe Campus Meetups',
+                'href' => '#campus-map',
             ],
         ],
-        'ariaLabel' => '[Strip aria-label]',
+        'ariaLabel' => 'Platform highlights',
         'durationMs' => 45000,
     ],
     'vendor_categories' => [

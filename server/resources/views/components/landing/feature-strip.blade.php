@@ -1,6 +1,6 @@
-@props(['items' => [], 'ariaLabel' => '[Strip aria-label]', 'durationMs' => 45000])
+@props(['items' => [], 'ariaLabel' => 'Platform highlights', 'durationMs' => 45000])
 
-{{-- Decorative scrolling feature strip (marquee). No headings. --}}
+{{-- Interactive scrolling feature strip (marquee). Pauses on hover/focus. --}}
 @if (! empty($items))
 <section
     aria-label="{{ $ariaLabel }}"
@@ -18,7 +18,16 @@
         @for ($copy = 0; $copy < 4; $copy++)
             <div class="flex items-center gap-6" @if ($copy > 0) aria-hidden="true" @endif>
                 @foreach ($items as $item)
-                    <div class="flex shrink-0 cursor-default items-center gap-3 rounded-full border border-white/[0.07] bg-white/[0.04] px-5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    @php
+                        $href = auth()->guest() && ! empty($item['guest_href'])
+                            ? $item['guest_href']
+                            : ($item['href'] ?? '#');
+                    @endphp
+                    <a
+                        href="{{ $href }}"
+                        @if ($copy > 0) tabindex="-1" @endif
+                        class="flex shrink-0 cursor-pointer items-center gap-3 rounded-full border border-white/[0.07] bg-white/[0.04] px-5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-brand-light/40 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+                    >
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand-light shadow-[0_0_8px_rgba(160,255,172,0.15)] sm:h-8 sm:w-8">
                             @switch($item['icon'])
                                 @case('headset')
@@ -46,7 +55,7 @@
                         <span class="whitespace-nowrap text-sm font-medium tracking-wide text-white/85 sm:text-base">
                             {{ $item['label'] }}
                         </span>
-                    </div>
+                    </a>
                     <span class="h-1 w-1 shrink-0 rounded-full bg-brand-light/40" aria-hidden="true"></span>
                 @endforeach
             </div>
